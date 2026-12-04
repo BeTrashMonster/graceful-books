@@ -42,7 +42,7 @@ export interface VendorBillsProps {
   vendorId?: string
 }
 
-type BillStatusFilter = 'all' | 'unpaid' | 'paid' | 'overdue' | 'voided'
+type BillStatusFilter = 'all' | 'unpaid' | 'partial' | 'paid' | 'overdue' | 'voided'
 
 type BillSortColumn = 'date' | 'vendor' | 'ref' | 'description' | 'amount' | 'status'
 type SortDirection = 'asc' | 'desc'
@@ -62,27 +62,105 @@ function formatDate(date: Date | string | number): string {
 }
 
 /**
+ * Get today's date at midnight for comparisons
+ */
+function getToday(): Date {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return today
+}
+
+/**
+ * Parse a date string as local date (not UTC)
+ * This fixes timezone issues where "2026-12-04" gets parsed as UTC midnight
+ */
+function parseLocalDate(dateStr: string): Date {
+  const [year, month, day] = dateStr.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  date.setHours(0, 0, 0, 0)
+  return date
+}
+
+/**
+ * Get a bill's due date normalized to midnight
+ */
+function getBillDueDate(bill: JournalEntry): Date | null {
+  if (!bill.dueDate) return null
+  // Handle both Date objects and date strings
+  if (bill.dueDate instanceof Date) {
+    const dueDate = new Date(bill.dueDate)
+    dueDate.setHours(0, 0, 0, 0)
+    return dueDate
+  }
+  // For string dates, parse as local to avoid timezone issues
+  const dateStr = String(bill.dueDate)
+  if (dateStr.includes('-')) {
+    return parseLocalDate(dateStr.split('T')[0])
+  }
+  const dueDate = new Date(bill.dueDate)
+  dueDate.setHours(0, 0, 0, 0)
+  return dueDate
+}
+
+/**
  * Check if a bill is overdue (due date is BEFORE today, not equal to today)
  */
 function isBillOverdue(bill: JournalEntry): boolean {
   if (bill.status === 'reconciled') return false // Paid
   if (bill.status === 'void') return false // Voided
-  if (!bill.dueDate) return false
-  const dueDate = bill.dueDate instanceof Date ? bill.dueDate : new Date(bill.dueDate)
-  // Compare dates only (not time) - overdue means due date is strictly before today
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const dueDateStart = new Date(dueDate)
-  dueDateStart.setHours(0, 0, 0, 0)
-  return dueDateStart < today
+  const dueDate = getBillDueDate(bill)
+  if (!dueDate) return false
+  return dueDate < getToday()
+}
+
+/**
+ * Check if a bill is due within a certain number of days (from today)
+ */
+function isBillDueWithinDays(bill: JournalEntry, days: number): boolean {
+  if (bill.status === 'reconciled') return false // Paid
+  if (bill.status === 'void') return false // Voided
+  const dueDate = getBillDueDate(bill)
+  if (!dueDate) return false
+
+  const today = getToday()
+  const futureDate = new Date(today)
+  futureDate.setDate(futureDate.getDate() + days)
+
+  // Due date must be >= today (not overdue) and <= future date
+  return dueDate >= today && dueDate <= futureDate
+}
+
+/**
+ * Check if a bill is due by a specific date
+ */
+function isBillDueByDate(bill: JournalEntry, byDate: Date): boolean {
+  if (bill.status === 'reconciled') return false // Paid
+  if (bill.status === 'void') return false // Voided
+  const dueDate = getBillDueDate(bill)
+  if (!dueDate) return false
+
+  const today = getToday()
+  // Due date must be >= today (not overdue) and <= byDate
+  return dueDate >= today && dueDate <= byDate
 }
 
 /**
  * Get bill status for display
+ * Note: This is the basic version. Use getBillStatusWithPayments for accurate paid status.
  */
-function getBillStatus(bill: JournalEntry): string {
+function getBillStatus(bill: JournalEntry, paidAmount?: number): string {
   if (bill.status === 'void') return 'Voided'
   if (bill.status === 'reconciled') return 'Paid'
+
+  // Check payment status based on actual payments
+  if (paidAmount !== undefined && paidAmount > 0) {
+    const billAmount = bill.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
+    // Allow 1 cent tolerance for rounding
+    if (paidAmount >= billAmount - 1) return 'Paid'
+    // Has some payment but not fully paid
+    return 'Partial'
+  }
+
   if (isBillOverdue(bill)) return 'Overdue'
   return 'Unpaid'
 }
@@ -94,6 +172,8 @@ function getStatusClass(status: string): string {
   switch (status) {
     case 'Paid':
       return styles.statusPaid
+    case 'Partial':
+      return styles.statusPartial
     case 'Overdue':
       return styles.statusOverdue
     case 'Voided':
@@ -116,6 +196,13 @@ export const VendorBills: FC<VendorBillsProps> = ({
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState<BillStatusFilter>('all')
   const [viewMode, setViewMode] = useState<BillsViewMode>('outstanding')
+
+  // Summary card filter - when user clicks a card to filter the list
+  // Only one filter can be active at a time
+  const [activeCardFilter, setActiveCardFilter] = useState<'overdue' | 'dueThisWeek' | 'dueIn30Days' | 'outstanding' | 'customDate' | null>(null)
+
+  // Custom "due by" date filter (used when activeCardFilter === 'customDate')
+  const [customDueDate, setCustomDueDate] = useState<string>('')
 
   // Sort state for bills
   const [billsSortColumn, setBillsSortColumn] = useState<BillSortColumn>('date')
@@ -186,6 +273,44 @@ export const VendorBills: FC<VendorBillsProps> = ({
     return billTransactions.filter((txn) => txn.transactionType === 'bill-payment')
   }, [billTransactions])
 
+  // Calculate how much has been paid for each bill
+  const paidAmountsMap = useMemo(() => {
+    const map = new Map<string, number>()
+    payments.forEach((payment) => {
+      // Get linked bill IDs from the payment
+      const linkedIds: string[] = []
+      if (payment.linkedTransactionId) {
+        linkedIds.push(payment.linkedTransactionId)
+      }
+      if (payment.linkedTransactionIds) {
+        linkedIds.push(...payment.linkedTransactionIds)
+      }
+      if (payment.linkedBillIds) {
+        linkedIds.push(...payment.linkedBillIds)
+      }
+
+      // For each linked bill, add the payment amount
+      // Note: For multi-bill payments, we'd need line-level tracking for partial payments
+      // For now, distribute payment amount across linked bills proportionally or use full amount for single bill
+      if (linkedIds.length === 1) {
+        const billId = linkedIds[0]
+        const paymentAmount = payment.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
+        const current = map.get(billId) || 0
+        map.set(billId, current + paymentAmount)
+      } else if (linkedIds.length > 1) {
+        // For multi-bill payments, check if payment has specific amounts per bill
+        // Otherwise, we can't accurately distribute - mark as paid if payment exists
+        linkedIds.forEach((billId) => {
+          const current = map.get(billId) || 0
+          // Mark as having some payment - the full amount per bill for display purposes
+          const paymentAmount = payment.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
+          map.set(billId, current + paymentAmount / linkedIds.length)
+        })
+      }
+    })
+    return map
+  }, [payments])
+
   // Helper to get sortable value from a bill
   const getSortValue = useCallback((bill: JournalEntry, column: BillSortColumn): string | number => {
     switch (column) {
@@ -200,21 +325,21 @@ export const VendorBills: FC<VendorBillsProps> = ({
       case 'amount':
         return bill.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
       case 'status':
-        return getBillStatus(bill)
+        return getBillStatus(bill, paidAmountsMap.get(bill.id))
       default:
         return 0
     }
-  }, [vendorMap])
+  }, [vendorMap, paidAmountsMap])
 
   // Filter and search bills
   const filteredBills = useMemo(() => {
     let filtered = [...bills]
 
-    // View mode filter - outstanding only shows unpaid/overdue
+    // View mode filter - outstanding shows unpaid/partial/overdue (anything not fully paid)
     if (viewMode === 'outstanding') {
       filtered = filtered.filter((bill) => {
-        const status = getBillStatus(bill)
-        return status === 'Unpaid' || status === 'Overdue'
+        const status = getBillStatus(bill, paidAmountsMap.get(bill.id))
+        return status === 'Unpaid' || status === 'Overdue' || status === 'Partial'
       })
     }
 
@@ -233,16 +358,46 @@ export const VendorBills: FC<VendorBillsProps> = ({
     // Status filter
     if (filterStatus !== 'all') {
       filtered = filtered.filter((bill) => {
-        const status = getBillStatus(bill)
+        const status = getBillStatus(bill, paidAmountsMap.get(bill.id))
         switch (filterStatus) {
           case 'unpaid':
             return status === 'Unpaid'
+          case 'partial':
+            return status === 'Partial'
           case 'paid':
             return status === 'Paid'
           case 'overdue':
             return status === 'Overdue'
           case 'voided':
             return status === 'Voided'
+          default:
+            return true
+        }
+      })
+    }
+
+    // Summary card filter (clicking a summary card filters the list)
+    // Only one filter active at a time - including custom date
+    if (activeCardFilter) {
+      filtered = filtered.filter((bill) => {
+        const status = getBillStatus(bill, paidAmountsMap.get(bill.id))
+        const isOutstanding = status === 'Unpaid' || status === 'Overdue' || status === 'Partial'
+        if (!isOutstanding) return false
+
+        switch (activeCardFilter) {
+          case 'overdue':
+            return isBillOverdue(bill)
+          case 'dueThisWeek':
+            return !isBillOverdue(bill) && isBillDueWithinDays(bill, 7)
+          case 'dueIn30Days':
+            return !isBillOverdue(bill) && isBillDueWithinDays(bill, 30)
+          case 'outstanding':
+            return true // All outstanding
+          case 'customDate':
+            if (!customDueDate) return true
+            // Parse as local date to avoid timezone issues
+            const byDate = parseLocalDate(customDueDate)
+            return isBillOverdue(bill) || isBillDueByDate(bill, byDate)
           default:
             return true
         }
@@ -265,7 +420,7 @@ export const VendorBills: FC<VendorBillsProps> = ({
     })
 
     return filtered
-  }, [bills, searchTerm, filterStatus, vendorMap, billsSortColumn, billsSortDirection, getSortValue, viewMode])
+  }, [bills, searchTerm, filterStatus, vendorMap, billsSortColumn, billsSortDirection, getSortValue, viewMode, paidAmountsMap, activeCardFilter, customDueDate])
 
   // Build a map of linked bill IDs per payment
   const linkedBillsMap = useMemo(() => {
@@ -320,34 +475,53 @@ export const VendorBills: FC<VendorBillsProps> = ({
   const statusOptions: SelectOption[] = [
     { value: 'all', label: 'All Status' },
     { value: 'unpaid', label: 'Unpaid' },
+    { value: 'partial', label: 'Partial' },
     { value: 'paid', label: 'Paid' },
     { value: 'overdue', label: 'Overdue' },
     { value: 'voided', label: 'Voided' },
   ]
 
-  // Calculate summary stats
+  // Helper to calculate remaining amount for a bill
+  const getRemainingAmount = useCallback((bill: JournalEntry): number => {
+    const amount = bill.lines.reduce((s, l) => s + (l.debit || 0), 0)
+    const paid = paidAmountsMap.get(bill.id) || 0
+    return Math.max(0, amount - paid)
+  }, [paidAmountsMap])
+
+  // Calculate summary stats with time-based buckets
   const stats = useMemo(() => {
-    const total = bills.length
-    const unpaid = bills.filter((b) => getBillStatus(b) === 'Unpaid' || getBillStatus(b) === 'Overdue')
-    const unpaidAmount = unpaid.reduce((sum, b) => {
-      const amount = b.lines.reduce((s, l) => s + (l.debit || 0), 0)
-      return sum + amount
-    }, 0)
-    const overdue = bills.filter((b) => getBillStatus(b) === 'Overdue')
-    const overdueAmount = overdue.reduce((sum, b) => {
-      const amount = b.lines.reduce((s, l) => s + (l.debit || 0), 0)
-      return sum + amount
-    }, 0)
+    // Filter to only outstanding bills (unpaid, partial, or overdue)
+    const outstandingBills = bills.filter((b) => {
+      const status = getBillStatus(b, paidAmountsMap.get(b.id))
+      return status === 'Unpaid' || status === 'Overdue' || status === 'Partial'
+    })
+
+    // Overdue bills
+    const overdueBills = outstandingBills.filter((b) => isBillOverdue(b))
+    const overdueAmount = overdueBills.reduce((sum, b) => sum + getRemainingAmount(b), 0)
+
+    // Due this week (next 7 days, not including overdue)
+    const dueThisWeekBills = outstandingBills.filter((b) => !isBillOverdue(b) && isBillDueWithinDays(b, 7))
+    const dueThisWeekAmount = dueThisWeekBills.reduce((sum, b) => sum + getRemainingAmount(b), 0)
+
+    // Due in 30 days (next 30 days, not including overdue)
+    const dueIn30DaysBills = outstandingBills.filter((b) => !isBillOverdue(b) && isBillDueWithinDays(b, 30))
+    const dueIn30DaysAmount = dueIn30DaysBills.reduce((sum, b) => sum + getRemainingAmount(b), 0)
+
+    // Total outstanding
+    const totalOutstandingAmount = outstandingBills.reduce((sum, b) => sum + getRemainingAmount(b), 0)
 
     return {
-      total,
-      unpaid: unpaid.length,
-      unpaidAmount,
-      overdue: overdue.length,
+      overdue: overdueBills.length,
       overdueAmount,
-      payments: payments.length,
+      dueThisWeek: dueThisWeekBills.length,
+      dueThisWeekAmount,
+      dueIn30Days: dueIn30DaysBills.length,
+      dueIn30DaysAmount,
+      totalOutstanding: outstandingBills.length,
+      totalOutstandingAmount,
     }
-  }, [bills, payments])
+  }, [bills, paidAmountsMap, getRemainingAmount])
 
   // Handler to open the new bill modal
   const handleNewBill = () => {
@@ -468,23 +642,15 @@ export const VendorBills: FC<VendorBillsProps> = ({
 
   return (
     <div className={styles.container}>
-      {/* Summary Cards */}
+      {/* Summary Cards - Clickable to filter */}
       <div className={styles.summaryCards}>
-        <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Total Bills</span>
-          <span className={styles.summaryValue}>{stats.total}</span>
-        </div>
-        <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Outstanding</span>
-          <span className={styles.summaryValue}>
-            {formatMoney(stats.unpaidAmount)}
-          </span>
-          <span className={styles.summarySubtext}>
-            {stats.unpaid} {stats.unpaid === 1 ? 'bill' : 'bills'}
-          </span>
-        </div>
+        {/* Overdue - only show when there are overdue bills */}
         {stats.overdue > 0 && (
-          <div className={`${styles.summaryCard} ${styles.summaryCardWarning}`}>
+          <button
+            type="button"
+            className={`${styles.summaryCard} ${styles.summaryCardDanger} ${activeCardFilter === 'overdue' ? styles.summaryCardActive : ''}`}
+            onClick={() => setActiveCardFilter(activeCardFilter === 'overdue' ? null : 'overdue')}
+          >
             <span className={styles.summaryLabel}>Overdue</span>
             <span className={styles.summaryValue}>
               {formatMoney(stats.overdueAmount)}
@@ -492,13 +658,115 @@ export const VendorBills: FC<VendorBillsProps> = ({
             <span className={styles.summarySubtext}>
               {stats.overdue} {stats.overdue === 1 ? 'bill' : 'bills'}
             </span>
-          </div>
+          </button>
         )}
-        <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Payments</span>
-          <span className={styles.summaryValue}>{stats.payments}</span>
+
+        {/* Due This Week */}
+        <button
+          type="button"
+          className={`${styles.summaryCard} ${styles.summaryCardWarning} ${activeCardFilter === 'dueThisWeek' ? styles.summaryCardActive : ''}`}
+          onClick={() => setActiveCardFilter(activeCardFilter === 'dueThisWeek' ? null : 'dueThisWeek')}
+        >
+          <span className={styles.summaryLabel}>Due This Week</span>
+          <span className={styles.summaryValue}>
+            {formatMoney(stats.dueThisWeekAmount)}
+          </span>
+          <span className={styles.summarySubtext}>
+            {stats.dueThisWeek} {stats.dueThisWeek === 1 ? 'bill' : 'bills'}
+          </span>
+        </button>
+
+        {/* Due in 30 Days */}
+        <button
+          type="button"
+          className={`${styles.summaryCard} ${activeCardFilter === 'dueIn30Days' ? styles.summaryCardActive : ''}`}
+          onClick={() => setActiveCardFilter(activeCardFilter === 'dueIn30Days' ? null : 'dueIn30Days')}
+        >
+          <span className={styles.summaryLabel}>Due in 30 Days</span>
+          <span className={styles.summaryValue}>
+            {formatMoney(stats.dueIn30DaysAmount)}
+          </span>
+          <span className={styles.summarySubtext}>
+            {stats.dueIn30Days} {stats.dueIn30Days === 1 ? 'bill' : 'bills'}
+          </span>
+        </button>
+
+        {/* Total Outstanding */}
+        <button
+          type="button"
+          className={`${styles.summaryCard} ${activeCardFilter === 'outstanding' ? styles.summaryCardActive : ''}`}
+          onClick={() => setActiveCardFilter(activeCardFilter === 'outstanding' ? null : 'outstanding')}
+        >
+          <span className={styles.summaryLabel}>Total Outstanding</span>
+          <span className={styles.summaryValue}>
+            {formatMoney(stats.totalOutstandingAmount)}
+          </span>
+          <span className={styles.summarySubtext}>
+            {stats.totalOutstanding} {stats.totalOutstanding === 1 ? 'bill' : 'bills'}
+          </span>
+        </button>
+
+        {/* Custom Date Filter Card */}
+        <div className={`${styles.summaryCard} ${styles.summaryCardCustomDate} ${activeCardFilter === 'customDate' ? styles.summaryCardActive : ''}`}>
+          <span className={styles.summaryLabel}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '0.25rem', verticalAlign: 'middle' }}>
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Due By Date
+          </span>
+          <div className={styles.customDateInputWrapper}>
+            <input
+              type="date"
+              value={customDueDate}
+              onChange={(e) => {
+                setCustomDueDate(e.target.value)
+                if (e.target.value) {
+                  setActiveCardFilter('customDate')
+                } else {
+                  setActiveCardFilter(null)
+                }
+              }}
+              className={styles.customDateInput}
+              aria-label="Filter bills due by specific date"
+            />
+          </div>
+          {customDueDate && activeCardFilter === 'customDate' && (
+            <span className={styles.summarySubtext}>
+              Bills due by {new Date(customDueDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            </span>
+          )}
         </div>
       </div>
+
+      {/* Active Filter Indicator */}
+      {activeCardFilter && (
+        <div className={styles.activeFilterBar}>
+          <span className={styles.activeFilterText}>
+            Filtering by: <strong>{
+              activeCardFilter === 'overdue' ? 'Overdue' :
+              activeCardFilter === 'dueThisWeek' ? 'Due This Week' :
+              activeCardFilter === 'dueIn30Days' ? 'Due in 30 Days' :
+              activeCardFilter === 'outstanding' ? 'All Outstanding' :
+              activeCardFilter === 'customDate' && customDueDate ? `Due by ${new Date(customDueDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` :
+              'Custom Date'
+            }</strong>
+          </span>
+          <button
+            type="button"
+            className={styles.clearFilterBtn}
+            onClick={() => {
+              setActiveCardFilter(null)
+              setCustomDueDate('')
+            }}
+            aria-label="Clear filter"
+          >
+            Clear Filter
+          </button>
+        </div>
+      )}
 
       {/* Toolbar */}
       <div className={styles.toolbar}>
@@ -593,12 +861,11 @@ export const VendorBills: FC<VendorBillsProps> = ({
                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('ref')}>
                   Ref <SortIndicator column="ref" currentColumn={billsSortColumn} direction={billsSortDirection} />
                 </button>
-                <button className={styles.sortableHeader} onClick={() => handleBillsSort('description')}>
-                  Description <SortIndicator column="description" currentColumn={billsSortColumn} direction={billsSortDirection} />
-                </button>
                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('amount')}>
                   Amount <SortIndicator column="amount" currentColumn={billsSortColumn} direction={billsSortDirection} />
                 </button>
+                <span className={styles.headerLabel}>Paid</span>
+                <span className={styles.headerLabel}>Due</span>
                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('status')}>
                   Status <SortIndicator column="status" currentColumn={billsSortColumn} direction={billsSortDirection} />
                 </button>
@@ -607,9 +874,13 @@ export const VendorBills: FC<VendorBillsProps> = ({
               {filteredBills.map((bill) => {
                 const isOpen = isCardOpen(bill.id)
                 const starred = isStarred(bill.id)
-                const status = getBillStatus(bill)
+                const paidAmount = paidAmountsMap.get(bill.id) || 0
+                const status = getBillStatus(bill, paidAmount)
                 const isVoided = bill.status === 'void'
                 const amount = bill.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
+                const dueAmount = Math.max(0, amount - paidAmount)
+
+                const isOverdue = status === 'Overdue'
 
                 return (
                   <div
@@ -618,13 +889,18 @@ export const VendorBills: FC<VendorBillsProps> = ({
                     onClick={() => handleTransactionClick(bill.id)}
                     style={{
                       cursor: 'pointer',
-                      ...(starred && !isOpen && !isVoided && {
+                      // Priority: isOpen (teal) > starred (amber) > overdue (red tint) > normal
+                      ...(isOpen && !isVoided && {
+                        backgroundColor: '#ecfdf5',
+                        boxShadow: 'inset 3px 0 0 #0f766e',
+                      }),
+                      ...(!isOpen && starred && !isVoided && {
                         backgroundColor: '#fef9e7',
                         boxShadow: 'inset 3px 0 0 #d97706',
                       }),
-                      ...(isOpen && {
-                        backgroundColor: '#ecfdf5',
-                        boxShadow: 'inset 3px 0 0 #0f766e',
+                      ...(!isOpen && !starred && isOverdue && !isVoided && {
+                        backgroundColor: '#fef2f2',
+                        boxShadow: 'inset 3px 0 0 #dc2626',
                       }),
                       ...(isVoided && {
                         opacity: 0.6,
@@ -636,8 +912,13 @@ export const VendorBills: FC<VendorBillsProps> = ({
                     <span className={styles.cellDate}>{formatDate(bill.date)}</span>
                     <span className={styles.cellVendor}>{vendorMap.get(bill.vendorId || '') || 'Unknown'}</span>
                     <span className={styles.cellRef}>{bill.reference || '-'}</span>
-                    <span className={styles.cellDescription}>{bill.description || bill.memo || '-'}</span>
                     <span className={styles.cellAmount}>{formatMoney(amount)}</span>
+                    <span className={`${styles.cellPaid} ${paidAmount > 0 ? styles.cellPaidPositive : ''}`}>
+                      {paidAmount > 0 ? formatMoney(paidAmount) : '-'}
+                    </span>
+                    <span className={`${styles.cellDue} ${dueAmount > 0 ? styles.cellDuePositive : ''}`}>
+                      {dueAmount > 0 ? formatMoney(dueAmount) : '-'}
+                    </span>
                     <span className={styles.cellStatusWrapper}>
                       {isVoided ? (
                         <span className={styles.voidBadge} title="Voided">VOID</span>
@@ -696,7 +977,7 @@ export const VendorBills: FC<VendorBillsProps> = ({
                   Ref <SortIndicator column="ref" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
                 </button>
                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('description')}>
-                  Description <SortIndicator column="description" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+                  Memo <SortIndicator column="description" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
                 </button>
                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('amount')}>
                   Amount <SortIndicator column="amount" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />

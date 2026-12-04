@@ -15,6 +15,7 @@ import type { JournalEntry, Account, TransactionType, Contact } from '../../type
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
 import { useNewLineItem } from '../../hooks/useTransactions'
+import { toCents, fromCents } from '../../utils/money'
 import styles from './InvoicePaidForm.module.css'
 
 export interface InvoicePaidFormProps {
@@ -55,8 +56,9 @@ interface SelectableInvoice {
 
 /**
  * Calculate total amount from transaction lines
+ * Returns amount in CENTS (as stored in database)
  */
-function getTotalAmount(transaction: JournalEntry): number {
+function getTotalAmountCents(transaction: JournalEntry): number {
   return transaction.lines.reduce((sum, line) => sum + (line.credit || 0), 0)
 }
 
@@ -156,19 +158,19 @@ export function InvoicePaidForm({
     invoicePayments.forEach(payment => {
       if (payment.linkedTransactionId) {
         const current = paidAmounts.get(payment.linkedTransactionId) || 0
-        const paymentAmount = getTotalAmount(payment)
+        const paymentAmount = getTotalAmountCents(payment)
         paidAmounts.set(payment.linkedTransactionId, current + paymentAmount)
       }
     })
 
     // Add invoices
     invoiceTransactions.forEach(txn => {
-      const amount = getTotalAmount(txn)
+      const amount = getTotalAmountCents(txn)
       const amountPaid = paidAmounts.get(txn.id) || 0
       const amountDue = amount - amountPaid
 
-      // Only show invoices with remaining balance
-      if (amountDue > 0.01) {
+      // Only show invoices with remaining balance (amountDue is in cents, so > 1 = > $0.01)
+      if (amountDue > 1) {
         invoices.push({
           id: txn.id,
           transaction: txn,
@@ -209,7 +211,7 @@ export function InvoicePaidForm({
     })
 
     recentDeposits.forEach(txn => {
-      const amount = getTotalAmount(txn)
+      const amount = getTotalAmountCents(txn)
       invoices.push({
         id: txn.id,
         transaction: txn,
@@ -272,7 +274,8 @@ export function InvoicePaidForm({
       if (newMap.has(invoiceId)) {
         newMap.delete(invoiceId)
       } else {
-        newMap.set(invoiceId, amountDue.toFixed(2))
+        // amountDue is in cents, convert to dollars for display
+        newMap.set(invoiceId, fromCents(amountDue).toFixed(2))
       }
       return newMap
     })
@@ -293,7 +296,8 @@ export function InvoicePaidForm({
       const newMap = new Map(prev)
       selectableInvoices.forEach(invoice => {
         if (!newMap.has(invoice.id)) {
-          newMap.set(invoice.id, invoice.amountDue.toFixed(2))
+          // invoice.amountDue is in cents, convert to dollars for display
+          newMap.set(invoice.id, fromCents(invoice.amountDue).toFixed(2))
         }
       })
       return newMap
@@ -393,8 +397,10 @@ export function InvoicePaidForm({
     const linkedInvoiceIds: string[] = []
 
     selectedInvoices.forEach((amountStr, invoiceId) => {
-      const amount = parseFloat(amountStr) || 0
-      if (amount <= 0) return
+      // amountStr is user input in dollars, convert to cents for storage
+      const amountDollars = parseFloat(amountStr) || 0
+      if (amountDollars <= 0) return
+      const amountCents = toCents(amountDollars)
 
       const invoice = selectableInvoices.find(i => i.id === invoiceId)
       if (!invoice) return
@@ -413,22 +419,23 @@ export function InvoicePaidForm({
           ...useNewLineItem(),
           accountId: accountsReceivable.id,
           debit: 0,
-          credit: amount,
+          credit: amountCents,
           memo: invoice.reference ? `Payment for ${invoice.reference}` : (invoice.memo || 'Invoice payment'),
         })
       }
     })
 
-    // Add discrepancy lines
+    // Add discrepancy lines - disc.amount is user input in dollars, convert to cents
     discrepancies.forEach(disc => {
-      const amount = parseFloat(disc.amount) || 0
-      if (amount === 0 || !disc.categoryId) return
+      const amountDollars = parseFloat(disc.amount) || 0
+      if (amountDollars === 0 || !disc.categoryId) return
+      const amountCents = toCents(Math.abs(amountDollars))
 
       lines.push({
         ...useNewLineItem(),
         accountId: disc.categoryId,
-        debit: amount < 0 ? Math.abs(amount) : 0,
-        credit: amount > 0 ? amount : 0,
+        debit: amountDollars < 0 ? amountCents : 0,
+        credit: amountDollars > 0 ? amountCents : 0,
         memo: 'Payment discrepancy adjustment',
       })
     })
@@ -437,7 +444,7 @@ export function InvoicePaidForm({
     lines.push({
       ...useNewLineItem(),
       accountId: paymentAccountId,
-      debit: paymentAmountNum,
+      debit: toCents(paymentAmountNum),
       credit: 0,
       memo: memo || 'Invoice payment received',
     })
@@ -448,7 +455,7 @@ export function InvoicePaidForm({
       companyId,
       date: parsedDate,
       reference: referenceNumber || undefined,
-      memo: memo || `Payment received${customerNames.length > 0 ? ` from ${customerNames.join(', ')}` : ''}`,
+      memo: memo || undefined,
       status: 'posted',
       lines,
       createdBy: userId,
@@ -716,17 +723,17 @@ export function InvoicePaidForm({
               <div className={styles.invoiceAmounts}>
                 <div className={styles.amountRow}>
                   <span className={styles.amountLabel}>Total:</span>
-                  <span className={styles.amountValue}>{formatCurrency(invoice.amount)}</span>
+                  <span className={styles.amountValue}>{formatCurrency(fromCents(invoice.amount))}</span>
                 </div>
                 {invoice.amountPaid > 0 && (
                   <div className={styles.amountRow}>
                     <span className={styles.amountLabel}>Paid:</span>
-                    <span className={styles.amountPaid}>{formatCurrency(invoice.amountPaid)}</span>
+                    <span className={styles.amountPaid}>{formatCurrency(fromCents(invoice.amountPaid))}</span>
                   </div>
                 )}
                 <div className={styles.amountRow}>
                   <span className={styles.amountLabel}>Due:</span>
-                  <span className={styles.amountDue}>{formatCurrency(invoice.amountDue)}</span>
+                  <span className={styles.amountDue}>{formatCurrency(fromCents(invoice.amountDue))}</span>
                 </div>
               </div>
               {invoice.selected && (

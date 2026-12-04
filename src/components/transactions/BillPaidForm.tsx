@@ -16,6 +16,7 @@ import type { Vendor } from '../../types/vendor.types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
 import { useNewLineItem } from '../../hooks/useTransactions'
+import { toCents, fromCents } from '../../utils/money'
 import styles from './BillPaidForm.module.css'
 
 export interface BillPaidFormProps {
@@ -56,8 +57,9 @@ interface SelectableBill {
 
 /**
  * Calculate total amount from transaction lines
+ * Returns amount in CENTS (as stored in database)
  */
-function getTotalAmount(transaction: JournalEntry): number {
+function getTotalAmountCents(transaction: JournalEntry): number {
   return transaction.lines.reduce((sum, line) => sum + (line.debit || 0), 0)
 }
 
@@ -173,19 +175,19 @@ export function BillPaidForm({
     billPayments.forEach(payment => {
       if (payment.linkedTransactionId) {
         const current = paidAmounts.get(payment.linkedTransactionId) || 0
-        const paymentAmount = getTotalAmount(payment)
+        const paymentAmount = getTotalAmountCents(payment)
         paidAmounts.set(payment.linkedTransactionId, current + paymentAmount)
       }
     })
 
     // Add bills
     billTransactions.forEach(txn => {
-      const amount = getTotalAmount(txn)
+      const amount = getTotalAmountCents(txn)
       const amountPaid = paidAmounts.get(txn.id) || 0
       const amountDue = amount - amountPaid
 
-      // Only show bills with remaining balance
-      if (amountDue > 0.01) {
+      // Only show bills with remaining balance (amountDue is in cents, so > 1 = > $0.01)
+      if (amountDue > 1) {
         bills.push({
           id: txn.id,
           transaction: txn,
@@ -230,7 +232,7 @@ export function BillPaidForm({
     })
 
     recentExpenses.forEach(txn => {
-      const amount = getTotalAmount(txn)
+      const amount = getTotalAmountCents(txn)
       bills.push({
         id: txn.id,
         transaction: txn,
@@ -301,7 +303,8 @@ export function BillPaidForm({
           })
         }
       } else {
-        newMap.set(billId, amountDue.toFixed(2))
+        // amountDue is in cents, convert to dollars for display
+        newMap.set(billId, fromCents(amountDue).toFixed(2))
         // Default to 'separate' for expenses (most common case - already paid)
         if (isExpense) {
           setExpenseHandling(prev => {
@@ -339,7 +342,8 @@ export function BillPaidForm({
       const newMap = new Map(prev)
       selectableBills.forEach(bill => {
         if (!newMap.has(bill.id)) {
-          newMap.set(bill.id, bill.amountDue.toFixed(2))
+          // bill.amountDue is in cents, convert to dollars for display
+          newMap.set(bill.id, fromCents(bill.amountDue).toFixed(2))
         }
       })
       return newMap
@@ -447,8 +451,10 @@ export function BillPaidForm({
     let consolidatedCashOffset = 0  // Cash already recorded by 'separate' expenses
 
     selectedBills.forEach((amountStr, billId) => {
-      const amount = parseFloat(amountStr) || 0
-      if (amount <= 0) return
+      // amountStr is user input in dollars, convert to cents for storage
+      const amountDollars = parseFloat(amountStr) || 0
+      if (amountDollars <= 0) return
+      const amountCents = toCents(amountDollars)
 
       const bill = selectableBills.find(b => b.id === billId)
       if (!bill) return
@@ -464,13 +470,14 @@ export function BillPaidForm({
         if (handling === 'separate') {
           // Already paid separately - offset from cash credit, keep in register
           consolidatedTransactionIds.push(billId)
-          consolidatedCashOffset += amount
+          consolidatedCashOffset += amountCents
         } else {
           // Include in this payment - void original, recreate expense in this payment
           voidTransactionIds.push(billId)
 
           // Add the expense account debit to this payment
           // Find the expense account from the original transaction's debit lines
+          // expLine.debit is already in cents from stored transaction
           const expenseLines = bill.transaction.lines.filter(l => l.debit > 0)
           expenseLines.forEach(expLine => {
             lines.push({
@@ -491,7 +498,7 @@ export function BillPaidForm({
           lines.push({
             ...useNewLineItem(),
             accountId: accountsPayable.id,
-            debit: amount,
+            debit: amountCents,
             credit: 0,
             memo: bill.reference ? `Payment for ${bill.reference}` : (bill.memo || 'Bill payment'),
           })
@@ -500,32 +507,35 @@ export function BillPaidForm({
     })
 
     // Add discrepancy lines (these are new expenses at payment time)
+    // disc.amount is user input in dollars, convert to cents
     discrepancies.forEach(disc => {
-      const amount = parseFloat(disc.amount) || 0
-      if (amount === 0 || !disc.categoryId) return
+      const amountDollars = parseFloat(disc.amount) || 0
+      if (amountDollars === 0 || !disc.categoryId) return
+      const amountCents = toCents(Math.abs(amountDollars))
 
       lines.push({
         ...useNewLineItem(),
         accountId: disc.categoryId,
-        debit: amount > 0 ? amount : 0,
-        credit: amount < 0 ? Math.abs(amount) : 0,
+        debit: amountDollars > 0 ? amountCents : 0,
+        credit: amountDollars < 0 ? amountCents : 0,
         memo: 'Payment discrepancy adjustment',
       })
     })
 
-    // Calculate NEW cash outflow:
+    // Calculate NEW cash outflow (in cents):
     // Total payment - cash already recorded by consolidated expenses
-    const newCashCredit = paymentAmountNum - consolidatedCashOffset
+    const paymentAmountCents = toCents(paymentAmountNum)
+    const newCashCreditCents = paymentAmountCents - consolidatedCashOffset
 
-    // Only add cash credit line if there's new cash being spent
-    if (newCashCredit > 0.01) {
+    // Only add cash credit line if there's new cash being spent (> 1 cent)
+    if (newCashCreditCents > 1) {
       lines.push({
         ...useNewLineItem(),
         accountId: paymentAccountId,
         debit: 0,
-        credit: newCashCredit,
+        credit: newCashCreditCents,
         memo: consolidatedCashOffset > 0
-          ? `Bill payment (${formatCurrency(consolidatedCashOffset)} already recorded)`
+          ? `Bill payment (${formatCurrency(fromCents(consolidatedCashOffset))} already recorded)`
           : (memo || 'Bill payment'),
       })
     }
@@ -544,7 +554,7 @@ export function BillPaidForm({
       companyId,
       date: parsedDate,
       reference: referenceNumber || undefined,
-      memo: memo || `Payment${vendorNames.length > 0 ? ` - ${vendorNames.join(', ')}` : ''}`,
+      memo: memo || undefined,
       status: 'posted',
       lines,
       createdBy: userId,
@@ -819,17 +829,17 @@ export function BillPaidForm({
               <div className={styles.billAmounts}>
                 <div className={styles.amountRow}>
                   <span className={styles.amountLabel}>Total:</span>
-                  <span className={styles.amountValue}>{formatCurrency(bill.amount)}</span>
+                  <span className={styles.amountValue}>{formatCurrency(fromCents(bill.amount))}</span>
                 </div>
                 {bill.amountPaid > 0 && (
                   <div className={styles.amountRow}>
                     <span className={styles.amountLabel}>Paid:</span>
-                    <span className={styles.amountPaid}>{formatCurrency(bill.amountPaid)}</span>
+                    <span className={styles.amountPaid}>{formatCurrency(fromCents(bill.amountPaid))}</span>
                   </div>
                 )}
                 <div className={styles.amountRow}>
                   <span className={styles.amountLabel}>Due:</span>
-                  <span className={styles.amountDue}>{formatCurrency(bill.amountDue)}</span>
+                  <span className={styles.amountDue}>{formatCurrency(fromCents(bill.amountDue))}</span>
                 </div>
               </div>
               {bill.selected && (

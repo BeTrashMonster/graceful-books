@@ -45,21 +45,22 @@ const TYPE_LABELS: Record<TransactionType, string> = {
 
 /**
  * Maps transaction type to color category for styling
+ * Payment types use outlined variants (white background, colored border)
  */
-type ColorCategory = 'rust' | 'green' | 'blue' | 'purple' | 'neutral'
+type ColorCategory = 'rust' | 'green' | 'blue' | 'purple' | 'neutral' | 'rustOutlined' | 'greenOutlined' | 'purpleOutlined'
 
 const TYPE_COLORS: Record<TransactionType, ColorCategory> = {
   expense: 'rust',
   check: 'rust',
   bill: 'rust',
-  'bill-payment': 'rust',
+  'bill-payment': 'rustOutlined',  // Outlined to distinguish from bill
   income: 'green',
   deposit: 'green',
   invoice: 'green',
-  'invoice-payment': 'green',
+  'invoice-payment': 'greenOutlined',  // Outlined to distinguish from invoice
   transfer: 'blue',
-  'credit-card-payment': 'purple',
-  'liability-payment': 'purple',
+  'credit-card-payment': 'purpleOutlined',  // Outlined payment style
+  'liability-payment': 'purpleOutlined',  // Outlined payment style
   'journal-entry': 'neutral',
   'opening-balance': 'neutral',
 }

@@ -176,6 +176,26 @@
   white-space: nowrap;
 }
 
+/* Clickable vendor link - full width, no truncation */
+.vendorLink {
+  font-size: 0.75rem;
+  color: #1e3a5f;
+  font-weight: 500;
+  text-align: right;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.vendorLink:hover {
+  color: #0f766e;
+}
+
 /* Memo value - allow full text with wrapping */
 .memoValue {
   font-size: 0.75rem;
@@ -301,6 +321,78 @@
   color: #f59e0b;
 }
 
+/* Payment Status Section - shows in left column for bills/bill-payments */
+.paymentStatusSection {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.paymentStatusHeader {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.paymentStatusRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+  padding: 0.125rem 0;
+}
+
+.paymentStatusLabel {
+  color: #6b7280;
+}
+
+.paymentStatusValue {
+  font-weight: 600;
+  color: #374151;
+}
+
+.paymentStatusPaid {
+  color: #16a34a;
+}
+
+.paymentStatusDue {
+  color: #dc2626;
+}
+
+.linkedPaymentsSection {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.linkedPaymentsLabel {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.linkedPaymentLink {
+  display: block;
+  padding: 0.125rem 0;
+  font-size: 0.75rem;
+  color: #1e3a5f;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.linkedPaymentLink:hover {
+  color: #0f766e;
+  text-decoration: underline;
+}
+
 /* Category Section - Teal theme (expense/income) */
 .categorySection {
   background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%);
@@ -314,6 +406,33 @@
 
 .categorySection .sectionIcon {
   color: #14b8a6;
+}
+
+/* Memo Section - shown at bottom of right column */
+.memoSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem;
+  background: #f8fafc;
+  border-radius: 0.375rem;
+  border: 1px solid #e2e8f0;
+  margin-top: 0.5rem;
+}
+
+.memoLabel {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.memoText {
+  font-size: 0.8125rem;
+  color: #374151;
+  line-height: 1.4;
+  word-break: break-word;
 }
 
 /* Flow Arrow - visual connector */
@@ -372,12 +491,44 @@
   text-overflow: ellipsis;
 }
 
+.linkedRefButton {
+  font-size: 0.6875rem;
+  color: #0f766e;
+  font-weight: 500;
+  background: none;
+  border: none;
+  padding: 0.125rem 0.375rem;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 0.25rem;
+  transition: all 0.15s ease;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.linkedRefButton:hover {
+  background: #ecfdf5;
+  color: #047857;
+}
+
 .lineAmount {
   font-size: 0.8125rem;
   font-weight: 600;
   color: #1f2937;
   font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
   white-space: nowrap;
+}
+
+/* Pay Bill Button */
+.payBillButton {
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 600;
+}
+
+.payBillButton:hover {
+  background: linear-gradient(135deg, #065f46 0%, #064e3b 100%) !important;
 }
 
 /* Actions - Brand accent footer */

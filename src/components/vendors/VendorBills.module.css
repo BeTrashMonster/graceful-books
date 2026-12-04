@@ -31,11 +31,43 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
 }
 
-.summaryCardWarning {
+.summaryCard:hover {
+  border-color: #9ca3af;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.summaryCardActive {
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.2);
+}
+
+/* Danger state - Overdue (red) */
+.summaryCardDanger {
   border-color: #dc2626;
   background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+}
+
+.summaryCardDanger:hover {
+  border-color: #b91c1c;
+}
+
+.summaryCardDanger .summaryValue {
+  color: #dc2626;
+}
+
+/* Warning state - Due This Week (amber) */
+.summaryCardWarning {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+}
+
+.summaryCardWarning:hover {
+  border-color: #b45309;
 }
 
 .summaryLabel {
@@ -53,12 +85,89 @@
 }
 
 .summaryCardWarning .summaryValue {
-  color: #dc2626;
+  color: #b45309;
 }
 
 .summarySubtext {
   font-size: 0.75rem;
   color: var(--color-text-secondary, #6b7280);
+}
+
+/* Custom Date Card - subtle outline style */
+.summaryCardCustomDate {
+  background: transparent;
+  border: 1px dashed #9ca3af;
+  min-height: 90px;
+}
+
+.summaryCardCustomDate:hover {
+  border-color: #6b7280;
+  border-style: solid;
+}
+
+.summaryCardCustomDate.summaryCardActive {
+  border-style: solid;
+  border-color: #1e3a5f;
+  background: #f8fafc;
+}
+
+.customDateInputWrapper {
+  margin-top: 0.25rem;
+}
+
+.customDateInput {
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.875rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  color: #374151;
+  background: #ffffff;
+}
+
+.customDateInput:focus {
+  outline: none;
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
+}
+
+/* Active Filter Bar */
+.activeFilterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+}
+
+.activeFilterText {
+  font-size: 0.8125rem;
+  color: #475569;
+}
+
+.activeFilterText strong {
+  color: #1e3a5f;
+}
+
+.clearFilterBtn {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clearFilterBtn:hover {
+  color: #1e3a5f;
+  border-color: #1e3a5f;
+  background: #f8fafc;
 }
 
 /* Toolbar */
@@ -79,10 +188,15 @@
   min-width: 200px;
 }
 
+.filters select {
+  min-width: 120px;
+}
+
 .filters {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .actions {
@@ -162,9 +276,10 @@
 }
 
 /* Compact Header for two-column layout */
+/* Columns: Date | Vendor | Ref | Amount | Paid | Due | Status */
 .compactHeader {
   display: grid;
-  grid-template-columns: 85px minmax(80px, 1fr) 60px minmax(80px, 1fr) 70px 90px;
+  grid-template-columns: 75px minmax(70px, 1fr) 50px 65px 60px 60px 85px;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   background: var(--color-background-secondary, #f9fafb);
@@ -174,6 +289,15 @@
   color: var(--color-text-secondary, #6b7280);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.headerLabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #6b7280);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: right;
 }
 
 /* Sortable Header Button */
@@ -210,9 +334,10 @@
   opacity: 1;
 }
 
+/* Columns: Date | Vendor | Ref | Amount | Paid | Due | Status */
 .compactRow {
   display: grid;
-  grid-template-columns: 85px minmax(80px, 1fr) 60px minmax(80px, 1fr) 70px 90px;
+  grid-template-columns: 75px minmax(70px, 1fr) 50px 65px 60px 60px 85px;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--color-border, #e5e7eb);
@@ -246,6 +371,28 @@
   font-weight: 600;
   color: var(--color-text-primary, #1a1a1a);
   text-align: right;
+}
+
+.cellPaid {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #9ca3af);
+  text-align: right;
+}
+
+.cellPaidPositive {
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.cellDue {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #9ca3af);
+  text-align: right;
+}
+
+.cellDuePositive {
+  color: #dc2626;
+  font-weight: 600;
 }
 
 .cellRef {
@@ -513,6 +660,11 @@
 .statusPaid {
   background: #dcfce7;
   color: #16a34a;
+}
+
+.statusPartial {
+  background: #fef3c7;
+  color: #b45309;
 }
 
 .statusVoid {

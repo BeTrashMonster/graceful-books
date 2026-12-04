@@ -48,6 +48,10 @@ export interface VendorInsightsProps {
    * Loading state
    */
   isLoading?: boolean
+  /**
+   * Initial vendor ID to select (from URL navigation)
+   */
+  initialVendorId?: string | null
 }
 
 // Types for vendor insights data
@@ -252,8 +256,9 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
   onEditVendor,
   onCreateVendor,
   isLoading: _isLoading = false,
+  initialVendorId,
 }) => {
-  const [selectedVendorId, setSelectedVendorId] = useState<string | null>(null)
+  const [selectedVendorId, setSelectedVendorId] = useState<string | null>(initialVendorId || null)
   const [dateRange, setDateRange] = useState<DateRangeFilter>('12mo')
 
   // Search state
@@ -1017,16 +1022,24 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
     return filtered.sort((a, b) => b.totalBills - a.totalBills)
   }, [vendorSummaries, searchQuery, vendor1099Filter, selectedClassifications, filteredTransactions, overdueFilter])
 
-  // Auto-select top vendor on initial load
+  // Handle initialVendorId changes (e.g., navigation from transaction card)
   useEffect(() => {
-    if (!hasAutoSelected.current && sortedVendors.length > 0 && !selectedVendorId) {
+    if (initialVendorId) {
+      setSelectedVendorId(initialVendorId)
+      hasAutoSelected.current = true
+    }
+  }, [initialVendorId])
+
+  // Auto-select top vendor on initial load (only if no initialVendorId)
+  useEffect(() => {
+    if (!hasAutoSelected.current && sortedVendors.length > 0 && !selectedVendorId && !initialVendorId) {
       const topVendor = sortedVendors[0]
       if (topVendor && topVendor.totalBills > 0) {
         setSelectedVendorId(topVendor.vendorId)
         hasAutoSelected.current = true
       }
     }
-  }, [sortedVendors, selectedVendorId])
+  }, [sortedVendors, selectedVendorId, initialVendorId])
 
   // Reset breakdown selection when vendor changes
   useEffect(() => {

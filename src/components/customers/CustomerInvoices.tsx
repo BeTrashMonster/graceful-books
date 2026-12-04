@@ -1,0 +1,1085 @@
+/**
+ * CustomerInvoices Component
+ *
+ * Displays invoices and invoice payments from transactions.
+ * Part of the Customers page tabbed interface.
+ *
+ * Features:
+ * - List invoices to customers with status indicators
+ * - Filter by status (Posted, Paid, Overdue, Void)
+ * - Search by reference or description
+ * - Shows invoice payments and their links
+ * - WCAG 2.1 AA accessible
+ *
+ * Per E7: Invoice Entry & Management
+ */
+
+import { type FC, useState, useEffect, useMemo, useCallback } from 'react'
+import { Input } from '../forms/Input'
+import { Select, type SelectOption } from '../forms/Select'
+import { Button } from '../core/Button'
+import { Modal } from '../modals/Modal'
+import { InvoicePaidForm } from '../transactions/InvoicePaidForm'
+import { useTransactions } from '../../hooks/useTransactions'
+import { useAccounts } from '../../hooks/useAccounts'
+import { useCustomers } from '../../hooks/useCustomers'
+import { useAuth } from '../../contexts/AuthContext'
+import { useFloatingCards } from '../../contexts/FloatingCardsContext'
+import type { JournalEntry } from '../../types'
+import { formatMoney } from '../../utils/money'
+import styles from './CustomerInvoices.module.css'
+
+export interface CustomerInvoicesProps {
+  /**
+   * Current company ID
+   */
+  companyId: string
+
+  /**
+   * Optional customer ID to filter invoices
+   */
+  customerId?: string
+}
+
+type InvoiceStatusFilter = 'all' | 'unpaid' | 'partial' | 'paid' | 'overdue' | 'voided'
+
+type InvoiceSortColumn = 'date' | 'customer' | 'ref' | 'description' | 'amount' | 'status'
+type SortDirection = 'asc' | 'desc'
+
+type InvoicesViewMode = 'outstanding' | 'all'
+
+/**
+ * Format date
+ */
+function formatDate(date: Date | string | number): string {
+  const d = date instanceof Date ? date : new Date(date)
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
+/**
+ * Get today's date at midnight for comparisons
+ */
+function getToday(): Date {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return today
+}
+
+/**
+ * Parse a date string as local date (not UTC)
+ * This fixes timezone issues where "2026-12-04" gets parsed as UTC midnight
+ */
+function parseLocalDate(dateStr: string): Date {
+  const [year, month, day] = dateStr.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  date.setHours(0, 0, 0, 0)
+  return date
+}
+
+/**
+ * Get an invoice's due date normalized to midnight
+ */
+function getInvoiceDueDate(invoice: JournalEntry): Date | null {
+  if (!invoice.dueDate) return null
+  // Handle both Date objects and date strings
+  if (invoice.dueDate instanceof Date) {
+    const dueDate = new Date(invoice.dueDate)
+    dueDate.setHours(0, 0, 0, 0)
+    return dueDate
+  }
+  // For string dates, parse as local to avoid timezone issues
+  const dateStr = String(invoice.dueDate)
+  if (dateStr.includes('-')) {
+    return parseLocalDate(dateStr.split('T')[0])
+  }
+  const dueDate = new Date(invoice.dueDate)
+  dueDate.setHours(0, 0, 0, 0)
+  return dueDate
+}
+
+/**
+ * Check if an invoice is overdue (due date is BEFORE today, not equal to today)
+ */
+function isInvoiceOverdue(invoice: JournalEntry): boolean {
+  if (invoice.status === 'reconciled') return false // Paid
+  if (invoice.status === 'void') return false // Voided
+  const dueDate = getInvoiceDueDate(invoice)
+  if (!dueDate) return false
+  return dueDate < getToday()
+}
+
+/**
+ * Check if an invoice is due within a certain number of days (from today)
+ */
+function isInvoiceDueWithinDays(invoice: JournalEntry, days: number): boolean {
+  if (invoice.status === 'reconciled') return false // Paid
+  if (invoice.status === 'void') return false // Voided
+  const dueDate = getInvoiceDueDate(invoice)
+  if (!dueDate) return false
+
+  const today = getToday()
+  const futureDate = new Date(today)
+  futureDate.setDate(futureDate.getDate() + days)
+
+  // Due date must be >= today (not overdue) and <= future date
+  return dueDate >= today && dueDate <= futureDate
+}
+
+/**
+ * Check if an invoice is due by a specific date
+ */
+function isInvoiceDueByDate(invoice: JournalEntry, byDate: Date): boolean {
+  if (invoice.status === 'reconciled') return false // Paid
+  if (invoice.status === 'void') return false // Voided
+  const dueDate = getInvoiceDueDate(invoice)
+  if (!dueDate) return false
+
+  const today = getToday()
+  // Due date must be >= today (not overdue) and <= byDate
+  return dueDate >= today && dueDate <= byDate
+}
+
+/**
+ * Get invoice status for display
+ */
+function getInvoiceStatus(invoice: JournalEntry, paidAmount?: number): string {
+  if (invoice.status === 'void') return 'Voided'
+  if (invoice.status === 'reconciled') return 'Paid'
+
+  // Check payment status based on actual payments
+  if (paidAmount !== undefined && paidAmount > 0) {
+    // Invoices use credit lines for the income amount
+    const invoiceAmount = invoice.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
+    // Allow 1 cent tolerance for rounding
+    if (paidAmount >= invoiceAmount - 1) return 'Paid'
+    // Has some payment but not fully paid
+    return 'Partial'
+  }
+
+  if (isInvoiceOverdue(invoice)) return 'Overdue'
+  return 'Unpaid'
+}
+
+/**
+ * Get status class for styling
+ */
+function getStatusClass(status: string): string {
+  switch (status) {
+    case 'Paid':
+      return styles.statusPaid
+    case 'Partial':
+      return styles.statusPartial
+    case 'Overdue':
+      return styles.statusOverdue
+    case 'Voided':
+      return styles.statusVoid
+    default:
+      return styles.statusDue
+  }
+}
+
+/**
+ * CustomerInvoices Component
+ */
+export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
+  companyId,
+  customerId,
+}) => {
+  const { userIdentifier } = useAuth()
+  const activeUserId = userIdentifier || 'demo-user'
+
+  const [searchTerm, setSearchTerm] = useState('')
+  const [filterStatus, setFilterStatus] = useState<InvoiceStatusFilter>('all')
+  const [viewMode, setViewMode] = useState<InvoicesViewMode>('outstanding')
+
+  // Summary card filter - when user clicks a card to filter the list
+  // Only one filter can be active at a time
+  const [activeCardFilter, setActiveCardFilter] = useState<'overdue' | 'dueThisWeek' | 'dueIn30Days' | 'outstanding' | 'customDate' | null>(null)
+
+  // Custom "due by" date filter (used when activeCardFilter === 'customDate')
+  const [customDueDate, setCustomDueDate] = useState<string>('')
+
+  // Sort state for invoices
+  const [invoicesSortColumn, setInvoicesSortColumn] = useState<InvoiceSortColumn>('date')
+  const [invoicesSortDirection, setInvoicesSortDirection] = useState<SortDirection>('desc')
+
+  // Sort state for payments
+  const [paymentsSortColumn, setPaymentsSortColumn] = useState<InvoiceSortColumn>('date')
+  const [paymentsSortDirection, setPaymentsSortDirection] = useState<SortDirection>('desc')
+
+  // Modal state for creating payments
+  const [showPaymentModal, setShowPaymentModal] = useState(false)
+
+  // Expanded payment IDs to show linked invoices
+  const [expandedPayments, setExpandedPayments] = useState<Set<string>>(new Set())
+
+  // Hooks
+  const { transactions, isLoading, loadTransactions, createNewTransaction } = useTransactions()
+  const { accounts, isLoading: accountsLoading } = useAccounts({
+    companyId,
+    isActive: true,
+  })
+  const { customers } = useCustomers({ companyId })
+  const { toggleCard, isCardOpen, isStarred, toggleStar, subscribeToChanges } = useFloatingCards()
+
+  // Load transactions on mount
+  useEffect(() => {
+    loadTransactions({ companyId })
+  }, [loadTransactions, companyId])
+
+  // Subscribe to floating card changes to refresh
+  useEffect(() => {
+    const unsubscribe = subscribeToChanges(async () => {
+      await loadTransactions({ companyId })
+    })
+    return unsubscribe
+  }, [subscribeToChanges, loadTransactions, companyId])
+
+  // Build customer lookup map
+  const customerMap = useMemo(() => {
+    const map = new Map<string, string>()
+    customers.forEach((c) => map.set(c.id, c.name))
+    return map
+  }, [customers])
+
+  // Filter transactions to only invoices and invoice-payments
+  const invoiceTransactions = useMemo(() => {
+    return transactions.filter((txn) => {
+      // Filter by transaction type
+      if (txn.transactionType !== 'invoice' && txn.transactionType !== 'invoice-payment') {
+        return false
+      }
+      // Filter by customer if specified
+      if (customerId && txn.customerId !== customerId) {
+        return false
+      }
+      return true
+    })
+  }, [transactions, customerId])
+
+  // Separate invoices and payments
+  const invoices = useMemo(() => {
+    return invoiceTransactions.filter((txn) => txn.transactionType === 'invoice')
+  }, [invoiceTransactions])
+
+  const payments = useMemo(() => {
+    return invoiceTransactions.filter((txn) => txn.transactionType === 'invoice-payment')
+  }, [invoiceTransactions])
+
+  // Calculate how much has been paid for each invoice
+  const paidAmountsMap = useMemo(() => {
+    const map = new Map<string, number>()
+    payments.forEach((payment) => {
+      // Get linked invoice IDs from the payment
+      const linkedIds: string[] = []
+      if (payment.linkedTransactionId) {
+        linkedIds.push(payment.linkedTransactionId)
+      }
+      if (payment.linkedTransactionIds) {
+        linkedIds.push(...payment.linkedTransactionIds)
+      }
+
+      // For each linked invoice, add the payment amount
+      // Invoice payments use credit lines for the amount received
+      if (linkedIds.length === 1) {
+        const invoiceId = linkedIds[0]
+        const paymentAmount = payment.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
+        const current = map.get(invoiceId) || 0
+        map.set(invoiceId, current + paymentAmount)
+      } else if (linkedIds.length > 1) {
+        // For multi-invoice payments, distribute proportionally
+        linkedIds.forEach((invoiceId) => {
+          const current = map.get(invoiceId) || 0
+          const paymentAmount = payment.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
+          map.set(invoiceId, current + paymentAmount / linkedIds.length)
+        })
+      }
+    })
+    return map
+  }, [payments])
+
+  // Helper to get sortable value from an invoice
+  const getSortValue = useCallback((invoice: JournalEntry, column: InvoiceSortColumn): string | number => {
+    switch (column) {
+      case 'date':
+        return invoice.date instanceof Date ? invoice.date.getTime() : new Date(invoice.date).getTime()
+      case 'customer':
+        return customerMap.get(invoice.customerId || '')?.toLowerCase() || ''
+      case 'ref':
+        return invoice.reference?.toLowerCase() || ''
+      case 'description':
+        return (invoice.memo || '').toLowerCase()
+      case 'amount':
+        return invoice.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
+      case 'status':
+        return getInvoiceStatus(invoice, paidAmountsMap.get(invoice.id))
+      default:
+        return 0
+    }
+  }, [customerMap, paidAmountsMap])
+
+  // Filter and search invoices
+  const filteredInvoices = useMemo(() => {
+    let filtered = [...invoices]
+
+    // View mode filter - outstanding shows unpaid/partial/overdue (anything not fully paid)
+    if (viewMode === 'outstanding') {
+      filtered = filtered.filter((invoice) => {
+        const status = getInvoiceStatus(invoice, paidAmountsMap.get(invoice.id))
+        return status === 'Unpaid' || status === 'Overdue' || status === 'Partial'
+      })
+    }
+
+    // Search filter
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase()
+      filtered = filtered.filter(
+        (invoice) =>
+          invoice.reference?.toLowerCase().includes(term) ||
+          invoice.memo?.toLowerCase().includes(term) ||
+          customerMap.get(invoice.customerId || '')?.toLowerCase().includes(term)
+      )
+    }
+
+    // Status filter
+    if (filterStatus !== 'all') {
+      filtered = filtered.filter((invoice) => {
+        const status = getInvoiceStatus(invoice, paidAmountsMap.get(invoice.id))
+        switch (filterStatus) {
+          case 'unpaid':
+            return status === 'Unpaid'
+          case 'partial':
+            return status === 'Partial'
+          case 'paid':
+            return status === 'Paid'
+          case 'overdue':
+            return status === 'Overdue'
+          case 'voided':
+            return status === 'Voided'
+          default:
+            return true
+        }
+      })
+    }
+
+    // Summary card filter (clicking a summary card filters the list)
+    if (activeCardFilter) {
+      filtered = filtered.filter((invoice) => {
+        const status = getInvoiceStatus(invoice, paidAmountsMap.get(invoice.id))
+        const isOutstanding = status === 'Unpaid' || status === 'Overdue' || status === 'Partial'
+        if (!isOutstanding) return false
+
+        switch (activeCardFilter) {
+          case 'overdue':
+            return isInvoiceOverdue(invoice)
+          case 'dueThisWeek':
+            return !isInvoiceOverdue(invoice) && isInvoiceDueWithinDays(invoice, 7)
+          case 'dueIn30Days':
+            return !isInvoiceOverdue(invoice) && isInvoiceDueWithinDays(invoice, 30)
+          case 'outstanding':
+            return true // All outstanding
+          case 'customDate':
+            if (!customDueDate) return true
+            const byDate = parseLocalDate(customDueDate)
+            return isInvoiceOverdue(invoice) || isInvoiceDueByDate(invoice, byDate)
+          default:
+            return true
+        }
+      })
+    }
+
+    // Sort by selected column
+    filtered.sort((a, b) => {
+      const aVal = getSortValue(a, invoicesSortColumn)
+      const bVal = getSortValue(b, invoicesSortColumn)
+
+      let comparison = 0
+      if (typeof aVal === 'number' && typeof bVal === 'number') {
+        comparison = aVal - bVal
+      } else {
+        comparison = String(aVal).localeCompare(String(bVal))
+      }
+
+      return invoicesSortDirection === 'asc' ? comparison : -comparison
+    })
+
+    return filtered
+  }, [invoices, searchTerm, filterStatus, customerMap, invoicesSortColumn, invoicesSortDirection, getSortValue, viewMode, paidAmountsMap, activeCardFilter, customDueDate])
+
+  // Build a map of linked invoice IDs per payment
+  const linkedInvoicesMap = useMemo(() => {
+    const map = new Map<string, JournalEntry[]>()
+    payments.forEach((payment) => {
+      const linkedIds = payment.linkedTransactionIds || []
+      if (payment.linkedTransactionId) {
+        linkedIds.push(payment.linkedTransactionId)
+      }
+      if (linkedIds.length > 0) {
+        const linkedInvoices = invoices.filter((invoice) => linkedIds.includes(invoice.id))
+        if (linkedInvoices.length > 0) {
+          map.set(payment.id, linkedInvoices)
+        }
+      }
+    })
+    return map
+  }, [payments, invoices])
+
+  // Filter and search payments
+  const filteredPayments = useMemo(() => {
+    let filtered = [...payments]
+
+    // Search filter
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase()
+      filtered = filtered.filter(
+        (payment) =>
+          payment.reference?.toLowerCase().includes(term) ||
+          payment.memo?.toLowerCase().includes(term) ||
+          customerMap.get(payment.customerId || '')?.toLowerCase().includes(term)
+      )
+    }
+
+    // Sort by selected column
+    filtered.sort((a, b) => {
+      const aVal = getSortValue(a, paymentsSortColumn)
+      const bVal = getSortValue(b, paymentsSortColumn)
+
+      let comparison = 0
+      if (typeof aVal === 'number' && typeof bVal === 'number') {
+        comparison = aVal - bVal
+      } else {
+        comparison = String(aVal).localeCompare(String(bVal))
+      }
+
+      return paymentsSortDirection === 'asc' ? comparison : -comparison
+    })
+
+    return filtered
+  }, [payments, searchTerm, customerMap, paymentsSortColumn, paymentsSortDirection, getSortValue])
+
+  const statusOptions: SelectOption[] = [
+    { value: 'all', label: 'All Status' },
+    { value: 'unpaid', label: 'Unpaid' },
+    { value: 'partial', label: 'Partial' },
+    { value: 'paid', label: 'Paid' },
+    { value: 'overdue', label: 'Overdue' },
+    { value: 'voided', label: 'Voided' },
+  ]
+
+  // Helper to calculate remaining amount for an invoice
+  const getRemainingAmount = useCallback((invoice: JournalEntry): number => {
+    const amount = invoice.lines.reduce((s, l) => s + (l.credit || 0), 0)
+    const paid = paidAmountsMap.get(invoice.id) || 0
+    return Math.max(0, amount - paid)
+  }, [paidAmountsMap])
+
+  // Calculate summary stats with time-based buckets
+  const stats = useMemo(() => {
+    // Filter to only outstanding invoices (unpaid, partial, or overdue)
+    const outstandingInvoices = invoices.filter((inv) => {
+      const status = getInvoiceStatus(inv, paidAmountsMap.get(inv.id))
+      return status === 'Unpaid' || status === 'Overdue' || status === 'Partial'
+    })
+
+    // Overdue invoices
+    const overdueInvoices = outstandingInvoices.filter((inv) => isInvoiceOverdue(inv))
+    const overdueAmount = overdueInvoices.reduce((sum, inv) => sum + getRemainingAmount(inv), 0)
+
+    // Due this week (next 7 days, not including overdue)
+    const dueThisWeekInvoices = outstandingInvoices.filter((inv) => !isInvoiceOverdue(inv) && isInvoiceDueWithinDays(inv, 7))
+    const dueThisWeekAmount = dueThisWeekInvoices.reduce((sum, inv) => sum + getRemainingAmount(inv), 0)
+
+    // Due in 30 days (next 30 days, not including overdue)
+    const dueIn30DaysInvoices = outstandingInvoices.filter((inv) => !isInvoiceOverdue(inv) && isInvoiceDueWithinDays(inv, 30))
+    const dueIn30DaysAmount = dueIn30DaysInvoices.reduce((sum, inv) => sum + getRemainingAmount(inv), 0)
+
+    // Total outstanding
+    const totalOutstandingAmount = outstandingInvoices.reduce((sum, inv) => sum + getRemainingAmount(inv), 0)
+
+    return {
+      overdue: overdueInvoices.length,
+      overdueAmount,
+      dueThisWeek: dueThisWeekInvoices.length,
+      dueThisWeekAmount,
+      dueIn30Days: dueIn30DaysInvoices.length,
+      dueIn30DaysAmount,
+      totalOutstanding: outstandingInvoices.length,
+      totalOutstandingAmount,
+    }
+  }, [invoices, paidAmountsMap, getRemainingAmount])
+
+  // Handler to open the payment modal
+  const handleReceivePayment = () => {
+    setShowPaymentModal(true)
+  }
+
+  // Toggle expanded state for a payment
+  const togglePaymentExpanded = useCallback((paymentId: string) => {
+    setExpandedPayments((prev) => {
+      const next = new Set(prev)
+      if (next.has(paymentId)) {
+        next.delete(paymentId)
+      } else {
+        next.add(paymentId)
+      }
+      return next
+    })
+  }, [])
+
+  // Handler to save invoice payments from InvoicePaidForm
+  const handleSaveInvoicePayments = async (paymentTransactions: JournalEntry[]) => {
+    try {
+      for (const transaction of paymentTransactions) {
+        await createNewTransaction(transaction)
+      }
+      setShowPaymentModal(false)
+      // Refresh transactions
+      await loadTransactions({ companyId })
+    } catch (error) {
+      console.error('Failed to save invoice payment:', error)
+    }
+  }
+
+  // Handler to cancel/close the payment modal
+  const handleCancelPayment = () => {
+    setShowPaymentModal(false)
+  }
+
+  // Open transaction in floating card
+  const handleTransactionClick = useCallback((txnId: string) => {
+    toggleCard({ transactionId: txnId, companyId })
+  }, [toggleCard, companyId])
+
+  // Handle sort toggle for invoices
+  const handleInvoicesSort = useCallback((column: InvoiceSortColumn) => {
+    if (invoicesSortColumn === column) {
+      setInvoicesSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+    } else {
+      setInvoicesSortColumn(column)
+      setInvoicesSortDirection('asc')
+    }
+  }, [invoicesSortColumn])
+
+  // Handle sort toggle for payments
+  const handlePaymentsSort = useCallback((column: InvoiceSortColumn) => {
+    if (paymentsSortColumn === column) {
+      setPaymentsSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+    } else {
+      setPaymentsSortColumn(column)
+      setPaymentsSortDirection('asc')
+    }
+  }, [paymentsSortColumn])
+
+  // Sort indicator component
+  const SortIndicator: FC<{ column: InvoiceSortColumn; currentColumn: InvoiceSortColumn; direction: SortDirection }> =
+    ({ column, currentColumn, direction }) => {
+      if (column !== currentColumn) {
+        return <span className={styles.sortIndicator}>&#8597;</span>
+      }
+      return (
+        <span className={styles.sortIndicatorActive}>
+          {direction === 'asc' ? '▲' : '▼'}
+        </span>
+      )
+    }
+
+  if (isLoading) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.loading}>Loading invoices...</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className={styles.container}>
+      {/* Summary Cards - Clickable to filter */}
+      <div className={styles.summaryCards}>
+        {/* Overdue - only show when there are overdue invoices */}
+        {stats.overdue > 0 && (
+          <button
+            type="button"
+            className={`${styles.summaryCard} ${styles.summaryCardDanger} ${activeCardFilter === 'overdue' ? styles.summaryCardActive : ''}`}
+            onClick={() => setActiveCardFilter(activeCardFilter === 'overdue' ? null : 'overdue')}
+          >
+            <span className={styles.summaryLabel}>Overdue</span>
+            <span className={styles.summaryValue}>
+              {formatMoney(stats.overdueAmount)}
+            </span>
+            <span className={styles.summarySubtext}>
+              {stats.overdue} {stats.overdue === 1 ? 'invoice' : 'invoices'}
+            </span>
+          </button>
+        )}
+
+        {/* Due This Week */}
+        <button
+          type="button"
+          className={`${styles.summaryCard} ${styles.summaryCardWarning} ${activeCardFilter === 'dueThisWeek' ? styles.summaryCardActive : ''}`}
+          onClick={() => setActiveCardFilter(activeCardFilter === 'dueThisWeek' ? null : 'dueThisWeek')}
+        >
+          <span className={styles.summaryLabel}>Due This Week</span>
+          <span className={styles.summaryValue}>
+            {formatMoney(stats.dueThisWeekAmount)}
+          </span>
+          <span className={styles.summarySubtext}>
+            {stats.dueThisWeek} {stats.dueThisWeek === 1 ? 'invoice' : 'invoices'}
+          </span>
+        </button>
+
+        {/* Due in 30 Days */}
+        <button
+          type="button"
+          className={`${styles.summaryCard} ${activeCardFilter === 'dueIn30Days' ? styles.summaryCardActive : ''}`}
+          onClick={() => setActiveCardFilter(activeCardFilter === 'dueIn30Days' ? null : 'dueIn30Days')}
+        >
+          <span className={styles.summaryLabel}>Due in 30 Days</span>
+          <span className={styles.summaryValue}>
+            {formatMoney(stats.dueIn30DaysAmount)}
+          </span>
+          <span className={styles.summarySubtext}>
+            {stats.dueIn30Days} {stats.dueIn30Days === 1 ? 'invoice' : 'invoices'}
+          </span>
+        </button>
+
+        {/* Total Outstanding */}
+        <button
+          type="button"
+          className={`${styles.summaryCard} ${activeCardFilter === 'outstanding' ? styles.summaryCardActive : ''}`}
+          onClick={() => setActiveCardFilter(activeCardFilter === 'outstanding' ? null : 'outstanding')}
+        >
+          <span className={styles.summaryLabel}>Total Outstanding</span>
+          <span className={styles.summaryValue}>
+            {formatMoney(stats.totalOutstandingAmount)}
+          </span>
+          <span className={styles.summarySubtext}>
+            {stats.totalOutstanding} {stats.totalOutstanding === 1 ? 'invoice' : 'invoices'}
+          </span>
+        </button>
+
+        {/* Custom Date Filter Card */}
+        <div className={`${styles.summaryCard} ${styles.summaryCardCustomDate} ${activeCardFilter === 'customDate' ? styles.summaryCardActive : ''}`}>
+          <span className={styles.summaryLabel}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '0.25rem', verticalAlign: 'middle' }}>
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Due By Date
+          </span>
+          <div className={styles.customDateInputWrapper}>
+            <input
+              type="date"
+              value={customDueDate}
+              onChange={(e) => {
+                setCustomDueDate(e.target.value)
+                if (e.target.value) {
+                  setActiveCardFilter('customDate')
+                } else {
+                  setActiveCardFilter(null)
+                }
+              }}
+              className={styles.customDateInput}
+              aria-label="Filter invoices due by specific date"
+            />
+          </div>
+          {customDueDate && activeCardFilter === 'customDate' && (
+            <span className={styles.summarySubtext}>
+              Invoices due by {new Date(customDueDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Active Filter Indicator */}
+      {activeCardFilter && (
+        <div className={styles.activeFilterBar}>
+          <span className={styles.activeFilterText}>
+            Filtering by: <strong>{
+              activeCardFilter === 'overdue' ? 'Overdue' :
+              activeCardFilter === 'dueThisWeek' ? 'Due This Week' :
+              activeCardFilter === 'dueIn30Days' ? 'Due in 30 Days' :
+              activeCardFilter === 'outstanding' ? 'All Outstanding' :
+              activeCardFilter === 'customDate' && customDueDate ? `Due by ${new Date(customDueDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` :
+              'Custom Date'
+            }</strong>
+          </span>
+          <button
+            type="button"
+            className={styles.clearFilterBtn}
+            onClick={() => {
+              setActiveCardFilter(null)
+              setCustomDueDate('')
+            }}
+            aria-label="Clear filter"
+          >
+            Clear Filter
+          </button>
+        </div>
+      )}
+
+      {/* Toolbar */}
+      <div className={styles.toolbar}>
+        <div className={styles.searchBar}>
+          <Input
+            type="search"
+            placeholder="Search invoices..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            fullWidth
+            aria-label="Search invoices"
+          />
+        </div>
+
+        <div className={styles.filters}>
+          <Select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value as InvoiceStatusFilter)}
+            options={statusOptions}
+            aria-label="Filter by status"
+          />
+        </div>
+
+        {/* View Toggle */}
+        <div className={styles.viewToggle}>
+          <button
+            className={`${styles.viewToggleBtn} ${viewMode === 'outstanding' ? styles.viewToggleBtnActive : ''}`}
+            onClick={() => setViewMode('outstanding')}
+            aria-pressed={viewMode === 'outstanding'}
+          >
+            Outstanding
+          </button>
+          <button
+            className={`${styles.viewToggleBtn} ${viewMode === 'all' ? styles.viewToggleBtnActive : ''}`}
+            onClick={() => setViewMode('all')}
+            aria-pressed={viewMode === 'all'}
+          >
+            All Invoices
+          </button>
+        </div>
+
+        <div className={styles.actions}>
+          <Button variant="primary" onClick={handleReceivePayment}>
+            Receive Payment
+          </Button>
+        </div>
+      </div>
+
+      {/* Results Count */}
+      <div className={styles.results}>
+        <p className={styles.resultsCount} aria-live="polite">
+          {filteredInvoices.length} {filteredInvoices.length === 1 ? 'invoice' : 'invoices'}
+          {filteredPayments.length > 0 && ` and ${filteredPayments.length} ${filteredPayments.length === 1 ? 'payment' : 'payments'}`}
+        </p>
+      </div>
+
+      {/* Two Column Layout: Invoices on left, Payments on right */}
+      <div className={styles.twoColumnLayout}>
+        {/* Invoices Column */}
+        <div className={styles.column}>
+          <h3 className={styles.sectionTitle}>Invoices</h3>
+          {filteredInvoices.length === 0 ? (
+            <div className={styles.emptyState}>
+              {invoices.length === 0 ? (
+                <>
+                  <h4 className={styles.emptyTitle}>No invoices yet</h4>
+                  <p className={styles.emptyDescription}>
+                    Invoices to your customers will appear here.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className={styles.emptyTitle}>No invoices match your search</p>
+                  <p className={styles.emptyDescription}>
+                    Try adjusting your search or filters
+                  </p>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className={styles.invoicesList}>
+              <div className={styles.compactHeader}>
+                <button className={styles.sortableHeader} onClick={() => handleInvoicesSort('date')}>
+                  Date <SortIndicator column="date" currentColumn={invoicesSortColumn} direction={invoicesSortDirection} />
+                </button>
+                <button className={styles.sortableHeader} onClick={() => handleInvoicesSort('customer')}>
+                  Customer <SortIndicator column="customer" currentColumn={invoicesSortColumn} direction={invoicesSortDirection} />
+                </button>
+                <button className={styles.sortableHeader} onClick={() => handleInvoicesSort('ref')}>
+                  Ref <SortIndicator column="ref" currentColumn={invoicesSortColumn} direction={invoicesSortDirection} />
+                </button>
+                <button className={styles.sortableHeader} onClick={() => handleInvoicesSort('amount')}>
+                  Amount <SortIndicator column="amount" currentColumn={invoicesSortColumn} direction={invoicesSortDirection} />
+                </button>
+                <span className={styles.headerLabel}>Paid</span>
+                <span className={styles.headerLabel}>Due</span>
+                <button className={styles.sortableHeader} onClick={() => handleInvoicesSort('status')}>
+                  Status <SortIndicator column="status" currentColumn={invoicesSortColumn} direction={invoicesSortDirection} />
+                </button>
+              </div>
+
+              {filteredInvoices.map((invoice) => {
+                const isOpen = isCardOpen(invoice.id)
+                const starred = isStarred(invoice.id)
+                const paidAmount = paidAmountsMap.get(invoice.id) || 0
+                const status = getInvoiceStatus(invoice, paidAmount)
+                const isVoided = invoice.status === 'void'
+                const amount = invoice.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
+                const dueAmount = Math.max(0, amount - paidAmount)
+
+                const isOverdue = status === 'Overdue'
+
+                return (
+                  <div
+                    key={invoice.id}
+                    className={styles.compactRow}
+                    onClick={() => handleTransactionClick(invoice.id)}
+                    style={{
+                      cursor: 'pointer',
+                      // Priority: isOpen (teal) > starred (amber) > overdue (red tint) > normal
+                      ...(isOpen && !isVoided && {
+                        backgroundColor: '#ecfdf5',
+                        boxShadow: 'inset 3px 0 0 #0f766e',
+                      }),
+                      ...(!isOpen && starred && !isVoided && {
+                        backgroundColor: '#fef9e7',
+                        boxShadow: 'inset 3px 0 0 #d97706',
+                      }),
+                      ...(!isOpen && !starred && isOverdue && !isVoided && {
+                        backgroundColor: '#fef2f2',
+                        boxShadow: 'inset 3px 0 0 #dc2626',
+                      }),
+                      ...(isVoided && {
+                        opacity: 0.6,
+                        textDecoration: 'line-through',
+                        backgroundColor: isOpen ? '#ecfdf5' : starred ? '#fef9e7' : '#f9fafb',
+                      }),
+                    }}
+                  >
+                    <span className={styles.cellDate}>{formatDate(invoice.date)}</span>
+                    <span className={styles.cellCustomer}>{customerMap.get(invoice.customerId || '') || 'Unknown'}</span>
+                    <span className={styles.cellRef}>{invoice.reference || '-'}</span>
+                    <span className={styles.cellAmount}>{formatMoney(amount)}</span>
+                    <span className={`${styles.cellPaid} ${paidAmount > 0 ? styles.cellPaidPositive : ''}`}>
+                      {paidAmount > 0 ? formatMoney(paidAmount) : '-'}
+                    </span>
+                    <span className={`${styles.cellDue} ${dueAmount > 0 ? styles.cellDuePositive : ''}`}>
+                      {dueAmount > 0 ? formatMoney(dueAmount) : '-'}
+                    </span>
+                    <span className={styles.cellStatusWrapper}>
+                      {isVoided ? (
+                        <span className={styles.voidBadge} title="Voided">VOID</span>
+                      ) : (
+                        <span className={`${styles.cellStatus} ${getStatusClass(status)}`}>
+                          {status}
+                        </span>
+                      )}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleStar(invoice.id)
+                        }}
+                        style={{
+                          padding: '0.25rem',
+                          border: 'none',
+                          background: 'transparent',
+                          cursor: 'pointer',
+                          color: starred ? '#d97706' : '#d1d5db',
+                        }}
+                        title={starred ? 'Remove highlight' : 'Highlight'}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 20 20" fill={starred ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                      </button>
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Payments Column */}
+        <div className={styles.column}>
+          <h3 className={styles.sectionTitle}>Payments Received</h3>
+          {filteredPayments.length === 0 ? (
+            <div className={styles.emptyState}>
+              <h4 className={styles.emptyTitle}>No payments yet</h4>
+              <p className={styles.emptyDescription}>
+                Payments from customers will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className={styles.invoicesList}>
+              <div className={styles.paymentsHeader}>
+                <span></span>
+                <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('date')}>
+                  Date <SortIndicator column="date" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+                </button>
+                <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('customer')}>
+                  Customer <SortIndicator column="customer" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+                </button>
+                <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('ref')}>
+                  Ref <SortIndicator column="ref" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+                </button>
+                <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('description')}>
+                  Memo <SortIndicator column="description" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+                </button>
+                <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('amount')}>
+                  Amount <SortIndicator column="amount" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+                </button>
+                <span></span>
+              </div>
+
+              {filteredPayments.map((payment) => {
+                const isOpen = isCardOpen(payment.id)
+                const starred = isStarred(payment.id)
+                const isVoided = payment.status === 'void'
+                const amount = payment.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
+                const linkedInvoices = linkedInvoicesMap.get(payment.id) || []
+                const hasLinkedInvoices = linkedInvoices.length > 0
+                const isExpanded = expandedPayments.has(payment.id)
+
+                return (
+                  <div key={payment.id}>
+                    <div
+                      className={styles.paymentRow}
+                      onClick={() => handleTransactionClick(payment.id)}
+                      style={{
+                        cursor: 'pointer',
+                        ...(starred && !isOpen && !isVoided && {
+                          backgroundColor: '#fef9e7',
+                          boxShadow: 'inset 3px 0 0 #d97706',
+                        }),
+                        ...(isOpen && {
+                          backgroundColor: '#ecfdf5',
+                          boxShadow: 'inset 3px 0 0 #0f766e',
+                        }),
+                        ...(isVoided && {
+                          opacity: 0.6,
+                          textDecoration: 'line-through',
+                          backgroundColor: isOpen ? '#ecfdf5' : starred ? '#fef9e7' : '#f9fafb',
+                        }),
+                      }}
+                    >
+                      {/* Expand/collapse toggle for linked invoices */}
+                      {hasLinkedInvoices ? (
+                        <button
+                          className={styles.expandBtn}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            togglePaymentExpanded(payment.id)
+                          }}
+                          aria-expanded={isExpanded}
+                          aria-label={isExpanded ? 'Collapse linked invoices' : 'Expand linked invoices'}
+                        >
+                          {isExpanded ? '▼' : '▶'}
+                        </button>
+                      ) : (
+                        <span className={styles.expandPlaceholder}></span>
+                      )}
+                      <span className={styles.cellDate}>{formatDate(payment.date)}</span>
+                      <span className={styles.cellCustomer}>{customerMap.get(payment.customerId || '') || 'Unknown'}</span>
+                      <span className={styles.cellRef}>{payment.reference || '-'}</span>
+                      <span className={styles.cellDescription}>{payment.memo || '-'}</span>
+                      <span className={styles.cellAmount}>{formatMoney(amount)}</span>
+                      <span className={styles.cellStatusWrapper}>
+                        {isVoided && (
+                          <span className={styles.voidBadge} title="Voided">VOID</span>
+                        )}
+                        {hasLinkedInvoices && !isVoided && (
+                          <span className={styles.linkedBadge} title={`${linkedInvoices.length} linked invoice${linkedInvoices.length > 1 ? 's' : ''}`}>
+                            {linkedInvoices.length}
+                          </span>
+                        )}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            toggleStar(payment.id)
+                          }}
+                          style={{
+                            padding: '0.25rem',
+                            border: 'none',
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            color: starred ? '#d97706' : '#d1d5db',
+                          }}
+                          title={starred ? 'Remove highlight' : 'Highlight'}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 20 20" fill={starred ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                          </svg>
+                        </button>
+                      </span>
+                    </div>
+
+                    {/* Expanded linked invoices */}
+                    {isExpanded && linkedInvoices.length > 0 && (
+                      <div className={styles.linkedInvoicesContainer}>
+                        {linkedInvoices.map((inv) => {
+                          const invIsOpen = isCardOpen(inv.id)
+                          const invAmount = inv.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
+                          return (
+                            <div
+                              key={inv.id}
+                              className={styles.linkedInvoiceRow}
+                              onClick={() => handleTransactionClick(inv.id)}
+                              style={{
+                                cursor: 'pointer',
+                                ...(invIsOpen && {
+                                  backgroundColor: '#ecfdf5',
+                                }),
+                              }}
+                            >
+                              <span className={styles.linkedInvoiceIcon}>└</span>
+                              <span className={styles.cellDate}>{formatDate(inv.date)}</span>
+                              <span className={styles.cellRef}>{inv.reference || '-'}</span>
+                              <span className={styles.cellDescription}>{inv.memo || '-'}</span>
+                              <span className={styles.cellAmount}>{formatMoney(invAmount)}</span>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Receive Payment Modal */}
+      {showPaymentModal && (
+        <Modal
+          isOpen={showPaymentModal}
+          onClose={handleCancelPayment}
+          title="Receive Payment"
+          size="xl"
+          closeOnBackdropClick={false}
+          headerStyle={{
+            background: 'linear-gradient(135deg, #1a4731 0%, #276749 100%)',
+            color: 'white',
+          }}
+        >
+          <InvoicePaidForm
+            transactions={transactions}
+            accounts={accounts}
+            customers={customers}
+            companyId={companyId}
+            userId={activeUserId}
+            onSave={handleSaveInvoicePayments}
+            onCancel={handleCancelPayment}
+            isLoading={accountsLoading}
+          />
+        </Modal>
+      )}
+    </div>
+  )
+}

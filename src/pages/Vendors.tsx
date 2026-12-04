@@ -65,9 +65,10 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
     pageId: PAGE_IDS.VENDORS,
   })
 
-  // URL search params for tab navigation (e.g., /vendors?tab=receipts)
+  // URL search params for tab navigation (e.g., /vendors?tab=receipts) and vendor selection
   const [searchParams, setSearchParams] = useSearchParams()
   const tabFromUrl = searchParams.get('tab') as VendorTab | null
+  const vendorIdFromUrl = searchParams.get('vendorId')
 
   // Map schema tab IDs to component tab IDs
   const mapSchemaToTab = (schemaTabId: string): VendorTab => {
@@ -98,13 +99,16 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
   const [pinnedTabs, setPinnedTabs] = useState<Record<string, boolean>>({})
 
   // Set initial tab from URL param, then pinned preference
+  // If vendorId is present, always go to vendor-center
   useEffect(() => {
-    if (tabFromUrl && ['vendor-center', 'bills', 'receipts'].includes(tabFromUrl)) {
+    if (vendorIdFromUrl) {
+      setCurrentTab('vendor-center')
+    } else if (tabFromUrl && ['vendor-center', 'bills', 'receipts'].includes(tabFromUrl)) {
       setCurrentTab(tabFromUrl)
     } else if (!isPinningLoading && defaultTab) {
       setCurrentTab(mapSchemaToTab(defaultTab))
     }
-  }, [tabFromUrl, defaultTab, isPinningLoading])
+  }, [tabFromUrl, defaultTab, isPinningLoading, vendorIdFromUrl])
 
   // Load pinned tabs state
   useEffect(() => {
@@ -122,10 +126,13 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
   // Handle tab change - update URL
   const handleTabChange = (tab: VendorTab) => {
     setCurrentTab(tab)
-    if (tab === 'vendor-center') {
-      searchParams.delete('tab')
-    } else {
+    // Clear vendorId when switching away from vendor-center
+    // This prevents the useEffect from switching back
+    if (tab !== 'vendor-center') {
+      searchParams.delete('vendorId')
       searchParams.set('tab', tab)
+    } else {
+      searchParams.delete('tab')
     }
     setSearchParams(searchParams, { replace: true })
   }
@@ -326,6 +333,7 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
             onEditVendor={handleEdit}
             onCreateVendor={handleCreate}
             isLoading={isLoading}
+            initialVendorId={vendorIdFromUrl}
           />
         )}
 

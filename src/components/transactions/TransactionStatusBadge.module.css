@@ -27,10 +27,10 @@
 
 /* Status colors - autumn/professional palette */
 
-/* Posted: Forest green */
+/* Posted: Subtle/muted - this is the expected state */
 .posted {
-  background-color: #dcfce7;
-  color: #166534;
+  background-color: #f3f4f6;
+  color: #6b7280;
 }
 
 /* Draft: Amber */

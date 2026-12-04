@@ -109,9 +109,34 @@ export interface TransactionFloatingCardProps {
   vendorName?: string
   customerName?: string
   runningBalance?: number
+  /** Amount already paid on this bill (for bill transactions) */
+  paidAmount?: number
+  /** Payments made against this bill (for bill transactions) */
+  billPayments?: Array<{ id: string; amount: number; date: Date; reference?: string }>
+  /** Info about the linked bill (for bill-payment transactions) */
+  linkedBillInfo?: {
+    id: string
+    reference?: string
+    vendorName?: string
+    date?: Date
+    /** Total amount of the linked bill */
+    billAmount?: number
+    /** Total amount paid so far (including this payment) */
+    totalPaid?: number
+    /** Amount remaining due on the bill */
+    remainingDue?: number
+    /** Other payments that also paid this bill */
+    otherPayments?: Array<{ id: string; amount: number; date: Date }>
+  }
   onEdit?: () => void
   onVoid?: () => void
   onDelete?: () => void
+  /** Called when Pay Bill button is clicked (for bill transactions) */
+  onPayBill?: () => void
+  /** Called when user clicks to open a linked transaction */
+  onOpenLinkedTransaction?: (transactionId: string) => void
+  /** Called when user clicks vendor name to navigate to vendor profile */
+  onNavigateToVendor?: (vendorId: string) => void
   actionsDisabled?: boolean
   /** Index for staggering multiple open cards */
   cardIndex?: number
@@ -129,9 +154,15 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
   vendorName,
   customerName,
   runningBalance,
+  paidAmount = 0,
+  billPayments,
+  linkedBillInfo,
   onEdit,
   onVoid,
   onDelete,
+  onPayBill,
+  onOpenLinkedTransaction,
+  onNavigateToVendor,
   actionsDisabled = false,
   cardIndex = 0,
   isStarred = false,
@@ -267,6 +298,11 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
   const canVoid = transaction.status === 'posted'
   const canEdit = !isVoided
 
+  // Check if this is an unpaid bill that can be paid
+  const isBill = transaction.transactionType === 'bill'
+  const amountDue = totalAmount - paidAmount
+  const canPayBill = isBill && !isVoided && amountDue > 1 // More than 1 cent remaining
+
   // Get user-friendly labels based on transaction type
   const getMoneyLabel = () => {
     switch (transaction.transactionType) {
@@ -327,23 +363,29 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
     }
   }
 
-  // Get detail text for holding accounts
-  const getHoldingDetail = (holdingType?: 'ap' | 'ar' | 'undeposited') => {
+  // Get detail for holding accounts - returns object with text and optional link
+  const getHoldingDetail = (holdingType?: 'ap' | 'ar' | 'undeposited'): { text: string; linkedId?: string } | null => {
     if (!holdingType) return null
 
     switch (holdingType) {
       case 'ap':
-        if (transaction.linkedTransactionId) {
-          return `Bill #${transaction.reference || transaction.linkedTransactionId.slice(0, 8)}`
+        if (transaction.transactionType === 'bill-payment') {
+          // For bill payments, show linked bill info
+          const linkedId = transaction.linkedTransactionId
+          if (linkedBillInfo?.reference) {
+            return { text: `Bill #${linkedBillInfo.reference}`, linkedId: linkedBillInfo.id }
+          }
+          // No reference - just say "View Bill"
+          return { text: 'View Bill', linkedId: linkedId || linkedBillInfo?.id }
         }
-        return transaction.transactionType === 'bill' ? 'Bill pending payment' : 'From bill'
+        return { text: transaction.transactionType === 'bill' ? 'Bill pending payment' : 'From bill' }
       case 'ar':
-        if (transaction.linkedTransactionId) {
-          return `Invoice #${transaction.reference || transaction.linkedTransactionId.slice(0, 8)}`
+        if (transaction.transactionType === 'invoice-payment') {
+          return { text: 'View Invoice', linkedId: transaction.linkedTransactionId }
         }
-        return transaction.transactionType === 'invoice' ? 'Invoice pending payment' : 'From invoice'
+        return { text: transaction.transactionType === 'invoice' ? 'Invoice pending payment' : 'From invoice' }
       case 'undeposited':
-        return 'Awaiting deposit'
+        return { text: 'Awaiting deposit' }
       default:
         return null
     }
@@ -419,18 +461,23 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                 <span className={styles.detailValue}>{transaction.reference}</span>
               </div>
             )}
-            {transaction.memo && (
-              <div className={`${styles.detailRow} ${styles.memoRow}`}>
-                <span className={styles.detailLabel}>Memo</span>
-                <span className={styles.memoValue}>
-                  {transaction.memo}
-                </span>
-              </div>
-            )}
             {showVendor && vendorName && (
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Vendor</span>
-                <span className={styles.detailValue}>{vendorName}</span>
+                {onNavigateToVendor && transaction.vendorId ? (
+                  <button
+                    type="button"
+                    className={styles.vendorLink}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onNavigateToVendor(transaction.vendorId!)
+                    }}
+                  >
+                    {vendorName}
+                  </button>
+                ) : (
+                  <span className={styles.detailValue}>{vendorName}</span>
+                )}
               </div>
             )}
             {showCustomer && customerName && (
@@ -439,23 +486,107 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                 <span className={styles.detailValue}>{customerName}</span>
               </div>
             )}
+
+            {/* Payment Status for Bills */}
+            {isBill && !isVoided && (
+              <div className={styles.paymentStatusSection}>
+                <div className={styles.paymentStatusHeader}>Payment Status</div>
+                <div className={styles.paymentStatusRow}>
+                  <span className={styles.paymentStatusLabel}>Bill Total</span>
+                  <span className={styles.paymentStatusValue}>{formatMoney(totalAmount)}</span>
+                </div>
+                <div className={styles.paymentStatusRow}>
+                  <span className={styles.paymentStatusLabel}>Paid</span>
+                  <span className={`${styles.paymentStatusValue} ${paidAmount > 0 ? styles.paymentStatusPaid : ''}`}>
+                    {paidAmount > 0 ? formatMoney(paidAmount) : '$0.00'}
+                  </span>
+                </div>
+                <div className={styles.paymentStatusRow}>
+                  <span className={styles.paymentStatusLabel}>Remaining</span>
+                  <span className={`${styles.paymentStatusValue} ${amountDue > 1 ? styles.paymentStatusDue : styles.paymentStatusPaid}`}>
+                    {amountDue > 1 ? formatMoney(amountDue) : 'Paid in Full'}
+                  </span>
+                </div>
+                {billPayments && billPayments.length > 0 && (
+                  <div className={styles.linkedPaymentsSection}>
+                    <span className={styles.linkedPaymentsLabel}>Payments:</span>
+                    {billPayments.map((payment) => (
+                      <button
+                        key={payment.id}
+                        type="button"
+                        className={styles.linkedPaymentLink}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onOpenLinkedTransaction?.(payment.id)
+                        }}
+                      >
+                        {formatDate(payment.date)} - {formatMoney(payment.amount)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Payment Status for Bill Payments */}
+            {transaction.transactionType === 'bill-payment' && linkedBillInfo && !isVoided && (
+              <div className={styles.paymentStatusSection}>
+                <div className={styles.paymentStatusHeader}>Bill Status</div>
+                {linkedBillInfo.billAmount !== undefined && (
+                  <div className={styles.paymentStatusRow}>
+                    <span className={styles.paymentStatusLabel}>Bill Total</span>
+                    <span className={styles.paymentStatusValue}>{formatMoney(linkedBillInfo.billAmount)}</span>
+                  </div>
+                )}
+                {linkedBillInfo.totalPaid !== undefined && (
+                  <div className={styles.paymentStatusRow}>
+                    <span className={styles.paymentStatusLabel}>Total Paid</span>
+                    <span className={`${styles.paymentStatusValue} ${styles.paymentStatusPaid}`}>
+                      {formatMoney(linkedBillInfo.totalPaid)}
+                    </span>
+                  </div>
+                )}
+                {linkedBillInfo.remainingDue !== undefined && (
+                  <div className={styles.paymentStatusRow}>
+                    <span className={styles.paymentStatusLabel}>Remaining</span>
+                    <span className={`${styles.paymentStatusValue} ${linkedBillInfo.remainingDue > 1 ? styles.paymentStatusDue : styles.paymentStatusPaid}`}>
+                      {linkedBillInfo.remainingDue > 1 ? formatMoney(linkedBillInfo.remainingDue) : 'Paid in Full'}
+                    </span>
+                  </div>
+                )}
+                {linkedBillInfo.otherPayments && linkedBillInfo.otherPayments.length > 0 && (
+                  <div className={styles.linkedPaymentsSection}>
+                    <span className={styles.linkedPaymentsLabel}>Other Payments:</span>
+                    {linkedBillInfo.otherPayments.map((payment) => (
+                      <button
+                        key={payment.id}
+                        type="button"
+                        className={styles.linkedPaymentLink}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onOpenLinkedTransaction?.(payment.id)
+                        }}
+                      >
+                        {formatDate(payment.date)} - {formatMoney(payment.amount)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right: Line Items + Balances */}
           <div className={styles.lineItemsColumn}>
-            {/* Balance Summary */}
-            <div className={styles.balanceSummary}>
-              {runningBalance !== undefined && (
+            {/* Balance Summary - only show if there's a running balance */}
+            {runningBalance !== undefined && (
+              <div className={styles.balanceSummary}>
                 <div className={styles.balanceRow}>
                   <span className={styles.balanceLabel}>Account Balance</span>
                   <span className={styles.balanceValue}>{formatMoney(runningBalance)}</span>
                 </div>
-              )}
-              <div className={styles.balanceRow}>
-                <span className={styles.balanceLabel}>Transaction Total</span>
-                <span className={styles.totalValue}>{formatMoney(totalAmount)}</span>
               </div>
-            </div>
+            )}
 
             {/* Money Accounts - Bank/Credit Card (shown first for payments) */}
             {showMoneyFirst && hasMoneyAccounts && (
@@ -504,7 +635,20 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                           {item.account.name}
                         </span>
                         {detail && (
-                          <span className={styles.linkedRef}>{detail}</span>
+                          detail.linkedId && onOpenLinkedTransaction ? (
+                            <button
+                              type="button"
+                              className={styles.linkedRefButton}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                onOpenLinkedTransaction(detail.linkedId!)
+                              }}
+                            >
+                              {detail.text}
+                            </button>
+                          ) : (
+                            <span className={styles.linkedRef}>{detail.text}</span>
+                          )
                         )}
                       </div>
                       <span className={styles.lineAmount}>{formatMoney(item.amount)}</span>
@@ -576,11 +720,24 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                 ))}
               </div>
             )}
+
+            {/* Memo - shown at bottom of right column */}
+            {transaction.memo && (
+              <div className={styles.memoSection}>
+                <span className={styles.memoLabel}>Memo</span>
+                <span className={styles.memoText}>{transaction.memo}</span>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Actions */}
         <div className={styles.actions}>
+          {canPayBill && onPayBill && (
+            <Button variant="primary" size="sm" onClick={onPayBill} disabled={actionsDisabled} className={styles.payBillButton}>
+              Pay Bill
+            </Button>
+          )}
           {onEdit && canEdit && (
             <Button variant="outline" size="sm" onClick={onEdit} disabled={actionsDisabled}>
               Edit

@@ -26,6 +26,7 @@ import { useTabPinning } from '../hooks/useTabPinning'
 import { PAGE_IDS, TAB_IDS } from '../db/schema/tabPreferences.schema'
 import { CustomerForm, type CustomerFormData } from '../components/customers/CustomerForm'
 import { CustomerInsights } from '../components/customers/CustomerInsights'
+import { CustomerInvoices } from '../components/customers/CustomerInvoices'
 import { Modal } from '../components/modals/Modal'
 import { Button } from '../components/core/Button'
 import { PinIcon } from '../components/common/PinIcon'
@@ -340,12 +341,7 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
         )}
 
         {currentTab === 'invoices' && (
-          <div className={styles.placeholderTab}>
-            <div className={styles.comingSoon}>
-              <h2>Invoices</h2>
-              <p>Full invoice management coming soon. For now, use Customer Center to view invoice activity.</p>
-            </div>
-          </div>
+          <CustomerInvoices companyId={companyId} />
         )}
 
         {currentTab === 'estimates' && (
