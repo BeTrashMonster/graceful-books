@@ -242,15 +242,50 @@
   background: var(--color-primary, #4b006e);
 }
 
-/* Results */
-.results {
-  margin-bottom: 1rem;
+/* Results Row with Export */
+.resultsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
 }
 
 .resultsCount {
   font-size: 0.875rem;
   color: var(--color-text-secondary, #6b7280);
   margin: 0;
+}
+
+/* Purple-tinted Export Button - same size as other toolbar buttons */
+.exportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4b006e;
+  background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+  border: 1px solid #d8b4fe;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.exportButton:hover {
+  background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 100%);
+  border-color: #c4b5fd;
+  box-shadow: 0 1px 3px rgba(75, 0, 110, 0.1);
+}
+
+.exportButton:active {
+  background: #ede9fe;
+}
+
+.exportButton svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
 }
 
 /* Two Column Layout */

@@ -21,6 +21,7 @@ import { Button } from '../core/Button'
 import { Modal } from '../modals/Modal'
 import { ExpenseForm } from '../transactions/ExpenseForm'
 import { BillPaidForm } from '../transactions/BillPaidForm'
+import { BillsExportModal } from './BillsExportModal'
 import { useTransactions, useNewTransaction } from '../../hooks/useTransactions'
 import { useAccounts } from '../../hooks/useAccounts'
 import { useVendors } from '../../hooks/useVendors'
@@ -215,6 +216,7 @@ export const VendorBills: FC<VendorBillsProps> = ({
   // Modal state for creating bills/payments
   const [showBillModal, setShowBillModal] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [showExportModal, setShowExportModal] = useState(false)
   const [currentTransaction, setCurrentTransaction] = useState<JournalEntry | null>(null)
 
   // Expanded payment IDs to show linked bills
@@ -248,6 +250,13 @@ export const VendorBills: FC<VendorBillsProps> = ({
     vendors.forEach((v) => map.set(v.id, v.name))
     return map
   }, [vendors])
+
+  // Build account lookup map for export
+  const accountMap = useMemo(() => {
+    const map = new Map<string, string>()
+    accounts.forEach((a) => map.set(a.id, a.name))
+    return map
+  }, [accounts])
 
   // Filter transactions to only bills and bill-payments
   const billTransactions = useMemo(() => {
@@ -818,12 +827,24 @@ export const VendorBills: FC<VendorBillsProps> = ({
         </div>
       </div>
 
-      {/* Results Count */}
-      <div className={styles.results}>
+      {/* Results Count with Export */}
+      <div className={styles.resultsRow}>
         <p className={styles.resultsCount} aria-live="polite">
           {filteredBills.length} {filteredBills.length === 1 ? 'bill' : 'bills'}
           {filteredPayments.length > 0 && ` and ${filteredPayments.length} ${filteredPayments.length === 1 ? 'payment' : 'payments'}`}
         </p>
+        <button
+          type="button"
+          className={styles.exportButton}
+          onClick={() => setShowExportModal(true)}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export
+        </button>
       </div>
 
       {/* Two Column Layout: Bills on left, Payments on right */}
@@ -1154,6 +1175,25 @@ export const VendorBills: FC<VendorBillsProps> = ({
           />
         </Modal>
       )}
+
+      {/* Export Modal */}
+      <BillsExportModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        bills={filteredBills}
+        payments={filteredPayments}
+        vendorMap={vendorMap}
+        paidAmountsMap={paidAmountsMap}
+        accountMap={accountMap}
+        filters={{
+          viewMode,
+          activeCardFilter,
+          customDueDate,
+          statusFilter: filterStatus,
+          searchTerm,
+          vendorName: vendorId ? vendorMap.get(vendorId) : undefined,
+        }}
+      />
     </div>
   )
 }

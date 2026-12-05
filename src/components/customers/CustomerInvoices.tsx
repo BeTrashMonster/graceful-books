@@ -20,6 +20,7 @@ import { Select, type SelectOption } from '../forms/Select'
 import { Button } from '../core/Button'
 import { Modal } from '../modals/Modal'
 import { InvoicePaidForm } from '../transactions/InvoicePaidForm'
+import { InvoicesExportModal } from './InvoicesExportModal'
 import { useTransactions } from '../../hooks/useTransactions'
 import { useAccounts } from '../../hooks/useAccounts'
 import { useCustomers } from '../../hooks/useCustomers'
@@ -213,6 +214,7 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
 
   // Modal state for creating payments
   const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [showExportModal, setShowExportModal] = useState(false)
 
   // Expanded payment IDs to show linked invoices
   const [expandedPayments, setExpandedPayments] = useState<Set<string>>(new Set())
@@ -245,6 +247,13 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
     customers.forEach((c) => map.set(c.id, c.name))
     return map
   }, [customers])
+
+  // Build account lookup map for export
+  const accountMap = useMemo(() => {
+    const map = new Map<string, string>()
+    accounts.forEach((a) => map.set(a.id, a.name))
+    return map
+  }, [accounts])
 
   // Filter transactions to only invoices and invoice-payments
   const invoiceTransactions = useMemo(() => {
@@ -770,12 +779,24 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
         </div>
       </div>
 
-      {/* Results Count */}
-      <div className={styles.results}>
+      {/* Results Count with Export */}
+      <div className={styles.resultsRow}>
         <p className={styles.resultsCount} aria-live="polite">
           {filteredInvoices.length} {filteredInvoices.length === 1 ? 'invoice' : 'invoices'}
           {filteredPayments.length > 0 && ` and ${filteredPayments.length} ${filteredPayments.length === 1 ? 'payment' : 'payments'}`}
         </p>
+        <button
+          type="button"
+          className={styles.exportButton}
+          onClick={() => setShowExportModal(true)}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export
+        </button>
       </div>
 
       {/* Two Column Layout: Invoices on left, Payments on right */}
@@ -1080,6 +1101,25 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
           />
         </Modal>
       )}
+
+      {/* Export Modal */}
+      <InvoicesExportModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        invoices={filteredInvoices}
+        payments={filteredPayments}
+        customerMap={customerMap}
+        paidAmountsMap={paidAmountsMap}
+        accountMap={accountMap}
+        filters={{
+          viewMode,
+          activeCardFilter,
+          customDueDate,
+          statusFilter: filterStatus,
+          searchTerm,
+          customerName: customerId ? customerMap.get(customerId) : undefined,
+        }}
+      />
     </div>
   )
 }
