@@ -13,7 +13,7 @@
  * - WCAG 2.1 AA accessible
  */
 
-import { type FC, useState, useMemo, useRef, useEffect, useCallback } from 'react'
+import { type FC, useState, useMemo, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Input } from '../forms/Input'
 import { Select, type SelectOption } from '../forms/Select'
@@ -109,21 +109,19 @@ export const AccountList: FC<AccountListProps> = ({
   const [showCustomDatePopover, setShowCustomDatePopover] = useState(false)
   const periodSelectRef = useRef<HTMLDivElement>(null)
 
-  // Section color customization
-  const [sectionColors, setSectionColors] = useState<SectionColors>({})
-  const [colorPickerOpen, setColorPickerOpen] = useState<string | null>(null)
-
-  // Load section colors from localStorage
-  useEffect(() => {
+  // Section color customization (with lazy initialization from localStorage)
+  const [sectionColors, setSectionColors] = useState<SectionColors>(() => {
     try {
       const saved = localStorage.getItem(SECTION_COLORS_KEY)
       if (saved) {
-        setSectionColors(JSON.parse(saved))
+        return JSON.parse(saved) as SectionColors
       }
     } catch {
       // Ignore parse errors
     }
-  }, [])
+    return {}
+  })
+  const [colorPickerOpen, setColorPickerOpen] = useState<string | null>(null)
 
   // Save section colors to localStorage
   const saveSectionColor = useCallback((accountType: string, colorIndex: number) => {

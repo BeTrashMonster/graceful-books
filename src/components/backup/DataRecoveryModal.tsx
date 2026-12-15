@@ -46,7 +46,7 @@ export function DataRecoveryModal({ onRestore, onDismiss }: DataRecoveryModalPro
   async function loadAvailableBackups(dirHandle?: FileSystemDirectoryHandle) {
     try {
       // Try to get directory handle from storage or use provided one
-      let handle = dirHandle || await retrieveDirectoryHandle();
+      const handle = dirHandle || await retrieveDirectoryHandle();
 
       if (!handle) {
         // No stored handle (browser data was cleared)

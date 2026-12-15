@@ -119,7 +119,7 @@ export const InterestSplitPrompt = ({
 
       setValidationError(null);
       return true;
-    } catch (err) {
+    } catch {
       setValidationError('Please enter valid numbers');
       return false;
     }

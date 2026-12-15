@@ -9,8 +9,8 @@
  * @see Roadmaps/ROADMAP_CHECKLIST_CALENDAR.md
  */
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
-import type { CalendarMonthData, TaskWithSubTasks, CommentWithMeta } from '../services';
+import { useState, useCallback, useEffect } from 'react';
+import type { CalendarMonthData, CommentWithMeta } from '../services';
 import type { AdminChecklist, AdminTask, TaskViewMode } from '../../../db/schema/checklistCalendar.schema';
 
 /**
@@ -24,8 +24,6 @@ import {
   getCalendarMonth,
   getTaskWithSubTasks,
   getCommentsForTask,
-  markTaskComplete,
-  markTaskIncomplete,
   toggleTaskCompletion,
   getOrCreatePreferences,
   updatePreferences,
@@ -118,7 +116,7 @@ export interface UseCalendarReturn {
 // =============================================================================
 
 export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn {
-  const { companyId = 'demo-company', userId, initialDate = new Date(), weekStartsOn = 0 } = options;
+  const { companyId = 'demo-company', userId, initialDate = new Date(), weekStartsOn: _weekStartsOn = 0 } = options;
 
   // State - default selectedDate to today
   const [currentDate, setCurrentDate] = useState<Date>(initialDate);
@@ -155,7 +153,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
       } else {
         setError(result.error.message);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to load calendar data');
     } finally {
       setIsLoading(false);

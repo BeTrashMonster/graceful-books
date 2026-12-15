@@ -109,9 +109,10 @@ export default function WorkshopCountdownPage() {
       // Don't redirect here - let the countdown timer handle it
       // User should always see the countdown page
       setEnrollment(enrollmentData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load enrollment:', err);
-      setError(err.message || 'Failed to load workshop enrollment');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load workshop enrollment';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

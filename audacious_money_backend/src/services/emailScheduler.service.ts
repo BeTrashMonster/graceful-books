@@ -58,6 +58,39 @@ export interface ScheduledEmail {
   cancelledBy: string | null;
 }
 
+/**
+ * Database row for scheduled email with joined workshop data
+ */
+interface DatabaseScheduledEmailRow {
+  id: string;
+  enrollment_id: string;
+  workshop_id: string;
+  user_id: string;
+  email_type: EmailType;
+  recipient_email: string;
+  recipient_name: string | null;
+  scheduled_for: Date;
+  status: EmailStatus;
+  attempts: number;
+  max_attempts: number;
+  last_attempt_at: Date | null;
+  sent_at: Date | null;
+  last_error: string | null;
+  postmark_message_id: string | null;
+  custom_subject: string | null;
+  custom_html_body: string | null;
+  custom_text_body: string | null;
+  created_at: Date;
+  updated_at: Date;
+  // Joined fields from workshops
+  workshop_name?: string;
+  cohort_name?: string;
+  workshop_start_datetime?: string | Date;
+  location?: string;
+  custom_email_templates?: CustomEmailTemplates;
+  trial_expires_at?: string | Date | null;
+}
+
 export interface EmailScheduleConfig {
   welcome?: { enabled: boolean; when: 'immediate' };
   reminder?: { enabled: boolean; when: { hours_before: number } };
@@ -227,9 +260,10 @@ export async function scheduleWorkshopEmails(
       );
       scheduled++;
       console.log(`[EmailScheduler] Scheduled ${email.emailType} for ${email.scheduledFor.toISOString()}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Unique constraint violation means email already scheduled - skip
-      if (error.code === '23505') {
+      const pgError = error as { code?: string };
+      if (pgError.code === '23505') {
         console.log(`[EmailScheduler] ${email.emailType} already scheduled for this enrollment`);
         skipped++;
       } else {
@@ -338,17 +372,18 @@ export async function processScheduledEmails(db: Pool): Promise<{
       sent++;
       console.log(`[EmailScheduler] ✅ Sent ${row.email_type} to ${row.recipient_email}`);
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Check if max attempts reached
       const newAttempts = row.attempts + 1;
       const newStatus = newAttempts >= row.max_attempts ? 'failed' : 'pending';
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
 
       await db.query(
         `UPDATE scheduled_emails
          SET status = $2,
              last_error = $3
          WHERE id = $1`,
-        [emailId, newStatus, error.message || 'Unknown error']
+        [emailId, newStatus, errorMessage]
       );
 
       failed++;
@@ -364,7 +399,7 @@ export async function processScheduledEmails(db: Pool): Promise<{
  * Send email based on type, using current templates from workshop config
  * Returns the message ID and stores the email content for admin diagnostics
  */
-async function sendEmailByType(row: any): Promise<string | undefined> {
+async function sendEmailByType(row: DatabaseScheduledEmailRow): Promise<string | undefined> {
   const customTemplates: CustomEmailTemplates = row.custom_email_templates || {};
   const workshopName = row.workshop_name || row.cohort_name;
   const workshopStart = new Date(row.workshop_start_datetime);
@@ -474,7 +509,7 @@ async function sendEmailByType(row: any): Promise<string | undefined> {
       );
       break;
 
-    case 'trialEnding':
+    case 'trialEnding': {
       // Format trial expiration date for the email
       const trialExpiresAt = row.trial_expires_at ? new Date(row.trial_expires_at) : null;
       const trialEndDateFormatted = trialExpiresAt
@@ -498,8 +533,9 @@ async function sendEmailByType(row: any): Promise<string | undefined> {
         customTemplates.trialEnding
       );
       break;
+    }
 
-    case 'custom':
+    case 'custom': {
       // Custom emails have content stored in the scheduled_emails row
       if (!row.custom_subject || !row.custom_html_body) {
         throw new Error('Custom email missing subject or body');
@@ -531,6 +567,7 @@ async function sendEmailByType(row: any): Promise<string | undefined> {
         };
       }
       break;
+    }
 
     default:
       throw new Error(`Unknown email type: ${row.email_type}`);
@@ -585,7 +622,7 @@ export async function getScheduledEmailsForWorkshop(
     SELECT * FROM scheduled_emails
     WHERE workshop_id = $1
   `;
-  const params: any[] = [workshopId];
+  const params: (string | EmailStatus)[] = [workshopId];
 
   if (filters?.status) {
     query += ` AND status = $2`;
@@ -715,7 +752,7 @@ export async function rescheduleEmail(
 // HELPERS
 // =============================================================================
 
-function mapScheduledEmailRow(row: any): ScheduledEmail {
+function mapScheduledEmailRow(row: Record<string, unknown>): ScheduledEmail {
   return {
     id: row.id,
     enrollmentId: row.enrollment_id,

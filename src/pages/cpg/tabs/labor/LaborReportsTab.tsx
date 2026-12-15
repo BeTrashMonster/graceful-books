@@ -22,7 +22,6 @@ import { useAuth } from '../../../../contexts/AuthContext';
 import { db } from '../../../../db/database';
 import { LaborRoleService } from '../../../../services/cpg/laborRole.service';
 import { cpuCalculatorService } from '../../../../services/cpg/cpuCalculator.service';
-import type { CPGLaborRole, CPGFinishedProduct } from '../../../../db/schema/cpg.schema';
 import { useCPGSettings } from '../../../../hooks/useCPGSettings';
 import styles from './LaborReportsTab.module.css';
 
@@ -160,8 +159,8 @@ export function LaborReportsTab() {
   const sortedProductData = useMemo(() => {
     const sorted = [...productLaborData];
     sorted.sort((a, b) => {
-      let aVal: number | string = a[productSortField];
-      let bVal: number | string = b[productSortField];
+      const aVal: number | string = a[productSortField];
+      const bVal: number | string = b[productSortField];
 
       if (typeof aVal === 'string' && typeof bVal === 'string') {
         return productSortDirection === 'asc'
@@ -180,8 +179,8 @@ export function LaborReportsTab() {
   const sortedRoleData = useMemo(() => {
     const sorted = [...roleLaborData];
     sorted.sort((a, b) => {
-      let aVal: number | string = a[roleSortField];
-      let bVal: number | string = b[roleSortField];
+      const aVal: number | string = a[roleSortField];
+      const bVal: number | string = b[roleSortField];
 
       if (typeof aVal === 'string' && typeof bVal === 'string') {
         return roleSortDirection === 'asc'

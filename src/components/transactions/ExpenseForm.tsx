@@ -270,7 +270,8 @@ export function ExpenseForm({
   )
 
   // Expense/category accounts (NOT including flex - those are added separately)
-  const expenseAccounts = useMemo(
+  // Note: this is currently unused but kept for potential future use
+  const _expenseAccounts = useMemo(
     () =>
       accounts.filter(
         (acc) =>
@@ -298,7 +299,8 @@ export function ExpenseForm({
   )
 
   // Group accounts by type for the dropdown
-  const groupedAccounts = useMemo(() => {
+  // Note: currently unused but kept for potential future UI enhancements
+  const _groupedAccounts = useMemo(() => {
     const groups: Record<string, Account[]> = {}
     const typeLabels: Record<string, string> = {
       'asset': 'Assets',
@@ -378,7 +380,7 @@ export function ExpenseForm({
   }
 
   // Handle vendor selection
-  const handleVendorChange = (id: string | null, vendor?: Vendor) => {
+  const handleVendorChange = (id: string | null, _vendor?: Vendor) => {
     setVendorId(id)
   }
 
@@ -685,7 +687,7 @@ export function ExpenseForm({
         </div>
 
         <div className={styles.categoryLines}>
-          {categoryLines.map((line, index) => (
+          {categoryLines.map((line) => (
             <div key={line.id} className={styles.categoryLine}>
               <div className={styles.categoryLineMain}>
                 <div className={styles.categorySelect}>

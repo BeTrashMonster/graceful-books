@@ -927,7 +927,7 @@ export class CPUCalculatorService {
                     );
 
                   // First try exact variant match
-                  let allConversions = await this.db.cpgUnitConversions
+                  const allConversions = await this.db.cpgUnitConversions
                     .where('company_id')
                     .equals(invoice.company_id)
                     .filter(c =>

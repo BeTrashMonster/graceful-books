@@ -54,7 +54,14 @@ export function canUseAI(
   allowed: boolean;
   reason?: string;
 } {
-  const { getUserConsent, isFeatureAllowed, AIFeature } = require('./userConsent');
+  // Using dynamic import to avoid circular dependency
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const userConsentModule = require('./userConsent') as {
+    getUserConsent: typeof import('./userConsent').getUserConsent;
+    isFeatureAllowed: typeof import('./userConsent').isFeatureAllowed;
+    AIFeature: typeof import('./userConsent').AIFeature;
+  };
+  const { getUserConsent, isFeatureAllowed, AIFeature } = userConsentModule;
   const consent = getUserConsent(userId, companyId);
 
   // Check master consent

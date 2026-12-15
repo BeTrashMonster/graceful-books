@@ -55,7 +55,7 @@ export const EmailPreferencesSetup: React.FC<EmailPreferencesSetupProps> = ({
       if (onSave) {
         onSave();
       }
-    } catch (err) {
+    } catch {
       setError('We couldn\'t save your preferences. Please try again.');
     } finally {
       setLoading(false);
@@ -347,7 +347,7 @@ const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
         // When real email preview service is implemented, sanitization will already be in place
         const unsafeHTML = '<div style="padding: 20px; text-align: center;">Email preview coming soon...</div>';
         setPreviewHTML(sanitizeEmailHtml(unsafeHTML));
-      } catch (err) {
+      } catch {
         setError('We couldn\'t generate the preview. Please try again.');
       } finally {
         setLoading(false);

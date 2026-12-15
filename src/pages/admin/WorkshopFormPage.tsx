@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { toZonedTime, formatInTimeZone } from 'date-fns-tz';
+import { toZonedTime as _toZonedTime, formatInTimeZone } from 'date-fns-tz';
 import styles from './WorkshopFormPage.module.css';
 import {
   EmailType,

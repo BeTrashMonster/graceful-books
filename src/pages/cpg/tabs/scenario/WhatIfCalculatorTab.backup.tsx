@@ -328,7 +328,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
       const productsToAdd = new Set<string>();
 
       // Get products from distributor calculations
-      let distributorProductIds = new Set<string>();
+      const distributorProductIds = new Set<string>();
       if (selectedDistributorId) {
         const calculations = await db.cpgDistributionCalculations
           .where('[company_id+distributor_id]')
@@ -355,7 +355,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
       }
 
       // Get products from promo
-      let promoProductIds = new Set<string>();
+      const promoProductIds = new Set<string>();
       if (selectedPromoId) {
         const promo = await db.cpgSalesPromos.get(selectedPromoId);
         if (promo && promo.variant_promo_data) {

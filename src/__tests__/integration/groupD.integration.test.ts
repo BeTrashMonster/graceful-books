@@ -269,14 +269,16 @@ describe('Group D Integration Tests', () => {
       })
 
       expect(balanceSheet.success).toBe(true)
-      expect((balanceSheet as any).data).toBeDefined()
-      expect((balanceSheet as any).data.assets).toBeDefined()
-      expect((balanceSheet as any).data.liabilities).toBeDefined()
-      expect((balanceSheet as any).data.equity).toBeDefined()
+      expect(balanceSheet.data).toBeDefined()
+      if (balanceSheet.data) {
+        expect(balanceSheet.data.assets).toBeDefined()
+        expect(balanceSheet.data.liabilities).toBeDefined()
+        expect(balanceSheet.data.equity).toBeDefined()
 
-      // Verify balance sheet balances
-      expect((balanceSheet as any).data.totalAssets).toBeGreaterThanOrEqual(0)
-      expect((balanceSheet as any).data.totalLiabilitiesAndEquity).toBeGreaterThanOrEqual(0)
+        // Verify balance sheet balances
+        expect(balanceSheet.data.totalAssets).toBeGreaterThanOrEqual(0)
+        expect(balanceSheet.data.totalLiabilitiesAndEquity).toBeGreaterThanOrEqual(0)
+      }
 
       // STEP 5: Verify audit trail was created (if audit logging is enabled)
       const auditLogsResult = await queryAuditLogs({

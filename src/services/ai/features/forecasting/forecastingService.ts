@@ -19,11 +19,8 @@ import {
   executeTask,
   AITaskType,
   SuggestionStatus,
-  addSuggestion,
   getSuggestion,
   querySuggestions,
-  approveSuggestion,
-  rejectSuggestion,
   type TransactionForProcessing,
   type AISuggestion,
 } from '../../architecture';
@@ -296,7 +293,7 @@ export async function createForecast(
       throw new Error('Suggestion not found after creation');
     }
 
-    const rawForecast = (suggestion.suggested_data as any).forecast || {};
+    const rawForecast = ((suggestion.suggested_data as Record<string, unknown>).forecast as Record<string, unknown>) || {};
 
     // Step 9: Build forecast result with uncertainty
     const assumptions = generateAssumptions(request.historicalData, request.forecastPeriod);

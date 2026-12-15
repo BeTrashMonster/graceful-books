@@ -14,14 +14,14 @@ import { FrozenGuardButton } from '../../frozen/FrozenGuardButton';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 import { db } from '../../../db/database';
-import { createDefaultCPGInvoice, validateCPGInvoice, createDefaultCPGVendor, createDefaultCPGCategory } from '../../../db/schema/cpg.schema';
+import { createDefaultCPGVendor, createDefaultCPGCategory } from '../../../db/schema/cpg.schema';
 import type { CPGCategory, CPGVendor } from '../../../db/schema/cpg.schema';
 import { cpuCalculatorService } from '../../../services/cpg/cpuCalculator.service';
 import { CPGCategoryService } from '../../../services/cpg/cpgCategory.service';
 import { v4 as uuidv4 } from 'uuid';
 import { processMathInput } from '../../../utils/mathParser';
 import { processDateInput } from '../../../utils/dateUtils';
-import { UNIT_CATALOG, type Unit, getUnitsByType, areUnitsCompatible, getUnitMismatchWarning } from '../../../utils/unitConversion';
+import { UNIT_CATALOG, type Unit, areUnitsCompatible } from '../../../utils/unitConversion';
 import { CategoryManager } from '../CategoryManager';
 import styles from './CPGModals.module.css';
 
@@ -184,7 +184,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
               .filter(a => !a.deleted_at && (a.type === 'Bank' || a.type === 'Credit Card'))
               .toArray();
             setPaymentAccounts(accounts.map(a => ({ id: a.id, name: a.name })));
-          } catch (e) {
+          } catch {
             // Accounts table doesn't exist or error - standalone mode
             setPaymentAccounts([]);
           }
@@ -337,7 +337,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
     return {};
   };
 
-  const updateCostItem = (id: string, field: keyof CostAttributionItem, value: any) => {
+  const updateCostItem = (id: string, field: keyof CostAttributionItem, value: string | number | boolean | null) => {
     if (field === 'distribution_method') {
       console.log('[AddInvoiceModal] updateCostItem - distribution_method:', { id, value });
     }
@@ -607,7 +607,18 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
     }
 
     // Build cost attribution object
-    const costAttribution: Record<string, any> = {};
+    const costAttribution: Record<string, {
+      category_id: string;
+      variant: string;
+      description?: string;
+      units_purchased: string;
+      unit_of_measurement: string;
+      unit_price: string;
+      units_received: string;
+      manual_line_total?: string;
+      is_personal?: boolean;
+      distribution_method?: string;
+    }> = {};
     let hasErrors = false;
 
     filledCostItems.forEach((item, index) => {
@@ -1011,7 +1022,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
                 // Clear vendor error when user makes a change
                 if (errors.vendor) {
                   setErrors(prev => {
-                    const { vendor, ...rest } = prev;
+                    const { vendor: _vendor, ...rest } = prev;
                     return rest;
                   });
                 }

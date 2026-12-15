@@ -195,7 +195,7 @@ export function MarkEventCompleteModal({
       setVariantDamaged({});
       setVariantDemo({});
       onClose();
-    } catch (err) {
+    } catch {
       setError('Failed to mark event complete. Please try again.');
     } finally {
       setIsSubmitting(false);

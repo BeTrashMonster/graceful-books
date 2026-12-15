@@ -130,7 +130,7 @@ export function CalendarMonth({
     const firstDayOfWeek = firstDay.date.getDay();
 
     // Calculate days to prepend from previous month
-    let daysToPreprend = (firstDayOfWeek - weekStartsOn + 7) % 7;
+    const daysToPreprend = (firstDayOfWeek - weekStartsOn + 7) % 7;
 
     // Calculate days to append to complete the last week
     const totalDays = daysToPreprend + data.days.length;
@@ -423,3 +423,4 @@ export function CalendarMonth({
 }
 
 CalendarMonth.displayName = 'CalendarMonth';
+

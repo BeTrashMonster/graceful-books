@@ -9,6 +9,7 @@ import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConflictBadge } from './ConflictBadge'
 import * as conflictsStore from '../../store/conflicts'
+import { ConflictType, ConflictSeverity, ConflictHistoryEntry } from '../../types/crdt.types'
 
 // Mock the conflicts store
 vi.mock('../../store/conflicts', () => ({
@@ -26,24 +27,23 @@ describe('ConflictBadge Component', () => {
 
   describe('rendering', () => {
     it('should render badge when conflicts exist', async () => {
-      vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        {
-          id: '1',
-          conflictId: 'conflict-1',
-          entityType: 'Transaction',
-          entityId: 'txn-1',
-          conflictType: 'concurrent_update' as any,
-          severity: 'low' as any,
-          detectedAt: Date.now(),
-          resolvedAt: null,
-          resolution: null,
-          localSnapshot: '{}',
-          remoteSnapshot: '{}',
-          resolvedSnapshot: null,
-          userViewed: false,
-          userDismissed: false,
-        },
-      ] as any)
+      const mockConflict: ConflictHistoryEntry = {
+        id: '1',
+        conflictId: 'conflict-1',
+        entityType: 'Transaction',
+        entityId: 'txn-1',
+        conflictType: ConflictType.CONCURRENT_UPDATE,
+        severity: ConflictSeverity.LOW,
+        detectedAt: Date.now(),
+        resolvedAt: null,
+        resolution: null,
+        localSnapshot: '{}',
+        remoteSnapshot: '{}',
+        resolvedSnapshot: null,
+        userViewed: false,
+        userDismissed: false,
+      }
+      vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([mockConflict])
 
       render(<ConflictBadge />)
 

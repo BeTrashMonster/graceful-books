@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
+import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { SupportModal } from '../modals/SupportModal'
 import './Sidebar.css'
 
@@ -330,7 +330,7 @@ export function Sidebar({ isOpen, isMobile, isCollapsed, onClose }: SidebarProps
                 <NavLink
                   to={item.path}
                   className={getActiveClass}
-                  onClick={(e) => {
+                  onClick={() => {
                     if (!hasChildren) {
                       onClose()
                     }

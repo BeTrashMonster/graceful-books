@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { FeatureGate, useFeatureGate } from './FeatureGate';
+import type { BusinessPhase } from '../../types';
 
 describe('FeatureGate', () => {
   beforeEach(() => {
@@ -397,7 +398,7 @@ describe('useFeatureGate', () => {
   it('should update when phase changes', () => {
     const TestComponent = ({ phase }: { phase: string }) => {
       const { canAccess } = useFeatureGate('categories', {
-        currentPhase: phase as any,
+        currentPhase: phase as BusinessPhase,
         userId: 'test-user',
       });
 

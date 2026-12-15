@@ -201,7 +201,7 @@ export function AddProductModal({
       // Extract unique category+variant+unit combinations from cost attributions
       const invoiceItems: Array<{ category_id: string; variant: string | null; unit: string }> = [];
       invoices.forEach(invoice => {
-        Object.values(invoice.cost_attribution || {}).forEach((attr: any) => {
+        Object.values(invoice.cost_attribution || {}).forEach((attr) => {
           invoiceItems.push({
             category_id: attr.category_id,
             variant: attr.variant || null,
@@ -1771,8 +1771,8 @@ export function AddProductModal({
             marginBottom: '1rem'
           }}>
             {laborItems.map((item, itemIndex) => {
-              const key = `labor-${itemIndex}`;
-              const selectedRole = laborRoles.find(r => r.id === item.labor_role_id);
+              const _key = `labor-${itemIndex}`;
+              const _selectedRole = laborRoles.find(r => r.id === item.labor_role_id);
 
               return (
                 <div key={itemIndex} style={{

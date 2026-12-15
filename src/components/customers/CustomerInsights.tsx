@@ -207,7 +207,7 @@ function isDateInRange(dateStr: string, start: string | null, end: string | null
  * CustomerInsights Component
  */
 export const CustomerInsights: FC<CustomerInsightsProps> = ({
-  companyId,
+  companyId: _companyId,
   customers,
   onEditCustomer,
   onCreateCustomer,

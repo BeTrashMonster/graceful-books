@@ -4,7 +4,7 @@
  * Tests for Task 2.6 restoration functionality
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   restoreFromLocalBackup,
   readBackupFile,
@@ -18,7 +18,7 @@ import {
   RestorationStage,
 } from './BackupRestoration';
 import type {
-  RestorationProgress,
+  // RestorationProgress, - available but not currently used
   RestoreFromBackupOptions,
   BackupInfo,
 } from './BackupRestoration';

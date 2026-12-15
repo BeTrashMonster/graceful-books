@@ -112,8 +112,8 @@ export default function WorkshopEnrollmentsPage() {
 
     // Apply sorting
     filtered.sort((a, b) => {
-      let aValue: any;
-      let bValue: any;
+      let aValue: string | number | Date;
+      let bValue: string | number | Date;
 
       switch (sortField) {
         case 'name':
@@ -837,7 +837,7 @@ function SendEmailModal({
 // ENROLLMENT DETAIL MODAL
 // =============================================================================
 
-function EnrollmentDetailModal({ enrollment, onClose, onUpdate }: EnrollmentDetailModalProps) {
+function EnrollmentDetailModal({ enrollment, onClose, onUpdate: _onUpdate }: EnrollmentDetailModalProps) {
   const [emailTracking, setEmailTracking] = useState<EmailTrackingData | null>(null);
   const [loadingEmailTracking, setLoadingEmailTracking] = useState(false);
 

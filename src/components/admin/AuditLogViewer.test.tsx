@@ -10,6 +10,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuditLogViewer } from './AuditLogViewer'
 import type { AuditLog } from '../../types/database.types'
+import { AuditAction, AuditEntityType } from '../../types/database.types'
 import * as securityLogger from '../../utils/securityLogger'
 import * as authContext from '../../contexts/AuthContext'
 
@@ -47,9 +48,9 @@ const createMockAuditLog = (overrides = {}): AuditLog => ({
   id: 'log-1',
   company_id: 'company-1',
   user_id: 'user-1',
-  entity_type: 'SECURITY' as any,
+  entity_type: AuditEntityType.SECURITY,
   entity_id: 'event-1',
-  action: 'FAILED_LOGIN' as any,
+  action: AuditAction.FAILED_LOGIN,
   before_value: null,
   after_value: JSON.stringify({
     email: 'user@example.com',
@@ -143,8 +144,8 @@ describe('AuditLogViewer', () => {
 
     it('should display logs when data is available', async () => {
       const mockLogs = [
-        createMockAuditLog({ id: 'log-1', action: 'FAILED_LOGIN' as any }),
-        createMockAuditLog({ id: 'log-2', action: 'AUTHORIZATION_FAILURE' as any }),
+        createMockAuditLog({ id: 'log-1', action: AuditAction.FAILED_LOGIN }),
+        createMockAuditLog({ id: 'log-2', action: AuditAction.AUTHORIZATION_FAILURE }),
       ]
 
       vi.mocked(securityLogger.querySecurityEvents).mockResolvedValue(mockLogs)
@@ -400,8 +401,8 @@ describe('AuditLogViewer', () => {
     it('should export logs to CSV', async () => {
       const user = userEvent.setup()
       const mockLogs = [
-        createMockAuditLog({ id: 'log-1', action: 'FAILED_LOGIN' as any }),
-        createMockAuditLog({ id: 'log-2', action: 'AUTHORIZATION_FAILURE' as any }),
+        createMockAuditLog({ id: 'log-1', action: AuditAction.FAILED_LOGIN }),
+        createMockAuditLog({ id: 'log-2', action: AuditAction.AUTHORIZATION_FAILURE }),
       ]
 
       vi.mocked(securityLogger.querySecurityEvents).mockResolvedValue(mockLogs)

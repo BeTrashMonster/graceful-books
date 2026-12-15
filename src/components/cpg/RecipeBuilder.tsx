@@ -18,10 +18,11 @@ import { useState, useEffect } from 'react';
 import { Button } from '../core/Button';
 import { FrozenGuardButton } from '../frozen/FrozenGuardButton';
 import { Input } from '../forms/Input';
-import { HelpTooltip } from '../help/HelpTooltip';
+// HelpTooltip kept for future use
+// import { HelpTooltip } from '../help/HelpTooltip';
 import { useAuth } from '../../contexts/AuthContext';
 import { db } from '../../db/database';
-import { normalizeVariant, validateCPGRecipe, createUnitConversion } from '../../db/schema/cpg.schema';
+import { normalizeVariant, createUnitConversion } from '../../db/schema/cpg.schema';
 import type { CPGCategory, CPGRecipe, CPGSettings, CPGUnitConversion } from '../../db/schema/cpg.schema';
 import { cpuCalculatorService } from '../../services/cpg/cpuCalculator.service';
 import { v4 as uuidv4 } from 'uuid';
@@ -385,7 +386,7 @@ export function RecipeBuilder({
         .sort((a, b) => (a.effective_from || 0) - (b.effective_from || 0))[0]?.effective_from || null;
 
       // Check if ANY conversion applies to all dates (no date restriction)
-      const hasUnrestrictedConversion = allApplicableConversions.some(c =>
+      const _hasUnrestrictedConversion = allApplicableConversions.some(c =>
         c.effective_from === null || c.effective_from === undefined
       );
 
@@ -808,7 +809,7 @@ export function RecipeBuilder({
             version_vector: { [deviceId || 'default']: 1 },
           };
 
-          await db.cpgRecipes.add(newRecipe as any);
+          await db.cpgRecipes.add(newRecipe as CPGRecipe);
         } else {
           // Update existing recipe line
           const existingRecipe = await db.cpgRecipes.get(component.recipe_id!);
@@ -1233,7 +1234,7 @@ export function RecipeBuilder({
 
                         // Determine which units go in which dropdown based on what's selected
                         const leftUnitType = getUnitType(inputs.leftUnit as Unit);
-                        const showWeightOnLeft = leftUnitType === 'weight';
+                        const _showWeightOnLeft = leftUnitType === 'weight';
 
                         return (
                           <div>

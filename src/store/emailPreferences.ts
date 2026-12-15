@@ -158,12 +158,12 @@ export async function updateEmailPreferences(
     if (updates.timezone !== undefined) {
       updatedPreferences.timezone = updates.timezone;
     }
-    // Handle unsubscribe fields (passed via 'as any')
-    if ((updates as any).unsubscribedAt !== undefined) {
-      updatedPreferences.unsubscribed_at = (updates as any).unsubscribedAt;
+    // Handle unsubscribe fields
+    if (updates.unsubscribedAt !== undefined) {
+      updatedPreferences.unsubscribed_at = updates.unsubscribedAt;
     }
-    if ((updates as any).unsubscribeReason !== undefined) {
-      updatedPreferences.unsubscribe_reason = (updates as any).unsubscribeReason;
+    if (updates.unsubscribeReason !== undefined) {
+      updatedPreferences.unsubscribe_reason = updates.unsubscribeReason;
     }
 
     // Update in database
@@ -209,7 +209,7 @@ export async function enableEmailNotifications(
     enabled: true,
     unsubscribedAt: null,
     unsubscribeReason: null,
-  } as any);
+  });
 }
 
 /**
@@ -234,7 +234,7 @@ export async function unsubscribeFromEmails(
     enabled: false,
     unsubscribedAt: new Date(),
     unsubscribeReason: reason || 'User unsubscribed',
-  } as any);
+  });
 }
 
 /**

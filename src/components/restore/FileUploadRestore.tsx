@@ -118,7 +118,7 @@ export function FileUploadRestore({
 
       // Move to password step
       setStep('input-password')
-    } catch (err) {
+    } catch {
       setError('Unable to validate backup file. The file may be corrupted.')
       setSelectedFile(null)
     } finally {

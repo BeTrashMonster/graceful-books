@@ -65,7 +65,7 @@ export function AutomationSettings({
         type: 'success',
         text: 'Your automation settings have been saved successfully.',
       })
-    } catch (error) {
+    } catch {
       setSaveMessage({
         type: 'error',
         text: 'Oops! Something unexpected happened while saving your settings. Please try again.',

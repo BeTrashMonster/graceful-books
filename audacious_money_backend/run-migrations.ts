@@ -62,8 +62,8 @@ async function runMigrations() {
       try {
         await pool.query(sql);
         console.log(`   ✅ ${path.basename(file)} completed`);
-      } catch (err: any) {
-        if (err.message.includes('already exists')) {
+      } catch (err: unknown) {
+        if (err instanceof Error && err.message.includes('already exists')) {
           console.log(`   ℹ️  ${path.basename(file)} - tables already exist (skipping)`);
         } else {
           throw err;
@@ -82,7 +82,7 @@ async function runMigrations() {
     `);
 
     console.log(`✅ Database has ${result.rows.length} tables:`);
-    result.rows.forEach((row: any) => {
+    result.rows.forEach((row: { table_name: string }) => {
       console.log(`   - ${row.table_name}`);
     });
 
@@ -95,10 +95,10 @@ async function runMigrations() {
     await pool.end();
     process.exit(0);
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('❌ Migration failed');
     console.error('');
-    console.error('Error:', err.message || 'Unknown error');
+    console.error('Error:', err instanceof Error ? err.message : 'Unknown error');
     console.error('');
     console.error('Full error details:');
     console.error(err);

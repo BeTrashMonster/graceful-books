@@ -8,7 +8,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { RoleFilterService, type UserRole, type DataType } from './RoleFilterService';
 import type { DatabaseExport } from '../../db';
-import { ErrorCode } from '../../utils/errors';
+// ErrorCode available but not currently used
+// import { ErrorCode } from '../../utils/errors';
 
 /**
  * Create a mock full database export with all data types

@@ -312,9 +312,10 @@ export default function CPGDashboard() {
       })));
 
       setRawWebData(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load web data:', err);
-      setError(err.message || 'Failed to load financial data');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load financial data';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -579,7 +580,7 @@ export default function CPGDashboard() {
           <select
             id="date-range"
             value={dateRange}
-            onChange={(e) => setDateRange(e.target.value as any)}
+            onChange={(e) => setDateRange(e.target.value as '3mo' | '6mo' | '12mo' | '365d' | 'last-calendar-year' | 'this-calendar-year' | 'all' | 'custom')}
             className={styles.filterSelect}
           >
             <option value="3mo">Last 3 Months</option>

@@ -18,10 +18,6 @@ import {
   SecurityEventType,
   getSecurityEventStats,
   querySecurityEvents,
-  type SecurityEvent,
-  type FailedLoginDetails,
-  type AuthorizationFailureDetails,
-  type RateLimitExceededDetails,
 } from '../../src/utils/securityLogger'
 
 /**

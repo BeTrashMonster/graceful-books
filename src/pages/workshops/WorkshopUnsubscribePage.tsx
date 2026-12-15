@@ -51,7 +51,7 @@ export default function WorkshopUnsubscribePage() {
         setStatus('error');
         setMessage(data.error?.message || 'Unable to process your unsubscribe request.');
       }
-    } catch (err) {
+    } catch {
       setStatus('error');
       setMessage('An error occurred. Please try again later.');
     }

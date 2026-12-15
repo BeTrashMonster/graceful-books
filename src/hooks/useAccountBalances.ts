@@ -16,7 +16,7 @@ import type { DateRange } from '../utils/dateRanges'
 /**
  * Check if account is an Income Statement account
  */
-function isIncomeStatementAccount(accountType: AccountType): boolean {
+function _isIncomeStatementAccount(accountType: AccountType): boolean {
   return (
     accountType === 'income' ||
     accountType === 'other-income' ||

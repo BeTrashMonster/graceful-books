@@ -15,7 +15,7 @@ dotenv.config({ path: resolve(__dirname, '../.env') });
 interface VerificationResult {
   success: boolean;
   message: string;
-  details?: any;
+  details?: Record<string, unknown>;
 }
 
 /**
@@ -161,13 +161,14 @@ async function testStripeConnection(): Promise<VerificationResult> {
         payoutsEnabled: account.payouts_enabled,
       },
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const stripeError = error as { message?: string; type?: string };
     return {
       success: false,
       message: '❌ Failed to connect to Stripe',
       details: {
-        error: error.message,
-        type: error.type,
+        error: stripeError.message ?? String(error),
+        type: stripeError.type ?? 'unknown',
       },
     };
   }
@@ -216,12 +217,12 @@ async function listProductsAndPrices(): Promise<VerificationResult> {
         prices: priceDetails,
       },
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     return {
       success: false,
       message: '❌ Failed to list products',
       details: {
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
       },
     };
   }
@@ -292,9 +293,9 @@ async function checkWebhookEndpoints(): Promise<VerificationResult> {
       'payment_intent.payment_failed',
     ];
 
-    const configuredEvents = prodWebhook.enabled_events;
+    const configuredEvents = prodWebhook.enabled_events as string[];
     const missingEvents = requiredEvents.filter(
-      (event) => !configuredEvents.includes(event as any)
+      (event) => !configuredEvents.includes(event)
     );
 
     if (missingEvents.length > 0) {
@@ -320,12 +321,12 @@ async function checkWebhookEndpoints(): Promise<VerificationResult> {
         apiVersion: prodWebhook.api_version,
       },
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     return {
       success: false,
       message: '❌ Failed to check webhooks',
       details: {
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
       },
     };
   }
@@ -386,20 +387,22 @@ async function verifyStripeIntegration() {
   console.log(`   ${productsResult.message}`);
   if (productsResult.details) {
     console.log(`   Products:`);
-    productsResult.details.products.forEach((product: any) => {
+    const products = productsResult.details.products as Array<{ name: string; id: string; active: boolean }>;
+    products.forEach((product) => {
       console.log(
         `     - ${product.name} (${product.id}) [${product.active ? 'Active' : 'Inactive'}]`
       );
     });
     console.log(`   Prices:`);
-    productsResult.details.prices.slice(0, 5).forEach((price: any) => {
+    const prices = productsResult.details.prices as Array<{ id: string; amount?: number; recurring?: string }>;
+    prices.slice(0, 5).forEach((price) => {
       const amount = price.amount ? `$${price.amount / 100}` : 'Free';
       const recurring = price.recurring ? `/${price.recurring}` : '';
       console.log(`     - ${amount}${recurring} (${price.id})`);
     });
-    if (productsResult.details.prices.length > 5) {
+    if (prices.length > 5) {
       console.log(
-        `     ... and ${productsResult.details.prices.length - 5} more`
+        `     ... and ${prices.length - 5} more`
       );
     }
   }

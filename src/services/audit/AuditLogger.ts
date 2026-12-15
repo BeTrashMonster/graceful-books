@@ -186,7 +186,7 @@ export async function getAuditEvents(
       );
     }
 
-    let query = db.backupAuditLogs.where('companyId').equals(companyId);
+    const query = db.backupAuditLogs.where('companyId').equals(companyId);
 
     // Apply filters
     let events = await query.sortBy('timestamp');

@@ -29,7 +29,7 @@ const createMockDb = () => {
         logs.push({ ...entry, id })
         return id
       }),
-      where: vi.fn((index: string) => ({
+      where: vi.fn((_index: string) => ({
         between: vi.fn(() => ({
           toArray: vi.fn(async () => logs),
         })),

@@ -18,11 +18,7 @@ import type {
   ChecklistRecurrenceType,
   ChecklistType,
 } from '../../../db/schema/checklistCalendar.schema';
-import {
-  createDefaultAdminChecklist,
-  validateAdminChecklist,
-  CHECKLIST_COLORS,
-} from '../../../db/schema/checklistCalendar.schema';
+import {\n  validateAdminChecklist,\n  CHECKLIST_COLORS,\n} from '../../../db/schema/checklistCalendar.schema';
 import { getDeviceId } from '../../../utils/device';
 import { incrementVersionVector } from '../../../db/crdt';
 import { logger } from '../../../utils/logger';

@@ -8,8 +8,8 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Dexie from 'dexie';
 import { db, type DatabaseExport } from './index';
+import type { Account, Company, Contact, Product } from '../types/database.types';
 
 describe('db.importAllData', () => {
   // Helper to create a minimal valid DatabaseExport
@@ -66,7 +66,7 @@ describe('db.importAllData', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
           versionVector: { 'device-1': 1 },
-        } as any,
+        } as Partial<Account>,
       ],
       companies: [
         {
@@ -75,7 +75,7 @@ describe('db.importAllData', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
           versionVector: { 'device-1': 1 },
-        } as any,
+        } as Partial<Account>,
       ],
     });
 
@@ -119,7 +119,7 @@ describe('db.importAllData', () => {
       versionVector: { 'device-1': 1 },
     };
 
-    await db.accounts.bulkAdd([existingAccount, existingOrphan] as any[]);
+    await db.accounts.bulkAdd([existingAccount, existingOrphan] as Partial<Account>[]);
     expect(await db.accounts.count()).toBe(2);
 
     // Backup contains acc-1 with updated name (overlapping ID)
@@ -136,7 +136,7 @@ describe('db.importAllData', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
           versionVector: { 'device-1': 2 },
-        } as any,
+        } as Partial<Account>,
       ],
     });
 
@@ -159,7 +159,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now() - 100000,
       updatedAt: Date.now() - 100000,
       versionVector: { 'device-1': 1 },
-    } as any);
+    } as Partial<Company>);
 
     await db.accounts.add({
       id: 'acc-1',
@@ -172,7 +172,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now() - 100000,
       updatedAt: Date.now() - 100000,
       versionVector: { 'device-1': 1 },
-    } as any);
+    } as Partial<Company>);
 
     await db.contacts.add({
       id: 'contact-1',
@@ -182,7 +182,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now() - 100000,
       updatedAt: Date.now() - 100000,
       versionVector: { 'device-1': 1 },
-    } as any);
+    } as Partial<Company>);
 
     // Backup with overlapping IDs but different data
     const backup = createBackupExport({
@@ -193,7 +193,7 @@ describe('db.importAllData', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
           versionVector: { 'device-1': 2 },
-        } as any,
+        } as Partial<Account>,
       ],
       accounts: [
         {
@@ -207,7 +207,7 @@ describe('db.importAllData', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
           versionVector: { 'device-1': 2 },
-        } as any,
+        } as Partial<Account>,
       ],
       contacts: [
         {
@@ -218,7 +218,7 @@ describe('db.importAllData', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
           versionVector: { 'device-1': 1 },
-        } as any,
+        } as Partial<Account>,
       ],
     });
 
@@ -252,7 +252,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now(),
       updatedAt: Date.now(),
       versionVector: { 'device-1': 1 },
-    } as any);
+    } as Partial<Company>);
 
     const originalCount = await db.accounts.count();
     expect(originalCount).toBe(1);
@@ -264,8 +264,8 @@ describe('db.importAllData', () => {
       exportedAt: Date.now(),
       data: {
         accounts: [
-          { id: 'acc-1', name: 'Valid' } as any,
-          null as any, // This should cause an error
+          { id: 'acc-1', name: 'Valid' } as Partial<Account>,
+          null as unknown, // This should cause an error
         ],
         transactions: [],
         transactionLineItems: [],
@@ -319,7 +319,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now(),
       updatedAt: Date.now(),
       versionVector: { 'device-1': 1 },
-    } as any;
+    } as Partial<Account>;
 
     const originalContact = {
       id: 'original-contact',
@@ -329,7 +329,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now(),
       updatedAt: Date.now(),
       versionVector: { 'device-1': 1 },
-    } as any;
+    } as Partial<Contact>;
 
     const originalProduct = {
       id: 'original-product',
@@ -340,7 +340,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now(),
       updatedAt: Date.now(),
       versionVector: { 'device-1': 1 },
-    } as any;
+    } as Partial<Product>;
 
     await db.accounts.add(originalAccount);
     await db.contacts.add(originalContact);
@@ -371,7 +371,7 @@ describe('db.importAllData', () => {
             createdAt: Date.now(),
             updatedAt: Date.now(),
             versionVector: { 'device-1': 1 },
-          } as any,
+          } as Partial<Account>,
         ],
         contacts: [
           {
@@ -382,7 +382,7 @@ describe('db.importAllData', () => {
             createdAt: Date.now(),
             updatedAt: Date.now(),
             versionVector: { 'device-1': 1 },
-          } as any,
+          } as Partial<Account>,
         ],
         products: [
           {
@@ -394,8 +394,8 @@ describe('db.importAllData', () => {
             createdAt: Date.now(),
             updatedAt: Date.now(),
             versionVector: { 'device-1': 1 },
-          } as any,
-          null as any, // INVALID - will cause bulkAdd to fail
+          } as Partial<Account>,
+          null as unknown, // INVALID - will cause bulkAdd to fail
         ],
       },
     };
@@ -445,7 +445,7 @@ describe('db.importAllData', () => {
       createdAt: Date.now(),
       updatedAt: Date.now(),
       versionVector: { 'device-1': 1 },
-    } as any);
+    } as Partial<Company>);
 
     // Verify it exists
     const before = await db.accounts.count();
@@ -459,8 +459,8 @@ describe('db.importAllData', () => {
       totalRecords: 2,
       tables: {
         accounts: [
-          { id: 'acc-1', name: 'First' } as any,
-          { id: 'acc-1', name: 'Duplicate ID!' } as any, // Duplicate key
+          { id: 'acc-1', name: 'First' } as Partial<Account>,
+          { id: 'acc-1', name: 'Duplicate ID!' } as Partial<Account>, // Duplicate key
         ],
       },
     };

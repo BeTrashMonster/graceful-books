@@ -333,14 +333,14 @@ describe('Authorization Utilities', () => {
     })
 
     it('should return VALIDATION_ERROR for null', () => {
-      const error = validateCompanyId(null as any)
+      const error = validateCompanyId(null)
 
       expect(error).toBeDefined()
       expect(error?.code).toBe('VALIDATION_ERROR')
     })
 
     it('should return VALIDATION_ERROR for undefined', () => {
-      const error = validateCompanyId(undefined as any)
+      const error = validateCompanyId(undefined)
 
       expect(error).toBeDefined()
       expect(error?.code).toBe('VALIDATION_ERROR')

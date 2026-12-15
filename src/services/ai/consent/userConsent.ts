@@ -232,7 +232,7 @@ function getConsentKey(userId: string, companyId: string): string {
 function createDefaultConsent(userId: string, companyId: string): UserAIConsent {
   const now = new Date().toISOString();
 
-  const featureConsent: Record<AIFeature, FeatureConsent> = {} as any;
+  const featureConsent: Record<AIFeature, FeatureConsent> = {} as Record<AIFeature, FeatureConsent>;
   for (const feature of Object.values(AIFeature)) {
     featureConsent[feature] = {
       feature,
@@ -486,8 +486,8 @@ export function generateConsentRequest(feature: AIFeature): {
 } {
   const disclosure = getFeatureDisclosure(feature);
 
-  const dataList = disclosure.data_used.join(', ');
-  const actionList = disclosure.ai_actions.join('; ');
+  const _dataList = disclosure.data_used.join(', ');
+  const _actionList = disclosure.ai_actions.join('; ');
 
   const consentText = `
 By enabling ${disclosure.name}, you allow Graceful Books AI to:

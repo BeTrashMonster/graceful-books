@@ -202,8 +202,9 @@ describe('AccountTree Component', () => {
       // Find the node content div that has the selected class
       // Structure: span.name -> div.nodeName -> div.nodeInfo -> div.nodeContent
       const nameSpan = screen.getByText('Assets')
-      const nodeContent = nameSpan.parentElement?.parentElement?.parentElement!
-      expect(nodeContent.className).toMatch(/selected/)
+      const nodeContent = nameSpan.parentElement?.parentElement?.parentElement
+      expect(nodeContent).toBeDefined()
+      expect(nodeContent?.className).toMatch(/selected/)
     })
 
     it('should support keyboard selection with Enter', async () => {
@@ -439,11 +440,11 @@ describe('AccountTree Component', () => {
     it('should be keyboard navigable', () => {
       render(<AccountTree nodes={mockTreeNodes} onSelect={vi.fn()} />)
 
-      const clickableNodes = screen.getAllByRole('treeitem').filter((node: any) =>
+      const clickableNodes = screen.getAllByRole('treeitem').filter((node: Element) =>
         node.querySelector('[tabindex="0"]')
       )
 
-      clickableNodes.forEach((node: any) => {
+      clickableNodes.forEach((node: Element) => {
         const clickableElement = node.querySelector('[tabindex="0"]')
         expect(clickableElement).toHaveAttribute('tabindex', '0')
       })

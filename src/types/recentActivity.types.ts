@@ -84,7 +84,7 @@ export interface RecentViewEntry {
     status?: string;
     amount?: string;
     date?: number;
-    [key: string]: any;
+    [key: string]: string | number | undefined;
   };
 }
 
@@ -118,7 +118,7 @@ export interface RecentEntrySuggestion {
     vendor?: string;
     category?: string;
     account?: string;
-    [key: string]: any;
+    [key: string]: string | number | undefined;
   };
 }
 
@@ -170,7 +170,7 @@ export interface CreateRecentActivityOptions {
   entity_id?: string;
   entity_label: string;
   search_query?: string;
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
 }
 
 /**

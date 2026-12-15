@@ -104,7 +104,7 @@ interface ChartDataPoint {
 type SortColumn = 'component' | 'current' | 'avg' | 'change' | 'lastBuy';
 
 export default function CPUTrendsTab({
-  companyId,
+  companyId: _companyId,
   selectedProducts,
   productCPUData,
   products,

@@ -11,7 +11,7 @@ import {
   getRevocationHistory,
 } from './UserRevocationService'
 import { db } from '../../store/database'
-import type { UserEntity, CompanyEntity, AuditLogEntity } from '../../store/types'
+import type { UserEntity, CompanyEntity } from '../../store/types'
 import * as KeyRotationService from '../backup/KeyRotationService'
 
 // Mock the KeyRotationService

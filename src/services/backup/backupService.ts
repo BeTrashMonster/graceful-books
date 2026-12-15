@@ -396,7 +396,7 @@ export class BackupService {
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
-      } catch (error) {
+      } catch {
         return {
           valid: false,
           error: "This doesn't appear to be a valid backup file. The file format is not recognized.",
@@ -701,7 +701,7 @@ export class BackupService {
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
-      } catch (error) {
+      } catch {
         return {
           success: false,
           error: "This doesn't appear to be a valid backup file.",
@@ -912,7 +912,7 @@ export class BackupService {
       await encryptionService.decryptObject(backup.encryptedData);
 
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }

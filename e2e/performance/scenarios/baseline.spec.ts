@@ -32,12 +32,12 @@ test.describe('Scenario A: Cold Start', () => {
     for (const throttle of THROTTLE_LEVELS) {
       test(`cold-start-${size}-${throttle}`, async ({
         page,
-        setCPUThrottle,
+        setCPUThrottle: _setCPUThrottle,
         seedDatabase,
-        measureOperation,
-        testCompanyId,
-        testDeviceId,
-        clearDatabase,
+        measureOperation: _measureOperation,
+        testCompanyId: _testCompanyId,
+        testDeviceId: _testDeviceId,
+        clearDatabase: _clearDatabase,
       }) => {
         // Seed database first (before throttling)
         await page.goto('/');
@@ -294,7 +294,7 @@ test.describe('Scenario D: Search/Filter', () => {
               // @ts-expect-error - db access
               const { db } = await import('/src/store/database');
               const results = await db.transactions
-                .filter((t: any) => t.memo?.toLowerCase().includes('payment'))
+                .filter((t: { memo?: string }) => t.memo?.toLowerCase().includes('payment'))
                 .toArray();
               console.log(`Filter found ${results.length} transactions`);
             });
@@ -552,7 +552,8 @@ test.describe('Scenario G: Storage Quota', () => {
         // Try to insert (should fail near quota)
         await db.transactions.bulkPut(testRecords);
         return { success: true, error: null };
-      } catch (error: any) {
+      } catch (err: unknown) {
+        const error = err as { name?: string; message?: string };
         return {
           success: false,
           error: error.name || error.message,

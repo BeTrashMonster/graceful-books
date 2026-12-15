@@ -337,7 +337,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
           setFormData((prev) => ({ ...prev, [field]: fixedDate }));
         }
       }
-    } catch (e) {
+    } catch {
       // Invalid date format, ignore
     }
   };

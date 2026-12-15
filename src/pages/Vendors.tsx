@@ -169,7 +169,7 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
 
   const [modalState, setModalState] = useState<ModalState>({ type: 'closed' })
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showCelebration, setShowCelebration] = useState(false)
+  const [_showCelebration, setShowCelebration] = useState(false)
   const [previousCount, setPreviousCount] = useState(0)
   const [duplicateWarning, setDuplicateWarning] = useState<string | undefined>()
 
@@ -197,7 +197,7 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
     setModalState({ type: 'edit', vendor })
   }
 
-  const handleDelete = (vendor: Vendor) => {
+  const _handleDelete = (vendor: Vendor) => {
     setModalState({ type: 'delete', vendor })
   }
 

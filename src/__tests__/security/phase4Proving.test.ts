@@ -12,18 +12,18 @@
  * @security Phase 4 - AI Feature Security
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach as _afterEach } from 'vitest';
 
 // Phase 4.1 - Categorization
 import {
   categorizeTransactions,
-  applyCategorizationApproval,
+  applyCategorizationApproval as _applyCategorizationApproval,
   addNeverSuggestRule,
   getNeverSuggestRules,
   clearNeverSuggestRules,
-  getPendingCategorizationSuggestions,
+  getPendingCategorizationSuggestions as _getPendingCategorizationSuggestions,
   type CategorizationRequest,
-  type TransactionInput as CategorizationTransactionInput,
+  type TransactionInput as _CategorizationTransactionInput,
 } from '../../services/ai/features/categorization';
 
 // Phase 4.2 - Anomaly Detection
@@ -31,11 +31,11 @@ import {
   detectAnomalies,
   dismissAnomaly,
   acknowledgeAnomaly,
-  getPendingAnomalySuggestions,
+  getPendingAnomalySuggestions as _getPendingAnomalySuggestions,
   getDismissalStats,
   clearDismissalHistory,
   AnomalyType as AnomalyTypeEnum,
-  AnomalySeverity as AnomalySeverityEnum,
+  AnomalySeverity as _AnomalySeverityEnum,
   type AnomalyDetectionRequest,
   type TransactionInput,
 } from '../../services/ai/features/anomaly';
@@ -45,7 +45,7 @@ import {
   createForecast,
   recordForecastFeedback,
   getForecastAccuracyStats,
-  getPendingForecastSuggestions,
+  getPendingForecastSuggestions as _getPendingForecastSuggestions,
   clearForecastFeedback,
   type ForecastRequest,
   type HistoricalTransaction,
@@ -80,7 +80,7 @@ import {
   grantMasterConsent,
   grantFeatureConsent,
   revokeMasterConsent,
-  revokeFeatureConsent,
+  revokeFeatureConsent as _revokeFeatureConsent,
   clearConsentStore,
   AIFeature,
 } from '../../services/ai/consent';

@@ -293,7 +293,7 @@ export class EfficiencyMetricsService {
     const inventoryDays = averageInventory.div(cogs).mul(daysInPeriod);
     const value = inventoryDays.toFixed(0);
 
-    let explanation = `Your inventory sits for an average of ${value} days before being sold. `;
+    const explanation = `Your inventory sits for an average of ${value} days before being sold. `;
 
     return {
       value,

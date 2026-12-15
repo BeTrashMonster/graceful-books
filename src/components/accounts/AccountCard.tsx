@@ -71,7 +71,7 @@ export interface AccountCardProps {
 /**
  * Get account type display label
  */
-function getAccountTypeLabel(type: Account['type']): string {
+function _getAccountTypeLabel(type: Account['type']): string {
   const labels: Record<Account['type'], string> = {
     'asset': 'Asset',
     'liability': 'Liability',
@@ -116,7 +116,7 @@ export const AccountCard: FC<AccountCardProps> = ({
   onEdit,
   onDelete,
   onClick,
-  parentAccountName,
+  parentAccountName: _parentAccountName,
   subAccounts = [],
   className,
   variant = 'default',

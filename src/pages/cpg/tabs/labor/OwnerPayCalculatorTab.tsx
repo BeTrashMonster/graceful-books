@@ -18,11 +18,9 @@ import { Modal } from '../../../../components/modals/Modal';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { db } from '../../../../db/database';
 import { LaborRoleService } from '../../../../services/cpg/laborRole.service';
-import { cpuCalculatorService } from '../../../../services/cpg/cpuCalculator.service';
 import type { CPGFinishedProduct, CPGLaborRole } from '../../../../db/schema/cpg.schema';
 import { useCPGSettings } from '../../../../hooks/useCPGSettings';
-import { ProductImpactAnalysis, type OwnerData } from '../../../../components/cpg/ProductImpactAnalysis';
-import Decimal from 'decimal.js';
+import { ProductImpactAnalysis } from '../../../../components/cpg/ProductImpactAnalysis';
 import styles from './OwnerPayCalculatorTab.module.css';
 
 interface Expense {

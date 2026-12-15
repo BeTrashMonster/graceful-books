@@ -124,7 +124,7 @@ export function createRestorationToken(
   tokenHash: string,
   salt: string
 ): Omit<RestorationToken, 'id'> {
-  const now = Date.now()
+  const _now = Date.now() // Reserved for future time-based calculations
   const expirationMs = (options.expirationDays ?? 7) * 24 * 60 * 60 * 1000
 
   return {
@@ -165,7 +165,7 @@ export function isTokenExpired(token: RestorationToken): boolean {
  * @returns Validation result with reason if invalid
  */
 export function validateTokenState(token: RestorationToken): TokenValidationResult {
-  const now = Date.now()
+  const _now = Date.now() // Reserved for future time-based calculations
 
   // Check if already used
   if (token.used) {
@@ -222,7 +222,7 @@ export function markTokenAsUsed(
   ipAddress?: string,
   userAgent?: string
 ): RestorationToken {
-  const now = Date.now()
+  const _now = Date.now() // Reserved for future time-based calculations
 
   return {
     ...token,
@@ -241,7 +241,7 @@ export function markTokenAsUsed(
  * @returns Updated restoration token with incremented attempt counter
  */
 export function incrementAccessAttempt(token: RestorationToken): RestorationToken {
-  const now = Date.now()
+  const _now = Date.now() // Reserved for future time-based calculations
 
   // Reset attempts if outside rate limit window
   if (
@@ -316,7 +316,7 @@ export function formatRemainingTime(milliseconds: number): string {
 export function calculateTokenStatistics(
   tokens: RestorationToken[]
 ): TokenStatistics {
-  const now = Date.now()
+  const _now = Date.now() // Reserved for future time-based calculations
 
   const totalCreated = tokens.length
   const totalUsed = tokens.filter((t) => t.used).length
@@ -354,7 +354,7 @@ export function getExpiredTokensForCleanup(
   tokens: RestorationToken[],
   retentionDays: number = 30
 ): string[] {
-  const now = Date.now()
+  const _now = Date.now() // Reserved for future time-based calculations
   const retentionMs = retentionDays * 24 * 60 * 60 * 1000
 
   return tokens

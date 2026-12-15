@@ -57,20 +57,26 @@ describe('FileValidator', () => {
     it('should reject null file', () => {
       const result = FileValidator.validateNotEmpty(null as unknown as File);
       expect(result.valid).toBe(false);
-      expect((result as any).error).toContain('No file was selected');
+      if (!result.valid) {
+        expect(result.error).toContain('No file was selected');
+      }
     });
 
     it('should reject undefined file', () => {
       const result = FileValidator.validateNotEmpty(undefined as unknown as File);
       expect(result.valid).toBe(false);
-      expect((result as any).error).toContain('No file was selected');
+      if (!result.valid) {
+        expect(result.error).toContain('No file was selected');
+      }
     });
 
     it('should reject empty file (0 bytes)', () => {
       const emptyFile = createMockFile(new Uint8Array(0), 'empty.pdf');
       const result = FileValidator.validateNotEmpty(emptyFile);
       expect(result.valid).toBe(false);
-      expect((result as any).error).toContain('appears to be empty');
+      if (!result.valid) {
+        expect(result.error).toContain('appears to be empty');
+      }
     });
 
     it('should accept non-empty file', () => {

@@ -25,7 +25,6 @@ import type {
   CPGCategory,
   CPGFinishedProduct,
   CPGRecipe,
-  CPGInvoice,
   CPGUnitConversion,
   CPGVendor,
 } from '../../db/schema/cpg.schema';

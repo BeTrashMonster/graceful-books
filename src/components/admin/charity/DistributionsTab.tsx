@@ -181,7 +181,7 @@ function MarkPaidModal({ distribution, onMarkPaid, onClose }: MarkPaidModalProps
             <select
               value={formData.paymentMethod}
               onChange={(e) =>
-                setFormData({ ...formData, paymentMethod: e.target.value as any })
+                setFormData({ ...formData, paymentMethod: e.target.value as 'ach' | 'check' | 'wire' | 'other' })
               }
               required
             >

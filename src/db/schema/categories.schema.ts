@@ -383,7 +383,7 @@ export const flattenCategoryTree = (tree: CategoryTreeNode[]): Category[] => {
 
   const traverse = (nodes: CategoryTreeNode[]) => {
     nodes.forEach((node) => {
-      const { children, level, path, ...category } = node;
+      const { children, level: _level, path: _path, ...category } = node;
       result.push(category as Category);
       traverse(children);
     });

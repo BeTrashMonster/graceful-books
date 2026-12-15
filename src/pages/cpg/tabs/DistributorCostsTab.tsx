@@ -37,7 +37,6 @@ import {
 import type { CPGDistributor } from '../../../db/schema/cpg.schema';
 import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import styles from '../Distribution.module.css';
 
 interface DistributorCostsTabProps {
@@ -474,7 +473,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     y += 5;
 
     // Table rows
-    trend.data_points.forEach((point, index) => {
+    trend.data_points.forEach((point, _index) => {
       const fullCalc = fullCalcs.find(c => c?.id === point.calculation_id);
       const products = fullCalc?.variant_data ? Object.keys(fullCalc.variant_data).join(', ') : '';
       // Get invoice number from fullCalc (which has all the data)
@@ -1579,7 +1578,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                         />
                       )}
                       <Tooltip
-                        content={({ active, payload, label }) => {
+                        content={({ active, payload, label: _label }) => {
                           if (active && payload && payload.length > 0) {
                             const dataPoint = payload[0].payload;
 

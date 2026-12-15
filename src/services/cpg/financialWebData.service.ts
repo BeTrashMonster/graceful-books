@@ -7,7 +7,7 @@
 
 import Decimal from 'decimal.js';
 import type { TreasureChestDB } from '../../db/database';
-import type { CPGCategory, CPGInvoice, CPGRecipe, CPGFinishedProduct } from '../../db/schema/cpg.schema';
+import type { CPGCategory, CPGInvoice, CPGFinishedProduct } from '../../db/schema/cpg.schema';
 
 // Configure Decimal.js for currency precision
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });

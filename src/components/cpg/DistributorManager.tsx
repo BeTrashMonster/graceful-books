@@ -11,7 +11,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
 import { useAuth } from '../../contexts/AuthContext';
@@ -30,7 +30,7 @@ export interface DistributorManagerProps {
 
 export function DistributorManager({ isOpen, onClose, embedded = false }: DistributorManagerProps) {
   const { companyId, deviceId } = useAuth();
-  const { formatCurrency, formatNumber, formatPercentage } = useCPGSettings();
+  const { formatCurrency, formatNumber, formatPercentage: _formatPercentage } = useCPGSettings();
   const calculatorService = new DistributionCostCalculatorService(db);
 
   const [distributors, setDistributors] = useState<CPGDistributor[]>([]);
@@ -70,7 +70,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [checkNumber, setCheckNumber] = useState('');
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
 
   /**
    * Get date range based on filter
@@ -231,8 +231,8 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
    */
   const sortInvoices = (invoices: CPGDistributionCalculation[]): CPGDistributionCalculation[] => {
     return [...invoices].sort((a, b) => {
-      let aVal: any;
-      let bVal: any;
+      let aVal: string | number;
+      let bVal: string | number;
 
       switch (sortField) {
         case 'date':
@@ -251,6 +251,9 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
           aVal = parseFloat(a.distribution_cost_per_unit);
           bVal = parseFloat(b.distribution_cost_per_unit);
           break;
+        default:
+          aVal = 0;
+          bVal = 0;
       }
 
       if (sortDirection === 'asc') {
@@ -348,7 +351,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
   /**
    * Generate smart cost information from actual calculation data
    */
-  const getSmartCostInfo = (distributorId: string, distributorName: string): string => {
+  const getSmartCostInfo = (distributorId: string, _distributorName: string): string => {
     const data = calculationData[distributorId];
 
     if (data) {
@@ -631,8 +634,9 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
       const pdfMake = await import('pdfmake/build/pdfmake');
       const pdfFonts = await import('pdfmake/build/vfs_fonts');
 
-      // Initialize fonts
-      (pdfMake as any).default.vfs = pdfFonts.default;
+      // Initialize fonts - pdfMake dynamic import types
+      const pdfMakeModule = pdfMake as { default: { vfs: unknown; createPdf: (docDefinition: object) => { download: (filename: string) => void } } };
+      pdfMakeModule.default.vfs = pdfFonts.default;
 
       // Sort invoices first
       const sortedInvoices = sortInvoices(invoices);
@@ -649,7 +653,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
       ]);
 
       // Create PDF document definition
-      const docDefinition: any = {
+      const docDefinition: object = {
         content: [
           { text: distributor.name, style: 'header', margin: [0, 0, 0, 10] },
           { text: `Invoice History - ${getDateRangeLabel()}`, style: 'subheader', margin: [0, 0, 0, 5] },
@@ -718,7 +722,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
 
       // Generate and download PDF
       const filename = `${distributor.name.replace(/[^a-z0-9]/gi, '_')}_invoices_${getDateRangeLabel().replace(/\s+/g, '_')}.pdf`;
-      (pdfMake as any).default.createPdf(docDefinition).download(filename);
+      pdfMakeModule.default.createPdf(docDefinition).download(filename);
     } catch (error) {
       console.error('Error exporting PDF:', error);
       alert('Failed to export PDF. Please try again.');
@@ -802,7 +806,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
       console.log('New status:', newStatus);
 
       // Prepare update object
-      const updateData: any = {
+      const updateData: Partial<CPGDistributionCalculation> = {
         payment_status: newStatus,
         amount_paid: newTotalPaid.toFixed(2),
         payment_date: Date.now(),
@@ -941,7 +945,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
 
     setIsSaving(true);
     try {
-      const distributor = await calculatorService.createDistributor(
+      const _distributor = await calculatorService.createDistributor(
         companyId,
         formData.name,
         formData.description,
@@ -996,7 +1000,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
     await saveDistributorUpdate(editingDistributor.id, formData, false);
   };
 
-  const saveDistributorUpdate = async (distributorId: string, formData: DistributorFormData, feesChanged = false) => {
+  const saveDistributorUpdate = async (distributorId: string, formData: DistributorFormData, _feesChanged = false) => {
     if (!deviceId) return;
 
     setSaveError(null);

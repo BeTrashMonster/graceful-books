@@ -229,8 +229,8 @@ async function runStartupMigrations() {
           console.log(`[Migration] Created subscription ${subscription.id} for ${user.email} (status: ${subscription.status})`);
           fixedCount++;
 
-        } catch (userError: any) {
-          console.error(`[Migration] Error fixing user ${user.email}:`, userError.message);
+        } catch (userError: unknown) {
+          console.error(`[Migration] Error fixing user ${user.email}:`, userError instanceof Error ? userError.message : 'Unknown error');
           // Continue with next user
         }
       }
@@ -338,8 +338,8 @@ async function runStartupMigrations() {
             console.log(`[Migration]   Trial end is within 1 day, skipping`);
             skippedCount++;
           }
-        } catch (subError: any) {
-          console.error(`[Migration] Error checking/correcting subscription for ${user.email}:`, subError.message);
+        } catch (subError: unknown) {
+          console.error(`[Migration] Error checking/correcting subscription for ${user.email}:`, subError instanceof Error ? subError.message : 'Unknown error');
         }
       }
 

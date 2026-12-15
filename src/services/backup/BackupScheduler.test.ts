@@ -12,7 +12,7 @@ import {
   createBackupScheduler,
   getTimeUntilNextDailyBackup,
   formatTimeDuration,
-  type BackupSchedulerConfig,
+  // type BackupSchedulerConfig, - available but not currently used
 } from './BackupScheduler';
 
 describe('BackupScheduler', () => {

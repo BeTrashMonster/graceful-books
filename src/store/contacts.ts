@@ -160,7 +160,7 @@ export async function createContact(
     // Apply encryption if service provided
     if (context?.encryptionService) {
       const { encryptionService } = context
-      entity = {
+      const encryptedEntity: ContactEntity = {
         ...entity,
         name: await encryptionService.encrypt(entity.name),
         email: entity.email
@@ -186,7 +186,8 @@ export async function createContact(
           taxId: !!entity.taxId,
           notes: !!entity.notes,
         },
-      } as any
+      }
+      entity = encryptedEntity
     }
 
     // Store in database
@@ -512,7 +513,7 @@ export async function queryContacts(
     } else if (filter?.isActive !== undefined) {
       query = db.contacts
         .where('[companyId+isActive]')
-        .equals([companyId, filter.isActive] as any)
+        .equals([companyId, filter.isActive] as [string, boolean])
     } else {
       query = db.contacts.where('companyId').equals(companyId)
     }

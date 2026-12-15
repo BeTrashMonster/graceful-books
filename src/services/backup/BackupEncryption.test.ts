@@ -374,7 +374,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle without version', () => {
-      const { version, ...bundleWithoutVersion } = validBundle;
+      const { version: _version, ...bundleWithoutVersion } = validBundle;
       const result = validateBackupBundleStructure(bundleWithoutVersion);
 
       expect(result.valid).toBe(false);
@@ -382,7 +382,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle without metadata', () => {
-      const { metadata, ...bundleWithoutMetadata } = validBundle;
+      const { metadata: _metadata, ...bundleWithoutMetadata } = validBundle;
       const result = validateBackupBundleStructure(bundleWithoutMetadata);
 
       expect(result.valid).toBe(false);
@@ -390,7 +390,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle with incomplete metadata', () => {
-      const { companyId, ...incompleteMetadata } = validBundle.metadata;
+      const { companyId: _companyId, ...incompleteMetadata } = validBundle.metadata;
       const bundleWithIncompleteMetadata = {
         ...validBundle,
         metadata: incompleteMetadata,
@@ -402,7 +402,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle without encryptedData', () => {
-      const { encryptedData, ...bundleWithoutData } = validBundle;
+      const { encryptedData: _encryptedData, ...bundleWithoutData } = validBundle;
       const result = validateBackupBundleStructure(bundleWithoutData);
 
       expect(result.valid).toBe(false);
@@ -410,7 +410,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle with incomplete encryptedData', () => {
-      const { transactions, ...incompleteData } = validBundle.encryptedData;
+      const { transactions: _transactions, ...incompleteData } = validBundle.encryptedData;
       const bundleWithIncompleteData = {
         ...validBundle,
         encryptedData: incompleteData,
@@ -422,7 +422,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle without encryptedKeys', () => {
-      const { encryptedKeys, ...bundleWithoutKeys } = validBundle;
+      const { encryptedKeys: _encryptedKeys, ...bundleWithoutKeys } = validBundle;
       const result = validateBackupBundleStructure(bundleWithoutKeys);
 
       expect(result.valid).toBe(false);
@@ -430,7 +430,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle with incomplete encryptedKeys', () => {
-      const { salt, ...incompleteKeys } = validBundle.encryptedKeys;
+      const { salt: _salt, ...incompleteKeys } = validBundle.encryptedKeys;
       const bundleWithIncompleteKeys = {
         ...validBundle,
         encryptedKeys: incompleteKeys,
@@ -442,7 +442,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle without integrity', () => {
-      const { integrity, ...bundleWithoutIntegrity } = validBundle;
+      const { integrity: _integrity, ...bundleWithoutIntegrity } = validBundle;
       const result = validateBackupBundleStructure(bundleWithoutIntegrity);
 
       expect(result.valid).toBe(false);
@@ -450,7 +450,7 @@ describe('BackupEncryption', () => {
     });
 
     it('should reject bundle with incomplete integrity', () => {
-      const { hmac, ...incompleteIntegrity } = validBundle.integrity;
+      const { hmac: _hmac, ...incompleteIntegrity } = validBundle.integrity;
       const bundleWithIncompleteIntegrity = {
         ...validBundle,
         integrity: incompleteIntegrity,

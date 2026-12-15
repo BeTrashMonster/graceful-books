@@ -3,6 +3,20 @@
  */
 
 declare module 'brain.js' {
+  export interface TrainingStats {
+    iterations: number
+    error: number
+  }
+
+  export interface NeuralNetworkJSON {
+    sizes: number[]
+    layers: Array<{
+      weights: number[][]
+      biases: number[]
+    }>
+    options: NeuralNetworkOptions
+  }
+
   export interface NeuralNetworkOptions {
     hiddenLayers?: number[]
     activation?: 'sigmoid' | 'relu' | 'leaky-relu' | 'tanh'
@@ -12,11 +26,11 @@ declare module 'brain.js' {
   export interface TrainingOptions {
     iterations?: number
     errorThresh?: number
-    log?: boolean | ((stats: any) => void)
+    log?: boolean | ((stats: TrainingStats) => void)
     logPeriod?: number
     learningRate?: number
     momentum?: number
-    callback?: (stats: any) => void
+    callback?: (stats: TrainingStats) => void
     callbackPeriod?: number
     timeout?: number
   }
@@ -29,10 +43,10 @@ declare module 'brain.js' {
   export class NeuralNetwork {
     constructor(options?: NeuralNetworkOptions)
 
-    train(data: TrainingData[], options?: TrainingOptions): any
-    trainAsync(data: TrainingData[], options?: TrainingOptions): Promise<any>
+    train(data: TrainingData[], options?: TrainingOptions): TrainingStats
+    trainAsync(data: TrainingData[], options?: TrainingOptions): Promise<TrainingStats>
     run(input: number[] | Record<string, number>): number[] | Record<string, number>
-    toJSON(): any
-    fromJSON(json: any): void
+    toJSON(): NeuralNetworkJSON
+    fromJSON(json: NeuralNetworkJSON): void
   }
 }

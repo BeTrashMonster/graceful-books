@@ -94,12 +94,6 @@ interface FilePickerAcceptType {
   accept: Record<string, string[]>;
 }
 
-interface Window {
-  showDirectoryPicker(options?: ShowDirectoryPickerOptions): Promise<FileSystemDirectoryHandle>;
-  showOpenFilePicker(options?: ShowOpenFilePickerOptions): Promise<FileSystemFileHandle[]>;
-  showSaveFilePicker(options?: ShowSaveFilePickerOptions): Promise<FileSystemFileHandle>;
-}
-
 // Global type extensions
 declare global {
   interface Window {

@@ -12,18 +12,13 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
-import type { AuditLog, AuditAction, AuditEntityType } from '../../types/database.types'
+import type { AuditLog } from '../../types/database.types'
 import { db } from '../../db'
 import { useAuth } from '../../contexts/AuthContext'
 import { querySecurityEvents, getSecurityEventStats, SecurityEventType } from '../../utils/securityLogger'
 import {
-  getFilteredAuditLogs,
-  getBackupSyncAuditLogs,
   exportAuditLogsToCSV,
   downloadCSV,
-  formatAuditLogSummary,
-  getActionDisplayName,
-  getActionBadgeColor,
   verifyAuditChainIntegrity,
   formatVerificationResult,
   BackupAuditEventType,
@@ -67,10 +62,19 @@ export function AuditLogViewer() {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [stats, setStats] = useState<any>(null)
+  const [stats, setStats] = useState<{
+    totalEvents: number;
+    failedLogins: number;
+    authorizationFailures: number;
+    suspiciousActivity: number;
+  } | null>(null)
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [exportSummary, setExportSummary] = useState<string | null>(null)
-  const [verificationResult, setVerificationResult] = useState<any>(null)
+  const [verificationResult, setVerificationResult] = useState<{
+    success: boolean;
+    valid: boolean;
+    error?: string;
+  } | null>(null)
   const [isVerifying, setIsVerifying] = useState(false)
 
   // Admin role check
@@ -96,7 +100,12 @@ export function AuditLogViewer() {
 
     try {
       // Build filter object for querySecurityEvents
-      const queryFilters: any = {}
+      const queryFilters: {
+        eventType?: SecurityEventType | BackupAuditEventType;
+        userId?: string;
+        dateFrom?: number;
+        dateTo?: number;
+      } = {}
 
       if (filters.eventType && filters.eventType !== 'ALL') {
         queryFilters.eventType = filters.eventType
@@ -239,11 +248,15 @@ export function AuditLogViewer() {
         entityId: log.entity_id,
         timestamp: new Date(log.timestamp),
         changedFields: log.changed_fields || [],
-        metadata: {},
+        beforeValues: log.before_value || undefined,
+        afterValues: log.after_value || undefined,
+        ipAddress: log.ip_address || undefined,
+        userAgent: log.user_agent || undefined,
+        _encrypted: { beforeValues: false, afterValues: false },
       }))
 
       // Generate CSV
-      const csv = exportAuditLogsToCSV(logsToExport as any)
+      const csv = exportAuditLogsToCSV(logsToExport)
 
       // Download CSV
       const filename = `audit-logs-${filters.companyId}-${new Date().toISOString().split('T')[0]}.csv`

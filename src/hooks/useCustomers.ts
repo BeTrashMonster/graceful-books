@@ -26,7 +26,6 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import type { Contact } from '../types'
 import type {
-  ContactFilter,
   DatabaseResult,
   BatchResult,
 } from '../store/types'

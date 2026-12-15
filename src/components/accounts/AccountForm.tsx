@@ -177,7 +177,7 @@ export const AccountForm: FC<AccountFormProps> = ({
   const currentParent = availableParents.find((acc) => acc.id === formData.parentAccountId)
 
   // Update form data
-  const updateField = useCallback((field: keyof AccountFormData, value: any) => {
+  const updateField = useCallback((field: keyof AccountFormData, value: AccountFormData[keyof AccountFormData]) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
     setTouched((prev) => new Set(prev).add(field))
   }, [])

@@ -118,7 +118,7 @@ function containsSensitiveData(text: string): boolean {
 /**
  * Filter sensitive headers
  */
-function filterHeaders(headers: any): any {
+function filterHeaders(headers: Record<string, string | string[] | undefined> | undefined): Record<string, string | string[] | undefined> | undefined {
   if (!headers) return headers;
 
   const filtered = { ...headers };

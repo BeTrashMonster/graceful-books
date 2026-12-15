@@ -494,7 +494,7 @@ export async function batchCreateCategories(
   context?: EncryptionContext
 ): Promise<BatchResult<Category>> {
   const successful: Category[] = [];
-  const failed: Array<{ item: any; error: DatabaseError }> = [];
+  const failed: Array<{ item: Category; error: DatabaseError }> = [];
 
   for (const category of categories) {
     const result = await createCategory(category, context);

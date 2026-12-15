@@ -28,7 +28,7 @@
 
 import { logger } from '../../utils/logger';
 import { AppError, ErrorCode } from '../../utils/errors';
-import type { BackupResult, RestoreResult, EncryptedBackup } from './backupService';
+import type { BackupResult, RestoreResult } from './backupService';
 import { BackupService } from './backupService';
 
 const fallbackLogger = logger.child('BackupFallback');
@@ -283,7 +283,7 @@ function detectBrowser(): { browserName: string; browserVersion: string } {
     browserName: 'Unknown',
     browserVersion: 'Unknown',
   };
-  } catch (error) {
+  } catch {
     // If userAgent access fails (e.g., in tests), return Unknown
     return {
       browserName: 'Unknown',
@@ -617,7 +617,7 @@ export async function validateBackupFile(file: File): Promise<{
       }
 
       return { valid: true };
-    } catch (parseError) {
+    } catch {
       return {
         valid: false,
         error: 'This file doesn\'t appear to be a valid backup. Please check that you selected the correct file.',

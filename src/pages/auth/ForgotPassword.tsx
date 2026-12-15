@@ -39,7 +39,7 @@ export default function ForgotPassword() {
       }
 
       setSuccess(true);
-    } catch (err: any) {
+    } catch {
       setError("We couldn't send the reset link right now. Please try again in a moment.");
     } finally {
       setIsLoading(false);

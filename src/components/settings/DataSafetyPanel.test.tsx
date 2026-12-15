@@ -8,7 +8,6 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { DataSafetyPanel } from './DataSafetyPanel'
-import { BackupService } from '../../services/backup'
 
 // Mock BackupService
 vi.mock('../../services/backup', () => ({

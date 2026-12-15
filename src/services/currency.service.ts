@@ -345,7 +345,7 @@ export class CurrencyService implements ICurrencyService {
     try {
       const decimal = new Decimal(cleaned);
       return decimal;
-    } catch (error) {
+    } catch {
       return null;
     }
   }

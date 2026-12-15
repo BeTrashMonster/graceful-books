@@ -18,7 +18,6 @@ import { useAuth } from '../../contexts/AuthContext'
 import {
   queryUserActivity,
   getUserActivityStats,
-  getRecentUserActivities,
 } from '../../services/userActivity'
 import { getAuditActionDisplay, getEntityTypeDisplay } from '../../db/schema/audit.schema'
 import { Button } from '../core/Button'
@@ -62,7 +61,16 @@ export function UserActivityDashboard() {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [stats, setStats] = useState<any>(null)
+  const [stats, setStats] = useState<{
+    totalActivities: number;
+    creates: number;
+    updates: number;
+    deletes: number;
+    exports: number;
+    settingsChanges: number;
+    byEntityType: Record<string, number>;
+    byHour: Record<number, number>;
+  } | null>(null)
   const [expandedActivity, setExpandedActivity] = useState<string | null>(null)
 
   // Admin role check
@@ -91,7 +99,15 @@ export function UserActivityDashboard() {
 
     try {
       // Build filter object
-      const queryFilters: any = {}
+      const queryFilters: {
+        userId?: string;
+        action?: AuditAction;
+        entityType?: AuditEntityType;
+        dateFrom?: number;
+        dateTo?: number;
+        limit?: number;
+        offset?: number;
+      } = {}
 
       if (filters.userId?.trim()) {
         queryFilters.userId = filters.userId.trim()

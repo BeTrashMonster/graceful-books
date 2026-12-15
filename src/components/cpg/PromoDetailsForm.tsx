@@ -534,7 +534,7 @@ export function PromoDetailsForm({
           setFormData((prev) => ({ ...prev, [field]: fixedDate }));
         }
       }
-    } catch (e) {
+    } catch {
       // Invalid date format, ignore
     }
   };
@@ -662,7 +662,7 @@ export function PromoDetailsForm({
     }
   };
 
-  const handleAddVariant = () => {
+  const _handleAddVariant = () => {
     const unselectedVariants = availableVariants.filter(
       (v) => !formData.selectedVariants.includes(v)
     );

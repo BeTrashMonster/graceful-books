@@ -369,8 +369,8 @@ export class SyncRelayMonitor {
 export function createMonitoringMiddleware(
   monitor: SyncRelayMonitor
 ): (
-  handler: (request: Request, env: any, ctx: ExecutionContext) => Promise<Response>
-) => (request: Request, env: any, ctx: ExecutionContext) => Promise<Response> {
+  handler: (request: Request, env: unknown, ctx: ExecutionContext) => Promise<Response>
+) => (request: Request, env: unknown, ctx: ExecutionContext) => Promise<Response> {
   return (handler) => {
     return async (request, env, ctx) => {
       const url = new URL(request.url);
@@ -381,7 +381,7 @@ export function createMonitoringMiddleware(
         const response = await handler(request, env, ctx);
 
         // Record metrics
-        const duration = timer.end(url.pathname, {
+        timer.end(url.pathname, {
           method: request.method,
           status: response.status,
           region: monitor['region'],

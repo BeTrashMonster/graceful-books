@@ -392,7 +392,7 @@ export class ExchangeRateService implements IExchangeRateService {
         } else if (rateValue.lt(0.001)) {
           warnings.push('Exchange rate is unusually low (<0.001)');
         }
-      } catch (error) {
+      } catch {
         errors.push('Exchange rate must be a valid number');
       }
     }

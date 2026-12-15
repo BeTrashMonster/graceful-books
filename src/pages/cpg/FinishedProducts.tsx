@@ -15,7 +15,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import styles from './CPGPages.module.css';
 
 export default function FinishedProducts() {
-  const { companyId } = useAuth();
+  const { companyId: _companyId } = useAuth();
   const location = useLocation();
   const [recipeModalOpen, setRecipeModalOpen] = useState(false);
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
@@ -30,7 +30,7 @@ export default function FinishedProducts() {
 
   // Check if we navigated here from another page to open a specific recipe
   useEffect(() => {
-    const state = location.state as any;
+    const state = location.state as { openRecipe?: { productId: string } } | null;
     if (state?.openRecipe) {
       handleOpenRecipeBuilder(state.openRecipe.productId);
     }
@@ -99,7 +99,7 @@ export default function FinishedProducts() {
         onClose={handleCloseInvoice}
         invoiceId={selectedInvoice?.id}
         mode="edit"
-        onNavigateToRecipe={async (productId: string, productName: string) => {
+        onNavigateToRecipe={async (productId: string, _productName: string) => {
           // Close invoice modal and open recipe modal
           setInvoiceModalOpen(false);
           handleOpenRecipeBuilder(productId);

@@ -155,7 +155,7 @@ app.post('/setup/fix-user-subscription', async (c) => {
 
   try {
     console.log('[FIX-SUBSCRIPTION] Starting fix for user:', userId);
-    const results: any = { userId, updates: [] };
+    const results: { userId: string; updates: Array<{ table: string; rowsUpdated: number; data: unknown[] }> } = { userId, updates: [] };
 
     // 1. Update user_products table
     const upResult = await db.query(
@@ -247,9 +247,9 @@ app.post('/setup/fix-user-subscription', async (c) => {
       message: 'Subscription data fixed successfully',
       results
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[FIX-SUBSCRIPTION] Error:', error);
-    return c.json({ error: 'Database error', details: error.message }, 500);
+    return c.json({ error: 'Database error', details: error instanceof Error ? error.message : 'Unknown error' }, 500);
   }
 });
 

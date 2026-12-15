@@ -10,7 +10,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { UserRole, CompanyUser } from '../../types/database.types';
-import { checkPermission, getPermissionsForRole, type Resource, type Action } from '../../utils/rbac';
+import { checkPermission, getPermissionsForRole, type Resource as _Resource, type Action as _Action } from '../../utils/rbac';
 import {
   PermissionService,
   PermissionDeniedError,
@@ -432,7 +432,7 @@ describe('GATE 1.4: Permission Matrix Exhaustive Tests', () => {
     it('all permission violations are logged to audit trail', async () => {
       const context = createRequestContext('VIEWER');
       const auditChain = permissionService.getAuditChain();
-      const initialCount = auditChain.getEntries().length;
+      const _initialCount = auditChain.getEntries().length;
 
       // Attempt various violations
       const violations = [

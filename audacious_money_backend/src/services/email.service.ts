@@ -633,7 +633,7 @@ export async function sendVerificationEmail(
   userId: string,
   firstName: string
 ): Promise<void> {
-  const appUrl = process.env.FRONTEND_URL || 'https://app.audacious.money';
+  const _appUrl = process.env.FRONTEND_URL || 'https://app.audacious.money';
   // For now, just send welcome email since email verification isn't required
   // In the future, this could send a verification token
   await sendWelcomeEmail(email, firstName, userId.substring(0, 8).toUpperCase());
@@ -1683,7 +1683,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -1840,7 +1840,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -2010,7 +2010,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -2170,7 +2170,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -2324,7 +2324,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -2476,7 +2476,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -2635,7 +2635,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -2803,7 +2803,7 @@ Don't want to receive these emails? Unsubscribe: ${unsubscribeUrl}`;
     ? replaceTemplateTags(customTemplate.plainTextBody, templateValues)
     : defaultTextBody;
 
-  const emailOptions: any = {
+  const emailOptions: postmark.Models.Message = {
     From: `${fromName} <${FROM_EMAIL}>`,
     To: to,
     Subject: subject,
@@ -2932,7 +2932,7 @@ export async function sendCustomWorkshopEmail(
       ? replaceTemplateTags(customContent.plainTextBody, templateValues)
       : htmlBody.replace(/<[^>]*>/g, ''); // Strip HTML for plain text
 
-    const emailOptions: any = {
+    const emailOptions: postmark.Models.Message = {
       From: `${fromName} <${FROM_EMAIL}>`,
       To: to,
       Subject: subject,
@@ -2964,9 +2964,9 @@ export async function sendCustomWorkshopEmail(
     );
 
     return { success: true, messageId: result.MessageID };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Email Service] Error sending custom workshop email:', error);
-    return { success: false, error: error.message || 'Failed to send email' };
+    return { success: false, error: error instanceof Error ? error.message : 'Failed to send email' };
   }
 }
 
@@ -3272,9 +3272,10 @@ export async function sendAdminBroadcastEmail(
     });
 
     return { success: true, messageId: result.MessageID };
-  } catch (error: any) {
-    console.error(`[Email Service] Broadcast send failed for ${to}:`, error.message);
-    return { success: false, error: error.message || 'Failed to send email' };
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Failed to send email';
+    console.error(`[Email Service] Broadcast send failed for ${to}:`, errorMessage);
+    return { success: false, error: errorMessage };
   }
 }
 

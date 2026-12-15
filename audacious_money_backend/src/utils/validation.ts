@@ -273,6 +273,7 @@ export const contactFormSchema = z.object({
  * Sanitize string input (remove control characters, trim)
  */
 export function sanitizeString(value: string): string {
+  // eslint-disable-next-line no-control-regex -- Intentional: removing control chars for sanitization
   return value.replace(/[\x00-\x1F\x7F]/g, '').trim();
 }
 

@@ -222,7 +222,7 @@ export async function derivePasswordKey(
   if (algorithm === 'argon2id') {
     try {
       key = await deriveWithArgon2id(password, derivationSalt, finalConfig);
-    } catch (error) {
+    } catch {
       // Fall back to PBKDF2 if Argon2id fails
       console.warn('Argon2id not available, using PBKDF2 fallback');
       key = await deriveWithPBKDF2(password, derivationSalt, {

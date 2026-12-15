@@ -318,7 +318,7 @@ export class BarterService {
     try {
       fmvReceived = new Decimal(receivedFMV);
       fmvProvided = new Decimal(providedFMV);
-    } catch (e) {
+    } catch {
       errors.push('Invalid fair market value format');
       return {
         is_valid: false,
@@ -557,7 +557,7 @@ export class BarterService {
   async queryBarterTransactions(
     filters: BarterTransactionQueryFilters
   ): Promise<BarterTransaction[]> {
-    let query = this.db.transactions
+    const query = this.db.transactions
       .where('company_id')
       .equals(filters.company_id);
 

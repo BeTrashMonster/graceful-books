@@ -15,7 +15,7 @@
 
 import { useState, FormEvent, ChangeEvent } from 'react'
 import { Button } from '../core/Button'
-import { Card, CardHeader, CardBody, CardFooter } from '../ui/Card'
+import { Card, CardHeader, CardBody } from '../ui/Card'
 import styles from './EmailLinkRestore.module.css'
 
 /**
@@ -123,7 +123,7 @@ export function EmailLinkRestore({
 
       // Move to password step
       setStep('input-password')
-    } catch (err) {
+    } catch {
       setError('Unable to validate restoration link. Please check your connection and try again.')
     } finally {
       setIsValidating(false)

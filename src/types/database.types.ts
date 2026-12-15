@@ -105,7 +105,7 @@ export interface Transaction extends BaseEntity {
   reference: string | null; // ENCRYPTED - External reference (e.g., invoice number)
   memo: string | null; // ENCRYPTED - Internal memo
   attachments: string[]; // ENCRYPTED - Array of attachment IDs/URLs
-  lines?: any[]; // Alternative name for line items when joined
+  lines?: TransactionLineItem[]; // Alternative name for line items when joined
   version_vector: VersionVector; // For CRDT conflict resolution
 }
 

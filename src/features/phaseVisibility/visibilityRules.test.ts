@@ -20,6 +20,7 @@ import {
   PHASE_VISIBILITY_RULES,
 } from './visibilityRules';
 import type { BusinessPhase } from '../../types';
+import type { FeatureId } from './types';
 
 describe('visibilityRules', () => {
   describe('isFeatureAccessible', () => {
@@ -62,7 +63,7 @@ describe('visibilityRules', () => {
     });
 
     it('should return false for non-existent features', () => {
-      expect(isFeatureAccessible('non-existent' as any, 'stabilize')).toBe(false);
+      expect(isFeatureAccessible('non-existent' as unknown as FeatureId, 'stabilize')).toBe(false);
     });
   });
 
@@ -121,7 +122,7 @@ describe('visibilityRules', () => {
     });
 
     it('should return not-found for non-existent features', () => {
-      const result = getFeatureAccess('non-existent' as any, 'stabilize');
+      const result = getFeatureAccess('non-existent' as unknown as FeatureId, 'stabilize');
       expect(result.canAccess).toBe(false);
       expect(result.isVisible).toBe(false);
       expect(result.reason).toBe('not-found');
@@ -221,7 +222,7 @@ describe('visibilityRules', () => {
     });
 
     it('should return undefined for non-existent features', () => {
-      const metadata = getFeatureMetadata('non-existent' as any);
+      const metadata = getFeatureMetadata('non-existent' as unknown as FeatureId);
       expect(metadata).toBeUndefined();
     });
 
@@ -272,7 +273,7 @@ describe('visibilityRules', () => {
     });
 
     it('should return empty array for category with no features', () => {
-      const features = getFeaturesByCategory('non-existent' as any);
+      const features = getFeaturesByCategory('non-existent' as unknown as FeatureId);
       expect(features.length).toBe(0);
     });
   });

@@ -50,8 +50,8 @@ export const createAuditLog = (
   entityType: AuditEntityType,
   entityId: string,
   action: AuditAction,
-  beforeValue: any | null,
-  afterValue: any | null,
+  beforeValue: Record<string, unknown> | null,
+  afterValue: Record<string, unknown> | null,
   changedFields: string[]
 ): Partial<AuditLog> => {
   const now = Date.now();
@@ -79,8 +79,8 @@ export const createAuditLog = (
  * Calculate changed fields between two objects
  */
 export const calculateChangedFields = (
-  before: any,
-  after: any
+  before: Record<string, unknown> | null,
+  after: Record<string, unknown> | null
 ): string[] => {
   const changedFields: string[] = [];
 
@@ -285,7 +285,7 @@ const formatBeforeAfterChanges = (log: AuditLog): string => {
       }
 
       return changes.join('; ');
-    } catch (error) {
+    } catch {
       return 'Changes recorded';
     }
   }

@@ -23,7 +23,7 @@
  * Joy Engineering: "Dignity in every interaction 🤝"
  */
 
-import { verifyKeyRotationEpoch, getCurrentEpoch } from '../backup/KeyRotationService'
+import { verifyKeyRotationEpoch } from '../backup/KeyRotationService'
 
 /**
  * Revocation status
@@ -336,7 +336,7 @@ export function hasAcknowledgedRevocation(companyId: string): boolean {
   try {
     const key = `revocation_detected_${companyId}`
     return localStorage.getItem(key) !== null
-  } catch (error) {
+  } catch {
     return false
   }
 }

@@ -23,6 +23,31 @@ import type {
 import { DistributionCostCalculatorService } from '../../services/cpg/distributionCostCalculator.service';
 import type { DistributorFormData } from '../../components/cpg/DistributorProfileForm';
 import { DistributorCostsTab } from './tabs/DistributorCostsTab';
+
+// Local types for pallet/product data
+interface PalletProduct {
+  product_name: string;
+  price_per_unit: string;
+  base_cpu: string;
+  quantity: number;
+}
+
+interface PalletData {
+  products: PalletProduct[];
+}
+
+interface VariantDataItem {
+  price_per_unit: string;
+  base_cpu: string;
+  quantity?: number;
+}
+
+interface InvoiceData {
+  number: string;
+  date: number;
+  dueDate: number | null;
+  vendorId: string;
+}
 import { FeatureActivationBanner } from '../../components/cpg/FeatureActivationBanner';
 import styles from './Distribution.module.css';
 
@@ -160,7 +185,7 @@ export default function Distribution() {
   const [savingScenario, setSavingScenario] = useState(false);
 
   // Auth context
-  const { companyId, deviceId, currentCompany, isLoading: authLoading } = useAuth();
+  const { companyId, deviceId, currentCompany: _currentCompany, isLoading: authLoading } = useAuth();
 
   // Service
   const [calculatorService] = useState(
@@ -346,8 +371,8 @@ export default function Distribution() {
 
       if (calculation.pallet_data && calculation.pallet_data.length > 0) {
         // Aggregate quantities from pallet_data
-        calculation.pallet_data.forEach((pallet: any) => {
-          pallet.products.forEach((product: any) => {
+        calculation.pallet_data.forEach((pallet: PalletData) => {
+          pallet.products.forEach((product: PalletProduct) => {
             if (variantDataWithQuantities[product.product_name]) {
               variantDataWithQuantities[product.product_name].quantity += product.quantity;
             } else {
@@ -361,7 +386,7 @@ export default function Distribution() {
         });
       } else {
         // Fallback: use variant_data from database (old calculations without pallet_data)
-        Object.entries(calculation.variant_data).forEach(([productName, data]: [string, any]) => {
+        Object.entries(calculation.variant_data).forEach(([_productName, data]: [string, VariantDataItem]) => {
           variantDataWithQuantities[productName] = {
             price_per_unit: data.price_per_unit,
             base_cpu: data.base_cpu,
@@ -591,7 +616,7 @@ export default function Distribution() {
     }
   };
 
-  const handleClearData = () => {
+  const _handleClearData = () => {
     if (hasUnsavedResults || calculationResults) {
       setShowClearDataModal(true);
     } else {
@@ -661,8 +686,8 @@ export default function Distribution() {
 
       if (scenario.pallet_data && scenario.pallet_data.length > 0) {
         // Aggregate quantities from pallet_data
-        scenario.pallet_data.forEach((pallet: any) => {
-          pallet.products.forEach((product: any) => {
+        scenario.pallet_data.forEach((pallet: PalletData) => {
+          pallet.products.forEach((product: PalletProduct) => {
             if (variantDataWithQuantities[product.product_name]) {
               variantDataWithQuantities[product.product_name].quantity += product.quantity;
             } else {
@@ -676,7 +701,7 @@ export default function Distribution() {
         });
       } else {
         // Fallback: use variant_data from database (old calculations without pallet_data)
-        Object.entries(scenario.variant_data).forEach(([productName, data]: [string, any]) => {
+        Object.entries(scenario.variant_data).forEach(([_productName, data]: [string, VariantDataItem]) => {
           variantDataWithQuantities[productName] = {
             price_per_unit: data.price_per_unit,
             base_cpu: data.base_cpu,
@@ -746,8 +771,8 @@ export default function Distribution() {
 
       if (scenario.pallet_data && scenario.pallet_data.length > 0) {
         // Aggregate quantities from pallet_data
-        scenario.pallet_data.forEach((pallet: any) => {
-          pallet.products.forEach((product: any) => {
+        scenario.pallet_data.forEach((pallet: PalletData) => {
+          pallet.products.forEach((product: PalletProduct) => {
             if (variantDataWithQuantities[product.product_name]) {
               variantDataWithQuantities[product.product_name].quantity += product.quantity;
             } else {
@@ -761,7 +786,7 @@ export default function Distribution() {
         });
       } else {
         // Fallback: use variant_data from database (old calculations without pallet_data)
-        Object.entries(scenario.variant_data).forEach(([productName, data]: [string, any]) => {
+        Object.entries(scenario.variant_data).forEach(([_productName, data]: [string, VariantDataItem]) => {
           variantDataWithQuantities[productName] = {
             price_per_unit: data.price_per_unit,
             base_cpu: data.base_cpu,
@@ -943,7 +968,7 @@ export default function Distribution() {
       }
 
       // Prepare invoice data (only for invoices)
-      let invoiceData: any = undefined;
+      let invoiceData: InvoiceData | undefined = undefined;
       if (!isDraft) {
         // Convert due date to timestamp
         let dueDateTimestamp: number | null = null;
@@ -984,7 +1009,7 @@ export default function Distribution() {
         editMode: !!editingCalculationId,
       });
 
-      let saved: any;
+      let saved: CPGDistributionCalculation;
       if (editingCalculationId) {
         // Update existing calculation
         saved = await calculatorService.updateCalculation(

@@ -6,7 +6,7 @@
  */
 
 import { db } from '../../store/database'
-import type { UserEntityEntity, AuditLogEntity } from '../../store/types'
+import type { UserEntity, AuditLogEntity } from '../../store/types'
 
 /**
  * Backup test notification data

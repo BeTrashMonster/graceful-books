@@ -18,7 +18,7 @@ import { ReceiptGallery } from '../components/receipts/ReceiptGallery'
 import { ReceiptViewer } from '../components/receipts/ReceiptViewer'
 import { ReceiptLinkModal, type Transaction } from '../components/receipts/ReceiptLinkModal'
 import { useAuth } from '../contexts/AuthContext'
-import type { Receipt } from '../types'
+import type { Receipt, ReceiptMimeType } from '../types'
 import {
   uploadReceipt,
   getReceipts,
@@ -104,7 +104,7 @@ export default function Receipts() {
         {
           companyId,
           fileName: file.name,
-          mimeType: file.type as any,
+          mimeType: file.type as ReceiptMimeType,
           fileSize: file.size,
         }
       )
@@ -121,7 +121,7 @@ export default function Receipts() {
             "We couldn't upload that receipt. Please check the file and try again."
         )
       }
-    } catch (error) {
+    } catch {
       setUploadError(
         'Something went wrong while uploading. Please try again in a moment.'
       )

@@ -562,7 +562,7 @@ export async function queryProducts(
     } else if (filter?.isActive !== undefined) {
       query = db.products
         .where('[companyId+isActive]')
-        .equals([companyId, filter.isActive] as any)
+        .equals([companyId, filter.isActive] as [string, boolean])
     } else {
       query = db.products.where('companyId').equals(companyId)
     }

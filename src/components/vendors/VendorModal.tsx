@@ -153,7 +153,7 @@ export function VendorModal({
       } else {
         setError(result.error?.message || 'Failed to create vendor')
       }
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred')
     } finally {
       setIsSubmitting(false)

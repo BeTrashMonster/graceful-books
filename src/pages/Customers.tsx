@@ -169,7 +169,7 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
 
   const [modalState, setModalState] = useState<ModalState>({ type: 'closed' })
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showCelebration, setShowCelebration] = useState(false)
+  const [_showCelebration, setShowCelebration] = useState(false)
   const [previousCount, setPreviousCount] = useState(0)
 
   // Check for milestone celebrations
@@ -254,7 +254,7 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
   }
 
   // Type assertion for customer to Contact
-  const handleDeleteFromInsights = (customer: Contact) => {
+  const _handleDeleteFromInsights = (customer: Contact) => {
     setModalState({ type: 'delete', customer })
   }
 

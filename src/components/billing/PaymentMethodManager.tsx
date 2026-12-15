@@ -57,9 +57,9 @@ export function PaymentMethodManager({
       await db.paymentMethods.update(paymentMethodId, { is_default: true });
 
       paymentLogger.info('Set default payment method', { paymentMethodId });
-    } catch (err: any) {
+    } catch (err) {
       paymentLogger.error('Error setting default payment method', err);
-      setError(err.message || 'Failed to set default payment method');
+      setError(err instanceof Error ? err.message : 'Failed to set default payment method');
     } finally {
       setLoading(false);
     }
@@ -81,9 +81,9 @@ export function PaymentMethodManager({
       });
 
       paymentLogger.info('Removed payment method', { paymentMethodId });
-    } catch (err: any) {
+    } catch (err) {
       paymentLogger.error('Error removing payment method', err);
-      setError(err.message || 'Failed to remove payment method');
+      setError(err instanceof Error ? err.message : 'Failed to remove payment method');
     } finally {
       setLoading(false);
     }

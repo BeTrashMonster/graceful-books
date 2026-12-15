@@ -57,7 +57,7 @@ export function CategoryManager({
   onSaved,
   preSelectedCategoryId,
 }: CategoryManagerProps) {
-  const { isFrozen, openReactivationFlow } = useFrozenState();
+  const { isFrozen: _isFrozen, openReactivationFlow: _openReactivationFlow } = useFrozenState();
   const [editingCategory, setEditingCategory] = useState<CategoryFormData | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -365,7 +365,7 @@ export function CategoryManager({
   };
 
   // Get the "current" conversion for a variant (most recent or base)
-  const getCurrentConversionForVariant = (variant: string | null): CPGUnitConversion | undefined => {
+  const _getCurrentConversionForVariant = (variant: string | null): CPGUnitConversion | undefined => {
     const conversions = getConversionsForVariant(variant);
     // Return the most recent one (last in sorted array)
     return conversions.length > 0 ? conversions[conversions.length - 1] : undefined;
@@ -874,7 +874,7 @@ export function CategoryManager({
                             {/* List of existing conversions */}
                             {!isEditing && conversions.length > 0 && (
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                                {conversions.map((conv, idx) => (
+                                {conversions.map((conv, _idx) => (
                                   <div
                                     key={conv.id}
                                     style={{

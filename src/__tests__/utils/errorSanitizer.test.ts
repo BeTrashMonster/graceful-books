@@ -332,8 +332,8 @@ describe('withErrorSanitization', () => {
     const result = await wrapped(5);
 
     expect(result.success).toBe(true);
-    if (result.success) {
-      expect((result as any).data).toBe(10);
+    if (result.success && 'data' in result) {
+      expect(result.data).toBe(10);
     }
   });
 
@@ -346,8 +346,8 @@ describe('withErrorSanitization', () => {
     const result = await wrapped();
 
     expect(result.success).toBe(false);
-    if (!result.success) {
-      expect((result as any).error).not.toContain('line 42');
+    if (!result.success && 'error' in result) {
+      expect(result.error).not.toContain('line 42');
       expect(result.errorCode).toBeTruthy();
     }
   });
@@ -359,8 +359,8 @@ describe('withErrorSanitization', () => {
     const result = await wrapped(3, 4);
 
     expect(result.success).toBe(true);
-    if (result.success) {
-      expect((result as any).data).toBe(7);
+    if (result.success && 'data' in result) {
+      expect(result.data).toBe(7);
     }
   });
 });

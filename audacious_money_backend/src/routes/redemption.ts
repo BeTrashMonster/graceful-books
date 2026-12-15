@@ -11,7 +11,6 @@ import { rateLimiter } from '../middleware/rateLimit.js';
 import {
   success,
   badRequest,
-  notFound,
   ErrorCodes,
 } from '../utils/responses.js';
 import {

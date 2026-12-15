@@ -240,8 +240,8 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
       // Build product lookup from pallet_data for accurate quantities
       const productLookup: Record<string, { pallet_number: number, quantity: number }> = {};
       if (scenario.pallet_data && scenario.pallet_data.length > 0) {
-        scenario.pallet_data.forEach((pallet: any) => {
-          pallet.products.forEach((product: any) => {
+        scenario.pallet_data.forEach((pallet) => {
+          pallet.products.forEach((product) => {
             productLookup[product.product_name] = {
               pallet_number: pallet.pallet_number,
               quantity: product.quantity
@@ -271,7 +271,7 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
 
         // Create a row for each fee (or one row if no fees)
         if (scenario.fee_breakdown && scenario.fee_breakdown.length > 0) {
-          scenario.fee_breakdown.forEach((fee: any) => {
+          scenario.fee_breakdown.forEach((fee) => {
             rows.push([
               `"${scenario.calculation_name || ''}"`,
               `"${formatDate(scenario.calculation_date)}"`,
@@ -339,7 +339,9 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
     try {
       const pdfMake = await import('pdfmake/build/pdfmake');
       const pdfFonts = await import('pdfmake/build/vfs_fonts');
-      (pdfMake as any).default.vfs = pdfFonts.default;
+      // pdfMake dynamic import types
+      const pdfMakeModule = pdfMake as { default: { vfs: unknown; createPdf: (docDefinition: object) => { download: (filename: string) => void } } };
+      pdfMakeModule.default.vfs = pdfFonts.default;
 
       const tableBody = selectedItems.map(scenario => [
         scenario.calculation_name || '',
@@ -350,7 +352,7 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
         formatDate(scenario.calculation_date)
       ]);
 
-      const docDefinition: any = {
+      const docDefinition: object = {
         content: [
           { text: 'Saved Scenarios Export', style: 'header', margin: [0, 0, 0, 10] },
           { text: `${selectedItems.length} scenario${selectedItems.length !== 1 ? 's' : ''} exported`, style: 'subheader', margin: [0, 0, 0, 20] },
@@ -402,7 +404,7 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
         }
       };
 
-      (pdfMake as any).default.createPdf(docDefinition).download(`scenarios_${Date.now()}.pdf`);
+      pdfMakeModule.default.createPdf(docDefinition).download(`scenarios_${Date.now()}.pdf`);
       setShowExportMenu(false);
     } catch (error) {
       console.error('Error exporting PDF:', error);

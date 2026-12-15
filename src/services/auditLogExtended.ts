@@ -176,7 +176,7 @@ export async function searchAuditLogs(
     // Apply full-text search
     if (options.searchQuery && options.searchQuery.trim().length > 0) {
       const query = options.searchQuery.toLowerCase().trim();
-      results = results.filter((log: any) => {
+      results = results.filter((log: Record<string, unknown>) => {
         // Support both camelCase (AuditLogEntity) and snake_case (AuditLog) field names
         const entityType = log.entityType || log.entity_type;
         const action = log.action;
@@ -210,8 +210,8 @@ export async function searchAuditLogs(
     const sortOrder = options.sortOrder || 'desc';
 
     results.sort((a, b) => {
-      let aVal: any;
-      let bVal: any;
+      let aVal: unknown;
+      let bVal: unknown;
 
       switch (sortBy) {
         case 'timestamp':
@@ -368,11 +368,12 @@ export async function generateAuditLogTimeline(
         case 'day':
           groupKey = `${logDate.getFullYear()}-${String(logDate.getMonth() + 1).padStart(2, '0')}-${String(logDate.getDate()).padStart(2, '0')}`;
           break;
-        case 'week':
+        case 'week': {
           const weekStart = new Date(logDate);
           weekStart.setDate(logDate.getDate() - logDate.getDay());
           groupKey = `${weekStart.getFullYear()}-W${String(getWeekNumber(weekStart)).padStart(2, '0')}`;
           break;
+        }
         case 'month':
           groupKey = `${logDate.getFullYear()}-${String(logDate.getMonth() + 1).padStart(2, '0')}`;
           break;
@@ -500,16 +501,17 @@ export async function exportAuditLogsToCSV(
         return value;
       };
 
+      const logRecord = log as Record<string, unknown>;
       const row = [
         new Date(log.timestamp).toISOString(),
-        escapeCSV(log.userId || (log as any).user_id),
-        escapeCSV(log.action || (log as any).action),
-        escapeCSV(log.entityType || (log as any).entity_type),
-        escapeCSV(log.entityId || (log as any).entity_id),
-        `"${(log.changedFields || (log as any).changed_fields || []).join(', ')}"`,
-        escapeCSV(log.ipAddress || (log as any).ip_address),
-        escapeCSV(log.deviceId || (log as any).device_id),
-        escapeCSV(log.userAgent || (log as any).user_agent),
+        escapeCSV(log.userId || (logRecord.user_id as string)),
+        escapeCSV(log.action || (logRecord.action as string)),
+        escapeCSV(log.entityType || (logRecord.entity_type as string)),
+        escapeCSV(log.entityId || (logRecord.entity_id as string)),
+        `"${(log.changedFields || (logRecord.changed_fields as string[]) || []).join(', ')}"`,
+        escapeCSV(log.ipAddress || (logRecord.ip_address as string)),
+        escapeCSV(log.deviceId || (logRecord.device_id as string)),
+        escapeCSV(log.userAgent || (logRecord.user_agent as string)),
       ];
       csvLines.push(row.join(','));
     }

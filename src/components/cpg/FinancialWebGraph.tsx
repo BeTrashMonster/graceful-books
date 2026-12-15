@@ -147,10 +147,11 @@ export function FinancialWebGraph({
       .data(d3Nodes)
       .join('g')
       .attr('class', styles.nodeGroup)
+      // d3 drag typing requires explicit cast for complex generics
       .call(d3.drag<SVGGElement, D3Node>()
         .on('start', dragstarted)
         .on('drag', dragged)
-        .on('end', dragended) as any);
+        .on('end', dragended) as unknown as (selection: d3.Selection<SVGGElement, D3Node, SVGGElement, unknown>) => void);
 
     // Node circles
     node.append('circle')
@@ -307,18 +308,18 @@ export function FinancialWebGraph({
     });
 
     // Drag functions
-    function dragstarted(event: any, d: D3Node) {
+    function dragstarted(event: d3.D3DragEvent<SVGGElement, D3Node, unknown>, d: D3Node) {
       if (!event.active) simulation.alphaTarget(0.3).restart();
       d.fx = d.x;
       d.fy = d.y;
     }
 
-    function dragged(event: any, d: D3Node) {
+    function dragged(event: d3.D3DragEvent<SVGGElement, D3Node, unknown>, d: D3Node) {
       d.fx = event.x;
       d.fy = event.y;
     }
 
-    function dragended(event: any, d: D3Node) {
+    function dragended(event: d3.D3DragEvent<SVGGElement, D3Node, unknown>, d: D3Node) {
       if (!event.active) simulation.alphaTarget(0);
       d.fx = null;
       d.fy = null;

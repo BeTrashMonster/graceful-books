@@ -8,10 +8,10 @@
  * - Results output to JSON
  */
 
-import { test as base, expect, type Page, type BrowserContext, type CDPSession } from '@playwright/test';
+import { test as base, expect, type CDPSession } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
-import { generateTestData, SIZE_CONFIG, type DatasetSize, type SeedResult } from './seed';
+import { generateTestData, type DatasetSize, type SeedResult } from './seed';
 
 // =============================================================================
 // Types
@@ -276,7 +276,7 @@ export const test = base.extend<PerformanceFixtures>({
                 name: entry.name,
                 startTime: entry.startTime,
                 duration: entry.duration,
-                attribution: (entry as any).attribution?.[0]?.name,
+                attribution: (entry as PerformanceEntry & { attribution?: Array<{ name?: string }> }).attribution?.[0]?.name,
               });
             }
           }
@@ -380,8 +380,8 @@ export const test = base.extend<PerformanceFixtures>({
     await use(measureOperation);
   },
 
-  // Save results
-  saveResults: async ({}, use) => {
+  // Save results (no fixture dependencies)
+  saveResults: async (_deps, use) => {
     const saveResults = async (results: ScenarioResult[]): Promise<string> => {
       const outputDir = path.join(process.cwd(), 'e2e', 'performance', 'results');
 

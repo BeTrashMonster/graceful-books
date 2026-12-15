@@ -24,7 +24,7 @@ import {
   getNextQuestion,
   getProgressMessage,
 } from './assessmentEngine';
-import { AssessmentSection, BusinessType, RevenueRange } from './types';
+import { AssessmentSection, AssessmentProgress, BusinessType, RevenueRange } from './types';
 import { getSections } from './questions';
 
 describe('Assessment Engine', () => {
@@ -82,7 +82,7 @@ describe('Assessment Engine', () => {
     it('should validate answer', () => {
       const session = createAssessmentSession('user123');
       // Try to answer with invalid value
-      const result = answerQuestion(session, 'business_structure', 'invalid' as any);
+      const result = answerQuestion(session, 'business_structure', 'invalid' as unknown as BusinessType);
 
       expect(result.errors.length).toBeGreaterThan(0);
       expect(result.errors[0]?.questionId).toBe('business_structure');
@@ -274,12 +274,12 @@ describe('Assessment Engine', () => {
     });
 
     it('should provide progress messages', () => {
-      const progress0 = { percentComplete: 0 } as any;
-      const progress20 = { percentComplete: 20 } as any;
-      const progress40 = { percentComplete: 40 } as any;
-      const progress60 = { percentComplete: 60 } as any;
-      const progress90 = { percentComplete: 90 } as any;
-      const progress100 = { percentComplete: 100 } as any;
+      const progress0 = { percentComplete: 0 } as Partial<AssessmentProgress> as AssessmentProgress;
+      const progress20 = { percentComplete: 20 } as Partial<AssessmentProgress> as AssessmentProgress;
+      const progress40 = { percentComplete: 40 } as Partial<AssessmentProgress> as AssessmentProgress;
+      const progress60 = { percentComplete: 60 } as Partial<AssessmentProgress> as AssessmentProgress;
+      const progress90 = { percentComplete: 90 } as Partial<AssessmentProgress> as AssessmentProgress;
+      const progress100 = { percentComplete: 100 } as Partial<AssessmentProgress> as AssessmentProgress;
 
       const msg0 = getProgressMessage(progress0);
       const msg20 = getProgressMessage(progress20);

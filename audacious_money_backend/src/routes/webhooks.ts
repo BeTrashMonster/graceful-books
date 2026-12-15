@@ -71,8 +71,8 @@ webhooks.post('/stripe', async (c) => {
     let event;
     try {
       event = verifyWebhookSignature(body, signature, webhookSecret);
-    } catch (err: any) {
-      console.error('[Webhook] Signature verification failed:', err.message);
+    } catch (err: unknown) {
+      console.error('[Webhook] Signature verification failed:', err instanceof Error ? err.message : 'Unknown error');
       return c.json({ error: 'Invalid signature' }, 400);
     }
 
@@ -858,7 +858,7 @@ async function handleSubscriptionPendingUpdateExpired(subscription: any) {
     );
 
     if (result.rows.length > 0) {
-      const { email, first_name } = result.rows[0];
+      const { email, first_name: _first_name } = result.rows[0];
       console.log(`[Webhook] Scheduled change expired for ${email}`);
     }
   } catch (error) {

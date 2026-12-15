@@ -527,7 +527,7 @@ export class MultiUserAuditService {
       const limit = Math.min(filters.limit || 100, this.MAX_QUERY_LIMIT);
       const offset = filters.offset || 0;
 
-      let collection = db.auditLogs.orderBy('timestamp').reverse();
+      const collection = db.auditLogs.orderBy('timestamp').reverse();
 
       // Apply filters
       let results = await collection.toArray();

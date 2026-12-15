@@ -114,11 +114,10 @@ export default function BetaSignup() {
 
       // Redirect to onboarding setup (includes backup location)
       navigate('/onboarding/setup');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Beta signup error:', err);
-      setError(
-        err.message || 'Something unexpected happened. Please try again.'
-      );
+      const errorMessage = err instanceof Error ? err.message : 'Something unexpected happened. Please try again.';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

@@ -148,7 +148,7 @@ describe('checklistGenerator', () => {
       const invalidAssessment = {
         userId: '',
         companyId: 'company-123',
-      } as any;
+      } as Partial<AssessmentResults> as AssessmentResults;
 
       expect(() => generateChecklistItems(invalidAssessment)).toThrow();
     });

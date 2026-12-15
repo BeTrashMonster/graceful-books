@@ -172,7 +172,13 @@ export function InvoiceEntryFormIntegrated({
   const calculatePreview = () => {
     try {
       // Build cost attribution
-      const costAttribution: Record<string, any> = {};
+      const costAttribution: Record<string, {
+        category_id: string;
+        variant: string;
+        units_purchased: number;
+        unit_price: string;
+        units_received: number;
+      }> = {};
       let totalDirectCost = new Decimal(0);
 
       for (const line of lines) {
@@ -241,7 +247,13 @@ export function InvoiceEntryFormIntegrated({
   };
 
   const generateJournalPreview = async (
-    costAttribution: Record<string, any>,
+    costAttribution: Record<string, {
+      category_id: string;
+      variant: string;
+      units_purchased: number;
+      unit_price: string;
+      units_received: number;
+    }>,
     _totalPaid: Decimal
   ) => {
     try {
@@ -313,7 +325,7 @@ export function InvoiceEntryFormIntegrated({
     setLines(lines.filter((line) => line.id !== id));
   };
 
-  const handleLineChange = (id: string, field: keyof InvoiceLine, value: any) => {
+  const handleLineChange = (id: string, field: keyof InvoiceLine, value: string | number) => {
     // Process unit_price through math parser to preserve precision
     let processedValue = value;
     if (field === 'unit_price') {
@@ -444,7 +456,13 @@ export function InvoiceEntryFormIntegrated({
 
     try {
       // Build cost attribution
-      const costAttribution: Record<string, any> = {};
+      const costAttribution: Record<string, {
+        category_id: string;
+        variant: string;
+        units_purchased: number;
+        unit_price: string;
+        units_received: number;
+      }> = {};
 
       for (const line of lines) {
         const key = generateCategoryKey(

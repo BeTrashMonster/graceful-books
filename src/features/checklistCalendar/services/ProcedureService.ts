@@ -20,10 +20,7 @@ import type {
   ProcedureTaskCompletion,
   ProcedureInstanceStatus,
 } from '../../../db/schema/checklistCalendar.schema';
-import {
-  createDefaultProcedureInstance,
-  validateProcedureInstance,
-} from '../../../db/schema/checklistCalendar.schema';
+import {\n  validateProcedureInstance,\n} from '../../../db/schema/checklistCalendar.schema';
 import { getDeviceId } from '../../../utils/device';
 import { incrementVersionVector } from '../../../db/crdt';
 import { logger } from '../../../utils/logger';
@@ -1055,3 +1052,4 @@ export async function deleteProcedureInstance(
     };
   }
 }
+

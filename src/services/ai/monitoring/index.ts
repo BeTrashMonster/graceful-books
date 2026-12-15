@@ -85,9 +85,15 @@ export function getAISystemHealth(): {
   issues: string[];
 } {
   // Import dynamically to avoid circular dependencies
-  const { getStatus } = require('./killSwitch');
-  const { getAnomalyStats } = require('./anomalyDetector');
-  const { getStats: getLogStats } = require('./activityLogger');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const killSwitchModule = require('./killSwitch') as { getStatus: () => { state: string } };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const anomalyDetectorModule = require('./anomalyDetector') as { getAnomalyStats: (minutes: number) => { total_anomalies: number; by_type: Record<string, number>; by_severity: Record<string, number> } };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const activityLoggerModule = require('./activityLogger') as { getStats: (minutes: number) => { requests: number; errors: number; requires_review: number } };
+  const { getStatus } = killSwitchModule;
+  const { getAnomalyStats } = anomalyDetectorModule;
+  const { getStats: getLogStats } = activityLoggerModule;
 
   const killStatus = getStatus();
   const anomalyStats = getAnomalyStats(60);

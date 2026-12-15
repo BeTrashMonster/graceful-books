@@ -32,7 +32,7 @@ export function TaxPackageAssembly({ userId, taxYear, workingWithCPA }: TaxPacka
       a.download = `Tax_Package_${taxYear}.zip`
       a.click()
       URL.revokeObjectURL(url)
-    } catch (err) {
+    } catch {
       setError('Failed to generate package')
     } finally {
       setGenerating(false)

@@ -405,7 +405,7 @@ export const validateCategorizationRule = (rule: Partial<CategorizationRule>): s
   if (rule.pattern_type === 'regex' && rule.pattern) {
     try {
       new RegExp(rule.pattern)
-    } catch (e) {
+    } catch {
       errors.push('pattern must be a valid regular expression')
     }
   }

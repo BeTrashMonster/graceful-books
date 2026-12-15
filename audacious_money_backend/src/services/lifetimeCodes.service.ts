@@ -182,9 +182,9 @@ export async function createLifetimeCode(
         })),
       },
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[LifetimeCodes] Error creating code:', error);
-    return { success: false, error: error.message || 'Failed to create code' };
+    return { success: false, error: error instanceof Error ? error.message : 'Failed to create code' };
   }
 }
 
@@ -308,7 +308,7 @@ export async function updateLifetimeCode(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const setClauses: string[] = [];
-    const values: any[] = [];
+    const values: (string | number | Date | boolean | null)[] = [];
     let paramIndex = 1;
 
     if (updates.name !== undefined) {
@@ -344,9 +344,9 @@ export async function updateLifetimeCode(
     );
 
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[LifetimeCodes] Error updating code:', error);
-    return { success: false, error: error.message || 'Failed to update code' };
+    return { success: false, error: error instanceof Error ? error.message : 'Failed to update code' };
   }
 }
 
@@ -568,9 +568,9 @@ export async function redeemCodeForNewUser(
       products: grantedProducts,
       requiresWorksheet: hasCPG,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[LifetimeCodes] Error redeeming code for new user:', error);
-    return { success: false, message: error.message || 'Failed to redeem code' };
+    return { success: false, message: error instanceof Error ? error.message : 'Failed to redeem code' };
   }
 }
 
@@ -664,7 +664,7 @@ export async function redeemCodeForExistingUser(
     let requiresWorksheet = false;
     if (hasCPG) {
       // Check if user has completed a worksheet
-      const worksheetCheck = await db.query(
+      const _worksheetCheck = await db.query(
         `SELECT id FROM lifetime_code_redemptions lcr
          WHERE lcr.user_id = $1
          LIMIT 1`, // Simplified check - we'll add proper worksheet tracking
@@ -680,8 +680,8 @@ export async function redeemCodeForExistingUser(
       products: grantedProducts,
       requiresWorksheet,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[LifetimeCodes] Error redeeming code for existing user:', error);
-    return { success: false, message: error.message || 'Failed to redeem code' };
+    return { success: false, message: error instanceof Error ? error.message : 'Failed to redeem code' };
   }
 }

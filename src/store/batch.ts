@@ -17,6 +17,7 @@ import type {
   UserEntity,
   AuditLogEntity,
   DatabaseResult,
+  DatabaseError,
   BatchResult,
   EncryptionContext,
 } from './types'
@@ -75,7 +76,7 @@ export async function batchInsertAccounts(
   options: BatchOptions = {}
 ): Promise<BatchResult<Account>> {
   const successful: Account[] = []
-  const failed: Array<{ item: Account; error: any }> = []
+  const failed: Array<{ item: Account; error: DatabaseError }> = []
 
   for (const account of accounts) {
     const result = await createAccount(account, options.encryptionContext)
@@ -111,7 +112,7 @@ export async function batchInsertTransactions(
   options: BatchOptions = {}
 ): Promise<BatchResult<JournalEntry>> {
   const successful: JournalEntry[] = []
-  const failed: Array<{ item: JournalEntry; error: any }> = []
+  const failed: Array<{ item: JournalEntry; error: DatabaseError }> = []
 
   for (const transaction of transactions) {
     const result = await createTransaction(transaction, options.encryptionContext)
@@ -146,7 +147,7 @@ export async function batchInsertContacts(
   options: BatchOptions = {}
 ): Promise<BatchResult<Contact>> {
   const successful: Contact[] = []
-  const failed: Array<{ item: Contact; error: any }> = []
+  const failed: Array<{ item: Contact; error: DatabaseError }> = []
 
   for (const contact of contacts) {
     const result = await createContact(contact, options.encryptionContext)
@@ -181,7 +182,7 @@ export async function batchInsertProducts(
   options: BatchOptions = {}
 ): Promise<BatchResult<Product>> {
   const successful: Product[] = []
-  const failed: Array<{ item: Product; error: any }> = []
+  const failed: Array<{ item: Product; error: DatabaseError }> = []
 
   for (const product of products) {
     const result = await createProduct(product, options.encryptionContext)
@@ -225,7 +226,7 @@ export async function syncAccounts(
     const result = await queryAccounts({ companyId, includeDeleted: true }, context)
 
     if (!result.success) {
-      return result as any
+      return result as { success: false; error: DatabaseError }
     }
 
     const localAccountsArray = result.data
@@ -247,12 +248,12 @@ export async function syncAccounts(
         } else {
           // Merge with conflict resolution
           const mergeResult = mergeEntities(
-            localAccount as any,
+            localAccount as AccountEntity,
             remoteAccount,
             'last-write-wins'
           )
 
-          await db.accounts.put(mergeResult.merged as any)
+          await db.accounts.put(mergeResult.merged)
           merged++
 
           if (mergeResult.conflicts.length > 0) {
@@ -304,7 +305,7 @@ export async function syncTransactions(
     )
 
     if (!result.success) {
-      return result as any
+      return result as { success: false; error: DatabaseError }
     }
 
     const localTransactionsArray = result.data
@@ -326,12 +327,12 @@ export async function syncTransactions(
         } else {
           // Merge with conflict resolution
           const mergeResult = mergeEntities(
-            localTransaction as any,
+            localTransaction as TransactionEntity,
             remoteTransaction,
             'last-write-wins'
           )
 
-          await db.transactions.put(mergeResult.merged as any)
+          await db.transactions.put(mergeResult.merged)
           merged++
 
           if (mergeResult.conflicts.length > 0) {
@@ -380,7 +381,7 @@ export async function syncContacts(
     const result = await queryContacts({ companyId, includeDeleted: true }, context)
 
     if (!result.success) {
-      return result as any
+      return result as { success: false; error: DatabaseError }
     }
 
     const localContactsArray = result.data
@@ -402,12 +403,12 @@ export async function syncContacts(
         } else {
           // Merge with conflict resolution
           const mergeResult = mergeEntities(
-            localContact as any,
+            localContact as ContactEntity,
             remoteContact,
             'last-write-wins'
           )
 
-          await db.contacts.put(mergeResult.merged as any)
+          await db.contacts.put(mergeResult.merged)
           merged++
 
           if (mergeResult.conflicts.length > 0) {
@@ -462,7 +463,7 @@ export async function bulkDelete(
           continue
         }
 
-        if ((entity as any).deletedAt) {
+        if ('deletedAt' in entity && entity.deletedAt) {
           skipped++ // Already deleted
           continue
         }
@@ -470,7 +471,7 @@ export async function bulkDelete(
         // Soft delete with tombstone
         await db[table].update(id, {
           deletedAt: new Date(),
-        } as any)
+        } as { deletedAt: Date })
 
         deleted++
       }
@@ -515,7 +516,7 @@ export async function bulkUpdate<T>(
           continue
         }
 
-        if ((entity as any).deletedAt) {
+        if ('deletedAt' in entity && entity.deletedAt) {
           skipped++ // Skip deleted entities
           continue
         }
@@ -523,7 +524,7 @@ export async function bulkUpdate<T>(
         await db[table].update(id, {
           ...changes,
           updatedAt: new Date(),
-        } as any)
+        } as Record<string, unknown>)
 
         updated++
       }

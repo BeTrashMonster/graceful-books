@@ -12,23 +12,23 @@
  * @security Phase 3 - AI Security Preparation
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach as _afterEach } from 'vitest';
 
 // Phase 3.1 - Verification
 import {
   validate,
-  quickValidate,
+  quickValidate as _quickValidate,
   validateBatch,
-  validateEntry,
-  isBalanced,
+  validateEntry as _validateEntry,
+  isBalanced as _isBalanced,
   getStats,
   resetStats,
   clearHistory,
-  isHealthy,
+  isHealthy as _isHealthy,
   AccountType,
   EntrySide,
   type JournalEntry,
-  type JournalEntryLine,
+  type JournalEntryLine as _JournalEntryLine,
 } from '../../services/verification';
 
 // Phase 3.2 - CaMeL Architecture
@@ -40,7 +40,7 @@ import {
   rejectSuggestion,
   batchApprove,
   getSuggestion,
-  querySuggestions,
+  querySuggestions as _querySuggestions,
   executeTask,
   clearStaging,
   clearPlannerHistory,
@@ -62,7 +62,7 @@ import {
   resetKillSwitch,
   analyzeOutput,
   analyzeConfidence,
-  getRecentAnomalies,
+  getRecentAnomalies as _getRecentAnomalies,
   resetAnomalyDetector,
   logRequest,
   logError,
@@ -473,7 +473,7 @@ describe('Phase 3.2: CaMeL Architecture Scaffolding', () => {
       };
 
       const result = await generatePlan({
-        context: badContext as any,
+        context: badContext as unknown as PlannerContext,
         instruction: 'Categorize',
       });
 

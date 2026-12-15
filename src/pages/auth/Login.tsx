@@ -105,8 +105,8 @@ export default function Login() {
 
       // Determine redirect based on user's products
       const products = data.data.products || [];
-      const hasBookkeeping = products.some((p: any) => p.slug === 'bookkeeping-suite');
-      const hasCPG = products.some((p: any) => p.slug === 'cpu-cpg-calculator');
+      const hasBookkeeping = products.some((p: { slug: string }) => p.slug === 'bookkeeping-suite');
+      const hasCPG = products.some((p: { slug: string }) => p.slug === 'cpu-cpg-calculator');
 
       // If they were trying to access a specific page, go there
       const requestedPath = (location.state as { from?: { pathname: string } })?.from?.pathname;
@@ -126,8 +126,9 @@ export default function Login() {
       }
 
       navigate(redirectPath, { replace: true });
-    } catch (err: any) {
-      setError(getUserFriendlyError(err.message));
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+      setError(getUserFriendlyError(errorMessage));
     } finally {
       setIsLoading(false);
     }

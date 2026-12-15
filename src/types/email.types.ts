@@ -274,6 +274,8 @@ export interface EmailPreferencesInput {
   timezone?: string;
   includeSections?: EmailContentSection[];
   maxTasksToShow?: number;
+  unsubscribedAt?: Date | null;
+  unsubscribeReason?: string | null;
 }
 
 /**

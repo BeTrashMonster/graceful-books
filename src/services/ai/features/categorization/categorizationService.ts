@@ -24,7 +24,6 @@ import {
   executeTask,
   AITaskType,
   SuggestionStatus,
-  addSuggestion,
   getSuggestion,
   querySuggestions,
   approveSuggestion,
@@ -138,6 +137,7 @@ function sanitizeDescription(description: string): string {
   // Remove potential injection patterns
   let sanitized = description
     // Remove control characters
+    // eslint-disable-next-line no-control-regex
     .replace(/[\x00-\x1F\x7F]/g, '')
     // Remove zero-width characters
     .replace(/[\u200B-\u200D\uFEFF\u2060]/g, '')
@@ -190,12 +190,13 @@ function checkNeverSuggestRules(
           return true;
         }
         break;
-      case 'amount_range':
+      case 'amount_range': {
         const [min, max] = rule.pattern.split('-').map(Number);
         if (transaction.amount >= min && transaction.amount <= max) {
           return true;
         }
         break;
+      }
     }
   }
 
@@ -285,7 +286,7 @@ export async function categorizeTransactions(
     }
 
     // Step 9: Apply "never suggest" rules
-    const rawSuggestions = (suggestion.suggested_data as any).categorizations || [];
+    const rawSuggestions = ((suggestion.suggested_data as Record<string, unknown>).categorizations as Array<Record<string, unknown>>) || [];
     const filteredSuggestions: CategorySuggestion[] = [];
 
     for (const raw of rawSuggestions) {
@@ -306,12 +307,12 @@ export async function categorizeTransactions(
     }
 
     // Step 10: Log response (ASI05)
-    const durationMs = Date.now() - startTime;
+    const _durationMs = Date.now() - startTime;
     logResponse(
       result.request_id,
       true,
       suggestion.confidence,
-      durationMs,
+      _durationMs,
       result.suggestion_id
     );
 
@@ -323,7 +324,7 @@ export async function categorizeTransactions(
       pendingReview: true, // Always requires review
     };
   } catch (error) {
-    const durationMs = Date.now() - startTime;
+    const _durationMs = Date.now() - startTime;
     logError(
       undefined,
       error instanceof Error ? error : new Error(String(error)),
@@ -369,12 +370,13 @@ export async function applyCategorizationApproval(
     }
 
     // Apply modifications if provided
-    let finalData = suggestion.suggested_data;
+    let finalData = suggestion.suggested_data as Record<string, unknown>;
     if (modifications && Object.keys(modifications).length > 0) {
-      const categorizations = (finalData as any).categorizations || [];
+      const categorizations = (finalData.categorizations as Array<Record<string, unknown>>) || [];
       for (const cat of categorizations) {
-        if (modifications[cat.transaction_id]) {
-          cat.suggested_category = modifications[cat.transaction_id];
+        const txId = cat.transaction_id as string;
+        if (modifications[txId]) {
+          cat.suggested_category = modifications[txId];
           cat.modified_by_user = true;
         }
       }
@@ -391,7 +393,7 @@ export async function applyCategorizationApproval(
     }
 
     // Count applied categorizations
-    const appliedCount = ((finalData as any).categorizations || []).length;
+    const appliedCount = ((finalData.categorizations as Array<unknown>) || []).length;
 
     // In a real implementation, this would update the actual transactions
     // For now, we just return success

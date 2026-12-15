@@ -27,7 +27,7 @@ import type {
   ApprovalHistory,
   ApprovalLevel,
 } from '../db/schema/approvalWorkflows.schema';
-import { ApprovalRequestStatus } from '../db/schema/approvalWorkflows.schema';
+import { ApprovalRequestStatus, ApprovalActionType } from '../db/schema/approvalWorkflows.schema';
 import {
   createDefaultApprovalRequest,
   createDefaultApprovalAction,
@@ -386,7 +386,7 @@ export class ApprovalWorkflowService implements IApprovalWorkflowService {
           request.company_id,
           approvalRequestId,
           approverUserId,
-          'APPROVE' as any,
+          ApprovalActionType.APPROVE,
           request.current_level,
           deviceId
         ),
@@ -540,7 +540,7 @@ export class ApprovalWorkflowService implements IApprovalWorkflowService {
           request.company_id,
           approvalRequestId,
           approverUserId,
-          'REJECT' as any,
+          ApprovalActionType.REJECT,
           request.current_level,
           deviceId
         ),
@@ -629,7 +629,7 @@ export class ApprovalWorkflowService implements IApprovalWorkflowService {
           request.company_id,
           approvalRequestId,
           requesterUserId,
-          'RECALL' as any,
+          ApprovalActionType.RECALL,
           request.current_level,
           deviceId
         ),

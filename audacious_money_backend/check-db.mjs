@@ -26,7 +26,7 @@ try {
   const migrationsResult = await client.query('SELECT version, name, executed_at, success FROM schema_migrations ORDER BY version');
   console.log('\n📊 Completed migrations:');
   migrationsResult.rows.forEach(m => console.log(`   - ${m.version}: ${m.name} (${m.success ? '✅' : '❌'})`));
-} catch (e) {
+} catch {
   console.log('\n⚠️  No schema_migrations table found');
 }
 

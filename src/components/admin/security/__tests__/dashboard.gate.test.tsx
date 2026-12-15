@@ -16,9 +16,9 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
   SecurityDashboard,
-  useSecurityMetrics,
-  useSecurityAlerts,
-  useCurrentUser,
+  useSecurityMetrics as _useSecurityMetrics,
+  useSecurityAlerts as _useSecurityAlerts,
+  useCurrentUser as _useCurrentUser,
   type DashboardMetrics,
   type SecurityAlert,
 } from '../SecurityDashboard';

@@ -232,7 +232,7 @@ export interface BillingCalculation {
 export interface StripeWebhookEvent {
   id: string;
   type: string;
-  data: any;
+  data: Record<string, unknown>;
   created_at: number;
   processed_at: number | null;
   error: string | null;
@@ -367,7 +367,7 @@ export interface BillingError {
   type: BillingErrorType;
   message: string;
   code?: string;
-  details?: any;
+  details?: Record<string, unknown>;
 }
 
 /**

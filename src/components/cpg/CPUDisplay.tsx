@@ -20,7 +20,7 @@ import type { FinishedProductCPUBreakdown } from '../../services/cpg/cpuCalculat
 import { cpuCalculatorService } from '../../services/cpg/cpuCalculator.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { db } from '../../db/database';
-import { HelpTooltip } from '../help/HelpTooltip';
+import type { CPGFinishedProduct } from '../../db/schema/cpg.schema';
 import { CPUBreakdownModal } from './modals/CPUBreakdownModal';
 import { ProductBreakdownModal } from './modals/ProductBreakdownModal';
 import { InvoiceDetailsModal } from './modals/InvoiceDetailsModal';
@@ -37,7 +37,7 @@ export interface CPUDisplayProps {
   selectedProducts?: Set<string>;
   statusFilter?: 'all' | 'complete' | 'incomplete';
   sortBy?: 'name' | 'cpu-asc' | 'cpu-desc' | 'missing';
-  finishedProducts?: any[];
+  finishedProducts?: CPGFinishedProduct[];
   onProductSelectionChange?: (selected: Set<string>) => void;
   onStatusFilterChange?: (status: 'all' | 'complete' | 'incomplete') => void;
   onSortByChange?: (sortBy: 'name' | 'cpu-asc' | 'cpu-desc' | 'missing') => void;
@@ -432,7 +432,7 @@ export function CPUDisplay({
     setDragOverIndex(targetIndex);
   };
 
-  const handleDragLeave = () => {
+  const _handleDragLeave = () => {
     setDragOverIndex(null);
   };
 
@@ -946,7 +946,7 @@ export function CPUDisplay({
                       gap: '0.5rem',
                     }}>
                       <button
-                        onClick={() => onProductSelectionChange(new Set(finishedProducts.map((p: any) => p.id)))}
+                        onClick={() => onProductSelectionChange(new Set(finishedProducts.map((p) => p.id)))}
                         style={{
                           flex: 1,
                           padding: '0.375rem',
@@ -979,7 +979,7 @@ export function CPUDisplay({
                       </button>
                     </div>
 
-                    {finishedProducts.map((product: any) => (
+                    {finishedProducts.map((product) => (
                       <label
                         key={product.id}
                         style={{
@@ -1821,7 +1821,7 @@ export function CPUDisplay({
           {viewMode === 'table' && (() => {
             // Apply table sorting
             const sortedProducts = [...productsWithMetrics].sort((a, b) => {
-              let aVal: any, bVal: any;
+              let aVal: string | number, bVal: string | number;
 
               switch (tableSortColumn) {
                 case 'name':

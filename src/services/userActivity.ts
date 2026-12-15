@@ -399,7 +399,7 @@ export async function queryUserActivity(
   }
 ): Promise<AuditLog[]> {
   try {
-    let query = db.auditLogs.where('[company_id+timestamp]').between(
+    const query = db.auditLogs.where('[company_id+timestamp]').between(
       [companyId, filters?.dateFrom || 0],
       [companyId, filters?.dateTo || Date.now()]
     )

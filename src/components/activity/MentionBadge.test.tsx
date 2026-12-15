@@ -26,7 +26,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(3),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} />)
 
@@ -39,7 +39,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(0),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     const { container } = render(<MentionBadge {...defaultProps} />)
 
@@ -52,7 +52,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(0),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} showZero={true} />)
 
@@ -67,7 +67,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(5),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} onClick={handleClick} />)
 
@@ -86,7 +86,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(0),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} onClick={handleClick} showZero={true} />)
 
@@ -104,7 +104,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(2),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} onClick={handleClick} />)
 
@@ -125,7 +125,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(2),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} onClick={handleClick} />)
 
@@ -144,7 +144,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockImplementation(() => new Promise(() => {})), // Never resolves
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} />)
 
@@ -155,7 +155,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockRejectedValue(new Error('Network error')),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} showZero={true} />)
 
@@ -168,7 +168,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(1),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} onClick={vi.fn()} />)
 
@@ -182,7 +182,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(5),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} onClick={vi.fn()} />)
 
@@ -196,7 +196,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(3),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} />)
 
@@ -211,7 +211,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(1),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     const { rerender } = render(<MentionBadge {...defaultProps} size="sm" />)
 
@@ -230,7 +230,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(1),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     const { rerender } = render(<MentionBadge {...defaultProps} variant="inline" />)
 
@@ -249,7 +249,7 @@ describe('MentionBadge', () => {
     const mockService = {
       getUnreadMentionCount: vi.fn().mockResolvedValue(1),
     }
-    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as any)
+    vi.mocked(mentionsService.createMentionsService).mockReturnValue(mockService as ReturnType<typeof mentionsService.createMentionsService>)
 
     render(<MentionBadge {...defaultProps} className="custom-badge" />)
 

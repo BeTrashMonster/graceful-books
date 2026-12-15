@@ -49,7 +49,7 @@ export function evaluateMathExpression(input: string): number | null {
     if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
       return result;
     }
-  } catch (e) {
+  } catch {
     // Invalid expression
     return null;
   }

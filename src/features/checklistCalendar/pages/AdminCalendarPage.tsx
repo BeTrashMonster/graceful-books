@@ -49,7 +49,7 @@ export function AdminCalendarPage({
   const navigate = useNavigate();
 
   const {
-    currentDate,
+    currentDate: _currentDate,
     selectedDate,
     calendarData,
     selectedTask,
@@ -214,3 +214,4 @@ export function AdminCalendarPage({
 }
 
 AdminCalendarPage.displayName = 'AdminCalendarPage';
+

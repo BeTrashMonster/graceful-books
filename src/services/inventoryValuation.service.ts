@@ -1192,7 +1192,7 @@ export async function getInventoryTransactionHistory(
   fromDate?: number,
   toDate?: number
 ): Promise<InventoryTransaction[]> {
-  let collection = db.inventoryTransactions
+  const collection = db.inventoryTransactions
     .where('[company_id+inventory_item_id]')
     .equals([companyId, inventoryItemId])
     .and((t) => t.deleted_at === null);

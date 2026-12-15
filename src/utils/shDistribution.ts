@@ -63,7 +63,7 @@ function distributeWithLargestRemainder(
   const totalCents = Math.round(totalAmount * 100);
 
   // Calculate raw amounts and remainders
-  const rawAmounts = items.map((item, index) => {
+  const rawAmounts = items.map((item, _index) => {
     if (isEqual) {
       // Equal distribution
       return totalCents / items.length;

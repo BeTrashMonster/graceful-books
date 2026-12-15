@@ -276,7 +276,7 @@ export function validateLogout(): boolean {
       console.warn('SessionStorage not empty after logout');
       return false;
     }
-  } catch (error) {
+  } catch {
     // SessionStorage might not be available
   }
 

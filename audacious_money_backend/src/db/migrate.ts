@@ -20,7 +20,7 @@ import 'dotenv/config';
 import pg from 'pg';
 const { Client } = pg;
 import { readdir, readFile } from 'fs/promises';
-import { join, basename, dirname } from 'path';
+import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 /**

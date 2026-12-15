@@ -339,7 +339,7 @@ describe('useHelp', () => {
 
       const terms = ['assets', 'liabilities', 'equity', 'revenue'];
 
-      terms.forEach((term: any) => {
+      terms.forEach((term: string) => {
         act(() => {
           result.current.showDefinition(term);
         });
@@ -353,7 +353,7 @@ describe('useHelp', () => {
 
       const contentIds = ['transaction-debit-credit', 'account-type', 'accounting-method'];
 
-      contentIds.forEach((id: any) => {
+      contentIds.forEach((id: string) => {
         act(() => {
           result.current.showContent(id);
         });

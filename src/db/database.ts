@@ -296,6 +296,8 @@ import {
   backupPreferencesSchema,
   type BackupPreference,
 } from './schema/backupPreferences.schema';
+import type { JournalEntry } from '../types/journalEntry.types';
+import type { ScenarioNote } from '../types/scenarios.types';
 
 /**
  * TreasureChest Database Class
@@ -366,8 +368,8 @@ export class TreasureChestDB extends Dexie {
   taxPrepSessions!: Table<TaxPrepSession, string>;
   taxAdvisorAccess!: Table<TaxAdvisorAccess, string>;
   taxPackages!: Table<TaxPackage, string>;
-  journalEntries!: Table<any, string>;
-  scenario_notes!: Table<any, string>;
+  journalEntries!: Table<JournalEntry, string>;
+  scenario_notes!: Table<ScenarioNote, string>;
   currencies!: Table<Currency, string>;
   exchangeRates!: Table<ExchangeRate, string>;
   cpgCategories!: Table<CPGCategory, string>;
@@ -472,7 +474,7 @@ export class TreasureChestDB extends Dexie {
         // Migrate existing contacts to have hierarchy fields with safe defaults
         dbLogger.info('Migrating contacts to version 3 (hierarchical accounts)');
 
-        await tx.table('contacts').toCollection().modify((contact: any) => {
+        await tx.table('contacts').toCollection().modify((contact: Record<string, unknown>) => {
           // Add default hierarchy fields if they don't exist
           if (contact.parent_id === undefined) {
             contact.parent_id = null;
@@ -1251,7 +1253,7 @@ export class TreasureChestDB extends Dexie {
         // Migrate existing CPG categories to have unit_of_measure field
         dbLogger.info('Migrating CPG categories to version 21 (BOM system)');
 
-        await tx.table('cpgCategories').toCollection().modify((category: any) => {
+        await tx.table('cpgCategories').toCollection().modify((category: Record<string, unknown>) => {
           // Add default unit_of_measure if it doesn't exist
           if (category.unit_of_measure === undefined) {
             // Default to "each" for most categories
@@ -1344,7 +1346,7 @@ export class TreasureChestDB extends Dexie {
         // Migrate existing CPG settings to have new fields
         dbLogger.info('Migrating CPG settings to version 22 (expanded settings)');
 
-        await tx.table('cpgSettings').toCollection().modify((settings: any) => {
+        await tx.table('cpgSettings').toCollection().modify((settings: Record<string, unknown>) => {
           // Financial Defaults
           if (settings.default_labor_rate === undefined) settings.default_labor_rate = '20.00';
 
@@ -1847,7 +1849,7 @@ export class TreasureChestDB extends Dexie {
         dbLogger.info('Migrating CPG categories to version 27 (S+H distribution support)');
 
         // Ensure all categories have is_distribution_category field
-        await tx.table('cpgCategories').toCollection().modify((category: any) => {
+        await tx.table('cpgCategories').toCollection().modify((category: Record<string, unknown>) => {
           if (category.is_distribution_category === undefined) {
             category.is_distribution_category = false;
           }
@@ -1945,7 +1947,7 @@ export class TreasureChestDB extends Dexie {
         dbLogger.info('Migrating database to version 28 (fix schema versioning)');
 
         // Ensure all CPG categories have required fields
-        await tx.table('cpgCategories').toCollection().modify((category: any) => {
+        await tx.table('cpgCategories').toCollection().modify((category: Record<string, unknown>) => {
           if (category.is_distribution_category === undefined) {
             category.is_distribution_category = false;
           }
@@ -2565,9 +2567,9 @@ export class TreasureChestDB extends Dexie {
       };
 
       // Safely add hook to a table (skip if table doesn't exist)
-      const safeAddHook = (table: unknown, tableName: string) => {
-        if (table && typeof (table as any).hook === 'function') {
-          (table as any).hook('creating', validateCompanyId(tableName));
+      const safeAddHook = (table: Table<BaseEntity, string> | undefined, tableName: string) => {
+        if (table && table.hook) {
+          table.hook('creating', validateCompanyId(tableName));
         }
       };
 
@@ -2676,7 +2678,7 @@ export class TreasureChestDB extends Dexie {
   ): Promise<void> {
     await table.update(id, {
       deleted_at: Date.now(),
-    } as any);
+    } as UpdateSpec<T>);
   }
 
   /**
@@ -2688,7 +2690,7 @@ export class TreasureChestDB extends Dexie {
   ): Promise<void> {
     await table.update(id, {
       deleted_at: null,
-    } as any);
+    } as UpdateSpec<T>);
   }
 
   /**

@@ -660,7 +660,7 @@ class InvoicesExportService {
 
     // Invoices with line items (income lines only - AR is obvious)
     if (includeInvoices && invoices.length > 0) {
-      invoices.forEach((invoice, index) => {
+      invoices.forEach((invoice, _index) => {
         // Check if we need a new page
         if (currentY > 240) {
           doc.addPage()

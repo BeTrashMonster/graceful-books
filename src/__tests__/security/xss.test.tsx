@@ -1,3 +1,4 @@
+/* eslint-disable no-script-url -- This XSS security test file intentionally contains javascript: URLs to verify sanitization */
 /**
  * XSS (Cross-Site Scripting) Prevention Security Test Suite
  *

@@ -17,16 +17,17 @@
  */
 
 import pg from 'pg';
-const { Pool } = pg;
+const { Pool: _Pool } = pg;
 type PoolClient = pg.PoolClient;
 import { randomBytes, createHash } from 'crypto';
 import { hashPassword } from '../utils/password.js';
 import { cancelAllUserSubscriptions } from './stripe.service.js';
 import { sendAccountDeletedEmail } from './email.service.js';
+// Data classification utilities for future use
 import {
-  dataClassificationMap,
-  getDeleteFields,
-  isRetainedTable,
+  dataClassificationMap as _dataClassificationMap,
+  getDeleteFields as _getDeleteFields,
+  isRetainedTable as _isRetainedTable,
 } from '../config/dataClassification.js';
 
 // =============================================================================
@@ -257,7 +258,7 @@ async function getActiveSubscriptionIds(db: Pool, userId: string): Promise<strin
 async function processDeleteBucket(
   trx: PoolClient,
   userId: string,
-  unusablePasswordHash: string
+  _unusablePasswordHash: string
 ): Promise<void> {
   // Hard delete password_reset_tokens (entire rows)
   await trx.query(
@@ -382,7 +383,7 @@ async function sendDeletionEmail(
   userEmail: string,
   userName: string | null,
   gracefulExitId: string,
-  ipAddress?: string
+  _ipAddress?: string
 ): Promise<void> {
   try {
     await sendAccountDeletedEmail(userEmail, userName || undefined);

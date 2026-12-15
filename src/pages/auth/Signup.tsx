@@ -14,7 +14,7 @@ const SIGNUP_PRICING_TABLE_ID = 'prctbl_1U1ZbTDAS9U3cd2I1eUmsesi';
 const STRIPE_PUBLISHABLE_KEY = 'pk_live_51QAb8kDAS9U3cd2IJbZUErA5r9RymOJHLivsvpjRG0DCWIcuRFAvC2lenopH1SDGE0NQDrAMw9PqP2pwqoliYYfN00e3dg3eag';
 
 export default function Signup() {
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [step, setStep] = useState<SignupStep>('credentials');
   const [email, setEmail] = useState('');
@@ -148,11 +148,10 @@ export default function Signup() {
 
       // Show the pricing table step (user will select monthly/annual and pay)
       setStep('pricing');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Signup error:', err);
-      setError(
-        err.message || 'Something unexpected happened. Please try again.'
-      );
+      const errorMessage = err instanceof Error ? err.message : 'Something unexpected happened. Please try again.';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -246,16 +245,14 @@ export default function Signup() {
 
         // Redirect to Stripe checkout
         window.location.href = checkoutSession.url;
-      } catch (checkoutError: any) {
+      } catch (checkoutError: unknown) {
         console.error('Checkout error:', checkoutError);
         throw checkoutError; // Re-throw to outer catch
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Signup error:', err);
-
-      setError(
-        err.message || 'Something unexpected happened. Please try again.'
-      );
+      const errorMessage = err instanceof Error ? err.message : 'Something unexpected happened. Please try again.';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

@@ -205,7 +205,7 @@ export async function processQuarantineRequest(
   config: Partial<QuarantineConfig> = {}
 ): Promise<QuarantineResponse> {
   const fullConfig = { ...DEFAULT_CONFIG, ...config };
-  const startTime = Date.now();
+  const _startTime = Date.now();
 
   // Create session record
   const session: QuarantineSession = {
@@ -300,7 +300,7 @@ export async function processQuarantineRequest(
 async function simulateQuarantineProcessing(
   transactions: SanitizedTransaction[],
   schema: JSONSchemaDefinition,
-  instructions: string
+  _instructions: string
 ): Promise<Record<string, unknown>> {
   // Simulate processing delay
   await new Promise((resolve) => setTimeout(resolve, 100));

@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { ConflictListModal } from './ConflictListModal'
 import * as conflictsStore from '../../store/conflicts'
 import * as conflictResolutionService from '../../services/conflictResolution.service'
+import { ConflictType, ConflictSeverity, ConflictHistoryEntry, MergeStrategy } from '../../types/crdt.types'
 
 vi.mock('../../store/conflicts', () => ({
   getUnresolvedConflicts: vi.fn(),
@@ -23,13 +24,13 @@ vi.mock('../../services/conflictResolution.service', () => ({
   getFieldConflicts: vi.fn(),
 }))
 
-const mockConflictEntry = {
+const mockConflictEntry: ConflictHistoryEntry = {
   id: '1',
   conflictId: 'conflict-1',
   entityType: 'Transaction',
   entityId: 'txn-1',
-  conflictType: 'concurrent_update' as any,
-  severity: 'medium' as any,
+  conflictType: ConflictType.CONCURRENT_UPDATE,
+  severity: ConflictSeverity.MEDIUM,
   detectedAt: Date.now(),
   resolvedAt: null,
   resolution: null,
@@ -55,8 +56,8 @@ describe('ConflictListModal Component', () => {
     vi.mocked(conflictsStore.markConflictViewed).mockResolvedValue()
     vi.mocked(conflictResolutionService.applyManualResolution).mockReturnValue({
       conflictId: 'conflict-1',
-      resolvedEntity: {} as any,
-      strategy: 'manual' as any,
+      resolvedEntity: {} as Record<string, unknown>,
+      strategy: MergeStrategy.MANUAL,
       winner: 'local',
       mergedFields: [],
       resolvedAt: Date.now(),

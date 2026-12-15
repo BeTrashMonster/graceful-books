@@ -135,7 +135,7 @@ export function AccountAutocomplete({
     setIsOpen(true)
   }
 
-  const handleSelectAccount = (account: Account, label?: string) => {
+  const handleSelectAccount = (account: Account, _label?: string) => {
     onChange(account.id, account)
     setSearchTerm('')
     setIsOpen(false)

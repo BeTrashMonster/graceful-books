@@ -23,7 +23,7 @@
  */
 
 import { db } from '../../store/database'
-import type { CompanyEntity, AuditLogEntity } from '../../store/types'
+import type { AuditLogEntity } from '../../store/types'
 import { createBackup, restoreFromBackup, type BackupMetadata } from './BackupTestingHelpers'
 import { notifyBackupTestResult } from '../admin/BackupTestNotificationService'
 
@@ -353,7 +353,7 @@ export async function runAutomatedBackupTest(
       if (company) {
         companyName = company.name
       }
-    } catch (err) {
+    } catch {
       // Ignore - already in error state
     }
 
@@ -522,7 +522,7 @@ async function validateRestoredData(
  * @param testId - Test ID
  * @param companyId - Company ID
  */
-async function cleanupTestArtifacts(testId: string, companyId: string): Promise<void> {
+async function cleanupTestArtifacts(testId: string, _companyId: string): Promise<void> {
   try {
     // In a real implementation, this would:
     // 1. Delete test backup files from storage

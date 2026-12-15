@@ -261,7 +261,7 @@ export const validateTemplateCustomization = (
       if (!hexRegex.test(colors.background)) {
         errors.push('colors.background must be a valid hex color');
       }
-    } catch (e) {
+    } catch {
       errors.push('colors must be a valid JSON string');
     }
   }

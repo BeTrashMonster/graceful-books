@@ -10,7 +10,7 @@
  * @gate security-proving
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach as _beforeEach, vi as _vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 

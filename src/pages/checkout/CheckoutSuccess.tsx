@@ -15,6 +15,7 @@ import { selectCharity } from '../../services/charities.api';
 import { importWorksheetData } from '../../services/cpg/worksheetImporter.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceId } from '../../utils/device';
+import type { WorksheetData } from '../../types/cpg-quickstart.types';
 import styles from './CheckoutSuccess.module.css';
 
 type OnboardingStep = 'processing' | 'success' | 'charity' | 'backup' | 'worksheet' | 'complete';
@@ -224,7 +225,7 @@ export default function CheckoutSuccess() {
     }
   };
 
-  const handleWorksheetComplete = async (worksheetData: any) => {
+  const handleWorksheetComplete = async (worksheetData: WorksheetData) => {
     console.log('🎯 CheckoutSuccess handleWorksheetComplete called');
     console.log('📊 Auth companyId:', authCompanyId);
     console.log('📊 Auth userIdentifier:', userIdentifier);

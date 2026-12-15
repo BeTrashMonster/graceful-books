@@ -391,10 +391,11 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
             return !isInvoiceOverdue(invoice) && isInvoiceDueWithinDays(invoice, 30)
           case 'outstanding':
             return true // All outstanding
-          case 'customDate':
+          case 'customDate': {
             if (!customDueDate) return true
             const byDate = parseLocalDate(customDueDate)
             return isInvoiceOverdue(invoice) || isInvoiceDueByDate(invoice, byDate)
+          }
           default:
             return true
         }

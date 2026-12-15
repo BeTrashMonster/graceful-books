@@ -22,7 +22,7 @@ interface ExportData {
   marginQuality: string;
 }
 
-interface DetailExportData extends ExportData {
+interface _DetailExportData extends ExportData {
   variants: Array<{
     name: string;
     unitsAvailable: string;

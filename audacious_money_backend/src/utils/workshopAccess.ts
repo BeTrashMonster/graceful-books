@@ -5,7 +5,7 @@
  */
 
 import { toZonedTime, fromZonedTime } from 'date-fns-tz';
-import { addDays, startOfDay, endOfDay } from 'date-fns';
+import { addDays, endOfDay } from 'date-fns';
 import type { Workshop, WorkshopEnrollment } from '../types/workshop.types.js';
 
 /**

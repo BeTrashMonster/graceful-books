@@ -65,7 +65,7 @@ test.describe('Soft-Delete Query Selectivity', () => {
       {
         const indexRecords = await db.transactions.where('companyId').equals(companyId).toArray();
         const indexRows = indexRecords.length;
-        const afterFilter = indexRecords.filter((txn: any) => !txn.deletedAt).length;
+        const afterFilter = indexRecords.filter((txn: { deletedAt?: unknown }) => !txn.deletedAt).length;
         results.push({
           query: 'transactions.where(companyId).and(!deletedAt)',
           indexRows,
@@ -78,7 +78,7 @@ test.describe('Soft-Delete Query Selectivity', () => {
       {
         const indexRecords = await db.transactions.where('[companyId+status]').equals([companyId, 'posted']).toArray();
         const indexRows = indexRecords.length;
-        const afterFilter = indexRecords.filter((txn: any) => !txn.deletedAt).length;
+        const afterFilter = indexRecords.filter((txn: { deletedAt?: unknown }) => !txn.deletedAt).length;
         results.push({
           query: 'transactions.where([companyId+status]).and(!deletedAt)',
           indexRows,
@@ -91,7 +91,7 @@ test.describe('Soft-Delete Query Selectivity', () => {
       {
         const indexRecords = await db.accounts.where('companyId').equals(companyId).toArray();
         const indexRows = indexRecords.length;
-        const afterFilter = indexRecords.filter((acc: any) => !acc.deletedAt).length;
+        const afterFilter = indexRecords.filter((acc: { deletedAt?: unknown }) => !acc.deletedAt).length;
         results.push({
           query: 'accounts.where(companyId).and(!deletedAt)',
           indexRows,
@@ -104,7 +104,7 @@ test.describe('Soft-Delete Query Selectivity', () => {
       {
         const indexRecords = await db.accounts.where('[companyId+type]').equals([companyId, 'expense']).toArray();
         const indexRows = indexRecords.length;
-        const afterFilter = indexRecords.filter((acc: any) => !acc.deletedAt).length;
+        const afterFilter = indexRecords.filter((acc: { deletedAt?: unknown }) => !acc.deletedAt).length;
         results.push({
           query: 'accounts.where([companyId+type]).and(!deletedAt)',
           indexRows,
@@ -117,7 +117,7 @@ test.describe('Soft-Delete Query Selectivity', () => {
       {
         const indexRecords = await db.contacts.where('companyId').equals(companyId).toArray();
         const indexRows = indexRecords.length;
-        const afterFilter = indexRecords.filter((c: any) => !c.deletedAt).length;
+        const afterFilter = indexRecords.filter((c: { deletedAt?: unknown }) => !c.deletedAt).length;
         results.push({
           query: 'contacts.where(companyId).and(!deletedAt)',
           indexRows,
@@ -132,9 +132,9 @@ test.describe('Soft-Delete Query Selectivity', () => {
       const allContacts = await db.contacts.toArray();
 
       const deletedAtIndexCount = {
-        transactions: allTransactions.filter((t: any) => t.deletedAt !== undefined).length,
-        accounts: allAccounts.filter((a: any) => a.deletedAt !== undefined).length,
-        contacts: allContacts.filter((c: any) => c.deletedAt !== undefined).length,
+        transactions: allTransactions.filter((t: { deletedAt?: unknown }) => t.deletedAt !== undefined).length,
+        accounts: allAccounts.filter((a: { deletedAt?: unknown }) => a.deletedAt !== undefined).length,
+        contacts: allContacts.filter((c: { deletedAt?: unknown }) => c.deletedAt !== undefined).length,
       };
 
       return { results, deletedAtIndexCount };

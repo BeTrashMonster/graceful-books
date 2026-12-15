@@ -282,8 +282,8 @@ describe('UserActivityDashboard', () => {
       href: '',
       download: '',
       click: vi.fn(),
-    }
-    vi.spyOn(document, 'createElement').mockReturnValue(mockLink as any)
+    } as unknown as HTMLAnchorElement
+    vi.spyOn(document, 'createElement').mockReturnValue(mockLink)
 
     render(<UserActivityDashboard />)
 

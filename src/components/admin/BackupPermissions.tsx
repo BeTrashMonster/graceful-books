@@ -115,25 +115,24 @@ export function BackupPermissions({
 
       // Build permission list
       const permissionsList: BackupPermission[] = users.map((user: User) => {
+        // Define metadata type for type-safe access
+        interface UserMetadataWithBackup {
+          hasEmailBackupPermission?: boolean;
+          emailBackupPermissionModified?: number;
+        }
+
         // Determine if user has email backup permission
         // For now, stored in user.metadata
-        const hasPermission =
-          user.metadata &&
-          typeof user.metadata === 'object' &&
-          'hasEmailBackupPermission' in user.metadata
-            ? Boolean((user.metadata as any).hasEmailBackupPermission)
-            : false
+        const metadata = (user.metadata && typeof user.metadata === 'object' ? user.metadata : {}) as UserMetadataWithBackup
+        const hasPermission = Boolean(metadata.hasEmailBackupPermission)
 
         // Non-admin users get role-filtered backups
         const isRoleFiltered = user.role !== 'admin'
 
         // Last modified timestamp
-        const lastModified =
-          user.metadata &&
-          typeof user.metadata === 'object' &&
-          'emailBackupPermissionModified' in user.metadata
-            ? new Date((user.metadata as any).emailBackupPermissionModified)
-            : undefined
+        const lastModified = metadata.emailBackupPermissionModified
+          ? new Date(metadata.emailBackupPermissionModified)
+          : undefined
 
         return {
           userId: user.id,

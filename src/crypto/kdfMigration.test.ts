@@ -1050,7 +1050,7 @@ describe('legacy_key_backup storage', () => {
     await mockLegacyBackupStorage.save(backup);
 
     // First successful unlock - not cleaned up yet
-    let loaded = await mockLegacyBackupStorage.load(userId);
+    const loaded = await mockLegacyBackupStorage.load(userId);
     expect(loaded).toBeDefined();
 
     // Simulate 2 more successful unlocks

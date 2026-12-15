@@ -12,22 +12,40 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type {
-  SyncPushRequest,
-  SyncPullRequest,
-  SyncChange,
-} from '../types';
+import type { SyncChange } from '../types';
 import { SYNC_PROTOCOL_VERSION } from '../types';
+
+/** Mock environment type for testing */
+interface MockEnv {
+  DB: {
+    prepare: ReturnType<typeof vi.fn>;
+    exec: ReturnType<typeof vi.fn>;
+  };
+  RATE_LIMIT: {
+    get: ReturnType<typeof vi.fn>;
+    put: ReturnType<typeof vi.fn>;
+  };
+  ANALYTICS: {
+    writeDataPoint: ReturnType<typeof vi.fn>;
+  };
+  SYNC_SESSIONS: {
+    idFromName: ReturnType<typeof vi.fn>;
+    get: ReturnType<typeof vi.fn>;
+  };
+  ENVIRONMENT: string;
+  MAX_REQUESTS_PER_MINUTE: string;
+  MAX_PAYLOAD_SIZE_MB: string;
+}
 
 /**
  * Mock environment for testing
  */
-function createMockEnv(): any {
-  const storage = new Map<string, any>();
+function createMockEnv(): MockEnv {
+  const storage = new Map<string, string>();
 
   return {
     DB: {
-      prepare: vi.fn((sql: string) => ({
+      prepare: vi.fn((_sql: string) => ({
         bind: vi.fn(() => ({
           first: vi.fn(async () => null),
           all: vi.fn(async () => ({ results: [] })),
@@ -84,7 +102,7 @@ describe('Sync Relay - Zero Knowledge Architecture', () => {
     expect(env.DB.prepare).toHaveBeenCalled();
 
     // The encrypted_payload should be stored without modification
-    const prepareCall = env.DB.prepare.mock.calls.find((call: any[]) =>
+    const prepareCall = env.DB.prepare.mock.calls.find((call: string[]) =>
       call[0].includes('INSERT INTO sync_changes')
     );
     expect(prepareCall).toBeDefined();
@@ -126,7 +144,7 @@ describe('Sync Relay - Zero Knowledge Architecture', () => {
 });
 
 describe('Sync Relay - Push/Pull Operations', () => {
-  let env: any;
+  let env: MockEnv;
 
   beforeEach(() => {
     env = createMockEnv();
@@ -216,7 +234,7 @@ describe('Sync Relay - Push/Pull Operations', () => {
     const { getChangesSince } = await import('../database');
 
     // Pull should exclude changes from same device
-    const changes = await getChangesSince(env, 'user-1', 'device-1', 0);
+    const _changes = await getChangesSince(env, 'user-1', 'device-1', 0);
 
     // Since we're filtering by device_id != 'device-1' in SQL,
     // and our mock returns device-1, the actual implementation would filter it

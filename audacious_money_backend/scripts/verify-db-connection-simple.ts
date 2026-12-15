@@ -31,7 +31,7 @@ async function testConnection() {
   const caCertPath = path.join(process.cwd(), 'certs', 'ca-certificate.crt');
   const hasCaCert = fs.existsSync(caCertPath);
 
-  let sslConfig: any;
+  let sslConfig: { rejectUnauthorized: boolean; ca?: string };
 
   if (hasCaCert) {
     console.log('✅ Using CA certificate for SSL verification');
@@ -78,7 +78,7 @@ async function testConnection() {
 
     if (tables.rows.length > 0) {
       console.log(`✅ Found ${tables.rows.length} tables:`);
-      tables.rows.forEach((row: any) => {
+      tables.rows.forEach((row: { table_name: string }) => {
         console.log(`   - ${row.table_name}`);
       });
     } else {
@@ -101,10 +101,10 @@ async function testConnection() {
     await pool.end();
     process.exit(0);
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('❌ Connection failed!');
     console.error('');
-    console.error('Error:', err.message);
+    console.error('Error:', err instanceof Error ? err.message : String(err));
     console.error('');
     console.error('Common fixes:');
     console.error('- Verify database is running in Digital Ocean dashboard');

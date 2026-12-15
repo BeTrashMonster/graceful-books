@@ -7,7 +7,7 @@
 
 import { useState, useCallback } from 'react';
 import { API_URL } from '../../config/api';
-import type { UserExpandedData, EmailHistoryItem, NotePreview } from '../../components/admin/users/UserExpandedPanel';
+import type { UserExpandedData, EmailHistoryItem } from '../../components/admin/users/UserExpandedPanel';
 
 export interface UserDetailsData extends UserExpandedData {
   firstName: string | null;

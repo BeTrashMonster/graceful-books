@@ -16,8 +16,8 @@ import {
   removeInvisibleChars,
   detectBase64Payload,
   ThreatType,
-  ThreatSeverity,
-  type SanitizationResult,
+  ThreatSeverity as _ThreatSeverity,
+  type SanitizationResult as _SanitizationResult,
 } from '../../services/import/sanitization';
 
 describe('Phase 2: Bank Import Sanitization', () => {

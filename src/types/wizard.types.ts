@@ -29,7 +29,7 @@ export interface WizardState {
   wizardId: string
   currentStepId: string
   steps: WizardStep[]
-  data: Record<string, any>
+  data: Record<string, unknown>
   startedAt: Date
   lastModifiedAt: Date
   completedAt?: Date
@@ -163,7 +163,7 @@ export interface WizardProgress {
   wizardId: string
   companyId: string
   currentStep: string
-  data: Record<string, any>
+  data: Record<string, unknown>
   isComplete: boolean
   lastUpdated: Date
   createdAt: Date
