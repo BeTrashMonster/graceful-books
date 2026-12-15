@@ -139,3 +139,71 @@ If you get stuck, their support is very responsive.
 - Free tier: 100 emails/month
 - If you hit the limit, upgrade to paid plan
 - Postmark will queue (not drop) emails if you exceed temporarily
+
+## 9. Webhook Configuration (REQUIRED)
+
+Postmark webhooks allow tracking email delivery, opens, clicks, bounces, and spam complaints.
+
+**SECURITY NOTE:** Postmark does not support HMAC signing for webhooks. We use HTTP Basic Auth over HTTPS as the documented authentication method.
+
+### Generate Credentials
+
+Generate secure random credentials:
+
+```bash
+# Generate username (8+ characters)
+openssl rand -base64 12 | tr -dc 'a-zA-Z0-9' | head -c 12
+
+# Generate password (16+ characters)
+openssl rand -base64 24 | tr -dc 'a-zA-Z0-9' | head -c 24
+```
+
+### Environment Variables
+
+Add to your `.env` file:
+
+```bash
+POSTMARK_WEBHOOK_USERNAME=your_generated_username
+POSTMARK_WEBHOOK_PASSWORD=your_generated_password_min_16_chars
+```
+
+**CRITICAL:** If these variables are not set, all Postmark webhook requests will be rejected (fail closed).
+
+### Configure in Postmark Dashboard
+
+1. Go to your server in Postmark
+2. Click "Webhooks" in the left sidebar
+3. Click "Add webhook"
+4. For the URL, use this format:
+   ```
+   https://USERNAME:PASSWORD@api.audacious.money/webhooks/postmark
+   ```
+   Replace USERNAME and PASSWORD with your generated credentials.
+
+5. Select the events you want to track:
+   - Delivery (email delivered)
+   - Open (email opened)
+   - Click (link clicked)
+   - Bounce (email bounced)
+   - Spam Complaint (marked as spam)
+
+6. Click "Save"
+
+### Test the Webhook
+
+After configuring, send a test webhook from Postmark's dashboard to verify it's working.
+
+### Troubleshooting Webhooks
+
+**401 Unauthorized:**
+- Check that POSTMARK_WEBHOOK_USERNAME and POSTMARK_WEBHOOK_PASSWORD are set correctly
+- Verify the credentials in the Postmark webhook URL match your env vars
+- Make sure there are no special characters that need URL encoding
+
+**503 Service Unavailable:**
+- The webhook credentials are not configured in the environment
+- Check server logs for the specific error message
+
+**400 Bad Request:**
+- The payload structure is invalid or uses an unknown RecordType
+- Check server logs for validation errors

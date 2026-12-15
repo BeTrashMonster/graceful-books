@@ -12,6 +12,8 @@ import {
   updateDeliveryStatus,
   addToSuppressionList,
 } from '../services/emailStorage.service.js';
+import { requirePostmarkAuth } from '../middleware/postmarkAuth.js';
+import { PostmarkBasePayloadSchema, isKnownRecordType, type PostmarkBasePayload } from '../schemas/postmarkWebhook.js';
 
 const webhooks = new Hono();
 
@@ -1177,34 +1179,49 @@ async function handleCheckoutSessionExpired(session: any) {
  * Postmark webhook endpoint
  *
  * Receives email tracking events from Postmark (opens, clicks, bounces, etc.)
- * SECURITY: This endpoint must be accessible without authentication
- * Payload structure verification happens inside the handler
+ * SECURITY:
+ * - HTTP Basic Auth required (credentials in POSTMARK_WEBHOOK_USERNAME/PASSWORD env vars)
+ * - Payload validated with Zod schema before processing
+ * - Unknown RecordTypes are logged and acknowledged (200) but not processed
+ * - Credentials are NEVER logged
+ *
+ * Configure in Postmark dashboard: https://user:pass@your-domain.com/webhooks/postmark
  */
-webhooks.post('/postmark', async (c) => {
+webhooks.post('/postmark', requirePostmarkAuth, async (c) => {
   try {
-    const payload = await c.req.json();
+    const rawPayload = await c.req.json();
     const db = getDatabase();
 
-    // Basic payload validation
-    if (!payload || !payload.RecordType || !payload.MessageID) {
-      console.error('[Postmark Webhook] Invalid payload structure');
+    // Validate required fields (RecordType, MessageID)
+    // Unknown RecordTypes are accepted, logged, and acknowledged with 200
+    const parseResult = PostmarkBasePayloadSchema.safeParse(rawPayload);
+    if (!parseResult.success) {
+      console.error('[Postmark Webhook] Invalid payload structure:', parseResult.error.issues);
       return c.json({ error: 'Invalid webhook payload' }, 400);
     }
 
-    const {
-      RecordType,
-      MessageID,
-      Recipient,
-      Subject,
-      Tag,
-      Metadata,
-      ReceivedAt,
-      // Event-specific fields
-      OriginalLink,  // For clicks
-      BounceID,      // For bounces
-      Type,          // Bounce type
-      Description,   // Error description
-    } = payload;
+    const payload: PostmarkBasePayload = parseResult.data;
+
+    // Check for unknown RecordType early - log and acknowledge but don't process
+    if (!isKnownRecordType(payload.RecordType)) {
+      console.log(`[Postmark Webhook] Unknown RecordType '${payload.RecordType}' for ${payload.MessageID} - acknowledging without processing`);
+      return c.json({ received: true }, 200);
+    }
+
+    // Extract fields from validated payload (RecordType is now known to be valid)
+    const RecordType = payload.RecordType;
+    const MessageID = payload.MessageID;
+    const Recipient = payload.Recipient;
+    const Subject = payload.Subject;
+    const Tag = payload.Tag;
+    const Metadata = payload.Metadata;
+    const ReceivedAt = payload.ReceivedAt;
+
+    // Event-specific fields (with type narrowing)
+    const OriginalLink = 'OriginalLink' in payload ? payload.OriginalLink : undefined;
+    const BounceID = 'BounceID' in payload ? payload.BounceID : undefined;
+    const Type = 'Type' in payload ? payload.Type : undefined;
+    const Description = 'Description' in payload ? payload.Description : undefined;
 
     console.log(`[Postmark Webhook] Received ${RecordType} event for ${MessageID}`);
 
@@ -1227,11 +1244,8 @@ webhooks.post('/postmark', async (c) => {
       'SubscriptionChange': 'subscription_change',
     };
 
-    const eventType = eventTypeMap[RecordType];
-    if (!eventType) {
-      console.warn('[Postmark Webhook] Unknown RecordType:', RecordType);
-      return c.json({ received: true }, 200);
-    }
+    // RecordType is validated above, so eventType is always defined
+    const eventType = eventTypeMap[RecordType]!;
 
     // Build event metadata based on event type
     const eventMetadata: Record<string, any> = {};
