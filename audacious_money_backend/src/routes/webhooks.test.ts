@@ -11,7 +11,7 @@
 
 import { describe, expect, test, beforeAll, afterAll, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
-import { requirePostmarkAuth, checkPostmarkWebhookConfig } from '../middleware/postmarkAuth.js';
+import { requirePostmarkAuth, checkPostmarkWebhookConfig, resetPostmarkWebhookConfig } from '../middleware/postmarkAuth.js';
 import { PostmarkBasePayloadSchema, PostmarkWebhookPayloadSchema, isKnownRecordType } from '../schemas/postmarkWebhook.js';
 
 // Store original env vars
@@ -332,6 +332,87 @@ describe('Postmark Webhook - Missing Env Vars', () => {
   });
 });
 
+
+
+describe('Postmark Webhook - Whitespace-Only Env Vars (Fail Closed)', () => {
+  let app: Hono;
+
+  beforeEach(() => {
+    // Reset config state before each test
+    resetPostmarkWebhookConfig();
+
+    // Create a fresh app for each test
+    app = new Hono();
+    app.post('/webhooks/postmark', requirePostmarkAuth, async (c) => {
+      return c.json({ received: true }, 200);
+    });
+  });
+
+  afterAll(() => {
+    // Restore valid credentials after all tests
+    process.env.POSTMARK_WEBHOOK_USERNAME = TEST_USERNAME;
+    process.env.POSTMARK_WEBHOOK_PASSWORD = TEST_PASSWORD;
+    resetPostmarkWebhookConfig();
+    checkPostmarkWebhookConfig();
+  });
+
+  test('should return 503 when username is whitespace-only', async () => {
+    process.env.POSTMARK_WEBHOOK_USERNAME = '   ';
+    process.env.POSTMARK_WEBHOOK_PASSWORD = TEST_PASSWORD;
+    resetPostmarkWebhookConfig();
+
+    const res = await app.request('/webhooks/postmark', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': createBasicAuthHeader('   ', TEST_PASSWORD),
+      },
+      body: JSON.stringify(validDeliveryPayload),
+    });
+
+    expect(res.status).toBe(503);
+    const data = await res.json();
+    expect(data.error).toBe('Webhook authentication not configured');
+  });
+
+  test('should return 503 when password is whitespace-only', async () => {
+    process.env.POSTMARK_WEBHOOK_USERNAME = TEST_USERNAME;
+    process.env.POSTMARK_WEBHOOK_PASSWORD = '   ';
+    resetPostmarkWebhookConfig();
+
+    const res = await app.request('/webhooks/postmark', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': createBasicAuthHeader(TEST_USERNAME, '   '),
+      },
+      body: JSON.stringify(validDeliveryPayload),
+    });
+
+    expect(res.status).toBe(503);
+    const data = await res.json();
+    expect(data.error).toBe('Webhook authentication not configured');
+  });
+
+  test('should return 503 when both username and password are whitespace-only', async () => {
+    process.env.POSTMARK_WEBHOOK_USERNAME = '   ';
+    process.env.POSTMARK_WEBHOOK_PASSWORD = '   ';
+    resetPostmarkWebhookConfig();
+
+    const res = await app.request('/webhooks/postmark', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': createBasicAuthHeader('   ', '   '),
+      },
+      body: JSON.stringify(validDeliveryPayload),
+    });
+
+    expect(res.status).toBe(503);
+    const data = await res.json();
+    expect(data.error).toBe('Webhook authentication not configured');
+  });
+});
 describe('Zod Schema Validation', () => {
   test('should validate Delivery payload', () => {
     const result = PostmarkWebhookPayloadSchema.safeParse(validDeliveryPayload);
