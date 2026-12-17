@@ -7,11 +7,18 @@
  */
 
 import { Hono } from 'hono';
+import type Stripe from 'stripe';
 import { getDatabase } from '../db/connection.js';
 import {
   updateDeliveryStatus,
   addToSuppressionList,
 } from '../services/emailStorage.service.js';
+import { verifyWebhookSignature } from '../services/stripe.service.js';
+import {
+  claimEvent,
+  markProcessed,
+  markFailed,
+} from '../services/stripeIdempotency.service.js';
 import { requirePostmarkAuth } from '../middleware/postmarkAuth.js';
 import { PostmarkBasePayloadSchema, isKnownRecordType, type PostmarkBasePayload } from '../schemas/postmarkWebhook.js';
 
@@ -38,12 +45,17 @@ webhooks.get('/stripe/debug', async (c) => {
  * Stripe webhook endpoint
  *
  * SECURITY: This endpoint must be accessible without authentication
- * Stripe signature verification happens inside the handler
+ * Stripe signature verification happens inside the handler BEFORE any database operations.
+ *
+ * IDEMPOTENCY: Uses INSERT ... ON CONFLICT to atomically claim events.
+ * Duplicate deliveries are skipped. Failed events can be retried.
  *
  * IMPORTANT: We must use arrayBuffer() to get the exact raw bytes,
  * as text() can modify the body (encoding issues) which breaks signature verification.
  */
 webhooks.post('/stripe', async (c) => {
+  let event: Stripe.Event | null = null;
+
   try {
     // Get raw body as ArrayBuffer to preserve exact bytes for signature verification
     const rawBody = await c.req.arrayBuffer();
@@ -63,91 +75,118 @@ webhooks.post('/stripe', async (c) => {
       return c.json({ error: 'Missing signature' }, 400);
     }
 
-    // Debug logging (remove in production)
-    console.log('[Webhook] Received webhook request');
-    console.log('[Webhook] Body length:', body.length);
-
-    // Verify Stripe signature
-    const { verifyWebhookSignature } = await import('../services/stripe.service.js');
-
-    let event;
+    // STEP 1: Verify Stripe signature BEFORE any database operations
     try {
       event = verifyWebhookSignature(body, signature, webhookSecret);
-    } catch (err: any) {
-      console.error('[Webhook] Signature verification failed:', err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      console.error('[Webhook] Signature verification failed:', message);
       return c.json({ error: 'Invalid signature' }, 400);
     }
 
     console.log(`[Webhook] Received event: ${event.type}`);
     console.log(`[Webhook] Event ID: ${event.id}`);
 
-    // Handle different event types
-    switch (event.type) {
-      case 'checkout.session.completed':
-        await handleCheckoutSessionCompleted(event.data.object);
-        break;
+    // STEP 2: Claim the event for idempotent processing
+    const db = getDatabase();
+    const claim = await claimEvent(db, event.id, event.type);
 
-      case 'checkout.session.async_payment_succeeded':
-        await handleCheckoutSessionAsyncPaymentSucceeded(event.data.object);
-        break;
-
-      case 'checkout.session.async_payment_failed':
-        await handleCheckoutSessionAsyncPaymentFailed(event.data.object);
-        break;
-
-      case 'checkout.session.expired':
-        await handleCheckoutSessionExpired(event.data.object);
-        break;
-
-      case 'customer.subscription.created':
-        await handleSubscriptionCreated(event.data.object);
-        break;
-
-      case 'customer.subscription.updated':
-        await handleSubscriptionUpdated(event.data.object);
-        break;
-
-      case 'customer.subscription.deleted':
-        await handleSubscriptionDeleted(event.data.object);
-        break;
-
-      case 'customer.subscription.paused':
-        await handleSubscriptionPaused(event.data.object);
-        break;
-
-      case 'customer.subscription.resumed':
-        await handleSubscriptionResumed(event.data.object);
-        break;
-
-      case 'customer.subscription.pending_update_applied':
-        await handleSubscriptionPendingUpdateApplied(event.data.object);
-        break;
-
-      case 'customer.subscription.pending_update_expired':
-        await handleSubscriptionPendingUpdateExpired(event.data.object);
-        break;
-
-      case 'customer.subscription.trial_will_end':
-        await handleSubscriptionTrialWillEnd(event.data.object);
-        break;
-
-      case 'invoice.payment_succeeded':
-        await handleInvoicePaymentSucceeded(event.data.object);
-        break;
-
-      case 'invoice.payment_failed':
-        await handleInvoicePaymentFailed(event.data.object);
-        break;
-
-      default:
-        console.log(`[Webhook] Unhandled event type: ${event.type}`);
+    if (!claim.shouldProcess) {
+      console.log(`[Webhook] Skipping event ${event.id}: ${claim.reason}`);
+      // Return 200 for 'processed' (don't want Stripe to retry)
+      // Return 409 for 'processing' by another instance (let Stripe retry later)
+      if (claim.status === 'processed') {
+        return c.json({ received: true, skipped: true }, 200);
+      }
+      return c.json({ error: claim.reason }, 409);
     }
 
-    // Always return 200 to acknowledge receipt
-    return c.json({ received: true });
+    console.log(`[Webhook] Processing event ${event.id}: ${claim.reason}`);
+
+    // STEP 3: Process the event
+    try {
+      switch (event.type) {
+        case 'checkout.session.completed':
+          await handleCheckoutSessionCompleted(event.data.object);
+          break;
+
+        case 'checkout.session.async_payment_succeeded':
+          await handleCheckoutSessionAsyncPaymentSucceeded(event.data.object);
+          break;
+
+        case 'checkout.session.async_payment_failed':
+          await handleCheckoutSessionAsyncPaymentFailed(event.data.object);
+          break;
+
+        case 'checkout.session.expired':
+          await handleCheckoutSessionExpired(event.data.object);
+          break;
+
+        case 'customer.subscription.created':
+          await handleSubscriptionCreated(event.data.object);
+          break;
+
+        case 'customer.subscription.updated':
+          await handleSubscriptionUpdated(event.data.object);
+          break;
+
+        case 'customer.subscription.deleted':
+          await handleSubscriptionDeleted(event.data.object);
+          break;
+
+        case 'customer.subscription.paused':
+          await handleSubscriptionPaused(event.data.object);
+          break;
+
+        case 'customer.subscription.resumed':
+          await handleSubscriptionResumed(event.data.object);
+          break;
+
+        case 'customer.subscription.pending_update_applied':
+          await handleSubscriptionPendingUpdateApplied(event.data.object);
+          break;
+
+        case 'customer.subscription.pending_update_expired':
+          await handleSubscriptionPendingUpdateExpired(event.data.object);
+          break;
+
+        case 'customer.subscription.trial_will_end':
+          await handleSubscriptionTrialWillEnd(event.data.object);
+          break;
+
+        case 'invoice.payment_succeeded':
+          await handleInvoicePaymentSucceeded(event.data.object);
+          break;
+
+        case 'invoice.payment_failed':
+          await handleInvoicePaymentFailed(event.data.object);
+          break;
+
+        default:
+          console.log(`[Webhook] Unhandled event type: ${event.type}`);
+      }
+
+      // STEP 4: Mark as processed
+      await markProcessed(db, event.id);
+      console.log(`[Webhook] Successfully processed event ${event.id}`);
+
+      return c.json({ received: true });
+
+    } catch (processingError: unknown) {
+      // STEP 4 (failure): Mark as failed
+      const errorMessage = processingError instanceof Error
+        ? processingError.message
+        : 'Unknown processing error';
+
+      console.error(`[Webhook] Error processing event ${event.id}:`, errorMessage);
+      await markFailed(db, event.id, errorMessage);
+
+      // Return 500 so Stripe will retry
+      return c.json({ error: 'Processing failed' }, 500);
+    }
 
   } catch (error) {
-    console.error('[Webhook] Error processing webhook:', error);
+    console.error('[Webhook] Unexpected error:', error);
     return c.json({ error: 'Webhook processing failed' }, 500);
   }
 });

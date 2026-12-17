@@ -10,6 +10,10 @@
 import { Hono } from 'hono';
 import { getDatabase } from '../db/connection.js';
 import { processScheduledEmails } from '../services/emailScheduler.service.js';
+import {
+  cleanupProcessedEvents,
+  getEventCounts,
+} from '../services/stripeIdempotency.service.js';
 
 const cron = new Hono();
 
@@ -163,6 +167,67 @@ cron.get('/status', async (c) => {
     return c.json({
       success: false,
       error: error.message || 'Unknown error',
+    }, 500);
+  }
+});
+
+
+
+// =============================================================================
+// STRIPE WEBHOOK EVENT CLEANUP
+// =============================================================================
+
+/**
+ * POST /api/cron/cleanup-webhook-events
+ *
+ * Clean up old processed Stripe webhook events.
+ * Retains 30 days. Never deletes failed events.
+ * Should be called daily by an external cron service.
+ *
+ * Example cron setup:
+ * - URL: https://your-api.com/api/cron/cleanup-webhook-events
+ * - Method: POST
+ * - Header: X-Cron-Secret: your-secret-key
+ * - Schedule: Once daily (e.g., 3:00 AM)
+ */
+cron.post('/cleanup-webhook-events', async (c) => {
+  if (!verifyCronSecret(c)) {
+    console.warn('[Cron] Unauthorized attempt to access /cleanup-webhook-events');
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  const startTime = Date.now();
+  console.log('[Cron] Starting Stripe webhook event cleanup...');
+
+  try {
+    const db = getDatabase();
+
+    // Get counts before cleanup
+    const beforeCounts = await getEventCounts(db);
+
+    // Run cleanup
+    const deleted = await cleanupProcessedEvents(db);
+
+    // Get counts after cleanup
+    const afterCounts = await getEventCounts(db);
+
+    const duration = Date.now() - startTime;
+    console.log(`[Cron] Webhook event cleanup completed in ${duration}ms. Deleted ${deleted} events.`);
+
+    return c.json({
+      success: true,
+      deleted,
+      before: beforeCounts,
+      after: afterCounts,
+      durationMs: duration,
+    });
+
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('[Cron] Error cleaning up webhook events:', message);
+    return c.json({
+      success: false,
+      error: message,
     }, 500);
   }
 });
