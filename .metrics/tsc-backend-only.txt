@@ -1,0 +1,540 @@
+src/app.ts(59,9): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/app.ts(84,20): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/app.ts(97,31): error TS18046: 'db' is of type 'unknown'.
+src/app.ts(110,32): error TS18046: 'db' is of type 'unknown'.
+src/app.ts(128,55): error TS18046: 'error' is of type 'unknown'.
+src/app.ts(137,20): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/app.ts(161,28): error TS18046: 'db' is of type 'unknown'.
+src/app.ts(184,32): error TS18046: 'db' is of type 'unknown'.
+src/app.ts(205,30): error TS18046: 'db' is of type 'unknown'.
+src/app.ts(226,32): error TS18046: 'db' is of type 'unknown'.
+src/app.ts(242,13): error TS2339: Property 'finalState' does not exist on type '{ userId: string; updates: { table: string; rowsUpdated: number; data: unknown[]; }[]; }'.
+src/app.ts(243,60): error TS2339: Property 'finalState' does not exist on type '{ userId: string; updates: { table: string; rowsUpdated: number; data: unknown[]; }[]; }'.
+src/config/permissions.ts(127,32): error TS2345: Argument of type 'Permission' is not assignable to parameter of type 'never'.
+  Type '"view_users"' is not assignable to type 'never'.
+src/config/permissions.ts(131,35): error TS2345: Argument of type 'Permission' is not assignable to parameter of type 'never'.
+  Type '"view_users"' is not assignable to type 'never'.
+src/config/permissions.ts(149,32): error TS2345: Argument of type 'Permission' is not assignable to parameter of type 'never'.
+  Type '"view_users"' is not assignable to type 'never'.
+src/config/permissions.ts(153,70): error TS2345: Argument of type 'Permission' is not assignable to parameter of type 'never'.
+  Type '"view_users"' is not assignable to type 'never'.
+src/config/permissions.ts(165,3): error TS2322: Type '["*"] | Permission[]' is not assignable to type 'Permission[]'.
+  Type '["*"]' is not assignable to type 'Permission[]'.
+    Type '"*"' is not assignable to type 'Permission'.
+src/db/connection.ts(164,27): error TS2344: Type 'T' does not satisfy the constraint 'QueryResultRow'.
+src/db/connection.ts(166,19): error TS2344: Type 'T' does not satisfy the constraint 'QueryResultRow'.
+src/db/migrate.ts(52,19): error TS2749: 'Client' refers to a value, but is being used as a type here. Did you mean 'typeof Client'?
+src/db/migrate.ts(77,16): error TS2749: 'Client' refers to a value, but is being used as a type here. Did you mean 'typeof Client'?
+src/db/migrate.ts(386,17): error TS2339: Property 'main' does not exist on type 'ImportMeta'.
+src/middleware/auth.test.ts(61,15): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(66,30): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"userId"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"userId"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(67,33): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"userEmail"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"userEmail"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(159,15): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(164,31): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"adminId"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"adminId"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(165,40): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"adminPermissions"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"adminPermissions"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(219,15): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(292,15): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(298,25): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"userId"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"userId"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(299,28): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"userEmail"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"userEmail"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(300,27): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"userRole"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"userRole"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(320,15): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap, value: unknown): void', gave the following error.
+    Argument of type '"db"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(326,26): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"adminId"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"adminId"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(327,29): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"adminEmail"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"adminEmail"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(328,28): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"adminRole"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"adminRole"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/middleware/auth.test.ts(329,35): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: never): unknown', gave the following error.
+    Argument of type '"adminPermissions"' is not assignable to parameter of type 'never'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"adminPermissions"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/routes/admin.ts(102,41): error TS2339: Property 'ACCOUNT_INACTIVE' does not exist on type '{ readonly UNAUTHORIZED: "UNAUTHORIZED"; readonly INVALID_TOKEN: "INVALID_TOKEN"; readonly TOKEN_REQUIRED: "TOKEN_REQUIRED"; readonly TOKEN_EXPIRED: "TOKEN_EXPIRED"; readonly FORBIDDEN: "FORBIDDEN"; ... 19 more ...; readonly RATE_LIMITED: "RATE_LIMITED"; }'.
+src/routes/admin.ts(731,9): error TS18047: 'existingResult.rowCount' is possibly 'null'.
+src/routes/admin.ts(933,48): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(984,48): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(1017,48): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(1296,9): error TS18047: 'duplicateCheck.rowCount' is possibly 'null'.
+src/routes/admin.ts(1771,11): error TS18047: 'existingTransitionResult.rowCount' is possibly 'null'.
+src/routes/admin.ts(2601,46): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2631,56): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2749,54): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2752,39): error TS2339: Property 'INVALID_REQUEST' does not exist on type '{ readonly UNAUTHORIZED: "UNAUTHORIZED"; readonly INVALID_TOKEN: "INVALID_TOKEN"; readonly TOKEN_REQUIRED: "TOKEN_REQUIRED"; readonly TOKEN_EXPIRED: "TOKEN_EXPIRED"; readonly FORBIDDEN: "FORBIDDEN"; ... 19 more ...; readonly RATE_LIMITED: "RATE_LIMITED"; }'.
+src/routes/admin.ts(2791,7): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2828,37): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2854,42): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2885,45): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2921,46): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2947,46): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(2994,40): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3024,40): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3056,45): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3090,48): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3118,50): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3148,56): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3200,58): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3223,48): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3248,49): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3277,49): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3309,42): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3342,49): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3370,50): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3404,53): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3430,59): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3448,46): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(3704,38): error TS2561: Object literal may only specify known properties, but 'excludeReasons' does not exist in type 'EmailPreviewEnrollee'. Did you mean to write 'excludeReason'?
+src/routes/admin.ts(3992,8): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/routes/admin.ts(4009,54): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(4039,49): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/admin.ts(4068,53): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/auth.test.ts(62,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(91,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(117,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(147,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(157,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(174,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(191,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(208,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(224,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(240,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(255,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(272,29): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(281,29): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(302,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(333,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(343,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(369,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(379,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(395,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(413,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(429,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(446,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(462,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(480,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(504,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(517,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(539,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(549,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(563,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(577,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(592,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(603,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(613,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(631,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(657,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(681,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(710,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(722,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(747,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(772,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(795,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(808,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(833,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(844,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(858,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(895,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(943,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1001,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1011,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1035,21): error TS2769: No overload matches this call.
+  Overload 1 of 5, '(value: string | number | Date): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number | Date'.
+  Overload 2 of 5, '(vd: VarDate): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'VarDate'.
+  Overload 3 of 5, '(value: string | number): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number'.
+src/routes/auth.test.ts(1047,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1070,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1085,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1105,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1117,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1127,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1146,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1156,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1174,32): error TS2769: No overload matches this call.
+  Overload 1 of 5, '(value: string | number | Date): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number | Date'.
+  Overload 2 of 5, '(vd: VarDate): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'VarDate'.
+  Overload 3 of 5, '(value: string | number): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number'.
+src/routes/auth.test.ts(1175,32): error TS2769: No overload matches this call.
+  Overload 1 of 5, '(value: string | number | Date): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number | Date'.
+  Overload 2 of 5, '(vd: VarDate): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'VarDate'.
+  Overload 3 of 5, '(value: string | number): Date', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'string | number'.
+src/routes/auth.test.ts(1186,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1199,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1213,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1234,33): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1244,39): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1263,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1279,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1302,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1318,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1331,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1344,33): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1354,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1370,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1383,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1396,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1414,34): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1427,11): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.test.ts(1440,28): error TS18046: 'client' is of type 'unknown'.
+src/routes/auth.ts(83,57): error TS18047: 'existingUser.rowCount' is possibly 'null'.
+src/routes/auth.ts(85,9): error TS18047: 'existingUser.rowCount' is possibly 'null'.
+src/routes/auth.ts(301,20): error TS2339: Property 'ACCOUNT_INACTIVE' does not exist on type '{ readonly UNAUTHORIZED: "UNAUTHORIZED"; readonly INVALID_TOKEN: "INVALID_TOKEN"; readonly TOKEN_REQUIRED: "TOKEN_REQUIRED"; readonly TOKEN_EXPIRED: "TOKEN_EXPIRED"; readonly FORBIDDEN: "FORBIDDEN"; ... 19 more ...; readonly RATE_LIMITED: "RATE_LIMITED"; }'.
+src/routes/auth.ts(427,9): error TS18047: 'existingUser.rowCount' is possibly 'null'.
+src/routes/auth.ts(797,9): error TS18047: 'existingSignup.rowCount' is possibly 'null'.
+src/routes/auth.ts(969,9): error TS18047: 'existingSignup.rowCount' is possibly 'null'.
+src/routes/auth.ts(1056,9): error TS18047: 'existingSignup.rowCount' is possibly 'null'.
+src/routes/auth.ts(1194,20): error TS18047: 'result.rowCount' is possibly 'null'.
+src/routes/auth.ts(1243,38): error TS2339: Property 'ACCOUNT_INACTIVE' does not exist on type '{ readonly UNAUTHORIZED: "UNAUTHORIZED"; readonly INVALID_TOKEN: "INVALID_TOKEN"; readonly TOKEN_REQUIRED: "TOKEN_REQUIRED"; readonly TOKEN_EXPIRED: "TOKEN_EXPIRED"; readonly FORBIDDEN: "FORBIDDEN"; ... 19 more ...; readonly RATE_LIMITED: "RATE_LIMITED"; }'.
+src/routes/auth.ts(1277,9): error TS18047: 'enrollmentCheck.rowCount' is possibly 'null'.
+src/routes/auth.ts(1360,24): error TS18047: 'enrollmentCheck.rowCount' is possibly 'null'.
+src/routes/redemption.ts(35,47): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/redemption.ts(94,7): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/redemption.ts(118,8): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/routes/redemption.ts(144,7): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/subscriptions.ts(73,11): error TS18047: 'workshopResult.rowCount' is possibly 'null'.
+src/routes/subscriptions.ts(95,11): error TS18047: 'productResult.rowCount' is possibly 'null'.
+src/routes/subscriptions.ts(111,11): error TS18047: 'cpgResult.rowCount' is possibly 'null'.
+src/routes/users.ts(524,42): error TS18047: 'stripe' is possibly 'null'.
+src/routes/users.ts(806,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+src/routes/users.ts(807,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+src/routes/users.ts(808,7): error TS2322: Type 'AccountType | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+src/routes/users.ts(814,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+src/routes/users.ts(857,30): error TS18047: 'stripe' is possibly 'null'.
+src/routes/users.ts(978,47): error TS18047: 'stripe' is possibly 'null'.
+src/routes/users.ts(1000,40): error TS18047: 'stripe' is possibly 'null'.
+src/routes/webhooks.ts(264,38): error TS18047: 'stripe' is possibly 'null'.
+src/routes/webhooks.ts(312,36): error TS18047: 'stripe' is possibly 'null'.
+src/routes/webhooks.ts(314,43): error TS2339: Property 'current_period_start' does not exist on type 'Response<Subscription>'.
+src/routes/webhooks.ts(315,41): error TS2339: Property 'current_period_end' does not exist on type 'Response<Subscription>'.
+src/routes/webhooks.ts(410,38): error TS18047: 'stripe' is possibly 'null'.
+src/routes/webhooks.ts(416,17): error TS18047: 'stripe' is possibly 'null'.
+src/routes/webhooks.ts(436,30): error TS18047: 'stripe' is possibly 'null'.
+src/routes/webhooks.ts(1093,13): error TS2554: Expected 3 arguments, but got 5.
+src/routes/webhooks.ts(1330,7): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/routes/webhooks.ts(1337,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/webhooks.ts(1347,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(58,43): error TS2345: Argument of type '{ id: any; cohortName: any; workshopName: any; slug: any; description: any; workshopType: any; location: any; primaryTimezone: any; secondaryTimezone: any; stripePriceId: any; trialDurationDays: any; ... 15 more ...; updatedAt: any; }' is not assignable to parameter of type 'Workshop'.
+  Property 'postTrialAction' is missing in type '{ id: any; cohortName: any; workshopName: any; slug: any; description: any; workshopType: any; location: any; primaryTimezone: any; secondaryTimezone: any; stripePriceId: any; trialDurationDays: any; ... 15 more ...; updatedAt: any; }' but required in type 'Workshop'.
+src/routes/workshops.ts(163,9): error TS18047: 'slugCheck.rowCount' is possibly 'null'.
+src/routes/workshops.ts(222,37): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/routes/workshops.ts(436,11): error TS18047: 'slugCheck.rowCount' is possibly 'null'.
+src/routes/workshops.ts(699,41): error TS2345: Argument of type '{ id: any; cohortName: any; workshopName: any; slug: any; description: any; workshopType: any; location: any; primaryTimezone: any; secondaryTimezone: any; stripePriceId: any; trialDurationDays: any; ... 15 more ...; updatedAt: any; }' is not assignable to parameter of type 'Workshop'.
+  Property 'postTrialAction' is missing in type '{ id: any; cohortName: any; workshopName: any; slug: any; description: any; workshopType: any; location: any; primaryTimezone: any; secondaryTimezone: any; stripePriceId: any; trialDurationDays: any; ... 15 more ...; updatedAt: any; }' but required in type 'Workshop'.
+src/routes/workshops.ts(710,9): error TS18047: 'emailCheck.rowCount' is possibly 'null'.
+src/routes/workshops.ts(719,11): error TS18047: 'enrollmentCheck.rowCount' is possibly 'null'.
+src/routes/workshops.ts(796,9): error TS18047: 'cpgProductResult.rowCount' is possibly 'null'.
+src/routes/workshops.ts(906,8): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/routes/workshops.ts(1026,31): error TS18047: 'enrollmentCheck.rowCount' is possibly 'null'.
+src/routes/workshops.ts(1036,49): error TS2345: Argument of type '{ id: any; cohortName: any; workshopName: any; slug: any; description: any; workshopType: any; location: any; primaryTimezone: any; secondaryTimezone: any; stripePriceId: any; trialDurationDays: any; ... 15 more ...; updatedAt: any; }' is not assignable to parameter of type 'Workshop'.
+  Property 'postTrialAction' is missing in type '{ id: any; cohortName: any; workshopName: any; slug: any; description: any; workshopType: any; location: any; primaryTimezone: any; secondaryTimezone: any; stripePriceId: any; trialDurationDays: any; ... 15 more ...; updatedAt: any; }' but required in type 'Workshop'.
+src/routes/workshops.ts(1104,8): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/routes/workshops.ts(1425,29): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: keyof HonoVariables): any', gave the following error.
+    Argument of type '"adminUser"' is not assignable to parameter of type 'keyof HonoVariables'.
+  Overload 2 of 2, '(key: keyof ContextVariableMap): unknown', gave the following error.
+    Argument of type '"adminUser"' is not assignable to parameter of type 'keyof ContextVariableMap'.
+src/routes/workshops.ts(1805,7): error TS18046: 'checks.metrics' is of type 'unknown'.
+src/routes/workshops.ts(1995,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(2036,11): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(2091,7): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(2113,62): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(2134,50): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(2159,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(2179,46): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/workshops.ts(2223,9): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/activityLog.service.ts(639,53): error TS2769: No overload matches this call.
+  Overload 1 of 5, '(value: string | number | Date): Date', gave the following error.
+    Argument of type 'string | null' is not assignable to parameter of type 'string | number | Date'.
+      Type 'null' is not assignable to type 'string | number | Date'.
+  Overload 2 of 5, '(vd: VarDate): Date', gave the following error.
+    Argument of type 'string | null' is not assignable to parameter of type 'VarDate'.
+      Type 'null' is not assignable to type 'VarDate'.
+  Overload 3 of 5, '(value: string | number): Date', gave the following error.
+    Argument of type 'string | null' is not assignable to parameter of type 'string | number'.
+      Type 'null' is not assignable to type 'string | number'.
+src/services/adminDiagnostics.service.ts(563,5): error TS2353: Object literal may only specify known properties, and 'recentEmails' does not exist in type 'UserDetailsResponse'.
+src/services/adminDiagnostics.service.ts(781,10): error TS18047: 'result.rowCount' is possibly 'null'.
+src/services/adminDiagnostics.service.ts(1176,10): error TS18047: 'result.rowCount' is possibly 'null'.
+src/services/adminDiagnostics.service.ts(1184,10): error TS18047: 'result.rowCount' is possibly 'null'.
+src/services/adminDiagnostics.service.ts(1252,10): error TS18047: 'result.rowCount' is possibly 'null'.
+src/services/adminDiagnostics.service.ts(1695,9): error TS18047: 'existingResult.rowCount' is possibly 'null'.
+src/services/anonymization.service.test.ts(587,7): error TS2741: Property 'connect' is missing in type '{ query: Mock<any, any>; }' but required in type '{ query: Mock<any, any>; connect: Mock<any, any>; }'.
+src/services/anonymization.service.test.ts(604,7): error TS2741: Property 'connect' is missing in type '{ query: Mock<any, any>; }' but required in type '{ query: Mock<any, any>; connect: Mock<any, any>; }'.
+src/services/anonymization.service.test.ts(615,7): error TS2741: Property 'connect' is missing in type '{ query: Mock<any, any>; }' but required in type '{ query: Mock<any, any>; connect: Mock<any, any>; }'.
+src/services/anonymization.service.test.ts(631,7): error TS2741: Property 'connect' is missing in type '{ query: Mock<any, any>; }' but required in type '{ query: Mock<any, any>; connect: Mock<any, any>; }'.
+src/services/anonymization.service.test.ts(659,7): error TS2741: Property 'connect' is missing in type '{ query: Mock<any, any>; }' but required in type '{ query: Mock<any, any>; connect: Mock<any, any>; }'.
+src/services/anonymization.service.ts(212,28): error TS2304: Cannot find name 'Pool'.
+src/services/anonymization.service.ts(240,45): error TS2304: Cannot find name 'Pool'.
+src/services/anonymization.service.ts(251,10): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/services/anonymization.service.ts(252,14): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/services/anonymization.service.ts(416,7): error TS2304: Cannot find name 'Pool'.
+src/services/anonymization.service.ts(572,7): error TS2304: Cannot find name 'Pool'.
+src/services/anonymization.service.ts(601,7): error TS2304: Cannot find name 'Pool'.
+src/services/anonymization.service.ts(644,44): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/services/deletionRecovery.service.test.ts(23,3): error TS2305: Module '"./anonymization.service.js"' has no exported member 'getStuckDeletions'.
+src/services/deletionRecovery.service.test.ts(24,3): error TS2305: Module '"./anonymization.service.js"' has no exported member 'getDeletionsNeedingManualReview'.
+src/services/deletionRecovery.service.test.ts(25,3): error TS2305: Module '"./anonymization.service.js"' has no exported member 'resumeDeletion'.
+src/services/deletionRecovery.service.test.ts(40,50): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(60,50): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(90,50): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(113,50): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(143,50): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(162,50): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(173,42): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(194,46): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(212,47): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(229,47): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.test.ts(260,47): error TS2345: Argument of type 'MockDbQuery' is not assignable to parameter of type 'Pool'.
+  Type 'MockDbQuery' is missing the following properties from type 'Pool': totalCount, idleCount, waitingCount, expiredCount, and 20 more.
+src/services/deletionRecovery.service.ts(20,3): error TS2305: Module '"./anonymization.service.js"' has no exported member 'getStuckDeletions'.
+src/services/deletionRecovery.service.ts(21,3): error TS2305: Module '"./anonymization.service.js"' has no exported member 'getDeletionsNeedingManualReview'.
+src/services/deletionRecovery.service.ts(22,3): error TS2305: Module '"./anonymization.service.js"' has no exported member 'resumeDeletion'.
+src/services/deletionRecovery.service.ts(190,50): error TS7006: Parameter 'u' implicitly has an 'any' type.
+src/services/deletionRecovery.service.ts(301,25): error TS2339: Property 'deletionAttemptCount' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(302,27): error TS2339: Property 'deletionStripeCompleted' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(308,14): error TS2339: Property 'deletionAttemptCount' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(365,36): error TS2339: Property 'deletionAttemptCount' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(365,91): error TS2339: Property 'deletionLastError' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(377,28): error TS2339: Property 'deletionAttemptCount' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(378,25): error TS2339: Property 'deletionLastError' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(379,31): error TS2339: Property 'deletionStripeCompleted' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(393,84): error TS2339: Property 'deletionAttemptCount' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(393,139): error TS2339: Property 'deletionLastError' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(396,38): error TS2339: Property 'deletionStripeCompleted' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(397,35): error TS2339: Property 'deletionAttemptCount' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(555,5): error TS2353: Object literal may only specify known properties, and 'emailHash' does not exist in type 'UserRecord'.
+src/services/deletionRecovery.service.ts(571,28): error TS2339: Property 'deletionAttemptCount' does not exist on type 'UserRecord'.
+src/services/deletionRecovery.service.ts(572,25): error TS2339: Property 'deletionLastError' does not exist on type 'UserRecord'.
+src/services/email.service.ts(1696,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(1708,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(1715,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(1726,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(1853,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(1865,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(1872,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(1883,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2023,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(2035,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(2042,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2053,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2183,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(2195,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(2202,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2213,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2337,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(2349,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(2356,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2367,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2489,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(2501,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(2508,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2519,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2648,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(2660,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(2667,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2678,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2816,5): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(2828,18): error TS2339: Property 'SendAt' does not exist on type 'Message'.
+src/services/email.service.ts(2835,5): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2846,16): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2943,7): error TS2322: Type '"HtmlAndText"' is not assignable to type 'LinkTrackingOptions | undefined'.
+src/services/email.service.ts(2957,7): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(2966,40): error TS18047: 'result' is possibly 'null'.
+src/services/email.service.ts(3274,40): error TS18047: 'result' is possibly 'null'.
+src/services/emailScheduler.service.ts(390,103): error TS18046: 'error' is of type 'unknown'.
+src/services/emailScheduler.service.ts(405,34): error TS2769: No overload matches this call.
+  Overload 1 of 5, '(value: string | number | Date): Date', gave the following error.
+    Argument of type 'string | Date | undefined' is not assignable to parameter of type 'string | number | Date'.
+      Type 'undefined' is not assignable to type 'string | number | Date'.
+  Overload 2 of 5, '(vd: VarDate): Date', gave the following error.
+    Argument of type 'string | Date | undefined' is not assignable to parameter of type 'VarDate'.
+      Type 'undefined' is not assignable to type 'VarDate'.
+  Overload 3 of 5, '(value: string | number): Date', gave the following error.
+    Argument of type 'string | Date | undefined' is not assignable to parameter of type 'string | number'.
+      Type 'undefined' is not assignable to type 'string | number'.
+src/services/emailScheduler.service.ts(422,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(437,9): error TS2345: Argument of type 'string | Date | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(451,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(464,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(477,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(490,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(503,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(527,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(548,9): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(757,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(758,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(759,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(760,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(761,5): error TS2322: Type 'unknown' is not assignable to type 'EmailType'.
+src/services/emailScheduler.service.ts(762,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/emailScheduler.service.ts(763,5): error TS2322: Type 'unknown' is not assignable to type 'string | null'.
+src/services/emailScheduler.service.ts(764,5): error TS2322: Type 'unknown' is not assignable to type 'Date'.
+src/services/emailScheduler.service.ts(765,5): error TS2322: Type 'unknown' is not assignable to type 'EmailStatus'.
+src/services/emailScheduler.service.ts(766,5): error TS2322: Type 'unknown' is not assignable to type 'number'.
+src/services/emailScheduler.service.ts(767,5): error TS2322: Type 'unknown' is not assignable to type 'number'.
+src/services/emailScheduler.service.ts(768,5): error TS2322: Type 'unknown' is not assignable to type 'Date | null'.
+src/services/emailScheduler.service.ts(769,5): error TS2322: Type 'unknown' is not assignable to type 'Date | null'.
+src/services/emailScheduler.service.ts(770,5): error TS2322: Type 'unknown' is not assignable to type 'string | null'.
+src/services/emailScheduler.service.ts(771,5): error TS2322: Type 'unknown' is not assignable to type 'string | null'.
+src/services/emailScheduler.service.ts(772,5): error TS2322: Type 'unknown' is not assignable to type 'string | null'.
+src/services/emailScheduler.service.ts(773,5): error TS2322: Type 'unknown' is not assignable to type 'string | null'.
+src/services/emailScheduler.service.ts(774,5): error TS2322: Type 'unknown' is not assignable to type 'string | null'.
+src/services/emailScheduler.service.ts(775,5): error TS2322: Type 'unknown' is not assignable to type 'Date'.
+src/services/emailScheduler.service.ts(776,5): error TS2322: Type 'unknown' is not assignable to type 'Date'.
+src/services/emailScheduler.service.ts(777,5): error TS2322: Type 'unknown' is not assignable to type 'Date | null'.
+src/services/emailScheduler.service.ts(778,5): error TS2322: Type 'unknown' is not assignable to type 'string | null'.
+src/services/emailStorage.service.ts(66,11): error TS2740: Type '{}' is missing the following properties from type 'string[]': length, pop, push, concat, and 29 more.
+src/services/emailStorage.service.ts(73,9): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/services/emailStorage.service.ts(74,9): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/services/emailStorage.service.ts(122,5): error TS2322: Type '{} | null' is not assignable to type 'string | null'.
+  Type '{}' is not assignable to type 'string'.
+src/services/lifetimeCodes.service.ts(133,9): error TS18047: 'existingCode.rowCount' is possibly 'null'.
+src/services/lifetimeCodes.service.ts(420,9): error TS18047: 'redemptionCheck.rowCount' is possibly 'null'.
+src/services/lifetimeCodes.service.ts(477,9): error TS18047: 'emailCheck.rowCount' is possibly 'null'.
+src/utils/jwt.ts(8,15): error TS2305: Module '"../config/permissions.js"' has no exported member 'PermissionOrWildcard'.
+src/utils/timezone.ts(115,5): error TS2322: Type 'null' is not assignable to type 'string'.
+src/utils/timezone.ts(157,3): error TS2322: Type 'string | null' is not assignable to type 'string'.
+  Type 'null' is not assignable to type 'string'.
