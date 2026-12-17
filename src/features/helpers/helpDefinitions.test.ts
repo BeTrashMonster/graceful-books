@@ -8,6 +8,7 @@ import {
   getAllHelpTerms,
   searchHelpDefinitions,
   getHelpDefinition,
+  type HelpDefinition,
 } from './helpDefinitions';
 
 describe('helpDefinitions', () => {
@@ -28,14 +29,14 @@ describe('helpDefinitions', () => {
         'accrual-vs-cash',
       ];
 
-      requiredTerms.forEach((termId: any) => {
+      requiredTerms.forEach((termId: string) => {
         expect(helpDefinitions[termId]).toBeDefined();
         expect(helpDefinitions[termId]!.term).toBeTruthy();
       });
     });
 
     it('should have all required fields for each definition', () => {
-      Object.values(helpDefinitions).forEach((def: any) => {
+      Object.values(helpDefinitions).forEach((def: HelpDefinition) => {
         expect(def.term).toBeTruthy();
         expect(def.shortDescription).toBeTruthy();
         expect(def.longDescription).toBeTruthy();
@@ -94,19 +95,19 @@ describe('helpDefinitions', () => {
     it('should find definitions by term name', () => {
       const results = searchHelpDefinitions('balance');
       expect(results.length).toBeGreaterThan(0);
-      expect(results.some((r: any) => r.term.toLowerCase().includes('balance'))).toBe(true);
+      expect(results.some((r: HelpDefinition) => r.term.toLowerCase().includes('balance'))).toBe(true);
     });
 
     it('should find definitions by short description', () => {
       const results = searchHelpDefinitions('money coming in');
       expect(results.length).toBeGreaterThan(0);
-      expect(results.some((r: any) => r.shortDescription.toLowerCase().includes('money coming in'))).toBe(true);
+      expect(results.some((r: HelpDefinition) => r.shortDescription.toLowerCase().includes('money coming in'))).toBe(true);
     });
 
     it('should find definitions by long description content', () => {
       const results = searchHelpDefinitions('seesaw');
       expect(results.length).toBeGreaterThan(0);
-      expect(results.some((r: any) => r.longDescription.toLowerCase().includes('seesaw'))).toBe(true);
+      expect(results.some((r: HelpDefinition) => r.longDescription.toLowerCase().includes('seesaw'))).toBe(true);
     });
 
     it('should be case-insensitive', () => {
@@ -159,7 +160,7 @@ describe('helpDefinitions', () => {
 
   describe('content quality', () => {
     it('should use judgment-free language', () => {
-      Object.values(helpDefinitions).forEach((def: any) => {
+      Object.values(helpDefinitions).forEach((def: HelpDefinition) => {
         const fullText = `${def.term} ${def.shortDescription} ${def.longDescription}`.toLowerCase();
         // Should avoid judgmental terms
         expect(fullText).not.toContain('stupid');
@@ -181,7 +182,7 @@ describe('helpDefinitions', () => {
     });
 
     it('should explain why concepts matter', () => {
-      Object.values(helpDefinitions).forEach((def: any) => {
+      Object.values(helpDefinitions).forEach((def: HelpDefinition) => {
         expect(def.whyItMatters.length).toBeGreaterThan(20);
         expect(def.whyItMatters).toMatch(/\w+/);
       });

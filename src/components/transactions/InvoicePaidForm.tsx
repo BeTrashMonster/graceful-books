@@ -11,7 +11,7 @@
 
 import { useState, useMemo, useCallback } from 'react'
 import { format } from 'date-fns'
-import type { JournalEntry, Account, TransactionType, Contact } from '../../types'
+import type { JournalEntry, Account, Contact } from '../../types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
 import { useNewLineItem } from '../../hooks/useTransactions'

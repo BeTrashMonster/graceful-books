@@ -557,7 +557,7 @@ export async function purgeRecord(
       error: null,
       deletion_method: deletionMethod,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     retentionLogger.error('Failed to purge record', {
       companyId,
       entityType,
@@ -569,7 +569,7 @@ export async function purgeRecord(
       entity_id: entityId,
       entity_type: entityType,
       success: false,
-      error: error.message || 'Unknown error',
+      error: error instanceof Error ? error.message : 'Unknown error',
       deletion_method: deletionMethod,
     };
   }

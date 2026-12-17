@@ -323,9 +323,10 @@ export const generatePeriodLabel = (
     case 'monthly':
       // Use UTC methods to avoid timezone shifting dates to wrong month
       return `${monthNames[startDate.getUTCMonth()]} ${startDate.getUTCFullYear()}`;
-    case 'quarterly':
+    case 'quarterly': {
       const quarter = Math.floor(startDate.getUTCMonth() / 3) + 1;
       return `Q${quarter} ${startDate.getUTCFullYear()}`;
+    }
     case 'annual':
       return `${startDate.getUTCFullYear()}`;
     case 'custom':

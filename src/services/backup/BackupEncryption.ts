@@ -16,9 +16,9 @@
  * @module BackupEncryption
  */
 
-import type { MasterKey, CryptoResult } from '../../crypto/types';
+import type { MasterKey } from '../../crypto/types';
 import { encrypt, decrypt } from '../../crypto/encryption';
-import { deriveMasterKey, generateSalt } from '../../crypto/keyDerivation';
+import { deriveMasterKey } from '../../crypto/keyDerivation';
 import { logger } from '../../utils/logger';
 import { AppError, ErrorCode } from '../../utils/errors';
 
@@ -747,7 +747,7 @@ export function validateBackupBundleStructure(
     }
 
     return { valid: true };
-  } catch (error) {
+  } catch {
     return { valid: false, error: 'Invalid bundle: malformed structure' };
   }
 }

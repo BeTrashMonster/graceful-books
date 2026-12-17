@@ -21,7 +21,7 @@ if (typeof window !== 'undefined') {
           console.log(`📍 Using company ID from session: ${companyId}`);
         }
       }
-    } catch (err) {
+    } catch {
       console.warn('⚠️ Could not read session, using default company ID:', companyId);
     }
 

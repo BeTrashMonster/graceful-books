@@ -11,10 +11,8 @@ import { requireAuth } from '../middleware/auth.js';
 import {
   success,
   badRequest,
-  unauthorized,
   notFound,
   ErrorCodes,
-  ErrorMessages,
 } from '../utils/responses.js';
 import { z } from 'zod';
 

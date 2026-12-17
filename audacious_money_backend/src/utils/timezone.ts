@@ -21,7 +21,7 @@ export function getTimezoneFromUSZip(zipCode: string): string {
 
   // Eastern Time (EST/EDT)
   if (
-    (zip3 >= 005 && zip3 <= 027) || // MA, ME, NH, VT, RI, CT
+    (zip3 >= 5 && zip3 <= 27) || // MA, ME, NH, VT, RI, CT
     (zip3 >= 100 && zip3 <= 149) || // NY
     (zip3 >= 150 && zip3 <= 196) || // PA, NJ, DE, MD, DC
     (zip3 >= 220 && zip3 <= 246) || // VA

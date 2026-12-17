@@ -31,7 +31,7 @@ export interface ReviewStepProps {
 export const ReviewStep: FC<ReviewStepProps> = ({
   template,
   customizations,
-  customAccounts,
+  customAccounts: _customAccounts,
   onConfirm,
   onBack,
   isSubmitting,

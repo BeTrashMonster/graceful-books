@@ -363,7 +363,7 @@ export class GoalProgressService {
    * Get goals dashboard
    */
   async getGoalsDashboard(request: GoalsDashboardRequest): Promise<GoalsDashboardResponse> {
-    let query = db.financialGoals.where('company_id').equals(request.company_id);
+    const query = db.financialGoals.where('company_id').equals(request.company_id);
 
     // Filter out deleted goals
     let allGoals = await query.filter((goal) => !goal.is_deleted).toArray();

@@ -4,6 +4,7 @@
  * Tests for backup permissions management UI.
  */
 
+import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { BackupPermissions } from './BackupPermissions'
@@ -23,7 +24,12 @@ vi.mock('../../store/database', () => ({
 
 // Mock components
 vi.mock('../core/Button', () => ({
-  Button: ({ children, onClick, disabled, variant }: any) => (
+  Button: ({ children, onClick, disabled, variant }: {
+    children: React.ReactNode;
+    onClick?: () => void;
+    disabled?: boolean;
+    variant?: string;
+  }) => (
     <button onClick={onClick} disabled={disabled} data-variant={variant}>
       {children}
     </button>
@@ -31,11 +37,11 @@ vi.mock('../core/Button', () => ({
 }))
 
 vi.mock('../feedback/Loading', () => ({
-  Loading: ({ message }: any) => <div role="status">{message}</div>,
+  Loading: ({ message }: { message?: string }) => <div role="status">{message}</div>,
 }))
 
 vi.mock('../feedback/ErrorMessage', () => ({
-  ErrorMessage: ({ message, onDismiss }: any) => (
+  ErrorMessage: ({ message, onDismiss }: { message: string; onDismiss?: () => void }) => (
     <div role="alert">
       {message}
       <button onClick={onDismiss}>Dismiss</button>
@@ -87,7 +93,7 @@ describe('BackupPermissions', () => {
       equals: vi.fn().mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockUsers),
       }),
-    } as any)
+    } as ReturnType<typeof db.users.where>)
 
     vi.mocked(db.users.get).mockImplementation((id: string) => {
       const user = mockUsers.find((u) => u.id === id)
@@ -204,7 +210,7 @@ describe('BackupPermissions', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([]),
         }),
-      } as any)
+      } as ReturnType<typeof db.users.where>)
 
       render(
         <BackupPermissions companyId="company-1" />

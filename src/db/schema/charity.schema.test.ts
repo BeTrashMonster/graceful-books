@@ -9,6 +9,8 @@ import {
   getCategoryDisplay,
   getCategoryDescription,
 } from './charity.schema';
+import { CharityCategory } from '../../types/database.types';
+import type { Charity } from '../../types/database.types';
 
 describe('Charity Schema', () => {
   describe('createDefaultCharity', () => {
@@ -17,7 +19,7 @@ describe('Charity Schema', () => {
         'Test Charity',
         '12-3456789',
         'A test charity description',
-        'EDUCATION' as any,
+        CharityCategory.EDUCATION,
         'https://testcharity.org'
       );
 
@@ -34,7 +36,7 @@ describe('Charity Schema', () => {
         'Test Charity',
         '23-4567890',
         'Description',
-        'HEALTH' as any,
+        CharityCategory.HEALTH,
         'https://testcharity.org',
         undefined,
         'test-logo'
@@ -50,7 +52,7 @@ describe('Charity Schema', () => {
         'Valid Charity',
         '34-5678901',
         'Valid description',
-        'EDUCATION' as any,
+        CharityCategory.EDUCATION,
         'https://validcharity.org'
       );
 
@@ -66,7 +68,7 @@ describe('Charity Schema', () => {
         website: 'https://test.org',
       };
 
-      const errors = validateCharity(charity as any);
+      const errors = validateCharity(charity as Partial<Charity>);
       expect(errors).toContain('name is required');
     });
 
@@ -78,7 +80,7 @@ describe('Charity Schema', () => {
         website: 'https://test.org',
       };
 
-      const errors = validateCharity(charity as any);
+      const errors = validateCharity(charity as Partial<Charity>);
       expect(errors).toContain('description is required');
     });
 
@@ -89,7 +91,7 @@ describe('Charity Schema', () => {
         website: 'https://test.org',
       };
 
-      const errors = validateCharity(charity as any);
+      const errors = validateCharity(charity as Partial<Charity>);
       expect(errors).toContain('category is required');
     });
 
@@ -101,7 +103,7 @@ describe('Charity Schema', () => {
         website: '',
       };
 
-      const errors = validateCharity(charity as any);
+      const errors = validateCharity(charity as Partial<Charity>);
       expect(errors).toContain('website is required');
     });
 
@@ -113,7 +115,7 @@ describe('Charity Schema', () => {
         website: 'not-a-valid-url',
       };
 
-      const errors = validateCharity(charity as any);
+      const errors = validateCharity(charity as Partial<Charity>);
       expect(errors).toContain('website must be a valid URL');
     });
 
@@ -124,7 +126,7 @@ describe('Charity Schema', () => {
         website: 'invalid-url',
       };
 
-      const errors = validateCharity(charity as any);
+      const errors = validateCharity(charity as Partial<Charity>);
       expect(errors.length).toBeGreaterThan(1);
       expect(errors).toContain('name is required');
       expect(errors).toContain('description is required');
@@ -133,31 +135,31 @@ describe('Charity Schema', () => {
 
   describe('getCategoryDisplay', () => {
     it('should return correct display name for each category', () => {
-      expect(getCategoryDisplay('EDUCATION' as any)).toBe('Education');
-      expect(getCategoryDisplay('ENVIRONMENT' as any)).toBe('Environment');
-      expect(getCategoryDisplay('HEALTH' as any)).toBe('Health');
-      expect(getCategoryDisplay('POVERTY' as any)).toBe('Poverty Relief');
-      expect(getCategoryDisplay('ANIMAL_WELFARE' as any)).toBe('Animal Welfare');
-      expect(getCategoryDisplay('HUMAN_RIGHTS' as any)).toBe('Human Rights');
-      expect(getCategoryDisplay('DISASTER_RELIEF' as any)).toBe('Disaster Relief');
-      expect(getCategoryDisplay('ARTS_CULTURE' as any)).toBe('Arts & Culture');
-      expect(getCategoryDisplay('COMMUNITY' as any)).toBe('Community Development');
-      expect(getCategoryDisplay('OTHER' as any)).toBe('Other');
+      expect(getCategoryDisplay(CharityCategory.EDUCATION)).toBe('Education');
+      expect(getCategoryDisplay(CharityCategory.ENVIRONMENT)).toBe('Environment');
+      expect(getCategoryDisplay(CharityCategory.HEALTH)).toBe('Health');
+      expect(getCategoryDisplay(CharityCategory.POVERTY)).toBe('Poverty Relief');
+      expect(getCategoryDisplay(CharityCategory.ANIMAL_WELFARE)).toBe('Animal Welfare');
+      expect(getCategoryDisplay(CharityCategory.HUMAN_RIGHTS)).toBe('Human Rights');
+      expect(getCategoryDisplay(CharityCategory.DISASTER_RELIEF)).toBe('Disaster Relief');
+      expect(getCategoryDisplay(CharityCategory.ARTS_CULTURE)).toBe('Arts & Culture');
+      expect(getCategoryDisplay(CharityCategory.COMMUNITY)).toBe('Community Development');
+      expect(getCategoryDisplay(CharityCategory.OTHER)).toBe('Other');
     });
   });
 
   describe('getCategoryDescription', () => {
     it('should return descriptive text for each category', () => {
-      expect(getCategoryDescription('EDUCATION' as any)).toContain('learning');
-      expect(getCategoryDescription('ENVIRONMENT' as any)).toContain('natural');
-      expect(getCategoryDescription('HEALTH' as any)).toContain('health');
-      expect(getCategoryDescription('POVERTY' as any)).toContain('economic');
-      expect(getCategoryDescription('ANIMAL_WELFARE' as any)).toContain('animals');
-      expect(getCategoryDescription('HUMAN_RIGHTS' as any)).toContain('equality');
-      expect(getCategoryDescription('DISASTER_RELIEF' as any)).toContain('disaster');
-      expect(getCategoryDescription('ARTS_CULTURE' as any)).toContain('creative');
-      expect(getCategoryDescription('COMMUNITY' as any)).toContain('communities');
-      expect(getCategoryDescription('OTHER' as any)).toContain('charitable');
+      expect(getCategoryDescription(CharityCategory.EDUCATION)).toContain('learning');
+      expect(getCategoryDescription(CharityCategory.ENVIRONMENT)).toContain('natural');
+      expect(getCategoryDescription(CharityCategory.HEALTH)).toContain('health');
+      expect(getCategoryDescription(CharityCategory.POVERTY)).toContain('economic');
+      expect(getCategoryDescription(CharityCategory.ANIMAL_WELFARE)).toContain('animals');
+      expect(getCategoryDescription(CharityCategory.HUMAN_RIGHTS)).toContain('equality');
+      expect(getCategoryDescription(CharityCategory.DISASTER_RELIEF)).toContain('disaster');
+      expect(getCategoryDescription(CharityCategory.ARTS_CULTURE)).toContain('creative');
+      expect(getCategoryDescription(CharityCategory.COMMUNITY)).toContain('communities');
+      expect(getCategoryDescription(CharityCategory.OTHER)).toContain('charitable');
     });
   });
 });

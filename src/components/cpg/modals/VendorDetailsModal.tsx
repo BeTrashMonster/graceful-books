@@ -11,7 +11,8 @@ import { Button } from '../../core/Button';
 import { db } from '../../../db/database';
 import type { CPGInvoice } from '../../../db/schema/cpg.schema';
 import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
-import styles from './CPGModals.module.css';
+// styles import kept for future use
+// import styles from './CPGModals.module.css';
 
 export interface VendorDetailsModalProps {
   isOpen: boolean;

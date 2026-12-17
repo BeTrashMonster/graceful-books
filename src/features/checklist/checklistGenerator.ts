@@ -15,6 +15,8 @@ import type {
   AssessmentResults,
   ChecklistItemTemplate,
   ChecklistGenerationOptions,
+  BusinessType,
+  FinancialLiteracyLevel,
 } from './types';
 import { ALL_CHECKLIST_TEMPLATES } from './templates';
 import {
@@ -24,7 +26,7 @@ import {
   sortTemplatesByPriority,
   validateAssessmentResults,
 } from './selectionRules';
-import type { ChecklistItem } from '../../db/schema/checklistItems.schema';
+import type { ChecklistItem, ChecklistPhase } from '../../db/schema/checklistItems.schema';
 import { createDefaultChecklistItem } from '../../db/schema/checklistItems.schema';
 
 /**
@@ -312,9 +314,9 @@ export function createAssessmentResults(params: {
   return {
     userId: params.userId,
     companyId: params.companyId,
-    phase: params.phase as any,
-    businessType: params.businessType as any,
-    literacyLevel: params.literacyLevel as any,
+    phase: params.phase as ChecklistPhase,
+    businessType: params.businessType as BusinessType,
+    literacyLevel: params.literacyLevel as FinancialLiteracyLevel,
     hasEmployees: params.hasEmployees ?? false,
     hasInventory: params.hasInventory ?? false,
     acceptsOnlinePayments: params.acceptsOnlinePayments ?? false,

@@ -21,8 +21,8 @@ describe('Backup Export Coverage', () => {
     // Get all table names from the database schema
     const allTableNames = db.tables.map((t) => t.name);
 
-    // Get the list of excluded tables
-    const excludedTableNames = Object.keys(BACKUP_EXCLUDED_TABLES);
+    // Get the list of excluded tables (for documentation - actual check uses object lookup)
+    const _excludedTableNames = Object.keys(BACKUP_EXCLUDED_TABLES);
 
     // Every table should either be NOT excluded (will be exported)
     // OR should be in the excluded list with a reason

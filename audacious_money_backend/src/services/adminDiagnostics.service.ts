@@ -1063,7 +1063,7 @@ export async function prepareUserDeletion(
 ): Promise<{
   scheduledEmailsCancelled: number;
   suppressionsRemoved: number;
-  userSnapshot: any;
+  userSnapshot: UserDataExport | null;
 }> {
   // 1. Cancel all pending scheduled emails
   const cancelResult = await db.query(`

@@ -37,7 +37,7 @@ export default function Dashboard() {
   const ecosystemData = getEcosystemData({ bookkeeping: true, cpg: true });
 
   // Handle node clicks for navigation
-  const handleNodeClick = (nodeId: string, nodeType: string) => {
+  const handleNodeClick = (nodeId: string, _nodeType: string) => {
     const node = ecosystemData.nodes.find(n => n.id === nodeId) as EcosystemNode | undefined;
 
     if (node?.route && node.isActive) {

@@ -19,7 +19,7 @@ import { success } from '../utils/responses.js';
 
 // Mock database pool
 const mockDb = {
-  query: async (sql: string, params?: any[]) => {
+  query: async (_sql: string, _params?: unknown[]) => {
     // Mock query implementation
     return { rows: [], rowCount: 0 };
   },

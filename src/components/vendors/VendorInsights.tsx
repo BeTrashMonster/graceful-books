@@ -1694,7 +1694,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                       const isPayment = txn.type === 'bill-payment'
 
                       // For payments, build the breakdown of what it paid
-                      let paymentBreakdownItems: Array<{
+                      const paymentBreakdownItems: Array<{
                         type: 'bill' | 'expense' | 'consolidated'
                         description: string
                         category: string

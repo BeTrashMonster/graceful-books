@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useFeatureVisibility } from './useFeatureVisibility';
 import type { UseFeatureVisibilityOptions } from './useFeatureVisibility';
+import type { FeatureId } from './types';
 
 describe('useFeatureVisibility', () => {
   beforeEach(() => {
@@ -134,7 +135,7 @@ describe('useFeatureVisibility', () => {
         })
       );
 
-      const metadata = result.current.getMetadata('non-existent' as any);
+      const metadata = result.current.getMetadata('non-existent' as unknown as FeatureId);
       expect(metadata).toBeUndefined();
     });
   });

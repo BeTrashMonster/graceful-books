@@ -15,7 +15,7 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CharityStatus } from '../../types/database.types';
+import type { CharityStatus as _CharityStatus } from '../../types/database.types';
 import type {
   CharityAnalytics,
   CharityPhaseTransition,

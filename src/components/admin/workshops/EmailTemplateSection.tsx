@@ -19,7 +19,6 @@ import {
   EmailTemplate,
   EmailTemplates,
   EMAIL_TYPE_LABELS,
-  ALL_EMAIL_TYPES,
 } from '../../../utils/emailTemplates';
 import styles from './EmailTemplateSection.module.css';
 
@@ -96,8 +95,8 @@ export default function EmailTemplateSection(props: EmailTemplateSectionProps) {
     });
   };
 
-  // Get timing description for UI
-  const getTimingDescription = (emailType: EmailType, when: EmailScheduleConfig['when']): string => {
+  // Get timing description for UI (kept for future use)
+  const _getTimingDescription = (_emailType: EmailType, when: EmailScheduleConfig['when']): string => {
     if (when === 'immediate') return 'Sent immediately on enrollment';
     if (typeof when === 'object' && 'hours_before' in when) {
       return `Sent ${when.hours_before} hours before workshop`;

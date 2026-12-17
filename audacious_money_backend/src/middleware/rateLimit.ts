@@ -21,6 +21,9 @@ interface RateLimitEntry {
 // For production, consider using Redis
 const store = new Map<string, RateLimitEntry>();
 
+// Track last cleanup time for expired entries
+let lastCleanupTime = 0;
+
 /**
  * Rate limiter middleware factory
  *
@@ -110,12 +113,11 @@ function getClientKey(c: Context): string {
  */
 function cleanupExpiredEntries(now: number): void {
   // Only cleanup every 60 seconds to avoid performance impact
-  const lastCleanup = (cleanupExpiredEntries as any).lastCleanup || 0;
-  if (now - lastCleanup < 60000) {
+  if (now - lastCleanupTime < 60000) {
     return;
   }
 
-  (cleanupExpiredEntries as any).lastCleanup = now;
+  lastCleanupTime = now;
 
   for (const [key, entry] of store.entries()) {
     if (entry.resetTime < now) {

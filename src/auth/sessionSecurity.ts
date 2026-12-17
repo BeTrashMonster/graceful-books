@@ -67,7 +67,7 @@ export async function generateSessionFingerprint(): Promise<SessionFingerprint> 
       // Not in browser environment (e.g., tests)
       fingerprint.canvasFingerprint = 'canvas-unavailable';
     }
-  } catch (error) {
+  } catch {
     // Canvas may be blocked by privacy tools or not implemented
     fingerprint.canvasFingerprint = 'canvas-blocked';
   }

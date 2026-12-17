@@ -355,13 +355,21 @@ export const ARAgingBucketLabels: Record<ARAgingBucket, { formal: string; friend
   '90+': { formal: '90+ days', friendly: 'Time for a friendly nudge' },
 }
 
+export interface ARAgingInvoiceSummary {
+  id: string
+  invoiceNumber: string
+  amount: number
+  dueDate: number
+  daysOverdue: number
+}
+
 export interface ARAgingBucketData {
   bucket: ARAgingBucket
   label: string
   friendlyLabel: string
   amount: number
   invoiceCount: number
-  invoices: any[]
+  invoices: ARAgingInvoiceSummary[]
 }
 
 export interface CustomerARAging {

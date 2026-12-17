@@ -77,7 +77,7 @@ describe('Invoice Template Schema', () => {
       const template = { ...createDefaultTemplateCustomization('', 'device-456') };
       template.company_id = '';
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toContain('company_id is required');
     });
@@ -86,7 +86,7 @@ describe('Invoice Template Schema', () => {
       const template = { ...createDefaultTemplateCustomization('company-123', 'device-456') };
       template.name = '';
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toContain('name is required');
     });
@@ -95,7 +95,7 @@ describe('Invoice Template Schema', () => {
       const template = { ...createDefaultTemplateCustomization('company-123', 'device-456') };
       template.name = 'a'.repeat(101);
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toContain('name must be 100 characters or less');
     });
@@ -104,13 +104,13 @@ describe('Invoice Template Schema', () => {
       const template1 = { ...createDefaultTemplateCustomization('company-123', 'device-456') };
       template1.fontSize = 7;
 
-      const errors1 = validateTemplateCustomization(template1 as any);
+      const errors1 = validateTemplateCustomization(template1 as Partial<InvoiceTemplateCustomization>);
       expect(errors1).toContain('fontSize must be between 8 and 16');
 
       const template2 = { ...createDefaultTemplateCustomization('company-123', 'device-456') };
       template2.fontSize = 17;
 
-      const errors2 = validateTemplateCustomization(template2 as any);
+      const errors2 = validateTemplateCustomization(template2 as Partial<InvoiceTemplateCustomization>);
       expect(errors2).toContain('fontSize must be between 8 and 16');
     });
 
@@ -127,7 +127,7 @@ describe('Invoice Template Schema', () => {
         uploadedAt: Date.now(),
       };
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toContain('logo.data is required when logo is provided');
     });
@@ -145,7 +145,7 @@ describe('Invoice Template Schema', () => {
         uploadedAt: Date.now(),
       };
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toContain('logo.mimeType must be a valid image type');
     });
@@ -163,7 +163,7 @@ describe('Invoice Template Schema', () => {
         uploadedAt: Date.now(),
       };
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toContain('logo width must be 2000 pixels or less');
     });
@@ -180,7 +180,7 @@ describe('Invoice Template Schema', () => {
       };
       template.colors = JSON.stringify(invalidColors);
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors.some((e) => e.includes('must be a valid hex color'))).toBe(true);
     });
@@ -189,7 +189,7 @@ describe('Invoice Template Schema', () => {
       const template = { ...createDefaultTemplateCustomization('company-123', 'device-456') };
       template.headerMessage = 'a'.repeat(501);
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toContain('headerMessage must be 500 characters or less');
     });
@@ -347,7 +347,7 @@ describe('Invoice Template Schema', () => {
       template.paymentTerms = null;
       template.paymentInstructions = null;
 
-      const errors = validateTemplateCustomization(template as any);
+      const errors = validateTemplateCustomization(template as Partial<InvoiceTemplateCustomization>);
 
       expect(errors).toHaveLength(0);
     });

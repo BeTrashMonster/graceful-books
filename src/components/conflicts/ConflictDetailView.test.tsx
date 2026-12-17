@@ -8,29 +8,42 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConflictDetailView } from './ConflictDetailView'
-import type { DetectedConflict } from '../../types/crdt.types'
+import type { DetectedConflict, CRDTEntity } from '../../types/crdt.types'
+import { ConflictType, ConflictSeverity } from '../../types/crdt.types'
 import * as conflictResolutionService from '../../services/conflictResolution.service'
 
 vi.mock('../../services/conflictResolution.service', () => ({
   getFieldConflicts: vi.fn(),
 }))
 
-const mockConflict: DetectedConflict = {
+interface MockTransaction extends CRDTEntity {
+  id: string;
+  amount: number;
+  description: string;
+}
+
+const mockConflict: DetectedConflict<MockTransaction> = {
   id: 'conflict-1',
   entityType: 'Transaction',
   entityId: 'txn-123',
-  conflictType: 'concurrent_update' as any,
-  severity: 'medium' as any,
+  conflictType: ConflictType.CONCURRENT_UPDATE,
+  severity: ConflictSeverity.MEDIUM,
   localVersion: {
     id: 'txn-123',
     amount: 100,
     description: 'Local description',
-  } as any,
+    _version: { counter: 1, deviceId: 'device-1', timestamp: Date.now() },
+    _lastModified: Date.now(),
+    _deleted: false,
+  },
   remoteVersion: {
     id: 'txn-123',
     amount: 150,
     description: 'Remote description',
-  } as any,
+    _version: { counter: 2, deviceId: 'device-2', timestamp: Date.now() },
+    _lastModified: Date.now(),
+    _deleted: false,
+  },
   conflictingFields: ['amount', 'description'],
   detectedAt: Date.now(),
   deviceId: 'device-1',

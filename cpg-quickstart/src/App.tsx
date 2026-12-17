@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { WorksheetData, WizardStep } from './types';
 import WelcomeStep from './components/WelcomeStep';
 import CategoriesStep from './components/CategoriesStep';
@@ -11,34 +11,43 @@ import './App.css';
 
 const STORAGE_KEY = 'cpg-quickstart-draft';
 
-function App() {
-  const [currentStep, setCurrentStep] = useState<WizardStep>('welcome');
-  const [data, setData] = useState<WorksheetData>({
-    version: '1.0.0',
-    created_at: new Date().toISOString(),
-    categories: [],
-    finished_products: [],
-    recipes: [],
-    invoices: [],
-  });
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
-
-  // Load draft from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setData(parsed.data);
-        setCurrentStep(parsed.currentStep);
-        setLastSaved(new Date(parsed.savedAt));
-      } catch (e) {
-        console.error('Failed to load draft:', e);
-      }
+// Load initial state from localStorage (called once during initialization)
+function loadInitialState(): { data: WorksheetData; currentStep: WizardStep; lastSaved: Date | null } {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      return {
+        data: parsed.data,
+        currentStep: parsed.currentStep,
+        lastSaved: new Date(parsed.savedAt),
+      };
+    } catch (e) {
+      console.error('Failed to load draft:', e);
     }
-  }, []);
+  }
+  return {
+    data: {
+      version: '1.0.0',
+      created_at: new Date().toISOString(),
+      categories: [],
+      finished_products: [],
+      recipes: [],
+      invoices: [],
+    },
+    currentStep: 'welcome',
+    lastSaved: null,
+  };
+}
 
-  // Auto-save to localStorage whenever data changes
+const initialState = loadInitialState();
+
+function App() {
+  const [currentStep, setCurrentStep] = useState<WizardStep>(initialState.currentStep);
+  const [data, setData] = useState<WorksheetData>(initialState.data);
+  const [lastSaved, setLastSaved] = useState<Date | null>(initialState.lastSaved);
+
+  // Auto-save to localStorage whenever data changes (save side effect only, no setState)
   useEffect(() => {
     if (currentStep !== 'welcome') {
       const draft = {
@@ -47,15 +56,28 @@ function App() {
         savedAt: new Date().toISOString(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
-      setLastSaved(new Date());
     }
   }, [data, currentStep]);
+
+  // Wrapper for setData that also updates lastSaved
+  const setDataWithSave = useCallback((updater: WorksheetData | ((prev: WorksheetData) => WorksheetData)) => {
+    setData(updater);
+    setLastSaved(new Date());
+  }, []);
+
+  // Wrapper for setCurrentStep that also updates lastSaved (when not going to welcome)
+  const setCurrentStepWithSave = useCallback((step: WizardStep) => {
+    setCurrentStep(step);
+    if (step !== 'welcome') {
+      setLastSaved(new Date());
+    }
+  }, []);
 
   const steps: WizardStep[] = ['welcome', 'categories', 'products', 'recipes', 'invoices', 'review'];
   const currentStepIndex = steps.indexOf(currentStep);
 
   const goToStep = (step: WizardStep) => {
-    setCurrentStep(step);
+    setCurrentStepWithSave(step);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -74,7 +96,7 @@ function App() {
   };
 
   const updateData = (updates: Partial<WorksheetData>) => {
-    setData((prev) => ({ ...prev, ...updates }));
+    setDataWithSave((prev) => ({ ...prev, ...updates }));
   };
 
   const clearDraft = () => {
@@ -116,7 +138,7 @@ function App() {
           </div>
           {lastSaved && currentStep !== 'welcome' && (
             <div className="save-indicator">
-              ✓ Last saved: {lastSaved.toLocaleTimeString()}
+              Last saved: {lastSaved.toLocaleTimeString()}
             </div>
           )}
         </div>

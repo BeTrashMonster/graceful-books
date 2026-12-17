@@ -470,7 +470,7 @@ export const createDefaultAdminTask = (
   companyId: string,
   title: string,
   userId: string,
-  deviceId: string
+  _deviceId: string
 ): Partial<AdminTask> => {
   const now = Date.now();
 
@@ -506,7 +506,7 @@ export const createDefaultAdminTask = (
 export const createDefaultUserChecklistPreferences = (
   userId: string,
   companyId: string,
-  deviceId: string
+  _deviceId: string
 ): Partial<UserChecklistPreferences> => {
   const now = Date.now();
 
@@ -626,7 +626,7 @@ export const createDefaultProcedureInstance = (
   userId: string,
   userName: string,
   totalTasks: number,
-  deviceId: string
+  _deviceId: string
 ): Partial<ProcedureInstance> => {
   const now = Date.now();
 

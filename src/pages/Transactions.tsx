@@ -8,7 +8,6 @@
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { Breadcrumbs } from '../components/navigation/Breadcrumbs'
 import { TransactionForm } from '../components/transactions/TransactionForm'
 import { SimpleTransactionForm } from '../components/transactions/SimpleTransactionForm'
 import { ExpenseForm } from '../components/transactions/ExpenseForm'

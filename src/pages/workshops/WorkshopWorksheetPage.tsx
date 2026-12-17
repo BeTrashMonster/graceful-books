@@ -7,11 +7,24 @@ import { ImportWarningsModal } from '../../components/cpg/modals/ImportWarningsM
 import { LoadingOverlay } from '../../components/feedback/Loading';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceId } from '../../utils/device';
+import type { WorksheetData } from '../../types/cpg-quickstart.types';
 import styles from './WorkshopWorksheetPage.module.css';
 import signupStyles from '../auth/Signup.module.css';
 
+// Local interface for diagnostics
+interface DiagnosticCategory { name?: string }
+interface DiagnosticProduct { name?: string; msrp?: string; categoryId?: string }
+interface DiagnosticRecipe { name?: string; recipeItems?: unknown[] }
+interface DiagnosticInvoice { vendorName?: string; date?: string; items?: unknown[] }
+interface DiagnosticWorksheetData {
+  categories?: DiagnosticCategory[];
+  finished_products?: DiagnosticProduct[];
+  recipes?: DiagnosticRecipe[];
+  invoices?: DiagnosticInvoice[];
+}
+
 // Compute detailed diagnostics for worksheet data to help debug failures
-function getPayloadDiagnostics(worksheetData: any) {
+function getPayloadDiagnostics(worksheetData: DiagnosticWorksheetData) {
   const categories = worksheetData.categories || [];
   const products = worksheetData.finished_products || [];
   const recipes = worksheetData.recipes || [];
@@ -23,18 +36,18 @@ function getPayloadDiagnostics(worksheetData: any) {
     recipesCount: recipes.length,
     invoicesCount: invoices.length,
     // Blank required field counts for products
-    productsWithBlankName: products.filter((p: any) => !p.name || p.name.trim() === '').length,
-    productsWithBlankMsrp: products.filter((p: any) => !p.msrp || p.msrp.trim() === '').length,
-    productsWithBlankCategory: products.filter((p: any) => !p.categoryId).length,
+    productsWithBlankName: products.filter((p) => !p.name || p.name.trim() === '').length,
+    productsWithBlankMsrp: products.filter((p) => !p.msrp || p.msrp.trim() === '').length,
+    productsWithBlankCategory: products.filter((p) => !p.categoryId).length,
     // Blank required field counts for recipes
-    recipesWithBlankName: recipes.filter((r: any) => !r.name || r.name.trim() === '').length,
-    recipesWithNoItems: recipes.filter((r: any) => !r.recipeItems || r.recipeItems.length === 0).length,
+    recipesWithBlankName: recipes.filter((r) => !r.name || r.name.trim() === '').length,
+    recipesWithNoItems: recipes.filter((r) => !r.recipeItems || r.recipeItems.length === 0).length,
     // Blank required field counts for categories
-    categoriesWithBlankName: categories.filter((c: any) => !c.name || c.name.trim() === '').length,
+    categoriesWithBlankName: categories.filter((c) => !c.name || c.name.trim() === '').length,
     // Blank required field counts for invoices
-    invoicesWithBlankVendor: invoices.filter((i: any) => !i.vendorName || i.vendorName.trim() === '').length,
-    invoicesWithBlankDate: invoices.filter((i: any) => !i.date).length,
-    invoicesWithNoItems: invoices.filter((i: any) => !i.items || i.items.length === 0).length,
+    invoicesWithBlankVendor: invoices.filter((i) => !i.vendorName || i.vendorName.trim() === '').length,
+    invoicesWithBlankDate: invoices.filter((i) => !i.date).length,
+    invoicesWithNoItems: invoices.filter((i) => !i.items || i.items.length === 0).length,
   };
 }
 
@@ -85,20 +98,22 @@ export default function WorkshopWorksheetPage() {
       console.log('[Worksheet] Setting enrollment state');
       setEnrollment(enrollmentData);
       console.log('[Worksheet] Enrollment loaded successfully');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[Worksheet] Error loading enrollment:', err);
+      const typedError = err as Error & { code?: string; status?: number };
       console.error('[Worksheet] Error details:', {
-        message: err.message,
-        code: err.code,
-        status: err.status
+        message: typedError?.message,
+        code: typedError?.code,
+        status: typedError?.status
       });
-      setError(err.message || 'Failed to load workshop enrollment');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load workshop enrollment';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleWorksheetComplete = async (worksheetData: any): Promise<ImportResultCallback> => {
+  const handleWorksheetComplete = async (worksheetData: WorksheetData): Promise<ImportResultCallback> => {
     console.log('[Worksheet] handleWorksheetComplete called');
     console.log('[Worksheet] Auth companyId:', authCompanyId);
     console.log('[Worksheet] Worksheet data received:', worksheetData);
@@ -174,18 +189,19 @@ export default function WorkshopWorksheetPage() {
           )
         ]);
         console.log('[Worksheet] Worksheet marked as completed');
-      } catch (apiError: any) {
+      } catch (apiError: unknown) {
         // Log but don't block - the import succeeded, that's what matters
         console.warn('[Worksheet] Failed to mark worksheet complete (non-blocking):', apiError);
+        const typedApiError = apiError as Error;
         // Log to server for diagnostics (Tier 1c)
         logImportError({
           enrollmentId: enrollment?.id,
           exception: {
-            name: apiError?.name || 'completeWorksheet API error',
-            message: apiError?.message || 'Unknown error',
-            stack: apiError?.stack?.substring(0, 500),
+            name: typedApiError?.name || 'completeWorksheet API error',
+            message: typedApiError?.message || 'Unknown error',
+            stack: typedApiError?.stack?.substring(0, 500),
           },
-          payloadShape: getPayloadDiagnostics(worksheetData),
+          payloadShape: getPayloadDiagnostics(worksheetData as DiagnosticWorksheetData),
         });
       }
 
@@ -202,17 +218,18 @@ export default function WorkshopWorksheetPage() {
       console.log('[Worksheet] Navigating to countdown page');
       navigate('/workshops/countdown');
       return { success: true };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[Worksheet] Exception in handleWorksheetComplete:', error);
+      const typedError = error as Error;
       // Log to server for diagnostics (Tier 1c)
       logImportError({
         enrollmentId: enrollment?.id,
         exception: {
-          name: error?.name,
-          message: error?.message,
-          stack: error?.stack?.substring(0, 500), // Truncate stack
+          name: typedError?.name,
+          message: typedError?.message,
+          stack: typedError?.stack?.substring(0, 500), // Truncate stack
         },
-        payloadShape: getPayloadDiagnostics(worksheetData),
+        payloadShape: getPayloadDiagnostics(worksheetData as DiagnosticWorksheetData),
       });
       const errorMessage = error instanceof Error ? error.message : 'Failed to save worksheet data';
       setError(errorMessage);

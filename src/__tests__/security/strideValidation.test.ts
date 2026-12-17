@@ -174,10 +174,10 @@ describe('GATE 1.2: STRIDE Threat Validation', () => {
           path.join(srcDir, 'hooks', 'useAudit.ts'),
         ];
 
-        let auditExists = false;
+        let _auditExists = false;
         for (const p of possiblePaths) {
           if (await fileExists(p)) {
-            auditExists = true;
+            _auditExists = true;
             break;
           }
         }

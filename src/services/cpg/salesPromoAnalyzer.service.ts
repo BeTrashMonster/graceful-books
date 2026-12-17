@@ -40,7 +40,6 @@ import type {
 import {
   createDefaultCPGSalesPromo,
   validateCPGSalesPromo,
-  getProfitMarginQuality,
   getProfitMarginQualityWithSettings,
   createDefaultCPGSettings,
 } from '../../db/schema/cpg.schema';

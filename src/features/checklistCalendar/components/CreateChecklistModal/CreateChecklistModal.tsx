@@ -226,7 +226,7 @@ export function CreateChecklistModal({
       resetForm();
       onCreated();
       onClose();
-    } catch (err) {
+    } catch {
       setError('Failed to create checklist. Please try again.');
     } finally {
       setIsCreating(false);

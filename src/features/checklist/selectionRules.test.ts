@@ -16,7 +16,7 @@ import {
 } from './selectionRules';
 import { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklistItems.schema';
 import { BusinessType } from './types';
-import type { ChecklistItemTemplate, AssessmentResults } from './types';
+import type { ChecklistItemTemplate, AssessmentResults, FinancialLiteracyLevel } from './types';
 
 describe('selectionRules', () => {
   const baseAssessment: AssessmentResults = {
@@ -424,14 +424,14 @@ describe('selectionRules', () => {
     });
 
     it('should detect invalid literacy level', () => {
-      const invalid = { ...baseAssessment, literacyLevel: 10 as any };
+      const invalid = { ...baseAssessment, literacyLevel: 10 as unknown as FinancialLiteracyLevel };
       const errors = validateAssessmentResults(invalid);
       expect(errors).toContain('literacyLevel must be between 1 and 5');
     });
 
     it('should detect missing boolean fields', () => {
       const invalid = { ...baseAssessment };
-      delete (invalid as any).hasEmployees;
+      delete (invalid as Partial<AssessmentResults>).hasEmployees;
 
       const errors = validateAssessmentResults(invalid);
       expect(errors).toContain('hasEmployees is required');

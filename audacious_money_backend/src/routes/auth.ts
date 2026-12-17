@@ -1359,10 +1359,10 @@ auth.post('/workshop-login-enroll', async (c) => {
       enrollmentId,
       alreadyEnrolled: enrollmentCheck.rowCount > 0,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Auth] Workshop login-enroll error:', error);
-    console.error('[Auth] Error stack:', error?.stack);
-    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error?.message || 'An unexpected error occurred');
+    console.error('[Auth] Error stack:', error instanceof Error ? error.stack : undefined);
+    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error instanceof Error ? error.message : 'An unexpected error occurred');
   }
 });
 

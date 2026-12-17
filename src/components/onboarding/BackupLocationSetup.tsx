@@ -139,7 +139,7 @@ export const BackupLocationSetup: React.FC<BackupLocationSetupProps> = ({
         const testFileName = `.test-${Date.now()}.tmp`
         const testFileHandle = await directoryHandle.getFileHandle(testFileName, { create: true })
         await testFileHandle.remove() // Clean up test file
-      } catch (testError) {
+      } catch {
         // System folder or insufficient permissions
         setState(prev => ({
           ...prev,

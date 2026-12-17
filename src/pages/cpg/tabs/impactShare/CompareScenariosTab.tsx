@@ -11,14 +11,13 @@
  * - URL parameter support for pre-selecting scenario
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Loading } from '../../../../components/feedback/Loading';
 import { ErrorMessage } from '../../../../components/feedback/ErrorMessage';
 import { MarginQualityBadge } from '../../../../components/cpg/MarginQualityBadge';
 import type { CPGImpactScenario } from '../../../../db/schema/cpg.schema';
 import { impactShareService } from '../../../../services/cpg/impactShare.service';
-import { db } from '../../../../db/database';
 import { useAuth } from '../../../../contexts/AuthContext';
 import styles from './CompareScenariosTab.module.css';
 

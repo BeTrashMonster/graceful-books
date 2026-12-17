@@ -9,7 +9,7 @@
  * - Security tests: PII verification and authentication checks
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Mock stripe service before importing anonymization service
 vi.mock('./stripe.service.js', () => ({
@@ -205,8 +205,8 @@ describe('Anonymization Service', () => {
       expect(result1.status).toBe('deleted');
 
       // Reset mock for second user with same ID pattern but different actual ID
-      const userId2 = userId + '-2';
-      const mockDb2 = createMockDbForRateLimit(userId2);
+      const _userId2 = userId + '-2';
+      const _mockDb2 = createMockDbForRateLimit(_userId2);
 
       // However, the SAME user trying again should be blocked
       // We need to mock a non-deleted user for the second attempt
@@ -241,7 +241,7 @@ describe('Anonymization Service', () => {
     it('should block requests exceeding admin rate limit', async () => {
       // Admin limit is 10 per minute per admin
       const adminId = 'admin-rate-test-' + Date.now();
-      const results: any[] = [];
+      const results: Array<{ status: string; gracefulExitId?: string | null; message?: string }> = [];
 
       // Make 11 requests as the same admin (exceeds limit of 10)
       for (let i = 0; i < 11; i++) {
@@ -419,8 +419,8 @@ describe('Anonymization Integration Tests', () => {
    * Mock database that tracks queries and allows assertions on what was executed.
    * Note: processUserDeletion uses db.connect() for transactions, so we need to mock that too.
    */
-  let mockDb: any;
-  let executedQueries: Array<{ sql: string; params: any[] }>;
+  let mockDb: ReturnType<typeof createMockDb>;
+  let executedQueries: Array<{ sql: string; params: unknown[] }>;
 
   // Mock user data - use unique IDs per test to avoid rate limiting
   const createTestUser = (suffix: string) => ({
@@ -432,12 +432,12 @@ describe('Anonymization Integration Tests', () => {
     last_name: 'User',
   });
 
-  const createMockDb = (userOverride?: any) => {
+  const createMockDb = (userOverride?: Record<string, unknown>) => {
     executedQueries = [];
     const user = userOverride || createTestUser('default');
 
     const mockClient = {
-      query: vi.fn().mockImplementation((sql: string, params: any[] = []) => {
+      query: vi.fn().mockImplementation((sql: string, params: unknown[] = []) => {
         executedQueries.push({ sql, params });
         return Promise.resolve({ rows: [], rowCount: 1 });
       }),
@@ -445,7 +445,7 @@ describe('Anonymization Integration Tests', () => {
     };
 
     return {
-      query: vi.fn().mockImplementation((sql: string, params: any[] = []) => {
+      query: vi.fn().mockImplementation((sql: string, params: unknown[] = []) => {
         executedQueries.push({ sql, params });
 
         // User lookup
@@ -679,14 +679,14 @@ describe('Security Tests with SQL Verification', () => {
    * properly remove PII and set the correct values.
    */
 
-  let executedQueries: Array<{ sql: string; params: any[] }>;
-  let mockClient: any;
+  let executedQueries: Array<{ sql: string; params: unknown[] }>;
+  let mockClient: { query: ReturnType<typeof vi.fn>; release: ReturnType<typeof vi.fn> };
 
   const createSqlTrackingMockDb = (userId: string) => {
     executedQueries = [];
 
     mockClient = {
-      query: vi.fn().mockImplementation((sql: string, params: any[] = []) => {
+      query: vi.fn().mockImplementation((sql: string, params: unknown[] = []) => {
         executedQueries.push({ sql, params });
         return Promise.resolve({ rows: [], rowCount: 1 });
       }),
@@ -694,7 +694,7 @@ describe('Security Tests with SQL Verification', () => {
     };
 
     return {
-      query: vi.fn().mockImplementation((sql: string, params: any[] = []) => {
+      query: vi.fn().mockImplementation((sql: string, params: unknown[] = []) => {
         executedQueries.push({ sql, params });
 
         if (sql.includes('SELECT') && sql.includes('FROM users') && sql.includes('WHERE')) {
@@ -857,7 +857,7 @@ describe('Security Tests with SQL Verification', () => {
 
       // The email_hash param should be a 64-char hex string (SHA-256)
       const params = updateUsersQuery!.params;
-      const hashParam = params.find((p: any) => typeof p === 'string' && p.length === 64 && /^[a-f0-9]+$/.test(p));
+      const hashParam = params.find((p: unknown) => typeof p === 'string' && p.length === 64 && /^[a-f0-9]+$/.test(p));
       expect(hashParam).toBeDefined();
     });
   });
@@ -878,7 +878,7 @@ describe('Security Tests with SQL Verification', () => {
 
       // The password_hash param should be an Argon2 hash
       const params = updateUsersQuery!.params;
-      const hashParam = params.find((p: any) => typeof p === 'string' && p.startsWith('$argon2id$'));
+      const hashParam = params.find((p: unknown) => typeof p === 'string' && p.startsWith('$argon2id$'));
       expect(hashParam).toBeDefined();
     });
 
@@ -908,7 +908,7 @@ describe('Security Tests with SQL Verification', () => {
 
       // The old_values param should contain the original email for compliance
       const params = auditInsertQuery!.params;
-      const oldValuesParam = params.find((p: any) => typeof p === 'string' && p.includes('email'));
+      const oldValuesParam = params.find((p: unknown) => typeof p === 'string' && p.includes('email'));
       expect(oldValuesParam).toBeDefined();
       expect(oldValuesParam).toContain(`${userId}@example.com`);
     });
@@ -937,7 +937,7 @@ describe('Security Tests with SQL Verification', () => {
       executedQueries = [];
 
       const failingMockClient = {
-        query: vi.fn().mockImplementation((sql: string, params: any[] = []) => {
+        query: vi.fn().mockImplementation((sql: string, params: unknown[] = []) => {
           executedQueries.push({ sql, params });
           if (sql.includes('UPDATE users')) {
             throw new Error('Simulated database error');
@@ -948,7 +948,7 @@ describe('Security Tests with SQL Verification', () => {
       };
 
       const mockDb = {
-        query: vi.fn().mockImplementation((sql: string, params: any[] = []) => {
+        query: vi.fn().mockImplementation((sql: string, params: unknown[] = []) => {
           executedQueries.push({ sql, params });
           if (sql.includes('SELECT') && sql.includes('FROM users') && sql.includes('WHERE')) {
             return Promise.resolve({

@@ -17,7 +17,6 @@ import type {
   TransactionEntity,
   AccountEntity,
   ContactEntity,
-  AuditLogEntity,
 } from '../../store/types'
 
 const mockCompany: CompanyEntity = {

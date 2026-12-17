@@ -67,7 +67,7 @@ import {
   createInvoice,
 } from '../../store/invoices'
 
-import type { Account, JournalEntry, Contact } from '../../types'
+import type { Account as _Account, JournalEntry as _JournalEntry, Contact as _Contact } from '../../types'
 import type { InvoiceLineItem } from '../../db/schema/invoices.schema'
 
 describe('IDOR Prevention Security Tests', () => {

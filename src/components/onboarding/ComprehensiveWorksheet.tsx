@@ -5,7 +5,7 @@
  * Includes autosave to localStorage to prevent data loss
  */
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import styles from './ComprehensiveWorksheet.module.css';
 import { processDateInput } from '../../utils/dateUtils';
 import { LoadingOverlay } from '../feedback/Loading';
@@ -189,7 +189,7 @@ const evaluateMathExpression = (expression: string): string => {
     if (typeof result === 'number' && !isNaN(result)) {
       return result.toFixed(2);
     }
-  } catch (e) {
+  } catch {
     // If evaluation fails, return original value
     return trimmed;
   }
@@ -1261,7 +1261,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
     // Extract valid products
     const validProducts = products
       .filter(p => p.name.trim() && p.msrp.trim())
-      .map(({ recipeItems, ...product }) => product);
+      .map(({ recipeItems: _recipeItems, ...product }) => product);
 
     // Extract recipes - category_id, variant, quantity, unit
     const validRecipes = products
@@ -1876,7 +1876,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
               </div>
             ) : (
               <div className={styles.recipeGrid}>
-                {products.filter(p => p.name.trim()).map((product, prodIndex) => {
+                {products.filter(p => p.name.trim()).map((product, _prodIndex) => {
                   const actualIndex = products.findIndex(p => p.id === product.id);
                   const isExpanded = expandedRecipes.has(product.id);
                   const ingredientCount = product.recipeItems.length;
@@ -2910,7 +2910,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
                                     Distribution ({distribution.method === 'weighted' ? 'by %' : 'even'}):
                                   </span>
                                   <div className={styles.distributionPreviewItems}>
-                                    {invoiceIds.map((invId, invIdx) => (
+                                    {invoiceIds.map((invId, _invIdx) => (
                                       <div key={invId} className={styles.distributionInvoiceGroup}>
                                         {hasMultipleInvoices && (
                                           <span className={styles.distributionInvoiceLabel}>

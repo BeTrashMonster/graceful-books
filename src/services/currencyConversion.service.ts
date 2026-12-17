@@ -434,7 +434,7 @@ export function validateConversionMetadata(metadata: CurrencyConversionMetadata)
       if (amount.isNaN()) {
         errors.push('Original amount must be a valid number');
       }
-    } catch (e) {
+    } catch {
       errors.push('Original amount must be a valid number');
     }
   }
@@ -447,7 +447,7 @@ export function validateConversionMetadata(metadata: CurrencyConversionMetadata)
       if (rate.isNaN() || rate.lte(0)) {
         errors.push('Exchange rate must be a positive number');
       }
-    } catch (e) {
+    } catch {
       errors.push('Exchange rate must be a positive number');
     }
   }

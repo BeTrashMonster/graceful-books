@@ -35,7 +35,7 @@ import { PinIcon } from '../../components/common/PinIcon';
 import { useAuth } from '../../contexts/AuthContext';
 import { cpuCalculatorService } from '../../services/cpg/cpuCalculator.service';
 import { db } from '../../db/database';
-import type { CPGCategory, CPGInvoice } from '../../db/schema/cpg.schema';
+import type { CPGCategory, CPGInvoice, CPGFinishedProduct } from '../../db/schema/cpg.schema';
 import { useTabPinning } from '../../hooks/useTabPinning';
 import { PAGE_IDS } from '../../db/schema/tabPreferences.schema';
 import styles from './CPUTracker.module.css';
@@ -90,7 +90,7 @@ export default function CPUTracker() {
   const [categories, setCategories] = useState<CPGCategory[]>([]);
   const [invoices, setInvoices] = useState<CPGInvoice[]>([]);
   // const [cpuHistory, setCPUHistory] = useState<CPUHistoryEntry[]>([]); // Reserved for future timeline feature
-  const [finishedProducts, setFinishedProducts] = useState<any[]>([]);
+  const [finishedProducts, setFinishedProducts] = useState<CPGFinishedProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -101,7 +101,7 @@ export default function CPUTracker() {
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
   const [invoiceFormMode, setInvoiceFormMode] = useState<'new' | 'edit' | 'duplicate'>('new');
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string | undefined>(undefined);
+  const [_selectedCategoryFilter, _setSelectedCategoryFilter] = useState<string | undefined>(undefined);
   const [showArchived] = useState(false); // Reserved for future archive feature
   const [isRecalculating, setIsRecalculating] = useState(false);
 

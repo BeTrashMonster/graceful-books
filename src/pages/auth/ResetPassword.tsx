@@ -86,10 +86,11 @@ export default function ResetPassword() {
       setTimeout(() => {
         navigate('/login');
       }, 3000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Show the actual error message from the backend
       console.error('Reset password error:', err);
-      setError(err.message || "We couldn't reset your password right now. Please try again or request a new reset link.");
+      const errorMessage = err instanceof Error ? err.message : "We couldn't reset your password right now. Please try again or request a new reset link.";
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

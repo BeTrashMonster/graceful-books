@@ -30,7 +30,7 @@ export interface UseSyncReturn {
     entityType: SyncEntityType,
     entityId: string,
     operation: SyncOperationType,
-    payload: any
+    payload: unknown
   ) => void;
   setOfflineMode: (offline: boolean) => void;
   clearCompleted: () => void;
@@ -109,7 +109,7 @@ export function useSync(config?: Partial<SyncConfig>): UseSyncReturn {
       entityType: SyncEntityType,
       entityId: string,
       operation: SyncOperationType,
-      payload: any
+      payload: unknown
     ) => {
       if (!clientRef.current) {
         throw new Error('Sync client not initialized');

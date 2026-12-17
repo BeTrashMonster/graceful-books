@@ -120,7 +120,7 @@ export function MarkPromoCompleteModal({
       // Reset form
       setVariantActuals({});
       onClose();
-    } catch (err) {
+    } catch {
       setError('Failed to mark promo complete. Please try again.');
     } finally {
       setIsSubmitting(false);

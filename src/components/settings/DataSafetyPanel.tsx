@@ -22,7 +22,6 @@ import { Card, CardHeader, CardBody } from '../ui/Card'
 import { Button } from '../core/Button'
 import { Alert } from '../feedback/ErrorMessage'
 import { Loading } from '../feedback/Loading'
-import { BackupService } from '../../services/backup'
 import {
   retrieveDirectoryHandle,
   storeDirectoryHandle,
@@ -197,7 +196,7 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
         const testFileName = `.test-${Date.now()}.tmp`
         const testFileHandle = await directoryHandle.getFileHandle(testFileName, { create: true })
         await testFileHandle.remove() // Clean up test file
-      } catch (testError) {
+      } catch {
         // System folder or insufficient permissions
         setError(
           "⚠️ Can't use this folder - it contains system files.\n\n" +

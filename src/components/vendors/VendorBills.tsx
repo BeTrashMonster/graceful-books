@@ -402,11 +402,12 @@ export const VendorBills: FC<VendorBillsProps> = ({
             return !isBillOverdue(bill) && isBillDueWithinDays(bill, 30)
           case 'outstanding':
             return true // All outstanding
-          case 'customDate':
+          case 'customDate': {
             if (!customDueDate) return true
             // Parse as local date to avoid timezone issues
             const byDate = parseLocalDate(customDueDate)
             return isBillOverdue(bill) || isBillDueByDate(bill, byDate)
+          }
           default:
             return true
         }

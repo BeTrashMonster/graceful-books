@@ -138,7 +138,7 @@ class MockIDBTransaction {
     public mode: IDBTransactionMode
   ) {}
 
-  objectStore(name: string): MockIDBObjectStore {
+  objectStore(_name: string): MockIDBObjectStore {
     return new MockIDBObjectStore();
   }
 }
@@ -391,7 +391,7 @@ describe('FileSystemBackup - Directory Handle Storage', () => {
     mockDB = new MockIDBDatabase();
 
     vi.stubGlobal('indexedDB', {
-      open: vi.fn((name: string, version: number) => {
+      open: vi.fn((_name: string, _version: number) => {
         const request = {
           result: mockDB,
           error: null,

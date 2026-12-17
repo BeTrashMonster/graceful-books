@@ -98,7 +98,7 @@ async function verifyConnection(): Promise<void> {
     if (!sslMode || sslMode === 'disable') {
       console.log(`${colors.yellow}⚠️  Warning: SSL is not enabled. This is insecure for production!${colors.reset}`);
     }
-  } catch (e) {
+  } catch {
     error('Invalid DATABASE_URL format');
     console.log('Expected format: postgresql://user:password@host:port/database?sslmode=require');
     process.exit(1);

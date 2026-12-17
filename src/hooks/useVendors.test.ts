@@ -14,16 +14,16 @@ import type { Contact } from '../types'
 import type { VendorFormData } from '../types/vendor.types'
 
 // Mock data storage
-let mockVendorData: any[] = []
+let mockVendorData: Contact[] = []
 
 // Mock Dexie React Hooks
 vi.mock('dexie-react-hooks', () => ({
-  useLiveQuery: vi.fn((callback: any, _deps?: any[], _defaultValue?: any) => {
+  useLiveQuery: vi.fn((callback: () => Promise<Contact[]> | Contact[], _deps?: unknown[], _defaultValue?: Contact[]) => {
     // Execute callback to trigger queryContacts for test assertions
     if (callback) {
       try {
         callback()
-      } catch (e) {
+      } catch {
         // Ignore errors
       }
     }

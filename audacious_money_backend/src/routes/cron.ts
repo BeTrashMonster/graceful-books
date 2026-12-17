@@ -7,7 +7,7 @@
  * SECURITY: These endpoints must verify the CRON_SECRET to prevent unauthorized access.
  */
 
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { getDatabase } from '../db/connection.js';
 import { processScheduledEmails } from '../services/emailScheduler.service.js';
 import {
@@ -28,7 +28,7 @@ const cron = new Hono();
  * - X-Cron-Secret: <secret>
  * - ?secret=<secret> (query param)
  */
-function verifyCronSecret(c: any): boolean {
+function verifyCronSecret(c: Context): boolean {
   const configuredSecret = process.env.CRON_SECRET;
 
   if (!configuredSecret) {
@@ -95,11 +95,11 @@ cron.post('/process-emails', async (c) => {
       durationMs: duration,
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Cron] Error processing emails:', error);
     return c.json({
       success: false,
-      error: error.message || 'Unknown error',
+      error: error instanceof Error ? error.message : 'Unknown error',
     }, 500);
   }
 });
@@ -162,11 +162,11 @@ cron.get('/status', async (c) => {
       timestamp: new Date().toISOString(),
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Cron] Error getting status:', error);
     return c.json({
       success: false,
-      error: error.message || 'Unknown error',
+      error: error instanceof Error ? error.message : 'Unknown error',
     }, 500);
   }
 });

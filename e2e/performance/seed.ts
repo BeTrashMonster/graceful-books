@@ -401,7 +401,8 @@ function generateTransactions(
   contactIds: string[]
 ): TransactionEntity[] {
   const transactions: TransactionEntity[] = [];
-  const statuses: Array<TransactionEntity['status']> = ['draft', 'posted', 'void', 'reconciled'];
+  // Status values used in distribution below (documented here, see comment at line ~450)
+  const _statuses: Array<TransactionEntity['status']> = ['draft', 'posted', 'void', 'reconciled'];
 
   for (let i = 0; i < count; i++) {
     const now = new Date();
@@ -410,7 +411,7 @@ function generateTransactions(
 
     // Generate balanced journal entry lines
     const lines: TransactionEntity['lines'] = [];
-    let totalAmount = randomInt(100, 100000) * 100; // cents
+    const totalAmount = randomInt(100, 100000) * 100; // cents
 
     // First line: debit
     lines.push({
@@ -492,7 +493,7 @@ function generateTransactions(
  */
 async function simulateEncryption(
   data: unknown[],
-  key: MasterKey | DerivedKey
+  _key: MasterKey | DerivedKey
 ): Promise<{ encryptedData: unknown[]; timeMs: number }> {
   const start = performance.now();
 
@@ -504,9 +505,9 @@ async function simulateEncryption(
   for (const json of serialized) {
     // Simulate work proportional to data size
     const iterations = Math.ceil(json.length / 100);
-    let sum = 0;
+    let _sum = 0;
     for (let i = 0; i < iterations; i++) {
-      sum += Math.sin(i) * Math.cos(i);
+      _sum += Math.sin(i) * Math.cos(i);
     }
   }
 

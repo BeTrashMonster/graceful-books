@@ -16,7 +16,6 @@ import {
   formatVerificationResult,
   getVerificationBadgeColor,
   BackupAuditEventType,
-  type AuditLogFilters,
   type FilteredAuditLogsResult,
   type ChainVerificationResult,
 } from './AuditChainService'

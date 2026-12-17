@@ -26,7 +26,6 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import type { Account } from '../types'
 import type {
-  AccountFilter,
   DatabaseResult,
   BatchResult,
 } from '../store/types'

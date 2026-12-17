@@ -8,7 +8,7 @@
  * - B6: Sync Relay Client
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useSync } from './useSync';
 import type { UseSyncReturn } from './useSync';
 import { SyncStatus } from '../sync/syncClient';
@@ -85,14 +85,24 @@ export function useSyncStatus(): SyncStatusDisplay {
     }
   }, [state.status, hasPendingChanges]);
 
+  // Track current time for relative time display
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  // Update current time periodically for relative time display
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 60000); // Update every minute
+    return () => clearInterval(interval);
+  }, []);
+
   // Format last sync time
   const lastSyncText = useMemo(() => {
     if (!state.last_sync_at) {
       return null;
     }
 
-    const now = Date.now();
-    const diff = now - state.last_sync_at;
+    const diff = currentTime - state.last_sync_at;
 
     // Less than a minute
     if (diff < 60 * 1000) {
@@ -117,7 +127,7 @@ export function useSyncStatus(): SyncStatusDisplay {
       return 'Yesterday';
     }
     return `${days} days ago`;
-  }, [state.last_sync_at]);
+  }, [state.last_sync_at, currentTime]);
 
   // Format pending count
   const pendingText = useMemo(() => {

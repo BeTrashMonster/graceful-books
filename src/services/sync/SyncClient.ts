@@ -257,7 +257,7 @@ export class SyncClient {
         resolve()
       }
 
-      ws.onerror = (event) => {
+      ws.onerror = () => {
         clearTimeout(timeout)
         reject(
           this.createError(
@@ -376,7 +376,7 @@ export class SyncClient {
 
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null
-      this.connect().catch((error) => {
+      this.connect().catch(() => {
         // Error already handled in connect()
       })
     }, delay)
@@ -463,7 +463,7 @@ export class SyncClient {
       if (queued) {
         try {
           this.sendImmediate(queued.payload)
-        } catch (error) {
+        } catch {
           // Re-queue on error
           queued.attempts++
           if (queued.attempts < 3) {

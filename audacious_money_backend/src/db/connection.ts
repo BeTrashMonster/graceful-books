@@ -158,9 +158,9 @@ export async function closeDatabase(): Promise<void> {
 /**
  * Execute a query with the connection pool
  */
-export async function query<T = any>(
+export async function query<T = Record<string, unknown>>(
   text: string,
-  params?: any[]
+  params?: unknown[]
 ): Promise<pg.QueryResult<T>> {
   const db = getDatabase();
   return db.query<T>(text, params);

@@ -27,16 +27,13 @@ import {
 import { db, type ComprehensiveStatistics } from '../../db';
 import type {
   BackupResult,
-  RestoreResult,
   BackupValidationResult,
   CompanyMismatchInfo,
   RestoreMode,
-  DecryptResult,
 } from '../../services/backup/backupService';
 import type { DatabaseExport } from '../../db';
 import {
   type BackupPreference,
-  getKeyFingerprint,
   createPassphraseSentinel,
   verifyPassphraseSentinel,
   hasSentinelConfigured,

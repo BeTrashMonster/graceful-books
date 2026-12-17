@@ -17,10 +17,7 @@ import type {
   UserChecklistPreferences,
   TaskViewMode,
 } from '../../../db/schema/checklistCalendar.schema';
-import {
-  createDefaultUserChecklistPreferences,
-  DEFAULT_PRIORITY_COLORS,
-} from '../../../db/schema/checklistCalendar.schema';
+import { DEFAULT_PRIORITY_COLORS } from '../../../db/schema/checklistCalendar.schema';
 import { getDeviceId } from '../../../utils/device';
 import { logger } from '../../../utils/logger';
 
@@ -80,7 +77,7 @@ export async function getOrCreatePreferences(
     }
 
     // Create default preferences
-    const deviceId = await getDeviceId();
+    const _deviceId = await getDeviceId();
     const id = nanoid();
     const now = Date.now();
 
@@ -582,3 +579,4 @@ export async function deletePreferences(
     };
   }
 }
+

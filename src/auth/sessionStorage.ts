@@ -146,7 +146,7 @@ export async function generateDeviceFingerprint(): Promise<string> {
       ctx.fillText('GracefulBooks', 2, 15);
       components.push(canvas.toDataURL());
     }
-  } catch (e) {
+  } catch {
     // Canvas fingerprinting may be blocked by privacy tools
     // Fall back to a placeholder - reduces fingerprint uniqueness
     components.push('canvas-blocked');

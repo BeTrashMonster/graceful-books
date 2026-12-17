@@ -18,7 +18,8 @@ import { FrozenGuardButton } from '../frozen/FrozenGuardButton';
 import { db } from '../../db/database';
 import { useAuth } from '../../contexts/AuthContext';
 import type { CPGFinishedProduct } from '../../db/schema/cpg.schema';
-import { checkFinishedProductHasRecipes } from '../../db/schema/cpg.schema';
+// checkFinishedProductHasRecipes is imported for potential future use
+// import { checkFinishedProductHasRecipes } from '../../db/schema/cpg.schema';
 import { AddProductModal } from './modals/AddProductModal';
 import { BundleProductsModal } from './modals/BundleProductsModal';
 import { LaborAssignmentModal } from './modals/LaborAssignmentModal';

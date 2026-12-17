@@ -141,7 +141,7 @@ export async function verifyRestoredData(
           errors.push('Unable to read company data. Encryption key may be invalid.')
           healthScore -= 25
         }
-      } catch (error) {
+      } catch {
         errors.push('Error reading encrypted data. Derived key verification failed.')
         healthScore -= 25
       }

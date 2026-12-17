@@ -6,7 +6,7 @@
  */
 
 import { useState } from 'react';
-import { InfoCard, InfoGrid } from './InfoCard';
+import { InfoCard } from './InfoCard';
 import { TagBadge } from './StatusBadge';
 import styles from './UserExpandedPanel.module.css';
 

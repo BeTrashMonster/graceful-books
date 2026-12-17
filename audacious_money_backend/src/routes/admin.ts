@@ -21,7 +21,6 @@ import {
 } from '../utils/responses.js';
 import { hashPassword } from '../utils/password.js';
 import { z } from 'zod';
-import { stripe } from '../services/stripe.service.js';
 import { sendAdminBroadcastEmail, BROADCAST_TEMPLATES, type BroadcastTemplateId } from '../services/email.service.js';
 import { processUserDeletion, checkEmailHashMatch, getDeletionStats } from '../services/anonymization.service.js';
 import {
@@ -169,7 +168,7 @@ admin.get('/users', requireAdmin, async (c) => {
   try {
     // Build dynamic WHERE clause
     const conditions: string[] = [];
-    const params: any[] = [];
+    const params: unknown[] = [];
     let paramIndex = 1;
 
     // Filter out deleted users by default (unless includeDeleted=true or filtering by status=deleted)
@@ -313,7 +312,7 @@ admin.get('/users', requireAdmin, async (c) => {
       const statusBadge = computeStatusBadge({
         isBeta: row.is_beta || false,
         accountStatus: row.account_status,
-        products: products.map((p: any) => ({
+        products: products.map((p: { status?: string; trialEndsAt?: string; gracePeriodEndsAt?: string; pausedAt?: string }) => ({
           status: p.status,
           trialEndsAt: p.trialEndsAt,
           gracePeriodEndsAt: p.gracePeriodEndsAt,
@@ -1026,7 +1025,7 @@ admin.patch('/signups/:tag/:id', requireAdmin, async (c) => {
     const { firstName, lastName, businessName } = body;
 
     let query: string;
-    let params: any[];
+    let params: unknown[];
 
     if (tag === 'cpg') {
       query = `UPDATE ${tableName} SET first_name = $1, last_name = $2, business_name = $3 WHERE id = $4 RETURNING id`;
@@ -1141,7 +1140,7 @@ admin.get('/charities', requireAdmin, async (c) => {
       SELECT * FROM charity_analytics
     `;
 
-    const params: any[] = [];
+    const params: unknown[] = [];
 
     if (status && ['PENDING', 'VERIFIED', 'REJECTED', 'INACTIVE'].includes(status)) {
       query += ` WHERE status = $1`;
@@ -1384,7 +1383,7 @@ admin.patch('/charities/:id', requireAdmin, validate(updateCharitySchema), async
 
     // Build dynamic update query
     const updates: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
     let paramCount = 1;
 
     if (data.name !== undefined) {
@@ -1662,7 +1661,7 @@ admin.get('/charity-transitions', requireAdmin, async (c) => {
 
   try {
     let query = `SELECT * FROM charity_phase_transition_details`;
-    const params: any[] = [];
+    const params: unknown[] = [];
 
     if (status && ['scheduled', 'notified', 'in_progress', 'completed', 'cancelled'].includes(status)) {
       query += ` WHERE transition_status = $1`;
@@ -1851,7 +1850,7 @@ admin.patch(
     try {
       // Build dynamic update query
       const updates: string[] = [];
-      const values: any[] = [];
+      const values: unknown[] = [];
       let paramCount = 1;
 
       if (data.status !== undefined) {
@@ -2002,7 +2001,7 @@ admin.get('/charity-distributions', requireAdmin, async (c) => {
       WHERE 1=1
     `;
 
-    const params: any[] = [];
+    const params: unknown[] = [];
     let paramCount = 1;
 
     if (month) {
@@ -3651,9 +3650,20 @@ admin.get('/workshops/:workshopId/trial-ending-preview', requireAdmin, async (c)
       [workshop.id]
     );
 
-    const allEnrollees: any[] = [];
-    const wouldReceive: any[] = [];
-    const excluded: any[] = [];
+    interface EmailPreviewEnrollee {
+      email: string;
+      firstName: string | null;
+      lastName: string | null;
+      trialExpiresAt: string | null;
+      enrollmentStatus: string;
+      convertedToPaid: boolean;
+      hasActiveSubscription: boolean;
+      trialEmailStatus: string;
+      excludeReason?: string;
+    }
+    const allEnrollees: EmailPreviewEnrollee[] = [];
+    const wouldReceive: EmailPreviewEnrollee[] = [];
+    const excluded: EmailPreviewEnrollee[] = [];
 
     for (const row of enrollmentsResult.rows) {
       const enrollee = {
@@ -3779,7 +3789,7 @@ admin.post('/send-trial-ending-to-list', requireAdmin, async (c) => {
     const notFoundList: string[] = [];
 
     // Track which emails we found
-    const foundEmails = new Set(enrollmentsResult.rows.map((r: any) => r.email.toLowerCase()));
+    const foundEmails = new Set(enrollmentsResult.rows.map((r: { email: string }) => r.email.toLowerCase()));
 
     for (const email of emails) {
       if (!foundEmails.has(email.toLowerCase())) {
@@ -3892,7 +3902,7 @@ admin.post('/workshops/:workshopId/send-trial-ending-now', requireAdmin, async (
     const sendTime = new Date();
     sendTime.setMinutes(sendTime.getMinutes() + 1);
 
-    const results: any[] = [];
+    const results: Array<{ email: string; firstName: string | null }> = [];
 
     for (const enrollment of enrollmentsResult.rows) {
       await db.query(
@@ -4208,7 +4218,7 @@ admin.get('/deleted-users', requireAdmin, async (c) => {
   try {
     // Build search condition
     const conditions: string[] = [`account_status = 'deleted'`];
-    const params: any[] = [];
+    const params: unknown[] = [];
     let paramIndex = 1;
 
     if (search) {

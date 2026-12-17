@@ -13,7 +13,7 @@
  * @see docs/security/AGENTIC_AI_SECURITY_ROADMAP.md
  */
 
-import { logAnomaly, LogSeverity } from './activityLogger';
+import { logAnomaly } from './activityLogger';
 import { degrade, kill, KillTriggerReason, KillSwitchState, getStatus } from './killSwitch';
 
 /**

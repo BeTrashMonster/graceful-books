@@ -93,7 +93,7 @@ describe('Group E Integration Tests', () => {
       const transaction = createTestTransaction(testCompanyId, testAccountId);
 
       // Create a bank statement entry
-      const statementEntry: any = {
+      const statementEntry = {
         id: nanoid(),
         date: Date.now(),
         description: 'Coffee Shop',
@@ -104,8 +104,8 @@ describe('Group E Integration Tests', () => {
       // Learn pattern from match (E1)
       const patternResult = await learnFromMatch(
         testCompanyId,
-        statementEntry as any,
-        transaction as any,
+        statementEntry,
+        transaction,
         true,
         testUserId
       );

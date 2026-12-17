@@ -52,7 +52,7 @@ export default function Reconciliation() {
         setIsFirstReconciliation(!hasCompleted);
 
         setIsLoading(false);
-      } catch (err) {
+      } catch {
         setError('Something went wrong loading the reconciliation page.');
         setIsLoading(false);
       }

@@ -20,7 +20,6 @@ import {
 import {
   stripe,
   createCheckoutSession,
-  cancelAllUserSubscriptions,
   pauseSubscription,
   resumeSubscription,
   getDefaultPaymentMethod,
@@ -30,7 +29,6 @@ import {
 } from '../services/stripe.service.js';
 import { hashPassword, timingSafeVerify } from '../utils/password.js';
 import {
-  sendAccountDeletedEmail,
   sendSubscriptionPausedEmail,
   sendSubscriptionResumedEmail,
 } from '../services/email.service.js';
@@ -779,7 +777,17 @@ users.get('/me/payment-methods', async (c) => {
     console.log('[Users] Full Stripe PaymentMethod object:', JSON.stringify(paymentMethod, null, 2));
 
     // Return appropriate data based on payment method type
-    const methodData: any = {
+    const methodData: {
+      id: string;
+      type: string;
+      brand?: string;
+      last4?: string;
+      expMonth?: number;
+      expYear?: number;
+      bankName?: string;
+      accountType?: string;
+      email?: string;
+    } = {
       id: paymentMethod.id,
       type: paymentMethod.type,
     };

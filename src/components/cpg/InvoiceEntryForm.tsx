@@ -24,7 +24,7 @@
  * - WCAG 2.1 AA compliance
  */
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
 import { Input } from '../forms/Input';
@@ -121,7 +121,7 @@ export function InvoiceEntryForm({
     setLines(lines.filter((line) => line.id !== id));
   };
 
-  const handleLineChange = (id: string, field: keyof InvoiceLine, value: any) => {
+  const handleLineChange = (id: string, field: keyof InvoiceLine, value: string | number) => {
     // Process unit_price through math parser to preserve precision
     let processedValue = value;
     if (field === 'unit_price') {
@@ -219,7 +219,14 @@ export function InvoiceEntryForm({
 
     try {
       // Build cost attribution
-      const costAttribution: Record<string, any> = {};
+      const costAttribution: Record<string, {
+        category_id: string;
+        variant: string;
+        description?: string;
+        units_purchased: number;
+        unit_price: string;
+        units_received: number;
+      }> = {};
 
       for (const line of lines) {
         const key = generateCategoryKey(

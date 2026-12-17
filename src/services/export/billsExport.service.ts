@@ -660,7 +660,7 @@ class BillsExportService {
 
     // Bills with line items (expense lines only - AP is obvious)
     if (includeBills && bills.length > 0) {
-      bills.forEach((bill, index) => {
+      bills.forEach((bill, _index) => {
         // Check if we need a new page
         if (currentY > 240) {
           doc.addPage()

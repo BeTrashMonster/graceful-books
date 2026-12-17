@@ -18,7 +18,6 @@ import {
   executeTask,
   AITaskType,
   SuggestionStatus,
-  addSuggestion,
   getSuggestion,
   querySuggestions,
   approveSuggestion,
@@ -151,6 +150,7 @@ const CONFIDENCE_THRESHOLDS = {
  */
 function sanitizeDescription(description: string): string {
   return description
+    // eslint-disable-next-line no-control-regex
     .replace(/[\x00-\x1F\x7F]/g, '')
     .replace(/[\u200B-\u200D\uFEFF\u2060]/g, '')
     .normalize('NFKC')
@@ -165,7 +165,7 @@ function sanitizeDescription(description: string): string {
 function wasSimilarDismissed(
   companyId: string,
   anomalyType: AnomalyType,
-  transactionPattern: string
+  _transactionPattern: string
 ): boolean {
   const companyDismissals = dismissalHistory.filter(
     (d) => d.companyId === companyId && d.anomalyType === anomalyType
@@ -248,7 +248,7 @@ export async function detectAnomalies(
 
     // Step 8: Apply confidence threshold and dismissal learning
     const confidenceThreshold = CONFIDENCE_THRESHOLDS[request.sensitivityLevel || 'medium'];
-    const rawAnomalies = (suggestion.suggested_data as any).anomalies || [];
+    const rawAnomalies = ((suggestion.suggested_data as Record<string, unknown>).anomalies as Array<Record<string, unknown>>) || [];
     const filteredAnomalies: AnomalyExplanation[] = [];
 
     const byType: Record<AnomalyType, number> = {
@@ -355,7 +355,7 @@ function mapConfidenceToSeverity(
  */
 function generateExplanation(
   anomalyType: AnomalyType,
-  rawData: any,
+  rawData: Record<string, unknown>,
   transaction?: TransactionInput
 ): string {
   switch (anomalyType) {
@@ -363,8 +363,9 @@ function generateExplanation(
       return 'This transaction appears to be a possible duplicate of another entry. ' +
         'The amount, date, and description are similar to existing transactions.';
 
-    case AnomalyType.UNUSUAL_AMOUNT:
-      const typical = rawData.comparison_data?.typicalValue;
+    case AnomalyType.UNUSUAL_AMOUNT: {
+      const comparisonData = rawData.comparison_data as Record<string, unknown> | undefined;
+      const typical = comparisonData?.typicalValue as number | undefined;
       const actual = transaction?.amount;
       if (typical && actual) {
         const diff = Math.abs(actual - typical);
@@ -373,6 +374,7 @@ function generateExplanation(
           `transactions of this type ($${typical.toFixed(2)} average).`;
       }
       return 'This transaction amount is significantly different from your usual patterns.';
+    }
 
     case AnomalyType.UNUSUAL_TIMING:
       return 'This transaction occurred at an unusual time compared to your normal patterns. ' +
@@ -391,7 +393,7 @@ function generateExplanation(
         'Please verify this transaction is as expected.';
 
     default:
-      return rawData.description || 'This transaction has characteristics that differ from usual patterns.';
+      return (rawData.description as string) || 'This transaction has characteristics that differ from usual patterns.';
   }
 }
 

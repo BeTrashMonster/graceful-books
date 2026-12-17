@@ -40,5 +40,12 @@ module.exports = {
         'no-console': 'off',
       },
     },
+    // Playwright e2e tests use 'use' as a fixture function, not a React hook
+    {
+      files: ['e2e/**/*.ts'],
+      rules: {
+        'react-hooks/rules-of-hooks': 'off',
+      },
+    },
   ],
 }

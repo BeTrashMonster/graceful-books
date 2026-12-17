@@ -899,7 +899,7 @@ async function handleSubscriptionPendingUpdateExpired(subscription: any) {
     );
 
     if (result.rows.length > 0) {
-      const { email, first_name } = result.rows[0];
+      const { email, first_name: _first_name } = result.rows[0];
       console.log(`[Webhook] Scheduled change expired for ${email}`);
     }
   } catch (error) {

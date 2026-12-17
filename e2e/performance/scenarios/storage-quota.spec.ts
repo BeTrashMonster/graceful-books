@@ -99,7 +99,7 @@ test.describe('Storage Quota Safety', () => {
 
     // Generate large dataset (100k transactions would be ~50-100MB depending on field sizes)
     // We'll do this incrementally to see the pattern
-    const batchSize = 1000;
+    const _batchSize = 1000; // unused but documents expected batch size
     const batches = 10; // 10k records total for this test
 
     let lastUsage = initialEstimate.usage;
@@ -120,7 +120,7 @@ test.describe('Storage Quota Safety', () => {
           const { db } = await import('/src/store/database');
 
           // Modify IDs to avoid conflicts
-          const modifiedTxns = transactions.map((t: any) => ({
+          const modifiedTxns = transactions.map((t: { id: string } & Record<string, unknown>) => ({
             ...t,
             id: `batch${batchNum}-${t.id}`,
           }));
@@ -188,7 +188,7 @@ test.describe('Storage Quota Safety', () => {
         hasOnVersionChangeHandler: typeof db.on('versionchange') === 'function',
         // Check if any global error handlers exist
         hasGlobalErrorHandler: typeof window.onerror === 'function',
-        hasUnhandledRejectionHandler: typeof (window as any).onunhandledrejection === 'function',
+        hasUnhandledRejectionHandler: typeof (window as unknown as { onunhandledrejection?: unknown }).onunhandledrejection === 'function',
       };
     });
 

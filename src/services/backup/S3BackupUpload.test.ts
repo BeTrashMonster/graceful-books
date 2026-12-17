@@ -5,7 +5,7 @@
  * retry logic, progress tracking, and error handling.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import {
   S3BackupUploadService,
   createS3BackupUploadService,

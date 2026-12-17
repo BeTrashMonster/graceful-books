@@ -13,7 +13,6 @@ import {
   getTradeSpendSummary,
   exportToCSV,
 } from './cpgReporting.service';
-import type { CPGInvoice, CPGDistributor, CPGSalesPromo } from '../../db/schema/cpg.schema';
 
 describe('CPG Reporting Service', () => {
   const testCompanyId = 'test-company-cpg-reports';

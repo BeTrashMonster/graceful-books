@@ -414,7 +414,7 @@ export class MentionsService {
         default:
           return `#${commentableId.slice(0, 8)}`;
       }
-    } catch (error) {
+    } catch {
       return `#${commentableId.slice(0, 8)}`;
     }
   }

@@ -117,9 +117,9 @@ export function LaborAssignmentModal({
       await service.removeAssignment(assignmentId, deviceId || 'default');
       await loadData();
       onSuccess?.();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error deleting assignment:', err);
-      setErrors({ form: err.message || 'Failed to delete assignment' });
+      setErrors({ form: err instanceof Error ? err.message : 'Failed to delete assignment' });
     } finally {
       setDeletingAssignmentId(null);
     }
@@ -187,9 +187,9 @@ export function LaborAssignmentModal({
       await loadData();
       setShowAddForm(false);
       onSuccess?.();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error saving assignment:', err);
-      setErrors({ form: err.message || 'Failed to save assignment' });
+      setErrors({ form: err instanceof Error ? err.message : 'Failed to save assignment' });
     } finally {
       setIsSubmitting(false);
     }
@@ -223,9 +223,9 @@ export function LaborAssignmentModal({
       setShowQuickAdd(false);
       setQuickAddRoleName('');
       setQuickAddHourlyRate('20.00');
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error creating role:', err);
-      setErrors({ quickAdd: err.message || 'Failed to create role' });
+      setErrors({ quickAdd: err instanceof Error ? err.message : 'Failed to create role' });
     } finally {
       setQuickAddSubmitting(false);
     }

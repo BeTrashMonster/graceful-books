@@ -11,7 +11,7 @@
 
 import { useState, useMemo, useCallback } from 'react'
 import { format } from 'date-fns'
-import type { JournalEntry, Account, TransactionType } from '../../types'
+import type { JournalEntry, Account } from '../../types'
 import type { Vendor } from '../../types/vendor.types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
@@ -97,7 +97,8 @@ export function BillPaidForm({
   const [discrepancies, setDiscrepancies] = useState<Array<{ categoryId: string; amount: string }>>([])
 
   // Track selected expense IDs separately so they persist when toggle is off
-  const [persistedExpenseSelections, setPersistedExpenseSelections] = useState<Set<string>>(new Set())
+  // Note: currently unused but kept for planned expense persistence feature
+  const [_persistedExpenseSelections, _setPersistedExpenseSelections] = useState<Set<string>>(new Set())
 
   // Track how each expense should be handled: 'separate' or 'included'
   // 'separate' = already paid separately, reduce cash credit (keep in register)

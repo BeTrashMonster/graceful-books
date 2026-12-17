@@ -20,14 +20,12 @@ import type {
   DeletionLog,
 } from '../../types/retention.types';
 import {
-  LEGAL_MINIMUM_RETENTION_DAYS,
   requiresLegalRetention,
   calculateEffectiveRetention,
 } from '../../types/retention.types';
 import {
   getRetentionPolicies,
   upsertRetentionPolicy,
-  deleteRetentionPolicy,
   getRetentionStatistics,
   autoPurgeCompany,
   getDeletionLogs,
@@ -91,7 +89,7 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
       setPolicies(policiesData);
       setStatistics(statsData);
       setDeletionLogs(logsData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       retentionLogger.error('Failed to load retention data', { error: err });
       setError('Failed to load retention policies. Please try again.');
     } finally {
@@ -116,7 +114,7 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
 
       setEditingPolicy(null);
       await loadData();
-    } catch (err: any) {
+    } catch (err: unknown) {
       retentionLogger.error('Failed to save retention policy', { error: err });
       setError('Failed to save retention policy. Please try again.');
     }
@@ -153,7 +151,7 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
       }
 
       await loadData();
-    } catch (err: any) {
+    } catch (err: unknown) {
       retentionLogger.error('Failed to run purge', { error: err });
       setError('Failed to run purge. Please try again.');
     } finally {

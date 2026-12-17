@@ -223,9 +223,9 @@ export interface WorkshopRow {
   max_enrollment?: number;
 
   welcome_message?: string;
-  custom_email_templates?: any; // JSONB
-  custom_email_schedule?: any; // JSONB
-  post_workshop_resources?: any; // JSONB
+  custom_email_templates?: EmailTemplates; // JSONB
+  custom_email_schedule?: EmailScheduleOverride; // JSONB
+  post_workshop_resources?: WorkshopResource[]; // JSONB
 
   post_trial_action: 'upgrade_prompt' | 'auto_convert' | 'account_freeze';
 
@@ -254,7 +254,7 @@ export interface WorkshopEnrollmentRow {
   converted_to_paid_at?: Date;
   worksheet_completed_at?: Date;
 
-  emails_sent: any; // JSONB
+  emails_sent: EmailLog[]; // JSONB
   last_active_at?: Date;
 
   status: 'enrolled' | 'active' | 'trial_expired' | 'converted' | 'withdrawn';

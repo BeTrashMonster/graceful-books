@@ -29,7 +29,7 @@ const subscriptions = new Hono<HonoEnv>();
  */
 subscriptions.post('/reactivate', requireAuth, async (c) => {
   const userId = c.get('userId');
-  const userEmail = c.get('userEmail');
+  const _userEmail = c.get('userEmail');
   const db = c.get('db');
 
   try {
@@ -61,7 +61,7 @@ subscriptions.post('/reactivate', requireAuth, async (c) => {
     // Determine which product/price to use based on billing interval
     let stripePriceId: string | null = null;
     let productSlug: string | null = null;
-    const priceColumn = billingInterval === 'annual' ? 'stripe_price_id_annual' : 'stripe_price_id';
+    const _priceColumn = billingInterval === 'annual' ? 'stripe_price_id_annual' : 'stripe_price_id';
 
     // If workshopId provided, get the workshop's Stripe price
     if (workshopId) {
@@ -166,9 +166,9 @@ subscriptions.post('/reactivate', requireAuth, async (c) => {
       url: session.url,
       sessionId: session.id,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Subscriptions] Error creating reactivation checkout:', error);
-    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error.message || 'Failed to create checkout session');
+    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error instanceof Error ? error.message : 'Failed to create checkout session');
   }
 });
 

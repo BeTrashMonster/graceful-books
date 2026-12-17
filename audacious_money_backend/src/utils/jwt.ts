@@ -142,7 +142,8 @@ export async function verifyToken(token: string): Promise<TokenPayload> {
 
   try {
     const payload = await verify(token, secret, 'HS256');
-    const userId = (payload as any).userId;
+    const tokenPayload = payload as TokenPayload;
+    const userId = tokenPayload.userId;
     console.log('[JWT] Token verified successfully:', { userId });
 
     // Diagnostic: Log payload keys when userId is undefined (helps identify claim mismatch)

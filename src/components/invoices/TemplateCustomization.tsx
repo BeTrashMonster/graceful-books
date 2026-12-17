@@ -175,7 +175,7 @@ export const TemplateCustomization: React.FC<TemplateCustomizationProps> = ({
       } else {
         setLogoError(result.error?.message || 'Failed to upload logo');
       }
-    } catch (error) {
+    } catch {
       setLogoError('An unexpected error occurred while uploading');
     } finally {
       setUploadingLogo(false);

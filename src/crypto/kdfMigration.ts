@@ -287,7 +287,7 @@ export async function decryptMasterKey(
       success: true,
       data: new Uint8Array(plaintext),
     };
-  } catch (error) {
+  } catch {
     return {
       success: false,
       error: 'Decryption failed - incorrect key or corrupted data',

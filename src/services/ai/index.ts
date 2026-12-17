@@ -58,10 +58,16 @@ export function getAISystemOverview(): {
     healthy: boolean;
   };
 } {
-  // Import from modules
-  const { isAIEnabled, getKillSwitchStatus, getAnomalyStats, getLogStats } = require('./monitoring');
-  const { getPlannerStats, getQuarantineStats, getStagingStats } = require('./architecture');
-  const { getStats: getProofGateStats, isHealthy } = require('../verification');
+  // Import from modules - using require to avoid circular dependency issues
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const monitoringModule = require('./monitoring') as { isAIEnabled: () => boolean; getKillSwitchStatus: () => { state: string }; getAnomalyStats: (minutes: number) => { total_anomalies: number }; getLogStats: (minutes: number) => { requests: number; errors: number } };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const architectureModule = require('./architecture') as { getPlannerStats: () => { total_plans: number }; getQuarantineStats: () => { total_processed: number }; getStagingStats: () => { total: number; pending: number; approved: number; rejected: number } };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const verificationModule = require('../verification') as { getStats: () => { entries_validated: number; entries_blocked: number }; isHealthy: () => boolean };
+  const { isAIEnabled, getKillSwitchStatus, getAnomalyStats, getLogStats } = monitoringModule;
+  const { getPlannerStats, getQuarantineStats, getStagingStats } = architectureModule;
+  const { getStats: getProofGateStats, isHealthy } = verificationModule;
 
   const plannerStats = getPlannerStats();
   const quarantineStats = getQuarantineStats();

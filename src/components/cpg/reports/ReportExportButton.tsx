@@ -10,7 +10,7 @@ import styles from './ReportExportButton.module.css';
 import { exportToCSV } from '../../../services/cpg/cpgReporting.service';
 
 interface ReportExportButtonProps {
-  reportData: any[];
+  reportData: Record<string, unknown>[];
   reportType: string;
   filename?: string;
   disabled?: boolean;

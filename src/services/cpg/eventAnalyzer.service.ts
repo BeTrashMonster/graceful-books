@@ -25,7 +25,6 @@
  * Profit Margin w/ Event = ((Retail Price - CPU w/ Event) / Retail Price) × 100
  * Break-Even Units = Total Event Cost / (Retail Price - Base CPU)
  */
-
 import Decimal from 'decimal.js';
 import { nanoid } from 'nanoid';
 import type { TreasureChestDB } from '../../db/database';
@@ -36,18 +35,14 @@ import type {
 import {
   createDefaultCPGEvent,
   validateCPGEvent,
-  getProfitMarginQuality,
   getProfitMarginQualityWithSettings,
   createDefaultCPGSettings,
 } from '../../db/schema/cpg.schema';
 import { logger } from '../../utils/logger';
-
 const serviceLogger = logger.child('EventAnalyzerService');
-
 // ============================================================================
 // Types
 // ============================================================================
-
 export interface LaborEntry {
   id: string;
   description: string;
@@ -55,7 +50,6 @@ export interface LaborEntry {
   hourlyRate: string;
   costType: 'actual' | 'opportunity';
 }
-
 export interface CreateEventParams {
   companyId: string;
   eventName: string;
@@ -67,7 +61,6 @@ export interface CreateEventParams {
   laborEntries?: LaborEntry[];
   notes?: string;
 }
-
 export interface EventAnalysisParams {
   eventId: string;
   variantEventData: Record<
@@ -79,7 +72,6 @@ export interface EventAnalysisParams {
     }
   >;
 }
-
 export interface EventAnalysisResult {
   eventId: string;
   eventName: string;
@@ -111,14 +103,11 @@ export interface EventAnalysisResult {
   recommendation: 'participate' | 'decline' | 'neutral';
   recommendationReason: string;
 }
-
 // ============================================================================
 // Service Class
 // ============================================================================
-
 export class EventAnalyzerService {
   constructor(private db: TreasureChestDB) {}
-
   /**
    * Create a new event for analysis
    */
@@ -127,7 +116,6 @@ export class EventAnalyzerService {
     deviceId: string
   ): Promise<CPGEvent> {
     serviceLogger.info('Creating new event', { eventName: params.eventName });
-
     // Create event record
     const eventRecord: CPGEvent = {
       id: nanoid(),
@@ -141,38 +129,31 @@ export class EventAnalyzerService {
       labor_entries: params.laborEntries || null,
       notes: params.notes || null,
     } as CPGEvent;
-
     // Validate
     const errors = validateCPGEvent(eventRecord);
     if (errors.length > 0) {
       throw new Error(`Validation failed: ${errors.join(', ')}`);
     }
-
     // Save to database
     await this.db.cpgEvents.add(eventRecord);
-
     serviceLogger.info('Event created successfully', { eventId: eventRecord.id });
     return eventRecord;
   }
-
   /**
    * Update an existing event
    */
   async updateEvent(
     eventId: string,
     updates: Partial<CPGEvent>,
-    deviceId: string
+    _deviceId: string
   ): Promise<void> {
     serviceLogger.info('Updating event', { eventId });
-
     await this.db.cpgEvents.update(eventId, {
       ...updates,
       updated_at: Date.now(),
     });
-
     serviceLogger.info('Event updated successfully', { eventId });
   }
-
   /**
    * Analyze an event and calculate all financial metrics
    */
@@ -181,59 +162,48 @@ export class EventAnalyzerService {
     deviceId: string
   ): Promise<EventAnalysisResult> {
     serviceLogger.info('Analyzing event', { eventId: params.eventId });
-
     // Get event record
     const event = await this.db.cpgEvents.get(params.eventId);
     if (!event) {
       throw new Error(`Event not found: ${params.eventId}`);
     }
-
     // Get CPG settings for margin thresholds
     let settings = await this.db.cpgSettings
       .where('company_id')
       .equals(event.company_id)
       .and((s) => s.active && !s.deleted_at)
       .first();
-
     if (!settings) {
       const defaultSettings = createDefaultCPGSettings(event.company_id, deviceId);
       await this.db.cpgSettings.add(defaultSettings as CPGSettings);
       settings = defaultSettings as CPGSettings;
     }
-
     // Calculate total event cost (event cost + traveling fees)
     const eventCost = new Decimal(event.event_cost);
     const travelingFees = event.traveling_fees ? new Decimal(event.traveling_fees) : new Decimal(0);
     const totalEventCost = eventCost.plus(travelingFees);
-
     // Calculate total units bringing
     let totalUnits = new Decimal(0);
     Object.values(params.variantEventData).forEach(variant => {
       totalUnits = totalUnits.plus(new Decimal(variant.unitsBringing));
     });
-
     if (totalUnits.isZero()) {
       throw new Error('Total units cannot be zero');
     }
-
     // Calculate event cost per unit
     const eventCostPerUnit = totalEventCost.div(totalUnits);
-
     // Calculate labor costs
     let totalActualLaborCost: Decimal | null = null;
     let totalOpportunityCost: Decimal | null = null;
     let laborCostPerUnit: Decimal | null = null;
-
     serviceLogger.info('Labor entries check', {
       hasLaborEntries: !!event.labor_entries,
       laborEntriesLength: event.labor_entries?.length || 0,
       laborEntries: event.labor_entries,
     });
-
     if (event.labor_entries && event.labor_entries.length > 0) {
       totalActualLaborCost = new Decimal(0);
       totalOpportunityCost = new Decimal(0);
-
       // Filter out incomplete entries (defensive coding)
       const validEntries = event.labor_entries.filter(entry => {
         serviceLogger.info('Checking labor entry', {
@@ -247,77 +217,62 @@ export class EventAnalyzerService {
           !isNaN(parseFloat(entry.hours)) &&
           !isNaN(parseFloat(entry.hourly_rate));
       });
-
       serviceLogger.info('Valid labor entries', {
         total: event.labor_entries.length,
         valid: validEntries.length,
         validEntries,
       });
-
       validEntries.forEach(entry => {
         const hours = new Decimal(entry.hours);
         const rate = new Decimal(entry.hourly_rate);
         const cost = hours.times(rate);
-
         if (entry.cost_type === 'actual') {
           totalActualLaborCost = totalActualLaborCost!.plus(cost);
         } else {
           totalOpportunityCost = totalOpportunityCost!.plus(cost);
         }
       });
-
       const totalLaborCost = totalActualLaborCost.plus(totalOpportunityCost);
       laborCostPerUnit = totalLaborCost.div(totalUnits);
     }
-
     // Analyze each variant
     const variantResults: EventAnalysisResult['variantResults'] = {};
     let totalMarginDifference = new Decimal(0);
     let variantCount = 0;
-
     for (const [variantName, variantData] of Object.entries(params.variantEventData)) {
       // Defensive check - ensure values exist and are valid
       if (!variantData.retailPrice || !variantData.baseCPU || !variantData.unitsBringing) {
         serviceLogger.warn('Skipping variant with missing data', { variantName, variantData });
         continue;
       }
-
       const retailPrice = new Decimal(variantData.retailPrice);
       const baseCPU = new Decimal(variantData.baseCPU);
-
       // CPU with event = base CPU + event cost per unit
       const cpuWithEvent = baseCPU.plus(eventCostPerUnit);
-
       // Total cost with labor (if applicable)
       const totalCostWithLabor = laborCostPerUnit
         ? cpuWithEvent.plus(laborCostPerUnit)
         : null;
-
       // Calculate margins
       const netProfitMarginWithoutEvent = retailPrice.isZero()
         ? new Decimal(0)
         : retailPrice.minus(baseCPU).div(retailPrice).times(100);
-
       const netProfitMarginWithEvent = retailPrice.isZero()
         ? new Decimal(0)
         : retailPrice.minus(cpuWithEvent).div(retailPrice).times(100);
-
       const netProfitMarginWithLabor = totalCostWithLabor && !retailPrice.isZero()
         ? retailPrice.minus(totalCostWithLabor).div(retailPrice).times(100)
         : null;
-
       // Determine margin quality
       const marginToUse = netProfitMarginWithLabor || netProfitMarginWithEvent;
       const marginQuality = getProfitMarginQualityWithSettings(
         marginToUse.toFixed(6),
         settings
       );
-
       // Calculate margin difference
       const marginDifference = netProfitMarginWithEvent.minus(netProfitMarginWithoutEvent);
       totalMarginDifference = totalMarginDifference.plus(marginDifference);
       variantCount++;
-
       variantResults[variantName] = {
         eventCostPerUnit: eventCostPerUnit.toFixed(6),
         cpuWithEvent: cpuWithEvent.toFixed(6),
@@ -330,12 +285,10 @@ export class EventAnalyzerService {
         marginDifference: marginDifference.toFixed(6),
       };
     }
-
     // Calculate average margin to determine recommendation
-    const avgMarginDifference = variantCount > 0
+    const _avgMarginDifference = variantCount > 0
       ? totalMarginDifference.div(variantCount)
       : new Decimal(0);
-
     // Get average margin with event
     let totalMarginWithEvent = new Decimal(0);
     Object.values(variantResults).forEach(result => {
@@ -345,14 +298,11 @@ export class EventAnalyzerService {
     const avgMarginWithEvent = variantCount > 0
       ? totalMarginWithEvent.div(variantCount)
       : new Decimal(0);
-
     // Determine recommendation
     let recommendation: 'participate' | 'decline' | 'neutral' = 'neutral';
     let recommendationReason = '';
-
     const gutCheckMax = new Decimal(settings.margin_gut_check_max);
     const goodMin = new Decimal(settings.margin_good_min);
-
     if (avgMarginWithEvent.gte(goodMin)) {
       recommendation = 'participate';
       recommendationReason = `Your margins stay healthy at ${avgMarginWithEvent.toFixed(1)}%. This event looks profitable!`;
@@ -363,21 +313,18 @@ export class EventAnalyzerService {
       recommendation = 'neutral';
       recommendationReason = `Margins are ${avgMarginWithEvent.toFixed(1)}% - borderline. Consider the marketing value and customer acquisition potential.`;
     }
-
     // Calculate break-even units (average across variants)
     let breakEvenUnits = new Decimal(0);
-    for (const [variantName, variantData] of Object.entries(params.variantEventData)) {
+    for (const [_variantName, variantData] of Object.entries(params.variantEventData)) {
       const retailPrice = new Decimal(variantData.retailPrice);
       const baseCPU = new Decimal(variantData.baseCPU);
       const grossProfitPerUnit = retailPrice.minus(baseCPU);
-
       if (grossProfitPerUnit.gt(0)) {
         const variantBreakEven = totalEventCost.div(grossProfitPerUnit);
         breakEvenUnits = breakEvenUnits.plus(variantBreakEven);
       }
     }
     breakEvenUnits = variantCount > 0 ? breakEvenUnits.div(variantCount) : new Decimal(0);
-
     // Convert labor entries back to camelCase
     const laborEntries: LaborEntry[] = event.labor_entries
       ? event.labor_entries.map(entry => ({
@@ -388,7 +335,6 @@ export class EventAnalyzerService {
           costType: entry.cost_type,
         }))
       : [];
-
     // Save results to database
     const variantEventResults: CPGEvent['variant_event_results'] = {};
     for (const [variantName, result] of Object.entries(variantResults)) {
@@ -403,7 +349,6 @@ export class EventAnalyzerService {
         margin_quality_with_event: result.marginQualityWithEvent,
       };
     }
-
     // Convert variant data to snake_case for database
     const variantEventData: CPGEvent['variant_event_data'] = {};
     for (const [variantName, data] of Object.entries(params.variantEventData)) {
@@ -413,7 +358,6 @@ export class EventAnalyzerService {
         base_cpu: data.baseCPU,
       };
     }
-
     await this.updateEvent(
       params.eventId,
       {
@@ -426,13 +370,11 @@ export class EventAnalyzerService {
       },
       deviceId
     );
-
     serviceLogger.info('Event analysis complete', {
       eventId: params.eventId,
       recommendation,
       avgMargin: avgMarginWithEvent.toFixed(6),
     });
-
     return {
       eventId: params.eventId,
       eventName: event.event_name,
@@ -452,7 +394,6 @@ export class EventAnalyzerService {
       recommendationReason,
     };
   }
-
   /**
    * Track actual results after event completes
    */
@@ -467,15 +408,12 @@ export class EventAnalyzerService {
     deviceId: string
   ): Promise<void> {
     serviceLogger.info('Tracking event actuals', { eventId });
-
     const event = await this.db.cpgEvents.get(eventId);
     if (!event) {
       throw new Error(`Event not found: ${eventId}`);
     }
-
     // Calculate actual revenue and profit
     let actualRevenue = new Decimal(0);
-
     for (const [variantName, unitsSold] of Object.entries(actuals.variantActualUnitsSold)) {
       if (event.variant_event_data && event.variant_event_data[variantName]) {
         const retailPrice = new Decimal(event.variant_event_data[variantName].retail_price);
@@ -483,20 +421,17 @@ export class EventAnalyzerService {
         actualRevenue = actualRevenue.plus(revenue);
       }
     }
-
     // Calculate total costs
     const totalEventCost = new Decimal(event.total_event_cost);
     const totalLaborCost = event.total_actual_labor_cost
       ? new Decimal(event.total_actual_labor_cost)
       : new Decimal(0);
     const totalCosts = totalEventCost.plus(totalLaborCost);
-
     // Calculate profit and ROI
     const actualProfit = actualRevenue.minus(totalCosts);
     const actualROI = totalCosts.isZero()
       ? new Decimal(0)
       : actualProfit.div(totalCosts).times(100);
-
     // Update event with actuals
     await this.updateEvent(
       eventId,
@@ -512,7 +447,6 @@ export class EventAnalyzerService {
       },
       deviceId
     );
-
     serviceLogger.info('Event actuals tracked successfully', {
       eventId,
       actualRevenue: actualRevenue.toFixed(6),
@@ -521,6 +455,5 @@ export class EventAnalyzerService {
     });
   }
 }
-
 // Export class for instantiation by consumers
 // Usage: const service = new EventAnalyzerService(db);

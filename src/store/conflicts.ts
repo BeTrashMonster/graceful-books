@@ -111,8 +111,7 @@ export async function getConflictHistoryForEntity(
 export async function getUnresolvedConflicts(): Promise<ConflictHistoryEntry[]> {
   return db
     .table('conflict_history')
-    .where('resolvedAt')
-    .equals(null as any)
+    .filter(entry => entry.resolvedAt === null)
     .reverse()
     .sortBy('detectedAt');
 }

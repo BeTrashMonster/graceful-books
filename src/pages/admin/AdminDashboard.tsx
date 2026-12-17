@@ -71,14 +71,14 @@ interface AllSignup {
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [users, setUsers] = useState<User[]>([]);
-  const [cpgSignups, setCpgSignups] = useState<CPGLaunchSignup[]>([]);
+  const [_cpgSignups, setCpgSignups] = useState<CPGLaunchSignup[]>([]);
   const [allSignups, setAllSignups] = useState<AllSignup[]>([]);
   const [tagFilter, setTagFilter] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openActionMenu, setOpenActionMenu] = useState<string | null>(null);
   const [editingSignup, setEditingSignup] = useState<AllSignup | null>(null);
-  const [deletingSignup, setDeletingSignup] = useState<AllSignup | null>(null);
+  const [_deletingSignup, setDeletingSignup] = useState<AllSignup | null>(null);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -168,8 +168,9 @@ export default function AdminDashboard() {
         if (productsResponse.ok) {
           setAllProducts(productsData.data || []);
         }
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+        setError(errorMessage);
       } finally {
         setIsLoading(false);
       }
@@ -213,8 +214,9 @@ export default function AdminDashboard() {
         setShowPasswordChange(false);
         setPasswordSuccess(false);
       }, 2000);
-    } catch (err: any) {
-      setPasswordError(err.message);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+      setPasswordError(errorMessage);
     }
   };
 
@@ -259,8 +261,9 @@ export default function AdminDashboard() {
       }
 
       setOpenActionMenu(null);
-    } catch (err: any) {
-      alert(`Error: ${err.message}`);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+      alert(`Error: ${errorMessage}`);
     }
   };
 
@@ -300,8 +303,9 @@ export default function AdminDashboard() {
 
       setOpenActionMenu(null);
       setDeletingSignup(null);
-    } catch (err: any) {
-      alert(`Error: ${err.message}`);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+      alert(`Error: ${errorMessage}`);
       setDeletingSignup(null);
     }
   };
@@ -325,10 +329,11 @@ export default function AdminDashboard() {
         setUserProducts((prev) => ({ ...prev, [userId]: [] }));
         alert(`Error loading products: ${data.error?.message || 'Unknown error'}`);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching user products:', err);
       setUserProducts((prev) => ({ ...prev, [userId]: [] }));
-      alert(`Error loading products: ${err.message}`);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      alert(`Error loading products: ${errorMessage}`);
     }
   };
 
@@ -380,9 +385,10 @@ export default function AdminDashboard() {
         return newState;
       });
       alert('User deleted successfully');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Delete user error:', err);
-      alert(`Error deleting user: ${err.message}`);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      alert(`Error deleting user: ${errorMessage}`);
     }
   };
 
@@ -416,9 +422,10 @@ export default function AdminDashboard() {
       setShowAddProduct(null);
       setSelectedProductId('');
       alert('Product added successfully!');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error adding product:', err);
-      alert(`Error adding product: ${err.message}`);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      alert(`Error adding product: ${errorMessage}`);
     }
   };
 
@@ -446,9 +453,10 @@ export default function AdminDashboard() {
       // Refresh user products
       await fetchUserProducts(userId);
       alert('Product removed successfully!');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error removing product:', err);
-      alert(`Error removing product: ${err.message}`);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      alert(`Error removing product: ${errorMessage}`);
     }
   };
 
@@ -925,8 +933,9 @@ export default function AdminDashboard() {
                       }
 
                       setEditingSignup(null);
-                    } catch (err: any) {
-                      alert(`Error: ${err.message}`);
+                    } catch (err: unknown) {
+                      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+                      alert(`Error: ${errorMessage}`);
                     }
                   }}
                   style={{

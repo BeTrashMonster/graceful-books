@@ -249,7 +249,7 @@ export const validateRecurringTransaction = (
       const rule = JSON.parse(recurringTransaction.recurrence_rule) as RecurrenceRule;
       const ruleErrors = validateRecurrenceRule(rule);
       errors.push(...ruleErrors);
-    } catch (e) {
+    } catch {
       errors.push('recurrence_rule must be valid JSON');
     }
   }
@@ -262,7 +262,7 @@ export const validateRecurringTransaction = (
       ) as TransactionTemplate;
       const templateErrors = validateTransactionTemplate(template);
       errors.push(...templateErrors);
-    } catch (e) {
+    } catch {
       errors.push('transaction_template must be valid JSON');
     }
   }

@@ -429,7 +429,7 @@ export function isTaskDueOnDate(
  */
 export function getTaskDaysDescription(
   task: AdminTask,
-  checklist: AdminChecklist
+  _checklist: AdminChecklist
 ): string {
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -709,7 +709,7 @@ export function isCustomIntervalDue(
  */
 export function getDatesInMonth(year: number, month: number): Date[] {
   const dates: Date[] = [];
-  const firstDay = new Date(year, month, 1);
+  const _firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
 
   for (let day = 1; day <= lastDay.getDate(); day++) {

@@ -15,7 +15,7 @@
  */
 
 import { db } from '../../store/database'
-import type { UserEntity, AuditLogEntity } from '../../store/types'
+import type { AuditLogEntity } from '../../store/types'
 import { purgeRecord, getRetentionPolicy } from '../retention.service'
 import type { RetentionEntityType, DeletionMethod } from '../../types/retention.types'
 import { LEGAL_MINIMUM_RETENTION_DAYS, isEligibleForPurge } from '../../types/retention.types'
@@ -85,10 +85,10 @@ export interface GDPRErasureResult {
 async function anonymizeRecord(
   tableName: string,
   recordId: string,
-  companyId: string
+  _companyId: string
 ): Promise<boolean> {
   try {
-    const dbTable = (db as any)[tableName]
+    const dbTable = db[tableName as keyof typeof db] as { get: (id: string) => Promise<Record<string, unknown> | undefined>; put: (record: Record<string, unknown>) => Promise<unknown> }
     const record = await dbTable.get(recordId)
 
     if (!record) {
@@ -161,7 +161,7 @@ async function anonymizeRecord(
 export async function processGDPRErasureRequest(
   request: GDPRErasureRequest
 ): Promise<GDPRErasureResult> {
-  const { companyId, userId, userEmail, requestedBy, reason, anonymize = true } = request
+  const { companyId, userId, userEmail: _userEmail, requestedBy, reason, anonymize = true } = request
 
   const result: GDPRErasureResult = {
     success: false,
@@ -222,14 +222,17 @@ export async function processGDPRErasureRequest(
         const enforceMinimum = policy?.enforce_minimum !== false
 
         // Find all user's records
-        const dbTable = (db as any)[entity.tableName]
+        interface DexieTable {
+          where: (field: string) => { equals: (value: string) => { toArray: () => Promise<Record<string, unknown>[]> } }
+        }
+        const dbTable = db[entity.tableName as keyof typeof db] as unknown as DexieTable
         const userRecords = await dbTable
           .where(entity.field)
           .equals(companyId)
           .toArray()
 
         const userCreatedRecords = userRecords.filter(
-          (r: any) =>
+          (r: Record<string, unknown>) =>
             r.createdBy === userId ||
             (r.lastModifiedBy && r.lastModifiedBy === userId)
         )
@@ -407,10 +410,10 @@ export async function checkErasureEligibility(
     const tables = ['transactions', 'invoices', 'bills']
 
     for (const tableName of tables) {
-      const dbTable = (db as any)[tableName]
+      const dbTable = db[tableName as keyof typeof db] as unknown as { toArray: () => Promise<Record<string, unknown>[]> }
       const userRecords = await dbTable
         .toArray()
-        .then((records: any[]) =>
+        .then((records: Record<string, unknown>[]) =>
           records.filter(
             (r) =>
               (r.companyId === companyId || r.company_id === companyId) &&

@@ -182,7 +182,7 @@ function ProductImpactContent({
 
   const hasOwnerData = owners.length > 0 && calculateBreakEven && calculateScenario;
 
-  const loadProductData = async (forceReload = false) => {
+  const loadProductData = async (_forceReload = false) => {
     try {
       setLoading(true);
       const data: Record<string, { price: string; cpu: string; laborCostPerUnit: string }> = {};
@@ -279,7 +279,7 @@ function ProductImpactContent({
     lines.push('=== SUMMARY ===');
     lines.push('Product,Units,Metric,Per Unit,Total');
 
-    const testResults = calculateTestResults();
+    const _testResults = calculateTestResults();
     let summaryRevenue = new Decimal(0);
     let summaryMaterials = new Decimal(0);
     let summaryLabor = new Decimal(0);
@@ -352,7 +352,7 @@ function ProductImpactContent({
           });
           lines.push(`Total Material CPU:,,,,$${data.cpu}`);
         }
-      } catch (err) {
+      } catch {
         lines.push('Error loading material breakdown');
       }
       lines.push('');
@@ -370,7 +370,7 @@ function ProductImpactContent({
           });
           lines.push(`Total Labor Cost:,,,$${data.laborCostPerUnit}`);
         }
-      } catch (err) {
+      } catch {
         lines.push('Error loading labor breakdown');
       }
       lines.push('');

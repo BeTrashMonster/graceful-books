@@ -18,7 +18,7 @@
  * @see docs/security/AGENTIC_AI_SECURITY_ROADMAP.md
  */
 
-import { type PlannerContext, type AISuggestion, AITaskType } from './types';
+import { type PlannerContext, AITaskType } from './types';
 import { generatePlan, getPlannerStats } from './planner';
 import {
   processQuarantineRequest,

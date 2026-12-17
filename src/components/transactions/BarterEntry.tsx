@@ -127,7 +127,7 @@ export function BarterEntry({
         fmv_difference: difference.toFixed(2),
         fmv_difference_percentage: differencePercentage.toFixed(2),
       });
-    } catch (e) {
+    } catch {
       setValidation({
         is_valid: false,
         errors: ['Invalid fair market value format'],

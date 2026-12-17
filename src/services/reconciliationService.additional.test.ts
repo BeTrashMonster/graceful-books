@@ -860,11 +860,12 @@ describe('ReconciliationService - Additional Comprehensive Tests', () => {
       try {
         addManualMatch(withMatch, 'stmt-1', 'txn-2');
         expect.fail('Should have thrown an error');
-      } catch (error: any) {
+      } catch (error: unknown) {
         // Error message should be supportive, not blaming
-        expect(error.message).toContain('already matched');
-        expect(error.message).not.toContain('error');
-        expect(error.message).not.toContain('invalid');
+        expect(error).toBeInstanceOf(Error);
+        expect((error as Error).message).toContain('already matched');
+        expect((error as Error).message).not.toContain('error');
+        expect((error as Error).message).not.toContain('invalid');
       }
     });
 
@@ -881,10 +882,11 @@ describe('ReconciliationService - Additional Comprehensive Tests', () => {
       try {
         addManualMatch(reconciliation, 'non-existent', 'txn-1');
         expect.fail('Should have thrown an error');
-      } catch (error: any) {
+      } catch (error: unknown) {
         // Error message should be supportive
-        expect(error.message).toContain("couldn't find");
-        expect(error.message).not.toContain('invalid');
+        expect(error).toBeInstanceOf(Error);
+        expect((error as Error).message).toContain("couldn't find");
+        expect((error as Error).message).not.toContain('invalid');
       }
     });
   });

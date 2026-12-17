@@ -56,6 +56,9 @@ import type { BackupPreference } from '../db/schema/backupPreferences.schema'
 import { backupPreferencesSchema } from '../db/schema/backupPreferences.schema'
 import type { RestorationToken } from '../db/schema/restorationTokens.schema'
 import { restorationTokensSchema } from '../db/schema/restorationTokens.schema'
+import type { InvoiceTemplateCustomization } from '../db/schema/invoiceTemplates.schema'
+import type { EmailQueueEntity, EmailLogEntity, EmailNotificationPreferencesEntity } from '../db/schema/emailQueue.schema'
+import type { CompanyUser } from '../types/database.types'
 
 /**
  * GracefulBooksDB - Main database class extending Dexie
@@ -89,17 +92,17 @@ export class GracefulBooksDB extends Dexie {
   reconciliation_patterns!: Table<ReconciliationPattern, string>
   reconciliation_streaks!: Table<ReconciliationStreak, [string, string]>
   reconciliation_records!: Table<ReconciliationRecord, string>
-  invoiceTemplates!: Table<any, string>
-  emailQueue!: Table<any, string>
-  emailLogs!: Table<any, string>
-  emailNotificationPreferences!: Table<any, string>
-  companyUsers!: Table<any, string>
-  sessions!: Table<any, string>
+  invoiceTemplates!: Table<InvoiceTemplateCustomization, string>
+  emailQueue!: Table<EmailQueueEntity, string>
+  emailLogs!: Table<EmailLogEntity, string>
+  emailNotificationPreferences!: Table<EmailNotificationPreferencesEntity, string>
+  companyUsers!: Table<CompanyUser, string>
+  sessions!: Table<{ id: string; userId: string; token: string; expiresAt: number; createdAt: number }, string>
   retention_policies!: Table<RetentionPolicy, string>
   deletion_logs!: Table<DeletionLog, string>
   backupPreferences!: Table<BackupPreference, string>
   restorationTokens!: Table<RestorationToken, string>
-  userFeaturePreferences!: Table<any, string>
+  userFeaturePreferences!: Table<{ id: string; userId: string; feature: string; enabled: boolean; settings?: Record<string, unknown> }, string>
 
   constructor() {
     super('GracefulBooksDB')

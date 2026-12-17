@@ -25,7 +25,6 @@ import { CHECKLIST_COLORS } from '../../../../db/schema/checklistCalendar.schema
 import { DayPicker } from '../DayPicker';
 import { ScheduleSelector } from '../ScheduleSelector';
 import type { ScheduleConfig } from '../ScheduleSelector';
-import { getTaskDaysDescription } from '../../utils/recurrence';
 import {
   getChecklists,
   createChecklist,
@@ -269,7 +268,7 @@ interface TaskFormProps {
 
 function TaskForm({ task, checklist, onSave, onCancel }: TaskFormProps) {
   const [title, setTitle] = useState(task?.title || '');
-  const [description, setDescription] = useState(task?.description || '');
+  const [description, _setDescription] = useState(task?.description || '');
   const [priority, setPriority] = useState<TaskPriority>(task?.priority || 'medium');
   const [daysOfWeek, setDaysOfWeek] = useState<number[] | null>(task?.days_of_week ?? null);
 
@@ -917,3 +916,4 @@ export function ChecklistManager({
 }
 
 ChecklistManager.displayName = 'ChecklistManager';
+

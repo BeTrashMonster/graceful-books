@@ -5,7 +5,7 @@
  * Shows key information at a glance with expand/collapse functionality.
  */
 
-import { useState } from 'react';
+// No React hooks needed for this presentational component
 import { StatusBadge, WorkshopBadge, TagBadge } from './StatusBadge';
 import styles from './UserRow.module.css';
 

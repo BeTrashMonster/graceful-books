@@ -67,7 +67,7 @@ export const PortalLinkGenerator: React.FC<PortalLinkGeneratorProps> = ({
       }
 
       setLoading(false);
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred. Please try again.');
       setLoading(false);
     }
@@ -85,7 +85,7 @@ export const PortalLinkGenerator: React.FC<PortalLinkGeneratorProps> = ({
       setTimeout(() => {
         setCopied(false);
       }, 3000);
-    } catch (err) {
+    } catch {
       setError('Failed to copy to clipboard');
     }
   };

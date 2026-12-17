@@ -10,12 +10,12 @@ import { Context } from 'hono';
 /**
  * Standard API response format
  */
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   data?: T;
   error?: {
     code: string;
     message: string;
-    details?: any;
+    details?: unknown;
   };
   pagination?: {
     total: number;
@@ -98,9 +98,9 @@ export const ErrorMessages = {
  * Success response (200 OK)
  */
 export function success<T>(c: Context, data: T, message?: string): Response {
-  const response: ApiResponse<T> = { data };
+  const response: ApiResponse<T> & { message?: string } = { data };
   if (message) {
-    (response as any).message = message;
+    response.message = message;
   }
   return c.json(response, 200);
 }
@@ -109,9 +109,9 @@ export function success<T>(c: Context, data: T, message?: string): Response {
  * Created response (201 Created)
  */
 export function created<T>(c: Context, data: T, message?: string): Response {
-  const response: ApiResponse<T> = { data };
+  const response: ApiResponse<T> & { message?: string } = { data };
   if (message) {
-    (response as any).message = message;
+    response.message = message;
   }
   return c.json(response, 201);
 }
@@ -144,7 +144,7 @@ export function paginated<T>(
 /**
  * Bad request error (400)
  */
-export function badRequest(c: Context, code: string, message: string, details?: any): Response {
+export function badRequest(c: Context, code: string, message: string, details?: unknown): Response {
   const response: ApiResponse = {
     error: { code, message, details },
   };

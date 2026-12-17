@@ -19,13 +19,27 @@ interface GraphLink {
   type: 'integrated' | 'standalone' | 'accountant';
 }
 
+interface ForceGraphInstance {
+  d3Force: (forceName: string, force?: unknown) => unknown;
+  d3ReheatSimulation: () => void;
+  zoomToFit: (duration?: number, padding?: number) => void;
+  centerAt: (x?: number, y?: number, duration?: number) => void;
+  zoom: (k?: number, duration?: number) => void;
+}
+
+interface D3Forces {
+  charge: { strength: (value: number) => void };
+  link: { distance: (fn: () => number) => void };
+  collision?: unknown;
+}
+
 export function EcosystemGraph() {
-  const graphRef = useRef<any>();
+  const graphRef = useRef<ForceGraphInstance | null>(null);
   const [selectedNode, setSelectedNode] = useState<EcosystemNode | null>(null);
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
 
   // Give nodes fixed positions - perfect for presentation!
-  const positionedNodes = ecosystemNodes.map((node, idx) => {
+  const positionedNodes = ecosystemNodes.map((node) => {
     const graphNode = { ...node } as GraphNode;
 
     // Set FIXED positions in a circle pattern
@@ -70,7 +84,7 @@ export function EcosystemGraph() {
   };
 
   // Custom node rendering
-  const paintNode = useCallback((node: GraphNode, ctx: CanvasRenderingContext2D, globalScale: number) => {
+  const paintNode = useCallback((node: GraphNode, ctx: CanvasRenderingContext2D, _globalScale: number) => {
     const label = node.name;
     const fontSize = node.type === 'hub' ? 16 : 12;
     const nodeSize = node.type === 'hub' ? 30 : node.type === 'accountant' ? 25 : 20;
@@ -190,7 +204,7 @@ export function EcosystemGraph() {
           warmupTicks={200}
           nodeRelSize={6}
           linkDistance={140}
-          d3Force={(d3Forces: any) => {
+          d3Force={(d3Forces: D3Forces) => {
             d3Forces.charge.strength(-600);
             d3Forces.link.distance(() => 140);
             // Add collision detection to prevent overlap

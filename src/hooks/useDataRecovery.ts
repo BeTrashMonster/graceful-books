@@ -37,6 +37,89 @@ export function useDataRecovery(options: UseDataRecoveryOptions = {}) {
   });
 
   useEffect(() => {
+    const isDatabaseEmpty = async (): Promise<boolean> => {
+      try {
+        // Check critical tables for any data
+        const stats = await db.getStatistics();
+
+        // If we have any transactions, accounts, or companies, we're not empty
+        if (stats && typeof stats === 'object') {
+          const statsObj = stats as { transactions?: number; accounts?: number; companies?: number };
+          const hasTransactions = (statsObj.transactions ?? 0) > 0;
+          const hasAccounts = (statsObj.accounts ?? 0) > 0;
+          const hasCompanies = (statsObj.companies ?? 0) > 0;
+
+          return !(hasTransactions || hasAccounts || hasCompanies);
+        }
+
+        // Fallback: check tables directly
+        const transactionCount = await db.transactions?.count() || 0;
+        const accountCount = await db.accounts?.count() || 0;
+        const companyCount = await db.companies?.count() || 0;
+
+        return transactionCount === 0 && accountCount === 0 && companyCount === 0;
+      } catch (error) {
+        recoveryLogger.error('Failed to check if database is empty', { error });
+        // On error, assume not empty to avoid false recovery prompts
+        return false;
+      }
+    };
+
+    const checkIfRecoveryNeeded = async () => {
+      try {
+        recoveryLogger.info('Checking if data recovery needed');
+
+        // Check if user explicitly chose to start fresh (dismiss recovery)
+        const choseFreshStart = localStorage.getItem('audacious_backup_fresh_start');
+        if (choseFreshStart === 'true') {
+          recoveryLogger.info('User previously chose fresh start, skipping recovery check');
+          setState({
+            needsRecovery: false,
+            checking: false,
+            error: null,
+          });
+          return;
+        }
+
+        // Check if database has any data
+        const isEmpty = await isDatabaseEmpty();
+
+        // Check if backup folder is configured
+        const folderStatus = await getBackupDirectoryStatus();
+
+        // Only show recovery if:
+        // 1. Database is empty AND
+        // 2. Backup folder is configured (meaning they had data before)
+        // This prevents false positives for brand new users
+        if (isEmpty && folderStatus.configured) {
+          recoveryLogger.warn('Database is empty but backups exist, recovery needed');
+          setState({
+            needsRecovery: true,
+            checking: false,
+            error: null,
+          });
+        } else {
+          if (isEmpty && !folderStatus.configured) {
+            recoveryLogger.info('Database empty but no backup folder (new user)');
+          } else {
+            recoveryLogger.info('Database has data, no recovery needed');
+          }
+          setState({
+            needsRecovery: false,
+            checking: false,
+            error: null,
+          });
+        }
+      } catch (error) {
+        recoveryLogger.error('Failed to check recovery status', { error });
+        setState({
+          needsRecovery: false,
+          checking: false,
+          error: error instanceof Error ? error.message : 'Unknown error',
+        });
+      }
+    };
+
     // Only check if user is authenticated (has session data needed for restore)
     if (options.isAuthenticated) {
       checkIfRecoveryNeeded();
@@ -48,88 +131,6 @@ export function useDataRecovery(options: UseDataRecoveryOptions = {}) {
       });
     }
   }, [options.isAuthenticated]);
-
-  async function checkIfRecoveryNeeded() {
-    try {
-      recoveryLogger.info('Checking if data recovery needed');
-
-      // Check if user explicitly chose to start fresh (dismiss recovery)
-      const choseFreshStart = localStorage.getItem('audacious_backup_fresh_start');
-      if (choseFreshStart === 'true') {
-        recoveryLogger.info('User previously chose fresh start, skipping recovery check');
-        setState({
-          needsRecovery: false,
-          checking: false,
-          error: null,
-        });
-        return;
-      }
-
-      // Check if database has any data
-      const isEmpty = await isDatabaseEmpty();
-
-      // Check if backup folder is configured
-      const folderStatus = await getBackupDirectoryStatus();
-
-      // Only show recovery if:
-      // 1. Database is empty AND
-      // 2. Backup folder is configured (meaning they had data before)
-      // This prevents false positives for brand new users
-      if (isEmpty && folderStatus.configured) {
-        recoveryLogger.warn('Database is empty but backups exist, recovery needed');
-        setState({
-          needsRecovery: true,
-          checking: false,
-          error: null,
-        });
-      } else {
-        if (isEmpty && !folderStatus.configured) {
-          recoveryLogger.info('Database empty but no backup folder (new user)');
-        } else {
-          recoveryLogger.info('Database has data, no recovery needed');
-        }
-        setState({
-          needsRecovery: false,
-          checking: false,
-          error: null,
-        });
-      }
-    } catch (error) {
-      recoveryLogger.error('Failed to check recovery status', { error });
-      setState({
-        needsRecovery: false,
-        checking: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      });
-    }
-  }
-
-  async function isDatabaseEmpty(): Promise<boolean> {
-    try {
-      // Check critical tables for any data
-      const stats = await db.getStatistics();
-
-      // If we have any transactions, accounts, or companies, we're not empty
-      if (stats && typeof stats === 'object') {
-        const hasTransactions = (stats as any).transactions > 0;
-        const hasAccounts = (stats as any).accounts > 0;
-        const hasCompanies = (stats as any).companies > 0;
-
-        return !(hasTransactions || hasAccounts || hasCompanies);
-      }
-
-      // Fallback: check tables directly
-      const transactionCount = await db.transactions?.count() || 0;
-      const accountCount = await db.accounts?.count() || 0;
-      const companyCount = await db.companies?.count() || 0;
-
-      return transactionCount === 0 && accountCount === 0 && companyCount === 0;
-    } catch (error) {
-      recoveryLogger.error('Failed to check if database is empty', { error });
-      // On error, assume not empty to avoid false recovery prompts
-      return false;
-    }
-  }
 
   async function restoreFromBackup(fileHandle: FileSystemFileHandle): Promise<void> {
     try {

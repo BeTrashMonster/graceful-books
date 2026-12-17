@@ -19,8 +19,8 @@ import {
   INTEGRATION_POLICIES,
   getIntegrationPolicy,
   isToolAllowed,
-  isScopeAllowed,
-  getRateLimits,
+  isScopeAllowed as _isScopeAllowed,
+  getRateLimits as _getRateLimits,
   requiresHumanApproval,
 } from '@/services/integrations/security/mcpPolicy';
 

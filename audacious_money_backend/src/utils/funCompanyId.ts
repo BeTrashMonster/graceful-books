@@ -89,7 +89,7 @@ export function isFunCompanyId(id: string): boolean {
  * @throws Error if can't find unique ID after maxAttempts
  */
 export async function generateUniqueFunCompanyId(
-  db: any,
+  db: { query: (sql: string, params: unknown[]) => Promise<{ rowCount: number | null }> },
   maxAttempts: number = 100
 ): Promise<string> {
   for (let i = 0; i < maxAttempts; i++) {

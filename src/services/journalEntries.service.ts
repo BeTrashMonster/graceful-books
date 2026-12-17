@@ -174,7 +174,7 @@ export class JournalEntriesService {
    * Get all journal entries for a company with filters
    */
   async getJournalEntries(filters: JournalEntryQueryFilters): Promise<JournalEntryWithLineItems[]> {
-    let query = this.db.transactions
+    const query = this.db.transactions
       .where('company_id')
       .equals(filters.company_id)
       .and((entry: Transaction) => entry.type === 'JOURNAL_ENTRY' && entry.deleted_at === null);

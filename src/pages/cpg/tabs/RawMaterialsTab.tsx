@@ -38,7 +38,7 @@ export interface RawMaterialsTabProps {
 }
 
 export default function RawMaterialsTab({
-  companyId,
+  companyId: _companyId,
   invoices,
   categories,
   onViewInvoice,
@@ -149,7 +149,7 @@ export default function RawMaterialsTab({
       variantFilter: rawMaterialsVariantFilter,
     });
 
-    let filtered = invoices.filter(inv => {
+    const filtered = invoices.filter(inv => {
       // Date filter
       const invDate = new Date(inv.invoice_date);
       const startDate = new Date(rawMaterialsDateRange.start + 'T00:00:00.000Z'); // Midnight UTC

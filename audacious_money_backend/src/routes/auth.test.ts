@@ -105,7 +105,7 @@ describeWithDb('POST /auth/signup', () => {
 
   it('should track affiliate code if provided', async () => {
     // First, create a test affiliate
-    const affiliateResult = await query(
+    const _affiliateResult = await query(
       `
       INSERT INTO affiliates (code, email, name, commission_type, commission_value, active)
       VALUES ($1, $2, $3, $4, $5, $6)

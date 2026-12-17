@@ -13,7 +13,7 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { db, BACKUP_EXCLUDED_TABLES } from './database';
-import type { DatabaseExport } from './database';
+// DatabaseExport type is used for type inference in exportData variable below
 
 describe('Backup Completeness', () => {
   // Track what we seed so we can verify counts
@@ -69,7 +69,7 @@ describe('Backup Completeness', () => {
 
     // Verify every non-excluded table appears in the export
     const missingTables: string[] = [];
-    const emptyTables: string[] = [];
+    const _emptyTables: string[] = []; // Reserved for tracking tables with no records
     const countMismatches: { table: string; expected: number; actual: number }[] = [];
 
     for (const tableName of allTableNames) {

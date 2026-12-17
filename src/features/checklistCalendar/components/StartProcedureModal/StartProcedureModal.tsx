@@ -126,7 +126,7 @@ export function StartProcedureModal({
         } else {
           setError(result.error?.message || 'Failed to start procedure');
         }
-      } catch (err) {
+      } catch {
         setError('An unexpected error occurred');
       } finally {
         setIsSubmitting(false);

@@ -56,9 +56,10 @@ export default function WorkshopSignupPage() {
       setWorkshop(workshopData);
       // TODO: Get actual enrollment count from backend
       setEnrollmentCount(workshopData.enrollmentCount || 0);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load workshop:', err);
-      setError(err.message || 'Workshop not found');
+      const errorMessage = err instanceof Error ? err.message : 'Workshop not found';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -148,9 +149,10 @@ export default function WorkshopSignupPage() {
 
       // Navigate to countdown page (they already have an account, go straight to countdown)
       navigate('/workshops/countdown');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Login error:', err);
-      setError(err.message || 'Invalid email or password');
+      const errorMessage = err instanceof Error ? err.message : 'Invalid email or password';
+      setError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -209,11 +211,10 @@ export default function WorkshopSignupPage() {
 
       // Navigate to worksheet page
       navigate('/workshops/worksheet');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Enrollment error:', err);
-      setError(
-        err.message || 'Something unexpected happened. Please try again.'
-      );
+      const errorMessage = err instanceof Error ? err.message : 'Something unexpected happened. Please try again.';
+      setError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }

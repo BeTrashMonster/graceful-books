@@ -5,7 +5,7 @@
  * Part of IC2 Billing Infrastructure
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { Card } from '../ui/Card';
@@ -43,13 +43,7 @@ export function SubscriptionManager({
   );
 
   // Load billing calculation for advisors
-  useEffect(() => {
-    if (subscription?.subscription_type === 'advisor') {
-      loadBillingCalculation();
-    }
-  }, [subscription]);
-
-  const loadBillingCalculation = async () => {
+  const loadBillingCalculation = useCallback(async () => {
     try {
       const calc = await calculateAdvisorMonthlyCost(userId);
       setBilling(calc);
@@ -57,7 +51,19 @@ export function SubscriptionManager({
       subscriptionLogger.error('Error loading billing calculation', err);
       setError('Failed to load billing information');
     }
-  };
+  }, [userId]);
+
+  useEffect(() => {
+    if (subscription?.subscription_type === 'advisor') {
+      loadBillingCalculation();
+    }
+  }, [subscription, loadBillingCalculation]);
+
+  // Compute trial status at mount time to avoid calling Date.now() during render
+  const isInTrialPeriod = useMemo(() => {
+    if (!subscription?.trial_end) return false;
+    return subscription.trial_end > Date.now();
+  }, [subscription?.trial_end]);
 
   const handleCancelSubscription = async () => {
     if (!subscription) return;
@@ -78,9 +84,9 @@ export function SubscriptionManager({
       subscriptionLogger.info('Subscription canceled', {
         subscriptionId: subscription.id,
       });
-    } catch (err: any) {
+    } catch (err) {
       subscriptionLogger.error('Error canceling subscription', err);
-      setError(err.message || 'Failed to cancel subscription');
+      setError(err instanceof Error ? err.message : 'Failed to cancel subscription');
     } finally {
       setLoading(false);
     }
@@ -97,9 +103,9 @@ export function SubscriptionManager({
       subscriptionLogger.info('Subscription reactivated', {
         subscriptionId: subscription.id,
       });
-    } catch (err: any) {
+    } catch (err) {
       subscriptionLogger.error('Error reactivating subscription', err);
-      setError(err.message || 'Failed to reactivate subscription');
+      setError(err instanceof Error ? err.message : 'Failed to reactivate subscription');
     } finally {
       setLoading(false);
     }
@@ -228,7 +234,7 @@ export function SubscriptionManager({
         </div>
 
         {/* Trial Period */}
-        {subscription.trial_end && subscription.trial_end > Date.now() && (
+        {isInTrialPeriod && subscription.trial_end && (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center">
               <svg

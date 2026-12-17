@@ -99,7 +99,7 @@ export async function requireAuth(c: Context, next: Next): Promise<Response | vo
     }
 
     await next();
-  } catch (error) {
+  } catch {
     return unauthorized(
       c,
       ErrorCodes.INVALID_TOKEN,
@@ -174,7 +174,7 @@ export async function requireAdmin(c: Context, next: Next): Promise<Response | v
     c.set('adminPermissions', payload.permissions);
 
     await next();
-  } catch (error) {
+  } catch {
     return unauthorized(
       c,
       ErrorCodes.INVALID_TOKEN,

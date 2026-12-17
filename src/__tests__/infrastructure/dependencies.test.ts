@@ -393,7 +393,7 @@ describe('Lock File Integrity', () => {
         ([key]) => key !== ''
       );
 
-      packages.forEach(([_name, pkg]: any) => {
+      packages.forEach(([_name, pkg]: [string, Record<string, unknown>]) => {
         expect(pkg).toHaveProperty('version');
         // Most packages should have integrity hash
         if (pkg.version) {
@@ -411,7 +411,7 @@ describe('Lock File Integrity', () => {
       );
 
       // Most packages should have resolved URL
-      const withResolved = packages.filter(([, pkg]: any) => pkg.resolved);
+      const withResolved = packages.filter(([, pkg]: [string, Record<string, unknown>]) => pkg.resolved);
       expect(withResolved.length / packages.length).toBeGreaterThan(0.8);
     });
   });
@@ -518,8 +518,8 @@ describe('Dependency Update Safety', () => {
       const content = JSON.parse(fs.readFileSync(lockFilePath, 'utf-8'));
 
       // Should have nested dependencies
-      const hasNested = Object.values(content.packages).some((pkg: any) =>
-        pkg.dependencies ? Object.keys(pkg.dependencies).length > 0 : false
+      const hasNested = Object.values(content.packages).some((pkg: Record<string, unknown>) =>
+        pkg.dependencies ? Object.keys(pkg.dependencies as Record<string, unknown>).length > 0 : false
       );
 
       expect(hasNested).toBe(true);

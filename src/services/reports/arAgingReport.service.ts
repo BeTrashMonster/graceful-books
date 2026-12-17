@@ -194,7 +194,7 @@ export async function generateARAgingReport(
   }
 
   // Fetch all invoices for the company
-  let invoicesQuery = db.invoices
+  const invoicesQuery = db.invoices
     .where('company_id')
     .equals(companyId)
     .filter((inv) => {
@@ -348,7 +348,7 @@ export async function generateARAgingReport(
   }
 
   // Convert customer aging map to array
-  let customerAging = Array.from(customerAgingMap.values())
+  const customerAging = Array.from(customerAgingMap.values())
 
   // Sort customer aging
   customerAging.sort((a, b) => {

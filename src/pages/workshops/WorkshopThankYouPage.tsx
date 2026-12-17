@@ -5,12 +5,12 @@ import { LoadingOverlay } from '../../components/feedback/Loading';
 import styles from './WorkshopThankYouPage.module.css';
 
 export default function WorkshopThankYouPage() {
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
   const { slug } = useParams<{ slug: string }>();
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showConfetti, setShowConfetti] = useState(false);
+  const [_showConfetti, setShowConfetti] = useState(false);
 
   // Load workshop on mount
   useEffect(() => {
@@ -38,9 +38,10 @@ export default function WorkshopThankYouPage() {
     try {
       const workshopData = await getWorkshopBySlug(slug!);
       setWorkshop(workshopData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load workshop:', err);
-      setError(err.message || 'Workshop not found');
+      const errorMessage = err instanceof Error ? err.message : 'Workshop not found';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -78,12 +79,12 @@ export default function WorkshopThankYouPage() {
     });
   };
 
-  const formatTime = (dateString: string, timezone?: string) => {
+  const formatTime = (dateString: string, _timezone?: string) => {
     // Parse the ISO string and interpret it in the workshop's timezone
     // The stored value like "2026-06-28T16:00:00.000Z" means "4:00 PM" in workshop timezone
     const parts = dateString.split('T');
     const [datePart, timePart] = parts;
-    const [year, month, day] = datePart.split('-');
+    const [_year, _month, _day] = datePart.split('-');
     const [hours, minutes] = (timePart?.split(':') || ['0', '0']);
 
     // Display the literal time from the string

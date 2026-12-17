@@ -33,8 +33,8 @@ export function BackupStatusIndicator() {
       setTimeout(() => setVisible(false), 5000);
     };
 
-    const handleBackupFailed = (event: Event) => {
-      const customEvent = event as CustomEvent<BackupEvent>;
+    const handleBackupFailed = (_event: Event) => {
+      // Event contains error details but we just show generic error state
       setError(true);
       setVisible(true);
 

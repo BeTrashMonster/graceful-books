@@ -876,7 +876,7 @@ export function calculateProjection(
   // Aggregate adjustments
   let totalRevenueChange = new Decimal(0);
   let totalExpenseChange = new Decimal(0);
-  let totalOneTimeCosts = new Decimal(0);
+  const totalOneTimeCosts = new Decimal(0);
 
   for (const adjustment of adjustments) {
     if (adjustment.impact_summary) {

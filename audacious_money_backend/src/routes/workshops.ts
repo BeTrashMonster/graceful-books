@@ -18,21 +18,18 @@ import {
   unauthorized,
   notFound,
   ErrorCodes,
-  ErrorMessages,
 } from '../utils/responses.js';
 import {
   createWorkshopSchema,
   updateWorkshopSchema,
-  enrollInWorkshopSchema,
   workshopSignupSchema,
 } from '../utils/validation-workshops.js';
 import {
   canUserEnrollInWorkshop,
   isWorkshopAcceptingEnrollments,
-  calculateTrialExpiration,
 } from '../utils/workshopAccess.js';
-import type { WorkshopRow, WorkshopEnrollmentRow } from '../types/workshop.types.js';
-import { logUserAction, logSystemEvent } from '../services/activityLog.service.js';
+import type { Pool } from 'pg';
+import { logSystemEvent } from '../services/activityLog.service.js';
 
 const workshops = new Hono<HonoEnv>();
 
@@ -44,7 +41,7 @@ const workshops = new Hono<HonoEnv>();
  * Auto-update workshop statuses based on registration deadline
  * Checks all open workshops and closes them if deadline has passed
  */
-async function updateExpiredWorkshops(db: any) {
+async function updateExpiredWorkshops(db: Pool) {
   try {
     // Get all workshops with open_registration status and a deadline
     const result = await db.query(
@@ -223,22 +220,23 @@ workshops.post('/', requireAdmin, validate(createWorkshopSchema), async (c) => {
     console.log('[Workshops] Created workshop:', workshop.id, workshop.cohortName);
 
     return success(c, { workshop }, 201);
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error creating workshop:', error);
+    const dbError = error as { code?: string; detail?: string; constraint?: string; table?: string };
     console.error('[Workshops] Error details:', {
       message: error instanceof Error ? error.message : 'Unknown error',
-      code: (error as any).code,
-      detail: (error as any).detail,
-      constraint: (error as any).constraint,
-      table: (error as any).table,
+      code: dbError.code,
+      detail: dbError.detail,
+      constraint: dbError.constraint,
+      table: dbError.table,
       adminId,
     });
 
     // Return more helpful error message
     let errorMessage = 'Failed to create workshop';
-    if ((error as any).constraint === 'workshops_created_by_fkey') {
+    if (dbError.constraint === 'workshops_created_by_fkey') {
       errorMessage = 'Admin user not found in database. Please ensure admin_users table is properly set up.';
-    } else if ((error as any).code === '23505') {
+    } else if (dbError.code === '23505') {
       errorMessage = 'A workshop with this slug already exists';
     }
 
@@ -442,7 +440,7 @@ workshops.put('/:id', requireAdmin, validate(updateWorkshopSchema), async (c) =>
 
     // Build dynamic update query
     const updates: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
     let paramCount = 1;
 
     if (data.cohortName !== undefined) {
@@ -877,13 +875,14 @@ workshops.post('/:id/signup', rateLimiter({ max: 30, window: 3600 }), validate(w
       );
 
       console.log(`[Workshops] ✅ Scheduled ${scheduleResult.scheduled} emails for ${user.email}`);
-    } catch (emailError: any) {
+    } catch (emailError: unknown) {
       // Log the error but don't fail the signup
       console.error('[Workshops] ❌ Error scheduling workshop emails:', emailError);
+      const errObj = emailError instanceof Error ? emailError : null;
       console.error('[Workshops] Email error details:', {
-        name: emailError?.name,
-        message: emailError?.message,
-        stack: emailError?.stack,
+        name: errObj?.name,
+        message: errObj?.message,
+        stack: errObj?.stack,
       });
       // Don't fail the signup - emails are not critical for enrollment success
     }
@@ -905,17 +904,19 @@ workshops.post('/:id/signup', rateLimiter({ max: 30, window: 3600 }), validate(w
       token,
       products, // Include products so session has access info
     }, 201);
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error in workshop signup:', error);
+    const errObj = error instanceof Error ? error : null;
+    const errWithCode = error as { code?: string };
     console.error('[Workshops] Error details:', {
-      name: error?.name,
-      message: error?.message,
-      stack: error?.stack,
-      code: error?.code,
+      name: errObj?.name,
+      message: errObj?.message,
+      stack: errObj?.stack,
+      code: errWithCode?.code,
     });
 
     // Return more specific error message to help debugging
-    const errorMessage = error?.message || 'Failed to complete signup';
+    const errorMessage = errObj?.message || 'Failed to complete signup';
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, `Signup failed: ${errorMessage}`);
   }
 });
@@ -1259,7 +1260,7 @@ workshops.post('/:id/emails/preview', requireAdmin, rateLimiter({ max: 20, windo
     const renderedHtmlBody = replaceTagsInText(template.htmlBody, tagValues);
 
     // Generate plain text from HTML if not provided
-    let renderedPlainText = template.plainTextBody
+    const renderedPlainText = template.plainTextBody
       ? replaceTagsInText(template.plainTextBody, tagValues)
       : renderedHtmlBody.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -1671,7 +1672,7 @@ workshops.post('/admin/enrollments/:id/expire-trial', requireAdmin, async (c) =>
  */
 workshops.get('/health', async (c) => {
   const startTime = Date.now();
-  const checks: any = {};
+  const checks: Record<string, unknown> = {};
   let overallStatus: 'healthy' | 'degraded' | 'unhealthy' = 'healthy';
 
   // Check 1: Database connectivity
@@ -1686,10 +1687,10 @@ workshops.get('/health', async (c) => {
       responseTime_ms: dbDuration,
       details: 'Database connection successful',
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     checks.database = {
       status: 'unhealthy',
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Unknown error',
       details: 'Database connection failed',
     };
     overallStatus = 'unhealthy';
@@ -1713,10 +1714,10 @@ workshops.get('/health', async (c) => {
     if (tableCount !== 2 && overallStatus === 'healthy') {
       overallStatus = 'degraded';
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     checks.workshopTables = {
       status: 'unhealthy',
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Unknown error',
       details: 'Failed to check workshop tables',
     };
     if (overallStatus === 'healthy') overallStatus = 'degraded';
@@ -1738,10 +1739,10 @@ workshops.get('/health', async (c) => {
       };
       if (overallStatus === 'healthy') overallStatus = 'degraded';
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     checks.emailService = {
       status: 'degraded',
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Unknown error',
       details: 'Email service check failed',
     };
     if (overallStatus === 'healthy') overallStatus = 'degraded';
@@ -1763,10 +1764,10 @@ workshops.get('/health', async (c) => {
       };
       if (overallStatus === 'healthy') overallStatus = 'degraded';
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     checks.stripeService = {
       status: 'degraded',
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Unknown error',
       details: 'Stripe service check failed',
     };
     if (overallStatus === 'healthy') overallStatus = 'degraded';
@@ -1804,10 +1805,10 @@ workshops.get('/health', async (c) => {
       checks.metrics.warning = `${stuck_trials} expired trials not processed`;
       if (overallStatus === 'healthy') overallStatus = 'degraded';
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     checks.metrics = {
       status: 'error',
-      error: error.message,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 
@@ -2063,9 +2064,9 @@ workshops.post('/:id/send-email', requireAdmin, async (c) => {
         failed: failCount,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error sending admin emails:', error);
-    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error.message || 'Failed to send emails');
+    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error instanceof Error ? error.message : 'Failed to send emails');
   }
 });
 
@@ -2092,7 +2093,7 @@ workshops.get('/:id/scheduled-emails', requireAdmin, async (c) => {
     );
 
     return success(c, { scheduledEmails: emails });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error fetching scheduled emails:', error);
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, 'Failed to fetch scheduled emails');
   }
@@ -2112,7 +2113,7 @@ workshops.get('/enrollments/:id/scheduled-emails', requireAdmin, async (c) => {
     const emails = await getScheduledEmailsForEnrollment(db, enrollmentId);
 
     return success(c, { scheduledEmails: emails });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error fetching scheduled emails:', error);
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, 'Failed to fetch scheduled emails');
   }
@@ -2137,7 +2138,7 @@ workshops.put('/scheduled-emails/:id/cancel', requireAdmin, async (c) => {
     }
 
     return success(c, { scheduledEmail: email });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error cancelling scheduled email:', error);
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, 'Failed to cancel scheduled email');
   }
@@ -2158,7 +2159,7 @@ workshops.put('/enrollments/:id/scheduled-emails/cancel-all', requireAdmin, asyn
     const count = await cancelAllPendingEmails(db, enrollmentId, adminId);
 
     return success(c, { cancelled: count });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error cancelling scheduled emails:', error);
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, 'Failed to cancel scheduled emails');
   }
@@ -2182,7 +2183,7 @@ workshops.post('/scheduled-emails/:id/retry', requireAdmin, async (c) => {
     }
 
     return success(c, { scheduledEmail: email });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error retrying scheduled email:', error);
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, 'Failed to retry scheduled email');
   }
@@ -2245,7 +2246,7 @@ workshops.post('/enrollments/:id/schedule-emails', requireAdmin, async (c) => {
       scheduled: scheduleResult.scheduled,
       skipped: scheduleResult.skipped,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Workshops] Error scheduling emails:', error);
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, 'Failed to schedule emails');
   }

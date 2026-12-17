@@ -7,6 +7,22 @@
 import type { Pool } from 'pg';
 
 /**
+ * Affiliate conversion record
+ */
+interface AffiliateConversion {
+  id: string;
+  user_id: string;
+  product_id: string | null;
+  converted_at: Date;
+  first_payment_amount: number | null;
+  commission_earned: number | null;
+  commission_paid: boolean;
+  created_at: Date;
+  user_email: string;
+  product_name: string | null;
+}
+
+/**
  * Track affiliate signup (referral)
  *
  * This function records when a user signs up via an affiliate link.
@@ -171,7 +187,7 @@ export async function getAffiliateByCode(
 export async function getAffiliateConversions(
   db: Pool,
   affiliateId: string
-): Promise<any[]> {
+): Promise<AffiliateConversion[]> {
   try {
     const result = await db.query(
       `

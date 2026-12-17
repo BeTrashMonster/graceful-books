@@ -64,7 +64,7 @@ export default function RedeemCodePage() {
 
       setCodeInfo(data.data);
       setStep('choice');
-    } catch (err) {
+    } catch {
       setStep('invalid');
       setError('Unable to validate code. Please try again.');
     }
@@ -128,7 +128,7 @@ export default function RedeemCodePage() {
 
       setRequiresWorksheet(data.data.requiresWorksheet || false);
       setStep('success');
-    } catch (err) {
+    } catch {
       setError('Failed to create account. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -190,7 +190,7 @@ export default function RedeemCodePage() {
 
       setRequiresWorksheet(claimData.data.requiresWorksheet || false);
       setStep('success');
-    } catch (err) {
+    } catch {
       setError('Failed to login. Please try again.');
     } finally {
       setIsSubmitting(false);

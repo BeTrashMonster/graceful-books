@@ -148,9 +148,9 @@ describe('Users Schema', () => {
     });
 
     it('should set permissions based on role', () => {
-      const owner = createDefaultCompanyUser('c1', 'u1', 'OWNER' as any, 'd1');
-      const admin = createDefaultCompanyUser('c1', 'u1', 'ADMIN' as any, 'd1');
-      const viewer = createDefaultCompanyUser('c1', 'u1', 'VIEWER' as any, 'd1');
+      const owner = createDefaultCompanyUser('c1', 'u1', UserRole.OWNER, 'd1');
+      const admin = createDefaultCompanyUser('c1', 'u1', UserRole.ADMIN, 'd1');
+      const viewer = createDefaultCompanyUser('c1', 'u1', UserRole.VIEWER, 'd1');
 
       expect(owner.permissions?.length).toBeGreaterThan(admin.permissions?.length || 0);
       expect(admin.permissions?.length).toBeGreaterThan(viewer.permissions?.length || 0);
@@ -158,7 +158,7 @@ describe('Users Schema', () => {
 
     it('should initialize version vector', () => {
       const deviceId = 'device-xyz';
-      const companyUser = createDefaultCompanyUser('c1', 'u1', 'BOOKKEEPER' as any, deviceId);
+      const companyUser = createDefaultCompanyUser('c1', 'u1', UserRole.BOOKKEEPER, deviceId);
 
       expect(companyUser.version_vector).toBeDefined();
       expect(companyUser.version_vector?.[deviceId]).toBe(1);
@@ -261,7 +261,7 @@ describe('Users Schema', () => {
 
   describe('getDefaultPermissionsForRole', () => {
     it('should return permissions for OWNER role', () => {
-      const permissions = getDefaultPermissionsForRole('OWNER' as any);
+      const permissions = getDefaultPermissionsForRole(UserRole.OWNER);
 
       expect(permissions).toContain('company.delete');
       expect(permissions).toContain('users.delete');
@@ -270,7 +270,7 @@ describe('Users Schema', () => {
     });
 
     it('should return permissions for ADMIN role', () => {
-      const permissions = getDefaultPermissionsForRole('ADMIN' as any);
+      const permissions = getDefaultPermissionsForRole(UserRole.ADMIN);
 
       expect(permissions).toContain('users.create');
       expect(permissions).toContain('accounts.delete');
@@ -279,7 +279,7 @@ describe('Users Schema', () => {
     });
 
     it('should return permissions for ACCOUNTANT role', () => {
-      const permissions = getDefaultPermissionsForRole('ACCOUNTANT' as any);
+      const permissions = getDefaultPermissionsForRole(UserRole.ACCOUNTANT);
 
       expect(permissions).toContain('reports.read');
       expect(permissions).toContain('reports.export');
@@ -289,7 +289,7 @@ describe('Users Schema', () => {
     });
 
     it('should return permissions for BOOKKEEPER role', () => {
-      const permissions = getDefaultPermissionsForRole('BOOKKEEPER' as any);
+      const permissions = getDefaultPermissionsForRole(UserRole.BOOKKEEPER);
 
       expect(permissions).toContain('transactions.create');
       expect(permissions).toContain('transactions.update');
@@ -299,7 +299,7 @@ describe('Users Schema', () => {
     });
 
     it('should return permissions for VIEWER role', () => {
-      const permissions = getDefaultPermissionsForRole('VIEWER' as any);
+      const permissions = getDefaultPermissionsForRole(UserRole.VIEWER);
 
       expect(permissions).toContain('accounts.read');
       expect(permissions).toContain('transactions.read');
@@ -316,11 +316,11 @@ describe('Users Schema', () => {
     });
 
     it('should maintain permission hierarchy', () => {
-      const owner = getDefaultPermissionsForRole('OWNER' as any);
-      const admin = getDefaultPermissionsForRole('ADMIN' as any);
-      const accountant = getDefaultPermissionsForRole('ACCOUNTANT' as any);
-      const bookkeeper = getDefaultPermissionsForRole('BOOKKEEPER' as any);
-      const viewer = getDefaultPermissionsForRole('VIEWER' as any);
+      const owner = getDefaultPermissionsForRole(UserRole.OWNER);
+      const admin = getDefaultPermissionsForRole(UserRole.ADMIN);
+      const accountant = getDefaultPermissionsForRole(UserRole.ACCOUNTANT);
+      const bookkeeper = getDefaultPermissionsForRole(UserRole.BOOKKEEPER);
+      const viewer = getDefaultPermissionsForRole(UserRole.VIEWER);
 
       expect(owner.length).toBeGreaterThan(admin.length);
       expect(admin.length).toBeGreaterThan(accountant.length);
@@ -375,7 +375,7 @@ describe('Users Schema', () => {
         'user+tag@example.org',
       ];
 
-      validEmails.forEach((email: any) => {
+      validEmails.forEach((email: string) => {
         const user = {
           email,
           name: 'Test',
@@ -492,7 +492,7 @@ describe('Users Schema', () => {
     it('should accept valid 3-letter currency codes', () => {
       const validCurrencies = ['USD', 'EUR', 'GBP', 'JPY', 'CAD'];
 
-      validCurrencies.forEach((currency: any) => {
+      validCurrencies.forEach((currency: string) => {
         const company = { name: 'Test', currency };
         const errors = validateCompany(company);
         expect(errors).toEqual([]);
@@ -651,11 +651,11 @@ describe('Users Schema', () => {
 
   describe('getUserRoleDisplay', () => {
     it('should return display names for all roles', () => {
-      expect(getUserRoleDisplay('OWNER' as any)).toBe('Owner');
-      expect(getUserRoleDisplay('ADMIN' as any)).toBe('Administrator');
-      expect(getUserRoleDisplay('ACCOUNTANT' as any)).toBe('Accountant');
-      expect(getUserRoleDisplay('BOOKKEEPER' as any)).toBe('Bookkeeper');
-      expect(getUserRoleDisplay('VIEWER' as any)).toBe('Viewer');
+      expect(getUserRoleDisplay(UserRole.OWNER)).toBe('Owner');
+      expect(getUserRoleDisplay(UserRole.ADMIN)).toBe('Administrator');
+      expect(getUserRoleDisplay(UserRole.ACCOUNTANT)).toBe('Accountant');
+      expect(getUserRoleDisplay(UserRole.BOOKKEEPER)).toBe('Bookkeeper');
+      expect(getUserRoleDisplay(UserRole.VIEWER)).toBe('Viewer');
     });
   });
 
@@ -665,7 +665,7 @@ describe('Users Schema', () => {
         id: 'cu1',
         company_id: 'c1',
         user_id: 'u1',
-        role: 'ADMIN' as any,
+        role: UserRole.ADMIN,
         permissions: ['accounts.read', 'accounts.update', 'transactions.create'],
         active: true,
         created_at: Date.now(),
@@ -683,7 +683,7 @@ describe('Users Schema', () => {
         id: 'cu1',
         company_id: 'c1',
         user_id: 'u1',
-        role: 'VIEWER' as any,
+        role: UserRole.VIEWER,
         permissions: ['accounts.read', 'transactions.read'],
         active: true,
         created_at: Date.now(),
@@ -699,22 +699,22 @@ describe('Users Schema', () => {
 
   describe('hasHigherOrEqualRole', () => {
     it('should return true for same role', () => {
-      expect(hasHigherOrEqualRole('ADMIN' as any, 'ADMIN' as any)).toBe(true);
-      expect(hasHigherOrEqualRole('VIEWER' as any, 'VIEWER' as any)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.ADMIN)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.VIEWER, UserRole.VIEWER)).toBe(true);
     });
 
     it('should return true for higher role', () => {
-      expect(hasHigherOrEqualRole('OWNER' as any, 'ADMIN' as any)).toBe(true);
-      expect(hasHigherOrEqualRole('ADMIN' as any, 'ACCOUNTANT' as any)).toBe(true);
-      expect(hasHigherOrEqualRole('ACCOUNTANT' as any, 'BOOKKEEPER' as any)).toBe(true);
-      expect(hasHigherOrEqualRole('BOOKKEEPER' as any, 'VIEWER' as any)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.OWNER, UserRole.ADMIN)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.ACCOUNTANT)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.ACCOUNTANT, UserRole.BOOKKEEPER)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.BOOKKEEPER, UserRole.VIEWER)).toBe(true);
     });
 
     it('should return false for lower role', () => {
-      expect(hasHigherOrEqualRole('ADMIN' as any, 'OWNER' as any)).toBe(false);
-      expect(hasHigherOrEqualRole('ACCOUNTANT' as any, 'ADMIN' as any)).toBe(false);
-      expect(hasHigherOrEqualRole('BOOKKEEPER' as any, 'ACCOUNTANT' as any)).toBe(false);
-      expect(hasHigherOrEqualRole('VIEWER' as any, 'BOOKKEEPER' as any)).toBe(false);
+      expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.OWNER)).toBe(false);
+      expect(hasHigherOrEqualRole(UserRole.ACCOUNTANT, UserRole.ADMIN)).toBe(false);
+      expect(hasHigherOrEqualRole(UserRole.BOOKKEEPER, UserRole.ACCOUNTANT)).toBe(false);
+      expect(hasHigherOrEqualRole(UserRole.VIEWER, UserRole.BOOKKEEPER)).toBe(false);
     });
 
     it('should handle complete hierarchy', () => {

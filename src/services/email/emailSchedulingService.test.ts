@@ -468,9 +468,10 @@ describe('Email Scheduling Service', () => {
       try {
         await scheduleEmail(context);
         expect.fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.message).toContain('couldn\'t schedule');
-        expect(error.message).not.toContain('Network error'); // User-friendly message
+      } catch (error: unknown) {
+        expect(error).toBeInstanceOf(Error);
+        expect((error as Error).message).toContain('couldn\'t schedule');
+        expect((error as Error).message).not.toContain('Network error'); // User-friendly message
       }
     });
 

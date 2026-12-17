@@ -70,7 +70,7 @@ export function createSyncRoutes() {
       );
 
       return c.json(response);
-    } catch (error) {
+    } catch (_error) {
       const response: HealthResponse = {
         status: 'error',
         timestamp: Date.now(),

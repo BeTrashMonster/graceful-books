@@ -39,11 +39,11 @@ const sampleData: Record<string, string> = {
 };
 
 export function EmailPreviewPanel({
-  workshopId,
+  workshopId: _workshopId,
   templates,
   workshopName,
   selectedEmailType,
-  readOnly,
+  readOnly: _readOnly,
 }: EmailPreviewPanelProps) {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
 

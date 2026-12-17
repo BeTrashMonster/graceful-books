@@ -8,16 +8,31 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConflictResolutionButtons } from './ConflictResolutionButtons'
-import type { DetectedConflict } from '../../types/crdt.types'
+import type { DetectedConflict, CRDTEntity } from '../../types/crdt.types'
+import { ConflictType, ConflictSeverity } from '../../types/crdt.types'
 
-const mockConflict: DetectedConflict = {
+interface MockTransaction extends CRDTEntity {
+  id: string;
+}
+
+const mockConflict: DetectedConflict<MockTransaction> = {
   id: 'conflict-1',
   entityType: 'Transaction',
   entityId: 'txn-1',
-  conflictType: 'concurrent_update' as any,
-  severity: 'low' as any,
-  localVersion: { id: 'txn-1' } as any,
-  remoteVersion: { id: 'txn-1' } as any,
+  conflictType: ConflictType.CONCURRENT_UPDATE,
+  severity: ConflictSeverity.LOW,
+  localVersion: {
+    id: 'txn-1',
+    _version: { counter: 1, deviceId: 'device-1', timestamp: Date.now() },
+    _lastModified: Date.now(),
+    _deleted: false,
+  },
+  remoteVersion: {
+    id: 'txn-1',
+    _version: { counter: 2, deviceId: 'device-2', timestamp: Date.now() },
+    _lastModified: Date.now(),
+    _deleted: false,
+  },
   conflictingFields: ['amount', 'description'],
   detectedAt: Date.now(),
   deviceId: 'device-1',

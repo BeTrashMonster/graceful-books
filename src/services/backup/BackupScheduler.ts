@@ -36,7 +36,8 @@
  */
 
 import { logger } from '../../utils/logger';
-import { AppError, ErrorCode } from '../../utils/errors';
+// AppError, ErrorCode available for future error handling
+// import { AppError, ErrorCode } from '../../utils/errors';
 
 const backupSchedulerLogger = logger.child('BackupScheduler');
 
@@ -389,7 +390,7 @@ export class BackupScheduler {
    * Uses synchronous backup approach for beforeunload compatibility.
    */
   private setupBeforeUnloadBackup(): void {
-    this.beforeUnloadListener = (event: BeforeUnloadEvent) => {
+    this.beforeUnloadListener = (_event: BeforeUnloadEvent) => {
       backupSchedulerLogger.info('beforeunload event detected');
 
       // Trigger backup (non-blocking)

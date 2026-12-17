@@ -71,7 +71,7 @@ function runCommand(command, args = [], cwd = process.cwd()) {
 function fileExists(filePath) {
   try {
     return fs.existsSync(filePath);
-  } catch (e) {
+  } catch {
     return false;
   }
 }

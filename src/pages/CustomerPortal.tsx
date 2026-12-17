@@ -72,7 +72,7 @@ export default function CustomerPortal() {
       try {
         const items: InvoiceLineItem[] = JSON.parse(result.data.invoice.line_items);
         setLineItems(items);
-      } catch (error) {
+      } catch {
         setLineItems([]);
       }
 
@@ -125,7 +125,7 @@ export default function CustomerPortal() {
 
         setPaymentProcessing(false);
       }, 2000);
-    } catch (error) {
+    } catch {
       setState('error');
       setErrorMessage('An unexpected error occurred. Please try again.');
       setPaymentProcessing(false);
