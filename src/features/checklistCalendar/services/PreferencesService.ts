@@ -17,7 +17,7 @@ import type {
   UserChecklistPreferences,
   TaskViewMode,
 } from '../../../db/schema/checklistCalendar.schema';
-import {\n  DEFAULT_PRIORITY_COLORS,\n} from '../../../db/schema/checklistCalendar.schema';
+import { DEFAULT_PRIORITY_COLORS } from '../../../db/schema/checklistCalendar.schema';
 import { getDeviceId } from '../../../utils/device';
 import { logger } from '../../../utils/logger';
 

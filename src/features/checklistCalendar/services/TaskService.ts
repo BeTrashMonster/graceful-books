@@ -17,7 +17,7 @@ import type {
   AdminTask,
   TaskPriority,
 } from '../../../db/schema/checklistCalendar.schema';
-import {\n  validateAdminTask,\n} from '../../../db/schema/checklistCalendar.schema';
+import { validateAdminTask } from '../../../db/schema/checklistCalendar.schema';
 import { getDeviceId } from '../../../utils/device';
 import { incrementVersionVector } from '../../../db/crdt';
 import { logger } from '../../../utils/logger';
