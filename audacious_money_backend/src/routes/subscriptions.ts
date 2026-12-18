@@ -102,7 +102,7 @@ subscriptions.post('/reactivate', requireAuth, async (c) => {
       }
     }
 
-    // Fallback to CPG Calculator if nothing else found
+    // Fallback to Product Costing Tool if nothing else found
     if (!stripePriceId) {
       const cpgResult = await db.query(
         `SELECT stripe_price_id, stripe_price_id_annual, slug FROM products WHERE slug = 'cpu-cpg-calculator'`

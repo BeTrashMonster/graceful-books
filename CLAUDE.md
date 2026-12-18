@@ -160,7 +160,7 @@ Architecture should support (but not block on):
 - Payment processors (Stripe, Square, PayPal)
 - E-commerce platforms (Shopify, WooCommerce)
 - Direct bank feeds (Plaid or similar)
-- CPU/CPG calculator app (separate product, shared auth)
+- Product Costing Tool (separate product, shared auth)
 - Open API for third-party integrations
 
 ## References

@@ -26,7 +26,7 @@ const demoSession = {
   products: [
     {
       id: 'cpg-product',
-      name: 'CPU & CPG Calculator',
+      name: 'Product Costing Tool',
       slug: 'cpu-cpg-calculator',
       active: true
     }

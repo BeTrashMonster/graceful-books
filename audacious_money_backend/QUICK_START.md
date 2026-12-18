@@ -92,7 +92,7 @@ psql -U postgres audacious_money -c "SELECT slug, name, price_monthly FROM produ
  budgeting                   | Budgeting                   |         10.00
  debt-management             | Debt Management             |         20.00
  service-provider-management | Service Provider Management |         30.00
- cpu-cpg-calculator          | CPU/CPG Calculator          |         15.00
+ cpu-cpg-calculator          | Product Costing Tool        |         20.00
  bookkeeping-suite           | Bookkeeping Suite           |         40.00
  fractional-cfo              | Fractional CFO              |         60.00
 ```

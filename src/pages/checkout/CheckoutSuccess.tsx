@@ -95,11 +95,11 @@ export default function CheckoutSuccess() {
       const success = await updateSessionWithProducts();
 
       if (!success) {
-        // Fallback: Webhook is taking too long, but we KNOW they signed up for CPU/CPG
+        // Fallback: Webhook is taking too long, but we KNOW they signed up for Product Costing Tool
         // Manually add it to session so they can access the app
         console.warn('⚠️ Subscription fetch failed after retries, using fallback...');
         addCPGProductToSession();
-        console.log('✅ Fallback: CPU/CPG product added to session manually');
+        console.log('✅ Fallback: Product Costing Tool product added to session manually');
       }
 
       // Mark worksheet as skipped and navigate to CPG dashboard
@@ -111,9 +111,9 @@ export default function CheckoutSuccess() {
   };
 
   /**
-   * Fallback: Manually add CPU/CPG product to session
+   * Fallback: Manually add Product Costing Tool product to session
    * Used when webhook is delayed and subscription fetch times out
-   * This is safe because signup flow is hardcoded to CPU/CPG only
+   * This is safe because signup flow is hardcoded to Product Costing Tool only
    */
   const addCPGProductToSession = () => {
     try {
@@ -126,12 +126,12 @@ export default function CheckoutSuccess() {
       const session = JSON.parse(sessionData);
       session.products = [{
         id: 'cpu-cpg-calculator',
-        name: 'CPU/CPG Calculator',
+        name: 'Product Costing Tool',
         slug: 'cpu-cpg-calculator',
       }];
 
       sessionStorage.setItem('graceful_books_session', JSON.stringify(session));
-      console.log('✅ Fallback: Added CPU/CPG product to session');
+      console.log('✅ Fallback: Added Product Costing Tool product to session');
     } catch (error) {
       console.error('❌ Error in fallback:', error);
     }
@@ -286,11 +286,11 @@ export default function CheckoutSuccess() {
       const sessionUpdateSuccess = await updateSessionWithProducts();
 
       if (!sessionUpdateSuccess) {
-        // Fallback: Webhook is taking too long, but we KNOW they signed up for CPU/CPG
+        // Fallback: Webhook is taking too long, but we KNOW they signed up for Product Costing Tool
         // Manually add it to session so they can access the app
         console.warn('⚠️ Subscription fetch failed after retries, using fallback...');
         addCPGProductToSession();
-        console.log('✅ Fallback: CPU/CPG product added to session manually');
+        console.log('✅ Fallback: Product Costing Tool product added to session manually');
       }
 
       // Navigate to CPG dashboard

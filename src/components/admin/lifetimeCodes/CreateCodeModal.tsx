@@ -72,7 +72,7 @@ export function CreateCodeModal({ onClose, onCreated }: CreateCodeModalProps) {
         console.error('Failed to fetch products:', err);
         // Fallback to known products if fetch fails
         setProducts([
-          { id: 'cpu-cpg-calculator', name: 'CPU/CPG Calculator', slug: 'cpu-cpg-calculator' },
+          { id: 'cpu-cpg-calculator', name: 'Product Costing Tool', slug: 'cpu-cpg-calculator' },
           { id: 'bookkeeping-suite', name: 'Bookkeeping Suite', slug: 'bookkeeping-suite' },
         ]);
       } finally {

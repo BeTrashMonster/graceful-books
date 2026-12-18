@@ -557,7 +557,7 @@ export function SubscriptionManagement({
                 onChange={(e) => setGrantProduct(e.target.value)}
               >
                 <option value="">Select a product...</option>
-                <option value="cpu-cpg-calculator">CPU/CPG Calculator</option>
+                <option value="cpu-cpg-calculator">Product Costing Tool</option>
                 <option value="bookkeeping-suite">Bookkeeping Suite</option>
               </select>
             </div>

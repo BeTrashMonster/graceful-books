@@ -1,4 +1,4 @@
--- Update CPU/CPG Calculator product with Stripe IDs
+-- Update Product Costing Tool with Stripe IDs
 -- Live Price ID: price_1TTGwPDAS9U3cd2IJj6TtyM7
 
 UPDATE products

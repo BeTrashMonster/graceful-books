@@ -60,7 +60,7 @@ async function updateStripeProductId() {
     console.log('\n📋 Updated product state:');
     console.table(updateResult.rows);
 
-    console.log('\n✨ Done! Your CPU/CPG Calculator product is now linked to Stripe.');
+    console.log('\n✨ Done! Your Product Costing Tool is now linked to Stripe.');
     console.log('   Product ID: prod_USBJJO9wbpzzE7');
     console.log('   Price ID: price_1TTGwPDAS9U3cd2IJj6TtyM7');
 

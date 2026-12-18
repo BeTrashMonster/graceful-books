@@ -30,7 +30,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 async function runStartupMigrations() {
   const db = getDatabase();
 
-  // Fix CPU/CPG Calculator price to $20/month (was incorrectly $15)
+  // Fix Product Costing Tool price to $20/month (was incorrectly $15)
   // Must update both price_monthly AND revenue_amount to satisfy the constraint:
   // price_monthly = charity_amount + revenue_amount
   // $20 = $5 (charity) + $15 (revenue)
@@ -45,7 +45,7 @@ async function runStartupMigrations() {
     `);
 
     if (result.rowCount && result.rowCount > 0) {
-      console.log(`[Migration] Updated CPU/CPG Calculator price to $20/month (revenue: $15, charity: $5)`);
+      console.log(`[Migration] Updated Product Costing Tool price to $20/month (revenue: $15, charity: $5)`);
     }
   } catch (error) {
     console.error('[Migration] Error updating product price:', error);
