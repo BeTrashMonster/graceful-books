@@ -239,7 +239,7 @@ export async function forceLogoutAllDevices(
       created_at: session.created_at,
       expires_at: session.expires_at,
       last_activity_at: session.last_activity_at,
-      role: 'OWNER', // TODO: Get from session or user
+      role: 'ADMIN', // TODO: Get from session or user
       remember_device: session.remember_device,
       is_active: true,
       revoked_at: null,

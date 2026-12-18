@@ -231,13 +231,16 @@ export interface Receipt extends BaseEntity {
 
 /**
  * User role within a company
+ * - ADMIN: Company owner/administrator - full access (1 per company)
+ * - ADDED_USER: Employees or additional owners (up to 2 per company)
+ * - ACCOUNTANT: Accountant or bookkeeper - full accounting access (up to 2 per company)
+ * - VIEW_ONLY: Consultants, board members - read-only access (unlimited)
  */
 export enum UserRole {
-  OWNER = 'OWNER', // Company owner - full access
-  ADMIN = 'ADMIN', // Administrator - full access except billing
-  ACCOUNTANT = 'ACCOUNTANT', // Full accounting access
-  BOOKKEEPER = 'BOOKKEEPER', // Can create/edit transactions
-  VIEWER = 'VIEWER', // Read-only access
+  ADMIN = 'ADMIN',
+  ADDED_USER = 'ADDED_USER',
+  ACCOUNTANT = 'ACCOUNTANT',
+  VIEW_ONLY = 'VIEW_ONLY',
 }
 
 /**

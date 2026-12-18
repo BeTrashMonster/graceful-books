@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { RoleFilterService, type UserRole, type DataType } from './RoleFilterService';
+import { RoleFilterService, UserRole, type DataType } from './RoleFilterService';
 import type { DatabaseExport } from '../../db';
 // ErrorCode available but not currently used
 // import { ErrorCode } from '../../utils/errors';
@@ -48,7 +48,7 @@ function createMockDatabaseExport(): DatabaseExport {
       ],
       companyUsers: [
         { id: 'cu1', company_id: 'cmp1', user_id: 'usr1', role: 'ADMIN' } as any,
-        { id: 'cu2', company_id: 'cmp1', user_id: 'usr2', role: 'BOOKKEEPER' } as any,
+        { id: 'cu2', company_id: 'cmp1', user_id: 'usr2', role: 'ACCOUNTANT' } as any,
       ],
       auditLogs: [
         { id: 'aud1', action: 'CREATE', entity_type: 'TRANSACTION' } as any,
@@ -74,9 +74,9 @@ describe('RoleFilterService', () => {
   describe('filterDataByRole', () => {
     describe('Admin role', () => {
       it('should include all data types for Admin', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
-        expect(filtered.filterMetadata.userRole).toBe('Admin');
+        expect(filtered.filterMetadata.userRole).toBe(UserRole.ADMIN);
         expect(filtered.data.accounts).toBeDefined();
         expect(filtered.data.transactions).toBeDefined();
         expect(filtered.data.transactionLineItems).toBeDefined();
@@ -91,7 +91,7 @@ describe('RoleFilterService', () => {
       });
 
       it('should preserve all data records for Admin', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
         expect(filtered.data.accounts?.length).toBe(2);
         expect(filtered.data.transactions?.length).toBe(2);
@@ -100,14 +100,14 @@ describe('RoleFilterService', () => {
       });
 
       it('should include audit logs for Admin only', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
         expect(filtered.data.auditLogs).toBeDefined();
         expect(filtered.data.auditLogs?.length).toBe(2);
       });
 
       it('should have no excluded data types for Admin', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
         expect(filtered.filterMetadata.excludedDataTypes).toHaveLength(0);
       });
@@ -115,9 +115,9 @@ describe('RoleFilterService', () => {
 
     describe('Manager role', () => {
       it('should include financial data for Manager', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
-        expect(filtered.filterMetadata.userRole).toBe('Manager');
+        expect(filtered.filterMetadata.userRole).toBe(UserRole.ADDED_USER);
         expect(filtered.data.accounts).toBeDefined();
         expect(filtered.data.transactions).toBeDefined();
         expect(filtered.data.transactionLineItems).toBeDefined();
@@ -127,14 +127,14 @@ describe('RoleFilterService', () => {
       });
 
       it('should exclude audit logs for Manager', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
         expect(filtered.data.auditLogs).toBeUndefined();
         expect(filtered.filterMetadata.excludedDataTypes).toContain('auditLogs');
       });
 
       it('should exclude user management data for Manager', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
         expect(filtered.data.users).toBeUndefined();
         expect(filtered.data.companyUsers).toBeUndefined();
@@ -143,7 +143,7 @@ describe('RoleFilterService', () => {
       });
 
       it('should preserve financial records for Manager', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
         expect(filtered.data.accounts?.length).toBe(2);
         expect(filtered.data.transactions?.length).toBe(2);
@@ -153,9 +153,9 @@ describe('RoleFilterService', () => {
 
     describe('Bookkeeper role', () => {
       it('should include transaction data for Bookkeeper', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
-        expect(filtered.filterMetadata.userRole).toBe('Bookkeeper');
+        expect(filtered.filterMetadata.userRole).toBe(UserRole.ACCOUNTANT);
         expect(filtered.data.accounts).toBeDefined();
         expect(filtered.data.transactions).toBeDefined();
         expect(filtered.data.transactionLineItems).toBeDefined();
@@ -164,7 +164,7 @@ describe('RoleFilterService', () => {
       });
 
       it('should exclude settings and user data for Bookkeeper', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
         expect(filtered.data.auditLogs).toBeUndefined();
         expect(filtered.data.users).toBeUndefined();
@@ -175,7 +175,7 @@ describe('RoleFilterService', () => {
       });
 
       it('should preserve transaction records for Bookkeeper', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
         expect(filtered.data.accounts?.length).toBe(2);
         expect(filtered.data.transactions?.length).toBe(2);
@@ -183,8 +183,8 @@ describe('RoleFilterService', () => {
       });
 
       it('should have more exclusions than Manager', () => {
-        const managerFiltered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
-        const bookkeeperFiltered = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
+        const managerFiltered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
+        const bookkeeperFiltered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
         expect(bookkeeperFiltered.filterMetadata.excludedDataTypes.length).toBeGreaterThan(
           managerFiltered.filterMetadata.excludedDataTypes.length
@@ -194,15 +194,15 @@ describe('RoleFilterService', () => {
 
     describe('View-Only role', () => {
       it('should include only reports for View-Only', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
-        expect(filtered.filterMetadata.userRole).toBe('View-Only');
+        expect(filtered.filterMetadata.userRole).toBe(UserRole.VIEW_ONLY);
         // Mock data doesn't have reports, so includedDataTypes will be empty
         expect(filtered.filterMetadata.includedDataTypes).toEqual([]);
       });
 
       it('should exclude all raw transaction data for View-Only', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
         expect(filtered.data.transactions).toBeUndefined();
         expect(filtered.data.transactionLineItems).toBeUndefined();
@@ -214,14 +214,14 @@ describe('RoleFilterService', () => {
       });
 
       it('should have maximum exclusions for View-Only', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
         // View-Only should have the most exclusions (all data types except reports)
         expect(filtered.filterMetadata.excludedDataTypes.length).toBeGreaterThanOrEqual(10);
       });
 
       it('should include empty reports array if no reports exist', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
         // reports data type exists but may be empty
         expect(filtered.data.reports).toBeUndefined(); // since mockFullData doesn't have reports
@@ -256,7 +256,7 @@ describe('RoleFilterService', () => {
           },
         };
 
-        const filtered = RoleFilterService.filterDataByRole(emptyExport, 'Admin');
+        const filtered = RoleFilterService.filterDataByRole(emptyExport, UserRole.ADMIN);
 
         expect(filtered.data.accounts).toEqual([]);
         expect(filtered.data.transactions).toEqual([]);
@@ -264,7 +264,7 @@ describe('RoleFilterService', () => {
 
       it('should include metadata with timestamp', () => {
         const beforeFilter = Date.now();
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
         const afterFilter = Date.now();
 
         expect(filtered.filterMetadata.filteredAt).toBeGreaterThanOrEqual(beforeFilter);
@@ -272,7 +272,7 @@ describe('RoleFilterService', () => {
       });
 
       it('should preserve database version', () => {
-        const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
+        const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
         expect(filtered.version).toBe(mockFullData.version);
       });
@@ -281,7 +281,7 @@ describe('RoleFilterService', () => {
 
   describe('getRolePermissions', () => {
     it('should return correct permissions for Admin', () => {
-      const permissions = RoleFilterService.getRolePermissions('Admin');
+      const permissions = RoleFilterService.getRolePermissions(UserRole.ADMIN);
 
       expect(permissions).toContain('transactions');
       expect(permissions).toContain('accounts');
@@ -292,7 +292,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should return correct permissions for Manager', () => {
-      const permissions = RoleFilterService.getRolePermissions('Manager');
+      const permissions = RoleFilterService.getRolePermissions(UserRole.ADDED_USER);
 
       expect(permissions).toContain('transactions');
       expect(permissions).toContain('accounts');
@@ -302,7 +302,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should return correct permissions for Bookkeeper', () => {
-      const permissions = RoleFilterService.getRolePermissions('Bookkeeper');
+      const permissions = RoleFilterService.getRolePermissions(UserRole.ACCOUNTANT);
 
       expect(permissions).toContain('transactions');
       expect(permissions).toContain('accounts');
@@ -313,7 +313,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should return correct permissions for View-Only', () => {
-      const permissions = RoleFilterService.getRolePermissions('View-Only');
+      const permissions = RoleFilterService.getRolePermissions(UserRole.VIEW_ONLY);
 
       expect(permissions).toEqual(['reports']);
       expect(permissions.length).toBe(1);
@@ -338,43 +338,43 @@ describe('RoleFilterService', () => {
       ];
 
       for (const dataType of dataTypes) {
-        expect(RoleFilterService.validateRoleAccess('Admin', dataType)).toBe(true);
+        expect(RoleFilterService.validateRoleAccess(UserRole.ADMIN, dataType)).toBe(true);
       }
     });
 
     it('should deny Manager access to audit logs', () => {
-      expect(RoleFilterService.validateRoleAccess('Manager', 'auditLogs')).toBe(false);
-      expect(RoleFilterService.validateRoleAccess('Manager', 'users')).toBe(false);
-      expect(RoleFilterService.validateRoleAccess('Manager', 'sessions')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ADDED_USER, 'auditLogs')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ADDED_USER, 'users')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ADDED_USER, 'sessions')).toBe(false);
     });
 
     it('should allow Manager access to financial data', () => {
-      expect(RoleFilterService.validateRoleAccess('Manager', 'transactions')).toBe(true);
-      expect(RoleFilterService.validateRoleAccess('Manager', 'accounts')).toBe(true);
-      expect(RoleFilterService.validateRoleAccess('Manager', 'contacts')).toBe(true);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ADDED_USER, 'transactions')).toBe(true);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ADDED_USER, 'accounts')).toBe(true);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ADDED_USER, 'contacts')).toBe(true);
     });
 
     it('should deny Bookkeeper access to user data', () => {
-      expect(RoleFilterService.validateRoleAccess('Bookkeeper', 'users')).toBe(false);
-      expect(RoleFilterService.validateRoleAccess('Bookkeeper', 'companies')).toBe(false);
-      expect(RoleFilterService.validateRoleAccess('Bookkeeper', 'auditLogs')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ACCOUNTANT, 'users')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ACCOUNTANT, 'companies')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ACCOUNTANT, 'auditLogs')).toBe(false);
     });
 
     it('should allow Bookkeeper access to transaction data', () => {
-      expect(RoleFilterService.validateRoleAccess('Bookkeeper', 'transactions')).toBe(true);
-      expect(RoleFilterService.validateRoleAccess('Bookkeeper', 'accounts')).toBe(true);
-      expect(RoleFilterService.validateRoleAccess('Bookkeeper', 'products')).toBe(true);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ACCOUNTANT, 'transactions')).toBe(true);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ACCOUNTANT, 'accounts')).toBe(true);
+      expect(RoleFilterService.validateRoleAccess(UserRole.ACCOUNTANT, 'products')).toBe(true);
     });
 
     it('should deny View-Only access to raw data', () => {
-      expect(RoleFilterService.validateRoleAccess('View-Only', 'transactions')).toBe(false);
-      expect(RoleFilterService.validateRoleAccess('View-Only', 'accounts')).toBe(false);
-      expect(RoleFilterService.validateRoleAccess('View-Only', 'auditLogs')).toBe(false);
-      expect(RoleFilterService.validateRoleAccess('View-Only', 'users')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.VIEW_ONLY, 'transactions')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.VIEW_ONLY, 'accounts')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.VIEW_ONLY, 'auditLogs')).toBe(false);
+      expect(RoleFilterService.validateRoleAccess(UserRole.VIEW_ONLY, 'users')).toBe(false);
     });
 
     it('should allow View-Only access to reports only', () => {
-      expect(RoleFilterService.validateRoleAccess('View-Only', 'reports')).toBe(true);
+      expect(RoleFilterService.validateRoleAccess(UserRole.VIEW_ONLY, 'reports')).toBe(true);
     });
 
     it('should return false for invalid role', () => {
@@ -384,7 +384,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should return false for invalid data type', () => {
-      expect(RoleFilterService.validateRoleAccess('Admin', 'invalidDataType' as DataType)).toBe(
+      expect(RoleFilterService.validateRoleAccess(UserRole.ADMIN, 'invalidDataType' as DataType)).toBe(
         false
       );
     });
@@ -392,76 +392,76 @@ describe('RoleFilterService', () => {
 
   describe('getRoleHierarchyLevel', () => {
     it('should return correct hierarchy levels', () => {
-      expect(RoleFilterService.getRoleHierarchyLevel('Admin')).toBe(3);
-      expect(RoleFilterService.getRoleHierarchyLevel('Manager')).toBe(2);
-      expect(RoleFilterService.getRoleHierarchyLevel('Bookkeeper')).toBe(1);
-      expect(RoleFilterService.getRoleHierarchyLevel('View-Only')).toBe(0);
+      expect(RoleFilterService.getRoleHierarchyLevel(UserRole.ADMIN)).toBe(3);
+      expect(RoleFilterService.getRoleHierarchyLevel(UserRole.ADDED_USER)).toBe(2);
+      expect(RoleFilterService.getRoleHierarchyLevel(UserRole.ACCOUNTANT)).toBe(1);
+      expect(RoleFilterService.getRoleHierarchyLevel(UserRole.VIEW_ONLY)).toBe(0);
     });
 
     it('should have ascending hierarchy', () => {
-      expect(RoleFilterService.getRoleHierarchyLevel('Admin')).toBeGreaterThan(
-        RoleFilterService.getRoleHierarchyLevel('Manager')
+      expect(RoleFilterService.getRoleHierarchyLevel(UserRole.ADMIN)).toBeGreaterThan(
+        RoleFilterService.getRoleHierarchyLevel(UserRole.ADDED_USER)
       );
-      expect(RoleFilterService.getRoleHierarchyLevel('Manager')).toBeGreaterThan(
-        RoleFilterService.getRoleHierarchyLevel('Bookkeeper')
+      expect(RoleFilterService.getRoleHierarchyLevel(UserRole.ADDED_USER)).toBeGreaterThan(
+        RoleFilterService.getRoleHierarchyLevel(UserRole.ACCOUNTANT)
       );
-      expect(RoleFilterService.getRoleHierarchyLevel('Bookkeeper')).toBeGreaterThan(
-        RoleFilterService.getRoleHierarchyLevel('View-Only')
+      expect(RoleFilterService.getRoleHierarchyLevel(UserRole.ACCOUNTANT)).toBeGreaterThan(
+        RoleFilterService.getRoleHierarchyLevel(UserRole.VIEW_ONLY)
       );
     });
   });
 
   describe('compareRoles', () => {
     it('should correctly compare Admin with other roles', () => {
-      expect(RoleFilterService.compareRoles('Admin', 'Manager')).toBe(true);
-      expect(RoleFilterService.compareRoles('Admin', 'Bookkeeper')).toBe(true);
-      expect(RoleFilterService.compareRoles('Admin', 'View-Only')).toBe(true);
-      expect(RoleFilterService.compareRoles('Admin', 'Admin')).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ADMIN, UserRole.ADDED_USER)).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ADMIN, UserRole.ACCOUNTANT)).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ADMIN, UserRole.VIEW_ONLY)).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ADMIN, UserRole.ADMIN)).toBe(true);
     });
 
     it('should correctly compare Manager with other roles', () => {
-      expect(RoleFilterService.compareRoles('Manager', 'Admin')).toBe(false);
-      expect(RoleFilterService.compareRoles('Manager', 'Bookkeeper')).toBe(true);
-      expect(RoleFilterService.compareRoles('Manager', 'View-Only')).toBe(true);
-      expect(RoleFilterService.compareRoles('Manager', 'Manager')).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ADDED_USER, UserRole.ADMIN)).toBe(false);
+      expect(RoleFilterService.compareRoles(UserRole.ADDED_USER, UserRole.ACCOUNTANT)).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ADDED_USER, UserRole.VIEW_ONLY)).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ADDED_USER, UserRole.ADDED_USER)).toBe(true);
     });
 
     it('should correctly compare Bookkeeper with other roles', () => {
-      expect(RoleFilterService.compareRoles('Bookkeeper', 'Admin')).toBe(false);
-      expect(RoleFilterService.compareRoles('Bookkeeper', 'Manager')).toBe(false);
-      expect(RoleFilterService.compareRoles('Bookkeeper', 'View-Only')).toBe(true);
-      expect(RoleFilterService.compareRoles('Bookkeeper', 'Bookkeeper')).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ACCOUNTANT, UserRole.ADMIN)).toBe(false);
+      expect(RoleFilterService.compareRoles(UserRole.ACCOUNTANT, UserRole.ADDED_USER)).toBe(false);
+      expect(RoleFilterService.compareRoles(UserRole.ACCOUNTANT, UserRole.VIEW_ONLY)).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.ACCOUNTANT, UserRole.ACCOUNTANT)).toBe(true);
     });
 
     it('should correctly compare View-Only with other roles', () => {
-      expect(RoleFilterService.compareRoles('View-Only', 'Admin')).toBe(false);
-      expect(RoleFilterService.compareRoles('View-Only', 'Manager')).toBe(false);
-      expect(RoleFilterService.compareRoles('View-Only', 'Bookkeeper')).toBe(false);
-      expect(RoleFilterService.compareRoles('View-Only', 'View-Only')).toBe(true);
+      expect(RoleFilterService.compareRoles(UserRole.VIEW_ONLY, UserRole.ADMIN)).toBe(false);
+      expect(RoleFilterService.compareRoles(UserRole.VIEW_ONLY, UserRole.ADDED_USER)).toBe(false);
+      expect(RoleFilterService.compareRoles(UserRole.VIEW_ONLY, UserRole.ACCOUNTANT)).toBe(false);
+      expect(RoleFilterService.compareRoles(UserRole.VIEW_ONLY, UserRole.VIEW_ONLY)).toBe(true);
     });
   });
 
   describe('getRoleDescription', () => {
     it('should return description for Admin', () => {
-      const description = RoleFilterService.getRoleDescription('Admin');
+      const description = RoleFilterService.getRoleDescription(UserRole.ADMIN);
       expect(description).toContain('Full access');
       expect(description).toContain('audit logs');
     });
 
     it('should return description for Manager', () => {
-      const description = RoleFilterService.getRoleDescription('Manager');
+      const description = RoleFilterService.getRoleDescription(UserRole.ADDED_USER);
       expect(description).toContain('financial data');
       expect(description).toContain('Cannot view audit logs');
     });
 
     it('should return description for Bookkeeper', () => {
-      const description = RoleFilterService.getRoleDescription('Bookkeeper');
+      const description = RoleFilterService.getRoleDescription(UserRole.ACCOUNTANT);
       expect(description).toContain('transactions');
       expect(description).toContain('accounts');
     });
 
     it('should return description for View-Only', () => {
-      const description = RoleFilterService.getRoleDescription('View-Only');
+      const description = RoleFilterService.getRoleDescription(UserRole.VIEW_ONLY);
       expect(description).toContain('Read-only');
       expect(description).toContain('reports');
     });
@@ -469,7 +469,7 @@ describe('RoleFilterService', () => {
 
   describe('countFilteredRecords', () => {
     it('should count all records for Admin', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
       const count = RoleFilterService.countFilteredRecords(filtered);
 
       // Total: 2 accounts + 2 transactions + 2 lineItems + 2 contacts + 2 products
@@ -478,8 +478,8 @@ describe('RoleFilterService', () => {
     });
 
     it('should count fewer records for Manager', () => {
-      const adminFiltered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
-      const managerFiltered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+      const adminFiltered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
+      const managerFiltered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
       const adminCount = RoleFilterService.countFilteredRecords(adminFiltered);
       const managerCount = RoleFilterService.countFilteredRecords(managerFiltered);
@@ -488,7 +488,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should count fewest records for View-Only', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
       const count = RoleFilterService.countFilteredRecords(filtered);
 
       // View-Only only has reports, which don't exist in mock data
@@ -514,7 +514,7 @@ describe('RoleFilterService', () => {
         },
       };
 
-      const filtered = RoleFilterService.filterDataByRole(emptyExport, 'Admin');
+      const filtered = RoleFilterService.filterDataByRole(emptyExport, UserRole.ADMIN);
       const count = RoleFilterService.countFilteredRecords(filtered);
 
       expect(count).toBe(0);
@@ -523,35 +523,35 @@ describe('RoleFilterService', () => {
 
   describe('validateFilteredBackup', () => {
     it('should validate correctly filtered Admin backup', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Admin');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
       const isValid = RoleFilterService.validateFilteredBackup(filtered);
 
       expect(isValid).toBe(true);
     });
 
     it('should validate correctly filtered Manager backup', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
       const isValid = RoleFilterService.validateFilteredBackup(filtered);
 
       expect(isValid).toBe(true);
     });
 
     it('should validate correctly filtered Bookkeeper backup', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
       const isValid = RoleFilterService.validateFilteredBackup(filtered);
 
       expect(isValid).toBe(true);
     });
 
     it('should validate correctly filtered View-Only backup', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
       const isValid = RoleFilterService.validateFilteredBackup(filtered);
 
       expect(isValid).toBe(true);
     });
 
     it('should detect unauthorized data in filtered backup', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
       // Manually inject unauthorized data
       filtered.data.auditLogs = mockFullData.data.auditLogs;
@@ -563,7 +563,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should detect metadata mismatch', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
       // Create metadata mismatch
       filtered.filterMetadata.includedDataTypes = ['transactions'];
@@ -577,7 +577,7 @@ describe('RoleFilterService', () => {
 
   describe('IDOR Protection Tests', () => {
     it('should never allow View-Only to access transaction data', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'View-Only');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
       // IDOR Test: Ensure no sensitive data leaks
       expect(filtered.data.transactions).toBeUndefined();
@@ -588,7 +588,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should never allow Bookkeeper to access audit logs', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
       // IDOR Test: Audit logs should never be accessible
       expect(filtered.data.auditLogs).toBeUndefined();
@@ -596,7 +596,7 @@ describe('RoleFilterService', () => {
     });
 
     it('should never allow Manager to access user credentials', () => {
-      const filtered = RoleFilterService.filterDataByRole(mockFullData, 'Manager');
+      const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
       // IDOR Test: User management data should be protected
       expect(filtered.data.users).toBeUndefined();
@@ -617,8 +617,8 @@ describe('RoleFilterService', () => {
 
     it('should enforce consistent filtering across multiple calls', () => {
       // IDOR Test: Same role should always get same permissions
-      const filtered1 = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
-      const filtered2 = RoleFilterService.filterDataByRole(mockFullData, 'Bookkeeper');
+      const filtered1 = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
+      const filtered2 = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
       expect(filtered1.filterMetadata.includedDataTypes).toEqual(
         filtered2.filterMetadata.includedDataTypes
@@ -657,7 +657,7 @@ describe('RoleFilterService', () => {
       };
 
       const startTime = Date.now();
-      const filtered = RoleFilterService.filterDataByRole(largeExport, 'Manager');
+      const filtered = RoleFilterService.filterDataByRole(largeExport, UserRole.ADDED_USER);
       const endTime = Date.now();
 
       expect(filtered.data.accounts?.length).toBe(1000);
@@ -684,7 +684,7 @@ describe('RoleFilterService', () => {
         },
       };
 
-      const filtered = RoleFilterService.filterDataByRole(partialExport, 'Admin');
+      const filtered = RoleFilterService.filterDataByRole(partialExport, UserRole.ADMIN);
 
       expect(filtered.data.accounts).toBeDefined();
       expect(filtered.data.transactions).toEqual([]);

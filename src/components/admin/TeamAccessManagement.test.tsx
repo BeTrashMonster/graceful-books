@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { TeamAccessManagement } from './TeamAccessManagement'
 import { db } from '../../store/database'
 import type { UserEntity } from '../../store/types'
+import { UserRole } from '../../types/database.types'
 
 // Mock database
 vi.mock('../../store/database', () => ({
@@ -26,7 +27,7 @@ const mockUsers: UserEntity[] = [
     companyId: 'company-1',
     email: 'admin@example.com',
     name: 'Alice Admin',
-    role: 'admin',
+    role: UserRole.ADMIN,
     phase: 'organize',
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
@@ -41,7 +42,7 @@ const mockUsers: UserEntity[] = [
     companyId: 'company-1',
     email: 'manager@example.com',
     name: 'Bob Manager',
-    role: 'manager',
+    role: UserRole.ADDED_USER,
     phase: 'organize',
     createdAt: new Date('2024-01-05'),
     updatedAt: new Date('2024-01-05'),
@@ -56,7 +57,7 @@ const mockUsers: UserEntity[] = [
     companyId: 'company-1',
     email: 'bookkeeper@example.com',
     name: 'Carol Bookkeeper',
-    role: 'bookkeeper',
+    role: UserRole.ACCOUNTANT,
     phase: 'stabilize',
     createdAt: new Date('2024-01-10'),
     updatedAt: new Date('2024-01-10'),
@@ -71,7 +72,7 @@ const mockUsers: UserEntity[] = [
     companyId: 'company-1',
     email: 'viewer@example.com',
     name: 'Dave Viewer',
-    role: 'view-only',
+    role: UserRole.VIEW_ONLY,
     phase: 'stabilize',
     createdAt: new Date('2024-01-12'),
     updatedAt: new Date('2024-01-12'),

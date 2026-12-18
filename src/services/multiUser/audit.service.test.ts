@@ -51,7 +51,7 @@ describe('MultiUserAuditService', () => {
           targetResource: 'USER',
           changes: {
             email: 'user@example.com',
-            role: 'BOOKKEEPER',
+            role: 'ACCOUNTANT',
           },
         },
         AuditSeverity.INFO
@@ -116,7 +116,7 @@ describe('MultiUserAuditService', () => {
         'company-123',
         'admin-789',
         'newuser@example.com',
-        'BOOKKEEPER'
+        'ACCOUNTANT'
       );
 
       expect(id).toBeTruthy();
@@ -130,7 +130,7 @@ describe('MultiUserAuditService', () => {
     });
 
     it('should log user joined', async () => {
-      const id = await service.logUserJoined('company-123', 'user-456', 'BOOKKEEPER');
+      const id = await service.logUserJoined('company-123', 'user-456', 'ACCOUNTANT');
 
       expect(id).toBeTruthy();
       expect(db.auditLogs.add).toHaveBeenCalledWith(
@@ -147,7 +147,7 @@ describe('MultiUserAuditService', () => {
         'company-123',
         'admin-789',
         'user-456',
-        'BOOKKEEPER',
+        'ACCOUNTANT',
         'ADMIN'
       );
 

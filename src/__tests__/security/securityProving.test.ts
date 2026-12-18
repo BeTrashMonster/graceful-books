@@ -109,9 +109,9 @@ describe('Security Proving Tests', () => {
         expect(content).toContain('checkPermission');
 
         // Must have role definitions
-        expect(content).toContain('OWNER');
         expect(content).toContain('ADMIN');
-        expect(content).toContain('VIEWER');
+        expect(content).toContain('ADMIN');
+        expect(content).toContain('VIEW_ONLY');
       });
 
       it('authorization utilities prevent IDOR', async () => {
@@ -202,11 +202,11 @@ describe('Security Proving Tests', () => {
         const content = await readFile(rbacPath);
 
         // Must have role hierarchy
-        expect(content).toContain('OWNER');
+        expect(content).toContain('ADMIN');
         expect(content).toContain('ADMIN');
         expect(content).toContain('ACCOUNTANT');
-        expect(content).toContain('BOOKKEEPER');
-        expect(content).toContain('VIEWER');
+        expect(content).toContain('ACCOUNTANT');
+        expect(content).toContain('VIEW_ONLY');
 
         // VIEWER should have minimal permissions
         expect(content).toMatch(/VIEWER.*read.*true/is);
@@ -426,7 +426,7 @@ describe('Security Proving Tests', () => {
       const rbacPath = path.join(srcDir, 'utils', 'rbac.ts');
       const content = await readFile(rbacPath);
 
-      const roles = ['OWNER', 'ADMIN', 'ACCOUNTANT', 'BOOKKEEPER', 'VIEWER'];
+      const roles = ['ADMIN', 'ADMIN', 'ACCOUNTANT', 'ACCOUNTANT', 'VIEW_ONLY'];
 
       for (const role of roles) {
         expect(content).toContain(role);

@@ -7,6 +7,7 @@
 
 import { db } from '../../store/database'
 import type { UserEntity, AuditLogEntity } from '../../store/types'
+import { UserRole } from '../../types/database.types'
 
 /**
  * Backup test notification data
@@ -60,7 +61,7 @@ async function getCompanyAdmins(companyId: string): Promise<UserEntity[]> {
       .equals(companyId)
       .toArray()
 
-    return users.filter((user: UserEntity) => user.role === 'admin' && user.email)
+    return users.filter((user: UserEntity) => user.role === UserRole.ADMIN && user.email)
   } catch (error) {
     console.error('Failed to get company admins:', error)
     return []

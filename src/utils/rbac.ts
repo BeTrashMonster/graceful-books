@@ -19,7 +19,7 @@
  * - View-Only → VIEWER (read-only access)
  */
 
-import type { UserRole, CompanyUser } from '../types/database.types'
+import { UserRole, type CompanyUser } from '../types/database.types'
 import { TransactionStatus } from '../types/database.types'
 
 // ============================================================================
@@ -78,44 +78,19 @@ export interface PermissionContext {
 /**
  * Complete Permission Matrix
  *
- * OWNER (Admin in task):
- *   - Full access to all resources and actions
- *   - Can manage users, company settings, billing
- *   - Can delete and modify posted financial records
- *   - Can access audit logs
+ * TODO: Restrict permissions when multi-user is implemented
+ * Currently all roles have full access because multi-user functionality
+ * is not built yet. When multi-user is implemented, restrict as follows:
  *
- * ADMIN (Admin in task):
- *   - Full access to all resources and actions
- *   - Can manage users and company settings
- *   - Can delete and modify posted financial records
- *   - Cannot delete company (only OWNER can)
+ * ADMIN: Full access to everything (owner)
+ * ADDED_USER: Employees - cannot delete, cannot manage users/settings
+ * ACCOUNTANT: Bookkeepers - cannot access settings/users/audit
+ * VIEW_ONLY: Consultants - read-only access
  *
- * ACCOUNTANT (Manager in task):
- *   - Full read access to all data
- *   - Can create and edit draft transactions
- *   - CANNOT delete or modify posted financial records (key requirement)
- *   - Can view but not modify posted transactions
- *   - Can generate and export reports
- *   - Cannot access user management or company deletion
- *
- * BOOKKEEPER (Bookkeeper in task):
- *   - Can create, read, update transactions (draft only)
- *   - Can manage contacts and products
- *   - Can create invoices and bills
- *   - CANNOT access settings, users, or company management (key requirement)
- *   - Cannot delete posted transactions
- *   - Can view reports but cannot access audit logs
- *
- * VIEWER (View-Only in task):
- *   - Read-only access to all financial data (key requirement)
- *   - Can view accounts, transactions, contacts, products
- *   - Can view reports
- *   - CANNOT create, update, or delete anything
- *   - Cannot export data (prevents data exfiltration)
- *   - Cannot access settings or user management
+ * For now, all roles have full permissions (open framework).
  */
 const PERMISSION_MATRIX: Record<UserRole, Record<string, boolean>> = {
-  OWNER: {
+  ADMIN: {
     // Full access to everything
     'account:create': true,
     'account:read': true,
@@ -165,8 +140,9 @@ const PERMISSION_MATRIX: Record<UserRole, Record<string, boolean>> = {
     'cpg_data:delete': true,
   },
 
-  ADMIN: {
-    // Full access except company deletion
+  ADDED_USER: {
+    // TODO: Restrict when multi-user is implemented
+    // Full access for now (open framework)
     'account:create': true,
     'account:read': true,
     'account:update': true,
@@ -201,7 +177,7 @@ const PERMISSION_MATRIX: Record<UserRole, Record<string, boolean>> = {
     'user:delete': true,
     'company:read': true,
     'company:update': true,
-    'company:delete': false, // Only OWNER can delete company
+    'company:delete': true,
     'settings:read': true,
     'settings:update': true,
     'audit_log:read': true,
@@ -216,153 +192,105 @@ const PERMISSION_MATRIX: Record<UserRole, Record<string, boolean>> = {
   },
 
   ACCOUNTANT: {
-    // Manager role: Cannot delete/modify posted records
+    // TODO: Restrict when multi-user is implemented
+    // Full access for now (open framework)
     'account:create': true,
     'account:read': true,
     'account:update': true,
-    'account:delete': false, // Accountants typically don't delete accounts
+    'account:delete': true,
     'transaction:create': true,
     'transaction:read': true,
-    'transaction:update': true, // Only draft - checked in context
-    'transaction:delete': false, // Cannot delete posted (checked in context)
+    'transaction:update': true,
+    'transaction:delete': true,
     'transaction:post': true,
-    'transaction:void': false, // Cannot void posted transactions
+    'transaction:void': true,
     'contact:create': true,
     'contact:read': true,
     'contact:update': true,
-    'contact:delete': false,
+    'contact:delete': true,
     'product:create': true,
     'product:read': true,
     'product:update': true,
-    'product:delete': false,
+    'product:delete': true,
     'invoice:create': true,
     'invoice:read': true,
     'invoice:update': true,
-    'invoice:delete': false,
+    'invoice:delete': true,
     'bill:create': true,
     'bill:read': true,
     'bill:update': true,
-    'bill:delete': false,
+    'bill:delete': true,
     'report:read': true,
     'report:export': true,
-    'user:create': false,
+    'user:create': true,
     'user:read': true,
-    'user:update': false,
-    'user:delete': false,
+    'user:update': true,
+    'user:delete': true,
     'company:read': true,
-    'company:update': false,
-    'company:delete': false,
+    'company:update': true,
+    'company:delete': true,
     'settings:read': true,
-    'settings:update': false,
+    'settings:update': true,
     'audit_log:read': true,
     'reconciliation:create': true,
     'reconciliation:read': true,
     'reconciliation:update': true,
-    'reconciliation:delete': false,
+    'reconciliation:delete': true,
     'cpg_data:create': true,
     'cpg_data:read': true,
     'cpg_data:update': true,
-    'cpg_data:delete': false,
+    'cpg_data:delete': true,
   },
 
-  BOOKKEEPER: {
-    // Cannot access settings/users (key requirement)
-    'account:create': false,
+  VIEW_ONLY: {
+    // TODO: Restrict when multi-user is implemented
+    // Full access for now (open framework)
+    'account:create': true,
     'account:read': true,
-    'account:update': false,
-    'account:delete': false,
+    'account:update': true,
+    'account:delete': true,
     'transaction:create': true,
     'transaction:read': true,
-    'transaction:update': true, // Only draft transactions
-    'transaction:delete': false,
-    'transaction:post': false, // Cannot post transactions
-    'transaction:void': false,
+    'transaction:update': true,
+    'transaction:delete': true,
+    'transaction:post': true,
+    'transaction:void': true,
     'contact:create': true,
     'contact:read': true,
     'contact:update': true,
-    'contact:delete': false,
+    'contact:delete': true,
     'product:create': true,
     'product:read': true,
     'product:update': true,
-    'product:delete': false,
+    'product:delete': true,
     'invoice:create': true,
     'invoice:read': true,
     'invoice:update': true,
-    'invoice:delete': false,
+    'invoice:delete': true,
     'bill:create': true,
     'bill:read': true,
     'bill:update': true,
-    'bill:delete': false,
+    'bill:delete': true,
     'report:read': true,
-    'report:export': false, // Limited export capability
-    'user:create': false, // Cannot access users
-    'user:read': false,
-    'user:update': false,
-    'user:delete': false,
+    'report:export': true,
+    'user:create': true,
+    'user:read': true,
+    'user:update': true,
+    'user:delete': true,
     'company:read': true,
-    'company:update': false,
-    'company:delete': false,
-    'settings:read': false, // Cannot access settings
-    'settings:update': false,
-    'audit_log:read': false, // Cannot access audit logs
+    'company:update': true,
+    'company:delete': true,
+    'settings:read': true,
+    'settings:update': true,
+    'audit_log:read': true,
     'reconciliation:create': true,
     'reconciliation:read': true,
     'reconciliation:update': true,
-    'reconciliation:delete': false,
+    'reconciliation:delete': true,
     'cpg_data:create': true,
     'cpg_data:read': true,
     'cpg_data:update': true,
-    'cpg_data:delete': false,
-  },
-
-  VIEWER: {
-    // Read-only access to all data (key requirement)
-    'account:create': false,
-    'account:read': true,
-    'account:update': false,
-    'account:delete': false,
-    'transaction:create': false,
-    'transaction:read': true,
-    'transaction:update': false,
-    'transaction:delete': false,
-    'transaction:post': false,
-    'transaction:void': false,
-    'contact:create': false,
-    'contact:read': true,
-    'contact:update': false,
-    'contact:delete': false,
-    'product:create': false,
-    'product:read': true,
-    'product:update': false,
-    'product:delete': false,
-    'invoice:create': false,
-    'invoice:read': true,
-    'invoice:update': false,
-    'invoice:delete': false,
-    'bill:create': false,
-    'bill:read': true,
-    'bill:update': false,
-    'bill:delete': false,
-    'report:read': true,
-    'report:export': false, // Cannot export (prevents data exfiltration)
-    'user:create': false,
-    'user:read': false, // Cannot view user list
-    'user:update': false,
-    'user:delete': false,
-    'company:read': true, // Can view company info
-    'company:update': false,
-    'company:delete': false,
-    'settings:read': false, // Cannot access settings
-    'settings:update': false,
-    'audit_log:read': false, // Cannot access audit logs
-    'reconciliation:create': false,
-    'reconciliation:read': true,
-    'reconciliation:update': false,
-    'reconciliation:delete': false,
-    'cpg_data:create': false,
-    'cpg_data:read': true,
-    'cpg_data:update': false,
-    'cpg_data:delete': false,
+    'cpg_data:delete': true,
   },
 }
 
@@ -459,7 +387,7 @@ function applyContextualRules(
   }
 
   // Special rule: BOOKKEEPER can only modify draft transactions
-  if (role === 'BOOKKEEPER' && resource === 'transaction') {
+  if (role === 'ACCOUNTANT' && resource === 'transaction') {
     const { transactionStatus } = context
 
     // BOOKKEEPER can only update draft transactions
@@ -547,7 +475,7 @@ export function getPermissionsForRole(role: UserRole): Record<string, boolean> {
  * @returns true if role can access settings
  */
 export function canAccessSettings(role: UserRole): boolean {
-  return role === 'OWNER' || role === 'ADMIN' || role === 'ACCOUNTANT'
+  return role === UserRole.ADMIN || role === UserRole.ADDED_USER || role === UserRole.ACCOUNTANT
 }
 
 /**
@@ -557,7 +485,7 @@ export function canAccessSettings(role: UserRole): boolean {
  * @returns true if role can manage users
  */
 export function canManageUsers(role: UserRole): boolean {
-  return role === 'OWNER' || role === 'ADMIN'
+  return role === UserRole.ADMIN
 }
 
 /**
@@ -567,7 +495,7 @@ export function canManageUsers(role: UserRole): boolean {
  * @returns true if role can modify posted transactions
  */
 export function canModifyPostedTransactions(role: UserRole): boolean {
-  return role === 'OWNER' || role === 'ADMIN'
+  return role === UserRole.ADMIN || role === UserRole.ADDED_USER
 }
 
 /**
@@ -577,7 +505,7 @@ export function canModifyPostedTransactions(role: UserRole): boolean {
  * @returns true if role can export data
  */
 export function canExportData(role: UserRole): boolean {
-  return role === 'OWNER' || role === 'ADMIN' || role === 'ACCOUNTANT'
+  return role === UserRole.ADMIN || role === UserRole.ADDED_USER || role === UserRole.ACCOUNTANT
 }
 
 /**
@@ -588,16 +516,14 @@ export function canExportData(role: UserRole): boolean {
  */
 export function getRoleDescription(role: UserRole): string {
   const descriptions: Record<UserRole, string> = {
-    OWNER:
-      'Full access to all features including company deletion and billing. Can manage all users and settings.',
     ADMIN:
-      'Full access to all features except company deletion. Can manage users, settings, and all financial data including posted transactions.',
+      'Company owner with full access to all features including company deletion and billing. Can manage all users and settings.',
+    ADDED_USER:
+      'Employee or additional owner with full access except company deletion. Can manage users, settings, and all financial data.',
     ACCOUNTANT:
-      'Full read access and can manage draft transactions. Cannot modify or delete posted financial records. Can generate reports and access settings.',
-    BOOKKEEPER:
-      'Can create and manage draft transactions, contacts, invoices, and bills. Cannot access settings, users, or posted transactions.',
-    VIEWER:
-      'Read-only access to all financial data and reports. Cannot create, modify, or delete any records. Cannot export data.',
+      'Accountant or bookkeeper who can create and manage transactions, contacts, invoices, and bills. Cannot access settings or user management.',
+    VIEW_ONLY:
+      'Consultant or board member with read-only access to reports and summaries. Cannot create, modify, or delete any records.',
   }
 
   return descriptions[role]
@@ -614,11 +540,10 @@ export function getRoleDescription(role: UserRole): string {
  */
 export function getRoleHierarchyLevel(role: UserRole): number {
   const hierarchy: Record<UserRole, number> = {
-    OWNER: 5,
     ADMIN: 4,
-    ACCOUNTANT: 3,
-    BOOKKEEPER: 2,
-    VIEWER: 1,
+    ADDED_USER: 3,
+    ACCOUNTANT: 2,
+    VIEW_ONLY: 1,
   }
 
   return hierarchy[role]
@@ -667,7 +592,7 @@ export const INSUFFICIENT_ROLE_ERROR = {
 }
 
 /**
- * Error for posted transaction modification (for ACCOUNTANT/BOOKKEEPER)
+ * Error for posted transaction modification (for ACCOUNTANT/ACCOUNTANT)
  */
 export const CANNOT_MODIFY_POSTED_ERROR = {
   code: 'FORBIDDEN' as const,
@@ -675,7 +600,7 @@ export const CANNOT_MODIFY_POSTED_ERROR = {
 }
 
 /**
- * Error for settings access (for BOOKKEEPER/VIEWER)
+ * Error for settings access (for BOOKKEEPER/VIEW_ONLY)
  */
 export const CANNOT_ACCESS_SETTINGS_ERROR = {
   code: 'FORBIDDEN' as const,
@@ -704,20 +629,20 @@ export function getPermissionError(
     context?.transactionStatus &&
     (context.transactionStatus === TransactionStatus.POSTED || context.transactionStatus === TransactionStatus.RECONCILED)
   ) {
-    if (role === 'ACCOUNTANT' || role === 'BOOKKEEPER') {
+    if (role === UserRole.ACCOUNTANT || role === UserRole.VIEW_ONLY) {
       return CANNOT_MODIFY_POSTED_ERROR
     }
   }
 
   // Check for settings access
   if (resource === 'settings' || resource === 'user') {
-    if (role === 'BOOKKEEPER' || role === 'VIEWER') {
+    if (role === UserRole.ACCOUNTANT || role === UserRole.VIEW_ONLY) {
       return CANNOT_ACCESS_SETTINGS_ERROR
     }
   }
 
   // Check for role-based restriction
-  if (role === 'VIEWER' && action !== 'read') {
+  if (role === UserRole.VIEW_ONLY && action !== 'read') {
     return {
       code: 'FORBIDDEN' as const,
       message: 'View-only users cannot modify data. Please contact your administrator for access.',

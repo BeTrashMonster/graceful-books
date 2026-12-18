@@ -129,14 +129,14 @@ describe('Session Security', () => {
       const session = await createSecureSession(
         'user-123',
         'company-456',
-        'OWNER',
+        'ADMIN',
         'test-token-789'
       );
 
       expect(session).toMatchObject({
         user_id: 'user-123',
         company_id: 'company-456',
-        role: 'OWNER',
+        role: 'ADMIN',
         token: 'test-token-789',
         is_active: true,
         revoked_at: null,
@@ -155,7 +155,7 @@ describe('Session Security', () => {
       const session = await createSecureSession(
         'user-123',
         'company-456',
-        'OWNER',
+        'ADMIN',
         'token',
         config
       );
@@ -168,7 +168,7 @@ describe('Session Security', () => {
       const session = await createSecureSession(
         'user-123',
         'company-456',
-        'OWNER',
+        'ADMIN',
         'token'
       );
 
@@ -199,7 +199,7 @@ describe('Session Security', () => {
         created_at: Date.now() - 1000 * 60 * 60, // 1 hour ago
         expires_at: Date.now() + 1000 * 60 * 60, // 1 hour from now
         last_activity_at: Date.now(),
-        role: 'OWNER',
+        role: 'ADMIN',
         remember_device: false,
         is_active: true,
         revoked_at: null,
@@ -296,7 +296,7 @@ describe('Session Security', () => {
         created_at: Date.now() - 1000 * 60 * 60,
         expires_at: Date.now() + 1000 * 60 * 60,
         last_activity_at: Date.now(),
-        role: 'OWNER',
+        role: 'ADMIN',
         remember_device: false,
         is_active: true,
         revoked_at: null,
@@ -374,7 +374,7 @@ describe('Session Security', () => {
           created_at: Date.now(),
           expires_at: Date.now() + 1000 * 60 * 60,
           last_activity_at: Date.now(),
-          role: 'OWNER',
+          role: 'ADMIN',
           remember_device: false,
           is_active: true,
           revoked_at: null,
@@ -393,7 +393,7 @@ describe('Session Security', () => {
           created_at: Date.now(),
           expires_at: Date.now() + 1000 * 60 * 60,
           last_activity_at: Date.now(),
-          role: 'OWNER',
+          role: 'ADMIN',
           remember_device: false,
           is_active: true,
           revoked_at: null,
@@ -486,7 +486,7 @@ describe('Session Security', () => {
         created_at: Date.now() - 1000 * 60 * 60,
         expires_at: Date.now() + 1000 * 60 * 30, // 30 minutes from now
         last_activity_at: Date.now(),
-        role: 'OWNER',
+        role: 'ADMIN',
         remember_device: false,
         is_active: true,
         revoked_at: null,
@@ -516,7 +516,7 @@ describe('Session Security', () => {
         created_at: Date.now() - 1000 * 60 * 60,
         expires_at: Date.now() + 1000 * 60 * 90, // 90 minutes from now
         last_activity_at: Date.now(),
-        role: 'OWNER',
+        role: 'ADMIN',
         remember_device: false,
         is_active: true,
         revoked_at: null,
@@ -545,7 +545,7 @@ describe('Session Security', () => {
         created_at: Date.now(),
         expires_at: Date.now() + 1000,
         last_activity_at: Date.now(),
-        role: 'OWNER',
+        role: 'ADMIN',
         remember_device: false,
         is_active: true,
         revoked_at: null,
@@ -571,7 +571,7 @@ describe('Session Security', () => {
         created_at: Date.now() - 1000 * 60 * 60,
         expires_at: Date.now() + 1000 * 60 * 60,
         last_activity_at: Date.now() - 1000 * 60, // 1 minute ago
-        role: 'OWNER',
+        role: 'ADMIN',
         remember_device: false,
         is_active: true,
         revoked_at: null,
@@ -602,7 +602,7 @@ describe('Session Security', () => {
         created_at: Date.now() - 1000 * 60 * 60,
         expires_at: Date.now() + 1000 * 60 * 60,
         last_activity_at: Date.now() - 1000 * 60 * 60, // 1 hour ago (exceeds idle timeout)
-        role: 'OWNER',
+        role: 'ADMIN',
         remember_device: false,
         is_active: true,
         revoked_at: null,
@@ -632,7 +632,7 @@ describe('Session Security', () => {
           created_at: Date.now() - 1000 * 60 * 60,
           expires_at: Date.now() - 1000, // Expired
           last_activity_at: Date.now(),
-          role: 'OWNER',
+          role: 'ADMIN',
           remember_device: false,
           is_active: true,
           revoked_at: null,
@@ -651,7 +651,7 @@ describe('Session Security', () => {
           created_at: Date.now(),
           expires_at: Date.now() + 1000 * 60 * 60, // Active
           last_activity_at: Date.now(),
-          role: 'OWNER',
+          role: 'ADMIN',
           remember_device: false,
           is_active: true,
           revoked_at: null,
@@ -680,7 +680,7 @@ describe('Session Security', () => {
           created_at: Date.now(),
           expires_at: Date.now() + 1000 * 60 * 60,
           last_activity_at: Date.now(),
-          role: 'OWNER',
+          role: 'ADMIN',
           remember_device: false,
           is_active: false,
           revoked_at: Date.now(),

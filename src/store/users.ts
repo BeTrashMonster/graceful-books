@@ -17,6 +17,7 @@ import type {
   VersionVector,
 } from './types'
 import type { UserProfile } from '../types'
+import { UserRole } from '../types/database.types'
 
 /**
  * Generate current device ID (stored in localStorage)
@@ -545,10 +546,10 @@ export async function deleteUser(
     const adminCount = await db.users
       .where('companyId')
       .equals(existing.companyId)
-      .and((u) => u.role === 'admin' && !u.deletedAt)
+      .and((u) => u.role === UserRole.ADMIN && !u.deletedAt)
       .count()
 
-    if (existing.role === 'admin' && adminCount <= 1) {
+    if (existing.role === UserRole.ADMIN && adminCount <= 1) {
       return {
         success: false,
         error: {

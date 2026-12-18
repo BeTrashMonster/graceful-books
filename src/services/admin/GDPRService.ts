@@ -16,6 +16,7 @@
 
 import { db } from '../../store/database'
 import type { AuditLogEntity } from '../../store/types'
+import { UserRole } from '../../types/database.types'
 import { purgeRecord, getRetentionPolicy } from '../retention.service'
 import type { RetentionEntityType, DeletionMethod } from '../../types/retention.types'
 import { LEGAL_MINIMUM_RETENTION_DAYS, isEligibleForPurge } from '../../types/retention.types'
@@ -188,7 +189,7 @@ export async function processGDPRErasureRequest(
 
     // Step 2: Verify requester is admin
     const requester = await db.users.get(requestedBy)
-    if (!requester || requester.role !== 'admin') {
+    if (!requester || requester.role !== UserRole.ADMIN) {
       result.error = 'Only admins can process erasure requests'
       return result
     }

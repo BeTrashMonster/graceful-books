@@ -17,6 +17,7 @@
 import { useState, useEffect } from 'react'
 import { db } from '../../store/database'
 import type { UserEntity } from '../../store/types'
+import { UserRole } from '../../types/database.types'
 import styles from './TeamAccessManagement.module.css'
 
 /**
@@ -369,7 +370,7 @@ export function TeamAccessManagement({
 
                 {/* Actions */}
                 <td className={styles.actionsCell}>
-                  {isAdmin && user.role !== 'admin' ? (
+                  {isAdmin && user.role !== UserRole.ADMIN ? (
                     <button
                       type="button"
                       onClick={() => openRevocationModal(user)}

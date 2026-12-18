@@ -20,6 +20,7 @@ import {
   type BackupProgressCallback,
 } from './FileSystemBackup';
 import type { SecureBackupBundle } from './BackupEncryption';
+import { UserRole } from '../../types/database.types';
 
 // Shared storage for mocking idb across ALL tests
 let mockIDBStorage: Map<string, unknown> = new Map();
@@ -803,7 +804,7 @@ function createMockBackupBundle(): SecureBackupBundle {
     metadata: {
       companyId: 'test-company-123',
       userId: 'test-user-456',
-      userRole: 'Admin',
+      userRole: UserRole.ADMIN,
       timestamp: Date.now(),
       keyRotationEpoch: 1,
     },

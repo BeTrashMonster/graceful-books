@@ -29,6 +29,7 @@ import { deriveMasterKey } from '../../crypto/keyDerivation';
 import { constantTimeEqual } from '../../utils/crypto/constantTime';
 import { logger } from '../../utils/logger';
 import { AppError, ErrorCode } from '../../utils/errors';
+import { UserRole } from '../../types/database.types';
 
 const integrityLogger = logger.child('IntegrityVerification');
 
@@ -40,7 +41,7 @@ export interface SecureBackupBundle {
   metadata: {
     companyId: string;
     userId: string;
-    permissions: 'Admin' | 'Manager' | 'Bookkeeper' | 'View-Only';
+    userRole: UserRole;
     timestamp: number;
     keyRotationEpoch: number;
   };
@@ -228,7 +229,7 @@ export async function generateBackupHMAC(
       version: '1.0',
       companyId: metadata.companyId,
       userId: metadata.userId,
-      permissions: metadata.permissions, // CRITICAL: Permission level locked in HMAC
+      userRole: metadata.userRole, // CRITICAL: Role level locked in HMAC
       timestamp: metadata.timestamp,
       keyRotationEpoch: metadata.keyRotationEpoch,
       encryptedData, // Full encrypted data object
@@ -479,7 +480,7 @@ export async function createSecureBackupBundle(
     integrityLogger.info('Secure backup bundle created successfully', {
       companyId: metadata.companyId,
       userId: metadata.userId,
-      permissions: metadata.permissions,
+      userRole: metadata.userRole,
     });
 
     return bundle;

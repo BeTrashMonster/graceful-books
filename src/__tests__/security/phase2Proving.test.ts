@@ -19,6 +19,7 @@ import {
   ThreatSeverity as _ThreatSeverity,
   type SanitizationResult as _SanitizationResult,
 } from '../../services/import/sanitization';
+import { UserRole } from '../../types/database.types';
 
 describe('Phase 2: Bank Import Sanitization', () => {
   describe('Prompt Injection Detection', () => {
@@ -595,7 +596,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'transaction',
         resourceId: 'txn-1',
         author: userId,
-        authorRole: 'OWNER',
+        authorRole: UserRole.ADMIN,
         deviceId: 'device-1',
         timestamp: new Date().toISOString(),
       };
@@ -621,7 +622,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'transaction',
         resourceId: 'txn-2',
         author: userId,
-        authorRole: 'OWNER',
+        authorRole: UserRole.ADMIN,
         deviceId: 'device-2',
         timestamp: new Date().toISOString(),
       };
@@ -650,7 +651,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'account',
         resourceId: 'acc-1',
         author: 'user-new',
-        authorRole: 'ADMIN',
+        authorRole: UserRole.ADMIN,
         deviceId: 'quarantined-device',
         timestamp: new Date().toISOString(),
       };
@@ -674,7 +675,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'transaction',
         resourceId: 'txn-4',
         author: userId,
-        authorRole: 'BOOKKEEPER',
+        authorRole: UserRole.ACCOUNTANT,
         deviceId: deviceId,
         timestamp: new Date().toISOString(),
       };
@@ -697,7 +698,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'account',
         resourceId: 'acc-2',
         author: 'viewer-user',
-        authorRole: 'VIEWER', // VIEWER cannot delete
+        authorRole: UserRole.VIEW_ONLY, // VIEWER cannot delete
         deviceId: deviceId,
         timestamp: new Date().toISOString(),
       };
@@ -719,7 +720,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'account',
         resourceId: 'acc-3',
         author: 'admin-user',
-        authorRole: 'ADMIN', // ADMIN can delete
+        authorRole: UserRole.ADMIN, // ADMIN can delete
         deviceId: deviceId,
         timestamp: new Date().toISOString(),
       };
@@ -742,7 +743,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'transaction',
         resourceId: 'batch-1',
         author: 'bulk-user',
-        authorRole: 'ADMIN',
+        authorRole: UserRole.ADMIN,
         deviceId: deviceId,
         timestamp: new Date().toISOString(),
         affectedCount: 50, // Above threshold of 10
@@ -766,7 +767,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'transaction',
         resourceId: 'batch-2',
         author: 'pending-user',
-        authorRole: 'OWNER',
+        authorRole: UserRole.ADMIN,
         deviceId: deviceId,
         timestamp: new Date().toISOString(),
         affectedCount: 25,
@@ -788,7 +789,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'transaction',
         resourceId: 'txn-suspicious',
         author: 'new-device-user',
-        authorRole: 'ADMIN',
+        authorRole: UserRole.ADMIN,
         deviceId: 'new-device-id',
         timestamp: new Date().toISOString(),
       };
@@ -810,7 +811,7 @@ describe('Phase 2: Sync Security Validation', () => {
         resource: 'contact',
         resourceId: 'batch-anom',
         author: 'bulk-anom-user',
-        authorRole: 'ADMIN',
+        authorRole: UserRole.ADMIN,
         deviceId: 'bulk-anom-device',
         timestamp: new Date().toISOString(),
         affectedCount: 100,

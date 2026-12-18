@@ -12,6 +12,7 @@ import {
 } from './UserRevocationService'
 import { db } from '../../store/database'
 import type { UserEntity, CompanyEntity } from '../../store/types'
+import { UserRole } from '../../types/database.types'
 import * as KeyRotationService from '../backup/KeyRotationService'
 
 // Mock the KeyRotationService
@@ -39,7 +40,7 @@ const mockAdminUser: UserEntity = {
   companyId: 'company-1',
   email: 'admin@test.com',
   name: 'Admin User',
-  role: 'admin',
+  role: UserRole.ADMIN,
   phase: 'organize',
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
@@ -54,7 +55,7 @@ const mockUserToRevoke: UserEntity = {
   companyId: 'company-1',
   email: 'revoke@test.com',
   name: 'User To Revoke',
-  role: 'bookkeeper',
+  role: UserRole.ACCOUNTANT,
   phase: 'stabilize',
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
@@ -69,7 +70,7 @@ const mockRemainingUser: UserEntity = {
   companyId: 'company-1',
   email: 'remaining@test.com',
   name: 'Remaining User',
-  role: 'manager',
+  role: UserRole.ADDED_USER,
   phase: 'organize',
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
@@ -393,7 +394,7 @@ describe('UserRevocationService', () => {
         companyId: 'company-1',
         email: 'another@test.com',
         name: 'Another User',
-        role: 'bookkeeper',
+        role: UserRole.ACCOUNTANT,
         phase: 'stabilize',
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2024-01-01'),
@@ -449,7 +450,7 @@ describe('UserRevocationService', () => {
         companyId: 'company-1',
         email: 'another@test.com',
         name: 'Another User',
-        role: 'bookkeeper',
+        role: UserRole.ACCOUNTANT,
         phase: 'stabilize',
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2024-01-01'),

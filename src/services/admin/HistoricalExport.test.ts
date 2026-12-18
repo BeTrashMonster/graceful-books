@@ -18,6 +18,7 @@ import type {
   AccountEntity,
   ContactEntity,
 } from '../../store/types'
+import { UserRole } from '../../types/database.types'
 
 const mockCompany: CompanyEntity = {
   id: 'company-1',
@@ -39,7 +40,7 @@ const mockRevokedUser: UserEntity = {
   companyId: 'company-1',
   email: 'revoked@test.com',
   name: 'Revoked User',
-  role: 'bookkeeper',
+  role: UserRole.ACCOUNTANT,
   phase: 'stabilize',
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
@@ -54,7 +55,7 @@ const mockOtherUser: UserEntity = {
   companyId: 'company-1',
   email: 'other@test.com',
   name: 'Other User',
-  role: 'manager',
+  role: UserRole.ADDED_USER,
   phase: 'organize',
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
@@ -374,7 +375,7 @@ describe('HistoricalExport', () => {
         companyId: 'company-1',
         email: 'new@test.com',
         name: 'New User',
-        role: 'view-only',
+        role: UserRole.VIEW_ONLY,
         phase: 'stabilize',
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2024-01-01'),

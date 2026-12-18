@@ -11,8 +11,10 @@
 
 /**
  * User role determines permissions and encryption key access
+ * Re-exported from database.types.ts for convenience
  */
-export type UserRole = 'admin' | 'manager' | 'bookkeeper' | 'view-only'
+import { UserRole } from './database.types'
+export { UserRole }
 
 /**
  * Business phase determines feature visibility and checklist content

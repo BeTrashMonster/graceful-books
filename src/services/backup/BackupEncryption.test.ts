@@ -22,6 +22,7 @@ import {
   type BackupData,
   type GenerateBackupBundleOptions,
 } from './BackupEncryption';
+import { UserRole } from '../../types/database.types';
 
 describe('BackupEncryption', () => {
   // Test fixtures
@@ -50,7 +51,7 @@ describe('BackupEncryption', () => {
   const validOptions: GenerateBackupBundleOptions = {
     companyId: 'company-123',
     userId: 'user-456',
-    userRole: 'Admin',
+    userRole: UserRole.ADMIN,
     keyRotationEpoch: 1,
     password: validPassword,
     data: sampleBackupData,
@@ -78,7 +79,7 @@ describe('BackupEncryption', () => {
       expect(result.bundle?.metadata).toMatchObject({
         companyId: 'company-123',
         userId: 'user-456',
-        userRole: 'Admin',
+        userRole: UserRole.ADMIN,
         keyRotationEpoch: 1,
       });
       expect(result.bundle?.metadata.timestamp).toBeGreaterThan(0);
@@ -144,11 +145,11 @@ describe('BackupEncryption', () => {
     });
 
     it('should handle different user roles', async () => {
-      const roles: Array<'Admin' | 'Manager' | 'Bookkeeper' | 'View-Only'> = [
-        'Admin',
-        'Manager',
-        'Bookkeeper',
-        'View-Only',
+      const roles: UserRole[] = [
+        UserRole.ADMIN,
+        UserRole.ADDED_USER,
+        UserRole.ACCOUNTANT,
+        UserRole.VIEW_ONLY,
       ];
 
       for (const role of roles) {
@@ -239,7 +240,7 @@ describe('BackupEncryption', () => {
       expect(result.metadata).toMatchObject({
         companyId: 'company-123',
         userId: 'user-456',
-        userRole: 'Admin',
+        userRole: UserRole.ADMIN,
         keyRotationEpoch: 1,
       });
     });

@@ -23,6 +23,7 @@ import {
   createSecureBackupBundle,
   type SecureBackupBundle,
 } from './IntegrityVerification';
+import { UserRole } from '../../types/database.types';
 
 describe('IntegrityVerification', () => {
   // Sample test data
@@ -30,7 +31,7 @@ describe('IntegrityVerification', () => {
   const testMetadata: SecureBackupBundle['metadata'] = {
     companyId: 'company-123',
     userId: 'user-456',
-    permissions: 'Admin',
+    userRole: UserRole.ADMIN,
     timestamp: Date.now(),
     keyRotationEpoch: 1,
   };
@@ -414,7 +415,7 @@ describe('IntegrityVerification', () => {
       );
 
       // Attempt privilege escalation: View-Only -> Admin
-      bundle.metadata.permissions = 'Admin';
+      bundle.metadata.userRole = UserRole.ADMIN;
 
       const result = await verifyBackupIntegrity(bundle, testPassword);
 
@@ -624,7 +625,7 @@ describe('IntegrityVerification', () => {
       expect(result1.valid).toBe(true);
 
       // Attempt to escalate to Admin
-      bundle.metadata.permissions = 'Admin';
+      bundle.metadata.userRole = UserRole.ADMIN;
 
       // Verification should fail
       const result2 = await verifyBackupIntegrity(bundle, testPassword);

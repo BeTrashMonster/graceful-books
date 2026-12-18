@@ -252,7 +252,7 @@ export const createDefaultDevice = (
  */
 export const getDefaultPermissionsForRole = (role: UserRole): string[] => {
   const permissions: Record<UserRole, string[]> = {
-    OWNER: [
+    ADMIN: [
       'accounts.create',
       'accounts.read',
       'accounts.update',
@@ -278,7 +278,7 @@ export const getDefaultPermissionsForRole = (role: UserRole): string[] => {
       'company.update',
       'company.delete',
     ],
-    ADMIN: [
+    ADDED_USER: [
       'accounts.create',
       'accounts.read',
       'accounts.update',
@@ -297,9 +297,7 @@ export const getDefaultPermissionsForRole = (role: UserRole): string[] => {
       'products.delete',
       'reports.read',
       'reports.export',
-      'users.create',
       'users.read',
-      'users.update',
       'company.update',
     ],
     ACCOUNTANT: [
@@ -308,23 +306,14 @@ export const getDefaultPermissionsForRole = (role: UserRole): string[] => {
       'transactions.create',
       'transactions.read',
       'transactions.update',
-      'contacts.read',
-      'products.read',
-      'reports.read',
-      'reports.export',
-    ],
-    BOOKKEEPER: [
-      'accounts.read',
-      'transactions.create',
-      'transactions.read',
-      'transactions.update',
       'contacts.create',
       'contacts.read',
       'contacts.update',
       'products.read',
       'reports.read',
+      'reports.export',
     ],
-    VIEWER: [
+    VIEW_ONLY: [
       'accounts.read',
       'transactions.read',
       'contacts.read',
@@ -417,11 +406,10 @@ export const shouldRenewSession = (session: Session): boolean => {
  */
 export const getUserRoleDisplay = (role: UserRole): string => {
   const displays: Record<UserRole, string> = {
-    OWNER: 'Owner',
-    ADMIN: 'Administrator',
+    ADMIN: 'Owner',
+    ADDED_USER: 'Added User',
     ACCOUNTANT: 'Accountant',
-    BOOKKEEPER: 'Bookkeeper',
-    VIEWER: 'Viewer',
+    VIEW_ONLY: 'View Only',
   };
   return displays[role];
 };
@@ -444,11 +432,10 @@ export const hasHigherOrEqualRole = (
   requiredRole: UserRole
 ): boolean => {
   const roleHierarchy: Record<UserRole, number> = {
-    OWNER: 5,
     ADMIN: 4,
-    ACCOUNTANT: 3,
-    BOOKKEEPER: 2,
-    VIEWER: 1,
+    ADDED_USER: 3,
+    ACCOUNTANT: 2,
+    VIEW_ONLY: 1,
   };
 
   return roleHierarchy[userRole] >= roleHierarchy[requiredRole];

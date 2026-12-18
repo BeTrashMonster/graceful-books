@@ -148,9 +148,9 @@ describe('Users Schema', () => {
     });
 
     it('should set permissions based on role', () => {
-      const owner = createDefaultCompanyUser('c1', 'u1', UserRole.OWNER, 'd1');
+      const owner = createDefaultCompanyUser('c1', 'u1', UserRole.ADMIN, 'd1');
       const admin = createDefaultCompanyUser('c1', 'u1', UserRole.ADMIN, 'd1');
-      const viewer = createDefaultCompanyUser('c1', 'u1', UserRole.VIEWER, 'd1');
+      const viewer = createDefaultCompanyUser('c1', 'u1', UserRole.VIEW_ONLY, 'd1');
 
       expect(owner.permissions?.length).toBeGreaterThan(admin.permissions?.length || 0);
       expect(admin.permissions?.length).toBeGreaterThan(viewer.permissions?.length || 0);
@@ -158,7 +158,7 @@ describe('Users Schema', () => {
 
     it('should initialize version vector', () => {
       const deviceId = 'device-xyz';
-      const companyUser = createDefaultCompanyUser('c1', 'u1', UserRole.BOOKKEEPER, deviceId);
+      const companyUser = createDefaultCompanyUser('c1', 'u1', UserRole.ACCOUNTANT, deviceId);
 
       expect(companyUser.version_vector).toBeDefined();
       expect(companyUser.version_vector?.[deviceId]).toBe(1);
@@ -261,7 +261,7 @@ describe('Users Schema', () => {
 
   describe('getDefaultPermissionsForRole', () => {
     it('should return permissions for OWNER role', () => {
-      const permissions = getDefaultPermissionsForRole(UserRole.OWNER);
+      const permissions = getDefaultPermissionsForRole(UserRole.ADMIN);
 
       expect(permissions).toContain('company.delete');
       expect(permissions).toContain('users.delete');
@@ -289,7 +289,7 @@ describe('Users Schema', () => {
     });
 
     it('should return permissions for BOOKKEEPER role', () => {
-      const permissions = getDefaultPermissionsForRole(UserRole.BOOKKEEPER);
+      const permissions = getDefaultPermissionsForRole(UserRole.ACCOUNTANT);
 
       expect(permissions).toContain('transactions.create');
       expect(permissions).toContain('transactions.update');
@@ -299,7 +299,7 @@ describe('Users Schema', () => {
     });
 
     it('should return permissions for VIEWER role', () => {
-      const permissions = getDefaultPermissionsForRole(UserRole.VIEWER);
+      const permissions = getDefaultPermissionsForRole(UserRole.VIEW_ONLY);
 
       expect(permissions).toContain('accounts.read');
       expect(permissions).toContain('transactions.read');
@@ -316,11 +316,11 @@ describe('Users Schema', () => {
     });
 
     it('should maintain permission hierarchy', () => {
-      const owner = getDefaultPermissionsForRole(UserRole.OWNER);
+      const owner = getDefaultPermissionsForRole(UserRole.ADMIN);
       const admin = getDefaultPermissionsForRole(UserRole.ADMIN);
       const accountant = getDefaultPermissionsForRole(UserRole.ACCOUNTANT);
-      const bookkeeper = getDefaultPermissionsForRole(UserRole.BOOKKEEPER);
-      const viewer = getDefaultPermissionsForRole(UserRole.VIEWER);
+      const bookkeeper = getDefaultPermissionsForRole(UserRole.ACCOUNTANT);
+      const viewer = getDefaultPermissionsForRole(UserRole.VIEW_ONLY);
 
       expect(owner.length).toBeGreaterThan(admin.length);
       expect(admin.length).toBeGreaterThan(accountant.length);
@@ -651,11 +651,11 @@ describe('Users Schema', () => {
 
   describe('getUserRoleDisplay', () => {
     it('should return display names for all roles', () => {
-      expect(getUserRoleDisplay(UserRole.OWNER)).toBe('Owner');
+      expect(getUserRoleDisplay(UserRole.ADMIN)).toBe('Owner');
       expect(getUserRoleDisplay(UserRole.ADMIN)).toBe('Administrator');
       expect(getUserRoleDisplay(UserRole.ACCOUNTANT)).toBe('Accountant');
-      expect(getUserRoleDisplay(UserRole.BOOKKEEPER)).toBe('Bookkeeper');
-      expect(getUserRoleDisplay(UserRole.VIEWER)).toBe('Viewer');
+      expect(getUserRoleDisplay(UserRole.ACCOUNTANT)).toBe('Bookkeeper');
+      expect(getUserRoleDisplay(UserRole.VIEW_ONLY)).toBe('Viewer');
     });
   });
 
@@ -683,7 +683,7 @@ describe('Users Schema', () => {
         id: 'cu1',
         company_id: 'c1',
         user_id: 'u1',
-        role: UserRole.VIEWER,
+        role: UserRole.VIEW_ONLY,
         permissions: ['accounts.read', 'transactions.read'],
         active: true,
         created_at: Date.now(),
@@ -700,25 +700,25 @@ describe('Users Schema', () => {
   describe('hasHigherOrEqualRole', () => {
     it('should return true for same role', () => {
       expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.ADMIN)).toBe(true);
-      expect(hasHigherOrEqualRole(UserRole.VIEWER, UserRole.VIEWER)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.VIEW_ONLY, UserRole.VIEW_ONLY)).toBe(true);
     });
 
     it('should return true for higher role', () => {
-      expect(hasHigherOrEqualRole(UserRole.OWNER, UserRole.ADMIN)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.ADMIN)).toBe(true);
       expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.ACCOUNTANT)).toBe(true);
-      expect(hasHigherOrEqualRole(UserRole.ACCOUNTANT, UserRole.BOOKKEEPER)).toBe(true);
-      expect(hasHigherOrEqualRole(UserRole.BOOKKEEPER, UserRole.VIEWER)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.ACCOUNTANT, UserRole.ACCOUNTANT)).toBe(true);
+      expect(hasHigherOrEqualRole(UserRole.ACCOUNTANT, UserRole.VIEW_ONLY)).toBe(true);
     });
 
     it('should return false for lower role', () => {
-      expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.OWNER)).toBe(false);
+      expect(hasHigherOrEqualRole(UserRole.ADMIN, UserRole.ADMIN)).toBe(false);
       expect(hasHigherOrEqualRole(UserRole.ACCOUNTANT, UserRole.ADMIN)).toBe(false);
-      expect(hasHigherOrEqualRole(UserRole.BOOKKEEPER, UserRole.ACCOUNTANT)).toBe(false);
-      expect(hasHigherOrEqualRole(UserRole.VIEWER, UserRole.BOOKKEEPER)).toBe(false);
+      expect(hasHigherOrEqualRole(UserRole.ACCOUNTANT, UserRole.ACCOUNTANT)).toBe(false);
+      expect(hasHigherOrEqualRole(UserRole.VIEW_ONLY, UserRole.ACCOUNTANT)).toBe(false);
     });
 
     it('should handle complete hierarchy', () => {
-      const roles: UserRole[] = [UserRole.OWNER, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.BOOKKEEPER, UserRole.VIEWER];
+      const roles: UserRole[] = [UserRole.ADMIN, UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.ACCOUNTANT, UserRole.VIEW_ONLY];
 
       for (let i = 0; i < roles.length; i++) {
         for (let j = 0; j < roles.length; j++) {

@@ -54,6 +54,7 @@ import { generateBackupBundle } from './BackupEncryption';
 import type { BackupData } from './BackupEncryption';
 import { db } from '../../db';
 import { logger } from '../../utils/logger';
+import { UserRole } from '../../types/database.types';
 
 const backupLogger = logger.child('SmartAutoBackup');
 
@@ -329,7 +330,7 @@ class SmartAutoBackupService {
       const bundleResult = await generateBackupBundle({
         companyId,
         userId,
-        userRole: 'Admin', // Default role for auto-backup
+        userRole: UserRole.ADMIN, // Default role for auto-backup
         keyRotationEpoch: 0, // Default epoch
         password,
         data: backupData,

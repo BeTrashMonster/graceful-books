@@ -24,6 +24,7 @@ import type {
 } from './BackupRestoration';
 import type { SecureBackupBundle } from './BackupEncryption';
 import { ErrorCode } from '../../utils/errors';
+import { UserRole } from '../../types/database.types';
 
 // Mock dependencies
 vi.mock('./BackupEncryption', () => ({
@@ -62,7 +63,7 @@ describe('BackupRestoration', () => {
         metadata: {
           companyId: 'company-123',
           userId: 'user-456',
-          userRole: 'Admin',
+          userRole: UserRole.ADMIN,
           timestamp: Date.now(),
           keyRotationEpoch: 1,
         },
@@ -133,7 +134,7 @@ describe('BackupRestoration', () => {
         metadata: {
           companyId: 'company-123',
           userId: 'user-456',
-          userRole: 'Admin',
+          userRole: UserRole.ADMIN,
           timestamp: Date.now(),
           keyRotationEpoch: 1,
         },
@@ -188,7 +189,7 @@ describe('BackupRestoration', () => {
       metadata: {
         companyId: 'company-123',
         userId: 'user-456',
-        userRole: 'Admin',
+        userRole: UserRole.ADMIN,
         timestamp: Date.now(),
         keyRotationEpoch: 1,
       },

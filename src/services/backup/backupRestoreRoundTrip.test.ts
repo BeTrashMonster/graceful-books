@@ -128,7 +128,7 @@ function createTestCompanyUser(id: string, companyId: string, userId: string): C
     id: testId(id),
     company_id: testId(companyId),
     user_id: testId(userId),
-    role: 'OWNER' as UserRole,
+    role: 'ADMIN' as UserRole,
     permissions: ['all'],
     active: true,
     created_at: timestamp,

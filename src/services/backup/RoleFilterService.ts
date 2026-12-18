@@ -7,10 +7,10 @@
  * access to sensitive data (IDOR protection - OWASP A01: Broken Access Control).
  *
  * Role Hierarchy:
- * - Admin: Full access to all company data including audit logs
- * - Manager: Access to financial data, cannot see audit logs
- * - Bookkeeper: Access to transactions and accounts, cannot see settings
- * - View-Only: Read-only access to reports only, no raw transaction data
+ * - ADMIN: Company owner - full access to all company data including audit logs
+ * - ADDED_USER: Employees/additional owners - access to financial data, no audit logs
+ * - ACCOUNTANT: Accountant or bookkeeper - access to transactions and accounts
+ * - VIEW_ONLY: Consultants/board members - read-only access to reports only
  *
  * Security Requirements:
  * - IDOR Protection: Users cannot access data they're not authorized for
@@ -23,14 +23,12 @@
 import type { DatabaseExport } from '../../db';
 import { logger } from '../../utils/logger';
 import { AppError, ErrorCode } from '../../utils/errors';
+import { UserRole } from '../../types/database.types';
 
 const filterLogger = logger.child('RoleFilterService');
 
-/**
- * User roles for backup filtering
- * Mapped to existing UserRole enum values but using consistent casing
- */
-export type UserRole = 'Admin' | 'Manager' | 'Bookkeeper' | 'View-Only';
+// Re-export for backward compatibility
+export { UserRole };
 
 /**
  * Data types that can be included in backups
@@ -79,8 +77,8 @@ export interface FilteredBackupData {
  * Defines which data types each role can access in backups
  */
 const ROLE_PERMISSIONS: Record<UserRole, DataType[]> = {
-  // Admin: Full access to all company data
-  Admin: [
+  // ADMIN: Company owner - full access to all company data
+  [UserRole.ADMIN]: [
     'transactions',
     'transactionLineItems',
     'accounts',
@@ -101,8 +99,8 @@ const ROLE_PERMISSIONS: Record<UserRole, DataType[]> = {
     'preferences',
     'reports',
   ],
-  // Manager: Access to financial data, no audit logs
-  Manager: [
+  // ADDED_USER: Employees/additional owners - access to financial data, no audit logs
+  [UserRole.ADDED_USER]: [
     'transactions',
     'transactionLineItems',
     'accounts',
@@ -117,8 +115,8 @@ const ROLE_PERMISSIONS: Record<UserRole, DataType[]> = {
     'bills',
     'reports',
   ],
-  // Bookkeeper: Access to transactions and accounts, no settings or user data
-  Bookkeeper: [
+  // ACCOUNTANT: Accountant or bookkeeper - access to transactions and accounts
+  [UserRole.ACCOUNTANT]: [
     'transactions',
     'transactionLineItems',
     'accounts',
@@ -130,8 +128,8 @@ const ROLE_PERMISSIONS: Record<UserRole, DataType[]> = {
     'bills',
     'reports',
   ],
-  // View-Only: Reports only, no raw transaction data
-  'View-Only': ['reports'],
+  // VIEW_ONLY: Consultants/board members - reports only, no raw transaction data
+  [UserRole.VIEW_ONLY]: ['reports'],
 };
 
 /**
@@ -155,7 +153,7 @@ export class RoleFilterService {
    * @example
    * ```typescript
    * const fullBackup = await db.exportAllData();
-   * const filtered = RoleFilterService.filterDataByRole(fullBackup, 'Bookkeeper');
+   * const filtered = RoleFilterService.filterDataByRole(fullBackup, UserRole.ACCOUNTANT);
    * // filtered.data contains only transactions, accounts, etc. (no audit logs)
    * ```
    */
@@ -170,7 +168,7 @@ export class RoleFilterService {
       if (!this.isValidRole(userRole)) {
         throw new AppError(
           ErrorCode.VALIDATION_ERROR,
-          `Invalid user role: ${userRole}. Must be one of: Admin, Manager, Bookkeeper, View-Only.`
+          `Invalid user role: ${userRole}. Must be one of: ${Object.values(UserRole).join(', ')}.`
         );
       }
 
@@ -250,7 +248,7 @@ export class RoleFilterService {
    *
    * @example
    * ```typescript
-   * const permissions = RoleFilterService.getRolePermissions('Manager');
+   * const permissions = RoleFilterService.getRolePermissions(UserRole.ADDED_USER);
    * // ['transactions', 'accounts', 'contacts', ...]
    * ```
    */
@@ -258,7 +256,7 @@ export class RoleFilterService {
     if (!this.isValidRole(userRole)) {
       throw new AppError(
         ErrorCode.VALIDATION_ERROR,
-        `Invalid user role: ${userRole}. Must be one of: Admin, Manager, Bookkeeper, View-Only.`
+        `Invalid user role: ${userRole}. Must be one of: ${Object.values(UserRole).join(', ')}.`
       );
     }
 
@@ -277,8 +275,8 @@ export class RoleFilterService {
    *
    * @example
    * ```typescript
-   * const canAccess = RoleFilterService.validateRoleAccess('Bookkeeper', 'auditLogs');
-   * // false - Bookkeepers cannot access audit logs
+   * const canAccess = RoleFilterService.validateRoleAccess(UserRole.ACCOUNTANT, 'auditLogs');
+   * // false - Accountants cannot access audit logs
    * ```
    */
   static validateRoleAccess(userRole: UserRole, dataType: DataType): boolean {
@@ -312,7 +310,7 @@ export class RoleFilterService {
    * @returns True if valid role, false otherwise
    */
   private static isValidRole(role: string): role is UserRole {
-    return role === 'Admin' || role === 'Manager' || role === 'Bookkeeper' || role === 'View-Only';
+    return Object.values(UserRole).includes(role as UserRole);
   }
 
   /**
@@ -326,10 +324,10 @@ export class RoleFilterService {
    */
   static getRoleHierarchyLevel(userRole: UserRole): number {
     const hierarchy: Record<UserRole, number> = {
-      'View-Only': 0,
-      Bookkeeper: 1,
-      Manager: 2,
-      Admin: 3,
+      [UserRole.VIEW_ONLY]: 0,
+      [UserRole.ACCOUNTANT]: 1,
+      [UserRole.ADDED_USER]: 2,
+      [UserRole.ADMIN]: 3,
     };
 
     return hierarchy[userRole] ?? -1;
@@ -346,8 +344,8 @@ export class RoleFilterService {
    *
    * @example
    * ```typescript
-   * const hasGreaterAccess = RoleFilterService.compareRoles('Manager', 'Bookkeeper');
-   * // true - Manager has more access than Bookkeeper
+   * const hasGreaterAccess = RoleFilterService.compareRoles(UserRole.ADDED_USER, UserRole.ACCOUNTANT);
+   * // true - Added User has more access than Accountant
    * ```
    */
   static compareRoles(role1: UserRole, role2: UserRole): boolean {
@@ -364,10 +362,10 @@ export class RoleFilterService {
    */
   static getRoleDescription(userRole: UserRole): string {
     const descriptions: Record<UserRole, string> = {
-      Admin: 'Full access to all company data including audit logs, settings, and user management.',
-      Manager: 'Access to all financial data and reports. Cannot view audit logs or manage users.',
-      Bookkeeper: 'Access to transactions, accounts, and related financial records. Cannot view settings or user data.',
-      'View-Only': 'Read-only access to reports and summaries. Cannot view raw transaction data.',
+      [UserRole.ADMIN]: 'Company owner with full access to all company data including audit logs, settings, and user management.',
+      [UserRole.ADDED_USER]: 'Employee or additional owner with access to all financial data and reports. Cannot view audit logs or manage users.',
+      [UserRole.ACCOUNTANT]: 'Accountant or bookkeeper with access to transactions, accounts, and related financial records. Cannot view settings or user data.',
+      [UserRole.VIEW_ONLY]: 'Consultant or board member with read-only access to reports and summaries. Cannot view raw transaction data.',
     };
 
     return descriptions[userRole] || 'Unknown role';

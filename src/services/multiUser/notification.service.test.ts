@@ -56,7 +56,7 @@ describe('MultiUserNotificationService', () => {
         NotificationType.USER_INVITED,
         {
           invitedEmail: 'newuser@example.com',
-          role: 'BOOKKEEPER',
+          role: 'ACCOUNTANT',
         }
       );
 
@@ -134,13 +134,13 @@ describe('MultiUserNotificationService', () => {
         'company-123',
         NotificationType.USER_ROLE_CHANGED,
         {
-          oldRole: 'BOOKKEEPER',
+          oldRole: 'ACCOUNTANT',
           newRole: 'ADMIN',
         }
       );
 
       const notifications = service.getUnreadNotifications('user-456');
-      expect(notifications[0]?.body).toContain('BOOKKEEPER');
+      expect(notifications[0]?.body).toContain('ACCOUNTANT');
       expect(notifications[0]?.body).toContain('ADMIN');
     });
 
@@ -227,7 +227,7 @@ describe('MultiUserNotificationService', () => {
     const notificationTypes = [
       {
         type: NotificationType.USER_INVITED,
-        vars: { invitedEmail: 'user@example.com', role: 'BOOKKEEPER' },
+        vars: { invitedEmail: 'user@example.com', role: 'ACCOUNTANT' },
       },
       {
         type: NotificationType.USER_JOINED,
@@ -235,7 +235,7 @@ describe('MultiUserNotificationService', () => {
       },
       {
         type: NotificationType.USER_ROLE_CHANGED,
-        vars: { oldRole: 'BOOKKEEPER', newRole: 'ADMIN' },
+        vars: { oldRole: 'ACCOUNTANT', newRole: 'ADMIN' },
       },
       {
         type: NotificationType.USER_ACCESS_REVOKED,
@@ -348,7 +348,7 @@ describe('MultiUserNotificationService', () => {
           'user-456',
           'company-123',
           NotificationType.USER_JOINED,
-          { userName: `User ${i}`, role: 'BOOKKEEPER' }
+          { userName: `User ${i}`, role: 'ACCOUNTANT' }
         );
       }
     });
@@ -505,7 +505,7 @@ describe('MultiUserNotificationService', () => {
         userIds,
         'company-123',
         NotificationType.USER_JOINED,
-        { userName: 'New Member', role: 'BOOKKEEPER' }
+        { userName: 'New Member', role: 'ACCOUNTANT' }
       );
 
       expect(results).toHaveLength(3);
@@ -543,7 +543,7 @@ describe('MultiUserNotificationService', () => {
           'user-456',
           'company-123',
           NotificationType.USER_JOINED,
-          { userName: `User ${i}`, role: 'BOOKKEEPER' }
+          { userName: `User ${i}`, role: 'ACCOUNTANT' }
         );
       }
 

@@ -98,7 +98,7 @@ describe('CommentsService', () => {
       id: 'cu-002',
       company_id: TEST_COMPANY_ID,
       user_id: TEST_USER_ID_2,
-      role: 'BOOKKEEPER',
+      role: 'ACCOUNTANT',
       permissions: [
         'transactions.read',
         'transactions.update',

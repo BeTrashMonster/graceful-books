@@ -21,13 +21,12 @@ import { encrypt, decrypt } from '../../crypto/encryption';
 import { deriveMasterKey } from '../../crypto/keyDerivation';
 import { logger } from '../../utils/logger';
 import { AppError, ErrorCode } from '../../utils/errors';
+import { UserRole } from '../../types/database.types';
 
 const backupEncryptionLogger = logger.child('BackupEncryption');
 
-/**
- * User role types for backup bundles
- */
-export type UserRole = 'Admin' | 'Manager' | 'Bookkeeper' | 'View-Only';
+// Re-export for backward compatibility
+export { UserRole };
 
 /**
  * Secure Backup Bundle structure per ROADMAP_BACKUP_AND_SYNC.md
@@ -413,7 +412,7 @@ async function decryptDataSection(
  * const result = await generateBackupBundle({
  *   companyId: 'company-123',
  *   userId: 'user-456',
- *   userRole: 'Admin',
+ *   userRole: UserRole.ADMIN,
  *   keyRotationEpoch: 1,
  *   password: 'user-strong-password',
  *   data: {

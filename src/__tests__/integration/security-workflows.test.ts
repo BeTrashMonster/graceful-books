@@ -473,7 +473,7 @@ describe('Integration: Multi-User Role-Based Access Control', () => {
     companyId = generateCompanyId()
 
     // Create users with different roles
-    ownerUser = createMockCompanyUser(generateUserId(), companyId, UserRole.OWNER)
+    ownerUser = createMockCompanyUser(generateUserId(), companyId, UserRole.ADMIN)
     adminUser = createMockCompanyUser(generateUserId(), companyId, UserRole.ADMIN)
     accountantUser = createMockCompanyUser(
       generateUserId(),
@@ -483,9 +483,9 @@ describe('Integration: Multi-User Role-Based Access Control', () => {
     bookkeeperUser = createMockCompanyUser(
       generateUserId(),
       companyId,
-      UserRole.BOOKKEEPER
+      UserRole.ACCOUNTANT
     )
-    viewerUser = createMockCompanyUser(generateUserId(), companyId, UserRole.VIEWER)
+    viewerUser = createMockCompanyUser(generateUserId(), companyId, UserRole.VIEW_ONLY)
   })
 
   afterEach(async () => {
@@ -564,7 +564,7 @@ describe('Integration: Multi-User Role-Based Access Control', () => {
     expect(checkPermission(ownerUser, 'update', 'settings')).toBe(true)
     expect(checkPermission(adminUser, 'read', 'settings')).toBe(true)
     expect(checkPermission(adminUser, 'update', 'settings')).toBe(true)
-    expect(canAccessSettings(UserRole.OWNER)).toBe(true)
+    expect(canAccessSettings(UserRole.ADMIN)).toBe(true)
     expect(canAccessSettings(UserRole.ADMIN)).toBe(true)
 
     // ACCOUNTANT can access settings
@@ -574,12 +574,12 @@ describe('Integration: Multi-User Role-Based Access Control', () => {
     // BOOKKEEPER CANNOT access settings
     expect(checkPermission(bookkeeperUser, 'read', 'settings')).toBe(false)
     expect(checkPermission(bookkeeperUser, 'update', 'settings')).toBe(false)
-    expect(canAccessSettings(UserRole.BOOKKEEPER)).toBe(false)
+    expect(canAccessSettings(UserRole.ACCOUNTANT)).toBe(false)
 
     // VIEWER CANNOT access settings
     expect(checkPermission(viewerUser, 'read', 'settings')).toBe(false)
     expect(checkPermission(viewerUser, 'update', 'settings')).toBe(false)
-    expect(canAccessSettings(UserRole.VIEWER)).toBe(false)
+    expect(canAccessSettings(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should enforce role-based user management permissions', () => {
@@ -590,7 +590,7 @@ describe('Integration: Multi-User Role-Based Access Control', () => {
     expect(checkPermission(adminUser, 'create', 'user')).toBe(true)
     expect(checkPermission(adminUser, 'update', 'user')).toBe(true)
     expect(checkPermission(adminUser, 'delete', 'user')).toBe(true)
-    expect(canManageUsers(UserRole.OWNER)).toBe(true)
+    expect(canManageUsers(UserRole.ADMIN)).toBe(true)
     expect(canManageUsers(UserRole.ADMIN)).toBe(true)
 
     // ACCOUNTANT CANNOT manage users
@@ -603,13 +603,13 @@ describe('Integration: Multi-User Role-Based Access Control', () => {
     expect(checkPermission(bookkeeperUser, 'create', 'user')).toBe(false)
     expect(checkPermission(bookkeeperUser, 'update', 'user')).toBe(false)
     expect(checkPermission(bookkeeperUser, 'delete', 'user')).toBe(false)
-    expect(canManageUsers(UserRole.BOOKKEEPER)).toBe(false)
+    expect(canManageUsers(UserRole.ACCOUNTANT)).toBe(false)
 
     // VIEWER CANNOT manage users
     expect(checkPermission(viewerUser, 'create', 'user')).toBe(false)
     expect(checkPermission(viewerUser, 'update', 'user')).toBe(false)
     expect(checkPermission(viewerUser, 'delete', 'user')).toBe(false)
-    expect(canManageUsers(UserRole.VIEWER)).toBe(false)
+    expect(canManageUsers(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should enforce role-based data export permissions', () => {
@@ -617,17 +617,17 @@ describe('Integration: Multi-User Role-Based Access Control', () => {
     expect(checkPermission(ownerUser, 'export', 'report')).toBe(true)
     expect(checkPermission(adminUser, 'export', 'report')).toBe(true)
     expect(checkPermission(accountantUser, 'export', 'report')).toBe(true)
-    expect(canExportData(UserRole.OWNER)).toBe(true)
+    expect(canExportData(UserRole.ADMIN)).toBe(true)
     expect(canExportData(UserRole.ADMIN)).toBe(true)
     expect(canExportData(UserRole.ACCOUNTANT)).toBe(true)
 
     // BOOKKEEPER CANNOT export data (limited export capability per RBAC matrix)
     expect(checkPermission(bookkeeperUser, 'export', 'report')).toBe(false)
-    expect(canExportData(UserRole.BOOKKEEPER)).toBe(false)
+    expect(canExportData(UserRole.ACCOUNTANT)).toBe(false)
 
     // VIEWER CANNOT export data
     expect(checkPermission(viewerUser, 'export', 'report')).toBe(false)
-    expect(canExportData(UserRole.VIEWER)).toBe(false)
+    expect(canExportData(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should prevent privilege escalation through workflow manipulation', async () => {
@@ -680,7 +680,7 @@ describe('Integration: Privilege Escalation Prevention', () => {
     lowPrivilegeUser = createMockCompanyUser(
       generateUserId(),
       companyId,
-      UserRole.VIEWER
+      UserRole.VIEW_ONLY
     )
   })
 
@@ -703,19 +703,19 @@ describe('Integration: Privilege Escalation Prevention', () => {
     expect(canModifyPosted).toBe(false)
 
     // Verify that tampering with role property doesn't escalate privileges
-    const tamperedUser = { ...lowPrivilegeUser, role: UserRole.OWNER }
+    const tamperedUser = { ...lowPrivilegeUser, role: UserRole.ADMIN }
 
     // Even if role is tampered, the actual database role should be checked
     // This test verifies that the RBAC system uses the actual role, not manipulated data
-    expect(tamperedUser.role).toBe(UserRole.OWNER) // Tampered
-    expect(lowPrivilegeUser.role).toBe(UserRole.VIEWER) // Original
+    expect(tamperedUser.role).toBe(UserRole.ADMIN) // Tampered
+    expect(lowPrivilegeUser.role).toBe(UserRole.VIEW_ONLY) // Original
   })
 
   it('should prevent bookkeeper from accessing admin functions through sequential operations', () => {
     const bookkeeper = createMockCompanyUser(
       generateUserId(),
       companyId,
-      UserRole.BOOKKEEPER
+      UserRole.ACCOUNTANT
     )
 
     // Bookkeeper tries multiple operations to escalate privileges
@@ -766,7 +766,7 @@ describe('Integration: Privilege Escalation Prevention', () => {
   })
 
   it('should prevent role escalation through batch operations', () => {
-    const viewer = createMockCompanyUser(generateUserId(), companyId, UserRole.VIEWER)
+    const viewer = createMockCompanyUser(generateUserId(), companyId, UserRole.VIEW_ONLY)
 
     // Viewer tries to perform batch operations with different privileges
     const batchOperations = [
@@ -799,7 +799,7 @@ describe('Integration: Privilege Escalation Prevention', () => {
     const ownerInCompanyA = createMockCompanyUser(
       generateUserId(),
       companyA,
-      UserRole.OWNER
+      UserRole.ADMIN
     )
 
     // Create an account in Company B
@@ -851,7 +851,7 @@ describe.skip('Integration: Session Hijacking Prevention', () => {
   it('should detect session tampering through fingerprint validation', async () => {
     // Create a secure session with fingerprint
     const sessionToken = `token-${nanoid()}`
-    const session = await createSecureSession(userId, companyId, 'OWNER', sessionToken)
+    const session = await createSecureSession(userId, companyId, 'ADMIN', sessionToken)
 
     expect(session).toBeDefined()
     expect(session.device_fingerprint).toBeDefined()
@@ -880,7 +880,7 @@ describe.skip('Integration: Session Hijacking Prevention', () => {
 
   it('should prevent session replay attacks', async () => {
     const sessionToken1 = `token-${nanoid()}`
-    const session1 = await createSecureSession(userId, companyId, 'OWNER', sessionToken1)
+    const session1 = await createSecureSession(userId, companyId, 'ADMIN', sessionToken1)
 
     // Rotate session (e.g., after privilege change)
     const sessionToken2 = `token-${nanoid()}`
@@ -919,7 +919,7 @@ describe.skip('Integration: Session Hijacking Prevention', () => {
 
   it('should force logout on security threat detection', async () => {
     const sessionToken = `token-${nanoid()}`
-    const session = await createSecureSession(userId, companyId, 'OWNER', sessionToken)
+    const session = await createSecureSession(userId, companyId, 'ADMIN', sessionToken)
 
     // Session is initially active
     expect(session.is_active).toBe(true)
@@ -950,7 +950,7 @@ describe.skip('Integration: Session Hijacking Prevention', () => {
     const sessionA = await createSecureSession(
       userId,
       companyId,
-      'OWNER',
+      'ADMIN',
       sessionTokenA
     )
 
@@ -961,7 +961,7 @@ describe.skip('Integration: Session Hijacking Prevention', () => {
     const sessionB = await createSecureSession(
       userId,
       companyId,
-      'OWNER',
+      'ADMIN',
       sessionTokenB
     )
 
@@ -981,19 +981,19 @@ describe.skip('Integration: Session Hijacking Prevention', () => {
     const session1 = await createSecureSession(
       userId,
       companyId,
-      'OWNER',
+      'ADMIN',
       `token-1-${nanoid()}`
     )
     const session2 = await createSecureSession(
       userId,
       companyId,
-      'OWNER',
+      'ADMIN',
       `token-2-${nanoid()}`
     )
     const session3 = await createSecureSession(
       userId,
       companyId,
-      'OWNER',
+      'ADMIN',
       `token-3-${nanoid()}`
     )
 
@@ -1052,11 +1052,11 @@ describe('Integration: Data Export and Backup Security', () => {
 
   it('should enforce authentication for data export', () => {
     // Create mock users with different roles
-    const viewer = createMockCompanyUser(userId, companyId, UserRole.VIEWER)
-    const bookkeeper = createMockCompanyUser(generateUserId(), companyId, UserRole.BOOKKEEPER)
+    const viewer = createMockCompanyUser(userId, companyId, UserRole.VIEW_ONLY)
+    const bookkeeper = createMockCompanyUser(generateUserId(), companyId, UserRole.ACCOUNTANT)
     const accountant = createMockCompanyUser(generateUserId(), companyId, UserRole.ACCOUNTANT)
     const admin = createMockCompanyUser(generateUserId(), companyId, UserRole.ADMIN)
-    const owner = createMockCompanyUser(generateUserId(), companyId, UserRole.OWNER)
+    const owner = createMockCompanyUser(generateUserId(), companyId, UserRole.ADMIN)
 
     // Viewer and Bookkeeper cannot export (per RBAC matrix)
     expect(canExportData(viewer.role)).toBe(false)
@@ -1218,7 +1218,7 @@ describe('Integration: Data Export and Backup Security', () => {
   })
 
   it('should enforce rate limiting on export operations', async () => {
-    const owner = createMockCompanyUser(userId, companyId, UserRole.OWNER)
+    const owner = createMockCompanyUser(userId, companyId, UserRole.ADMIN)
 
     // Owner can export
     expect(canExportData(owner.role)).toBe(true)

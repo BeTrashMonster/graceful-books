@@ -13,7 +13,7 @@
  * @gate 1.4
  */
 
-import type { UserRole, CompanyUser } from '../../types/database.types';
+import { UserRole, type CompanyUser } from '../../types/database.types';
 import { checkPermission, type Resource, type Action, type PermissionContext } from '../../utils/rbac';
 import { EnhancedAuditChain, hashArgs } from '../audit/EnhancedAuditChain';
 import type { AuditEntryInput } from '../../types/audit';
@@ -189,16 +189,12 @@ export class PermissionService {
   ): boolean {
     const assignerRole = assigner.companyUser.role;
 
-    // Only OWNER and ADMIN can assign roles
-    if (assignerRole !== 'OWNER' && assignerRole !== 'ADMIN') {
+    // Only ADMIN can assign roles
+    if (assignerRole !== UserRole.ADMIN) {
       return false;
     }
 
-    // ADMIN cannot assign OWNER role
-    if (assignerRole === 'ADMIN' && targetRole === 'OWNER') {
-      return false;
-    }
-
+    // ADMIN can assign any role (including to other admins)
     return true;
   }
 
@@ -277,6 +273,6 @@ export const ALL_PERMISSIONS: Array<[Action, Resource]> = [
 /**
  * All roles for testing
  */
-export const ALL_ROLES: UserRole[] = ['OWNER', 'ADMIN', 'ACCOUNTANT', 'BOOKKEEPER', 'VIEWER'];
+export const ALL_ROLES: UserRole[] = [UserRole.ADMIN, UserRole.ADDED_USER, UserRole.ACCOUNTANT, UserRole.VIEW_ONLY];
 
 export default PermissionService;

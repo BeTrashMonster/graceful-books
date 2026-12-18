@@ -53,7 +53,7 @@ function createMockCompanyUser(role: UserRole): CompanyUser {
 // ============================================================================
 
 describe('RBAC - OWNER Role (Admin)', () => {
-  const ownerUser = createMockCompanyUser(UserRole.OWNER)
+  const ownerUser = createMockCompanyUser(UserRole.ADMIN)
 
   it('should have full access to all account operations', () => {
     expect(checkPermission(ownerUser, 'create', 'account')).toBe(true)
@@ -105,12 +105,12 @@ describe('RBAC - OWNER Role (Admin)', () => {
   it('should have access to settings', () => {
     expect(checkPermission(ownerUser, 'read', 'settings')).toBe(true)
     expect(checkPermission(ownerUser, 'update', 'settings')).toBe(true)
-    expect(canAccessSettings(UserRole.OWNER)).toBe(true)
+    expect(canAccessSettings(UserRole.ADMIN)).toBe(true)
   })
 
   it('should be able to export data', () => {
     expect(checkPermission(ownerUser, 'export', 'report')).toBe(true)
-    expect(canExportData(UserRole.OWNER)).toBe(true)
+    expect(canExportData(UserRole.ADMIN)).toBe(true)
   })
 
   it('should have access to audit logs', () => {
@@ -256,7 +256,7 @@ describe('RBAC - ACCOUNTANT Role (Manager)', () => {
 // ============================================================================
 
 describe('RBAC - BOOKKEEPER Role', () => {
-  const bookkeeperUser = createMockCompanyUser(UserRole.BOOKKEEPER)
+  const bookkeeperUser = createMockCompanyUser(UserRole.ACCOUNTANT)
 
   it('should be able to create and read transactions', () => {
     expect(checkPermission(bookkeeperUser, 'create', 'transaction')).toBe(true)
@@ -304,7 +304,7 @@ describe('RBAC - BOOKKEEPER Role', () => {
   it('should NOT have access to settings (KEY REQUIREMENT)', () => {
     expect(checkPermission(bookkeeperUser, 'read', 'settings')).toBe(false)
     expect(checkPermission(bookkeeperUser, 'update', 'settings')).toBe(false)
-    expect(canAccessSettings(UserRole.BOOKKEEPER)).toBe(false)
+    expect(canAccessSettings(UserRole.ACCOUNTANT)).toBe(false)
   })
 
   it('should NOT have access to user management (KEY REQUIREMENT)', () => {
@@ -312,7 +312,7 @@ describe('RBAC - BOOKKEEPER Role', () => {
     expect(checkPermission(bookkeeperUser, 'read', 'user')).toBe(false)
     expect(checkPermission(bookkeeperUser, 'update', 'user')).toBe(false)
     expect(checkPermission(bookkeeperUser, 'delete', 'user')).toBe(false)
-    expect(canManageUsers(UserRole.BOOKKEEPER)).toBe(false)
+    expect(canManageUsers(UserRole.ACCOUNTANT)).toBe(false)
   })
 
   it('should NOT have access to audit logs', () => {
@@ -322,7 +322,7 @@ describe('RBAC - BOOKKEEPER Role', () => {
   it('should be able to read reports but NOT export', () => {
     expect(checkPermission(bookkeeperUser, 'read', 'report')).toBe(true)
     expect(checkPermission(bookkeeperUser, 'export', 'report')).toBe(false)
-    expect(canExportData(UserRole.BOOKKEEPER)).toBe(false)
+    expect(canExportData(UserRole.ACCOUNTANT)).toBe(false)
   })
 
   it('should NOT be able to modify accounts', () => {
@@ -337,7 +337,7 @@ describe('RBAC - BOOKKEEPER Role', () => {
 // ============================================================================
 
 describe('RBAC - VIEWER Role (View-Only)', () => {
-  const viewerUser = createMockCompanyUser(UserRole.VIEWER)
+  const viewerUser = createMockCompanyUser(UserRole.VIEW_ONLY)
 
   it('should have read-only access to all financial data (KEY REQUIREMENT)', () => {
     expect(checkPermission(viewerUser, 'read', 'account')).toBe(true)
@@ -374,19 +374,19 @@ describe('RBAC - VIEWER Role (View-Only)', () => {
 
   it('should NOT be able to export data', () => {
     expect(checkPermission(viewerUser, 'export', 'report')).toBe(false)
-    expect(canExportData(UserRole.VIEWER)).toBe(false)
+    expect(canExportData(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should NOT have access to settings', () => {
     expect(checkPermission(viewerUser, 'read', 'settings')).toBe(false)
     expect(checkPermission(viewerUser, 'update', 'settings')).toBe(false)
-    expect(canAccessSettings(UserRole.VIEWER)).toBe(false)
+    expect(canAccessSettings(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should NOT have access to user management', () => {
     expect(checkPermission(viewerUser, 'read', 'user')).toBe(false)
     expect(checkPermission(viewerUser, 'create', 'user')).toBe(false)
-    expect(canManageUsers(UserRole.VIEWER)).toBe(false)
+    expect(canManageUsers(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should NOT have access to audit logs', () => {
@@ -404,19 +404,19 @@ describe('RBAC - VIEWER Role (View-Only)', () => {
 
 describe('RBAC - Role Hierarchy', () => {
   it('should return correct hierarchy levels', () => {
-    expect(getRoleHierarchyLevel(UserRole.OWNER)).toBe(5)
+    expect(getRoleHierarchyLevel(UserRole.ADMIN)).toBe(5)
     expect(getRoleHierarchyLevel(UserRole.ADMIN)).toBe(4)
     expect(getRoleHierarchyLevel(UserRole.ACCOUNTANT)).toBe(3)
-    expect(getRoleHierarchyLevel(UserRole.BOOKKEEPER)).toBe(2)
-    expect(getRoleHierarchyLevel(UserRole.VIEWER)).toBe(1)
+    expect(getRoleHierarchyLevel(UserRole.ACCOUNTANT)).toBe(2)
+    expect(getRoleHierarchyLevel(UserRole.VIEW_ONLY)).toBe(1)
   })
 
   it('should correctly compare role privileges', () => {
-    expect(hasMinimumRole(UserRole.OWNER, UserRole.ADMIN)).toBe(true)
-    expect(hasMinimumRole(UserRole.ADMIN, UserRole.OWNER)).toBe(false)
-    expect(hasMinimumRole(UserRole.ACCOUNTANT, UserRole.BOOKKEEPER)).toBe(true)
-    expect(hasMinimumRole(UserRole.BOOKKEEPER, UserRole.ACCOUNTANT)).toBe(false)
-    expect(hasMinimumRole(UserRole.VIEWER, UserRole.VIEWER)).toBe(true)
+    expect(hasMinimumRole(UserRole.ADMIN, UserRole.ADMIN)).toBe(true)
+    expect(hasMinimumRole(UserRole.ADMIN, UserRole.ADMIN)).toBe(false)
+    expect(hasMinimumRole(UserRole.ACCOUNTANT, UserRole.ACCOUNTANT)).toBe(true)
+    expect(hasMinimumRole(UserRole.ACCOUNTANT, UserRole.ACCOUNTANT)).toBe(false)
+    expect(hasMinimumRole(UserRole.VIEW_ONLY, UserRole.VIEW_ONLY)).toBe(true)
   })
 })
 
@@ -425,9 +425,9 @@ describe('RBAC - Role Hierarchy', () => {
 // ============================================================================
 
 describe('RBAC - Helper Functions', () => {
-  const ownerUser = createMockCompanyUser(UserRole.OWNER)
+  const ownerUser = createMockCompanyUser(UserRole.ADMIN)
   const accountantUser = createMockCompanyUser(UserRole.ACCOUNTANT)
-  const bookkeeperUser = createMockCompanyUser(UserRole.BOOKKEEPER)
+  const bookkeeperUser = createMockCompanyUser(UserRole.ACCOUNTANT)
 
   describe('hasAnyPermission', () => {
     it('should return true if user has any of the permissions', () => {
@@ -479,7 +479,7 @@ describe('RBAC - Helper Functions', () => {
 
   describe('getPermissionsForRole', () => {
     it('should return all permissions for a role', () => {
-      const permissions = getPermissionsForRole(UserRole.OWNER)
+      const permissions = getPermissionsForRole(UserRole.ADMIN)
       expect(permissions['account:create']).toBe(true)
       expect(permissions['transaction:delete']).toBe(true)
       expect(permissions['user:create']).toBe(true)
@@ -488,11 +488,11 @@ describe('RBAC - Helper Functions', () => {
 
   describe('getRoleDescription', () => {
     it('should return user-friendly descriptions for all roles', () => {
-      expect(getRoleDescription(UserRole.OWNER)).toContain('Full access')
+      expect(getRoleDescription(UserRole.ADMIN)).toContain('Full access')
       expect(getRoleDescription(UserRole.ADMIN)).toContain('Full access')
       expect(getRoleDescription(UserRole.ACCOUNTANT)).toContain('Cannot modify or delete posted')
-      expect(getRoleDescription(UserRole.BOOKKEEPER)).toContain('Cannot access settings')
-      expect(getRoleDescription(UserRole.VIEWER)).toContain('Read-only')
+      expect(getRoleDescription(UserRole.ACCOUNTANT)).toContain('Cannot access settings')
+      expect(getRoleDescription(UserRole.VIEW_ONLY)).toContain('Read-only')
     })
   })
 })
@@ -513,12 +513,12 @@ describe('RBAC - Permission Errors', () => {
   })
 
   it('should return settings access error for BOOKKEEPER', () => {
-    const error = getPermissionError(UserRole.BOOKKEEPER, 'read', 'settings')
+    const error = getPermissionError(UserRole.ACCOUNTANT, 'read', 'settings')
     expect(error).toEqual(CANNOT_ACCESS_SETTINGS_ERROR)
   })
 
   it('should return view-only error for VIEWER on write operations', () => {
-    const error = getPermissionError(UserRole.VIEWER, 'create', 'transaction')
+    const error = getPermissionError(UserRole.VIEW_ONLY, 'create', 'transaction')
     expect(error.code).toBe('FORBIDDEN')
     expect(error.message).toContain('View-only users')
   })
@@ -535,7 +535,7 @@ describe('RBAC - Permission Errors', () => {
 
 describe('RBAC - Contextual Permissions', () => {
   const accountantUser = createMockCompanyUser(UserRole.ACCOUNTANT)
-  const bookkeeperUser = createMockCompanyUser(UserRole.BOOKKEEPER)
+  const bookkeeperUser = createMockCompanyUser(UserRole.ACCOUNTANT)
 
   describe('Transaction Status Context', () => {
     it('ACCOUNTANT can update DRAFT transactions', () => {
@@ -641,34 +641,34 @@ describe('RBAC - Integration Patterns', () => {
 
 describe('RBAC - Special Permission Checks', () => {
   it('should identify roles that can access settings', () => {
-    expect(canAccessSettings(UserRole.OWNER)).toBe(true)
+    expect(canAccessSettings(UserRole.ADMIN)).toBe(true)
     expect(canAccessSettings(UserRole.ADMIN)).toBe(true)
     expect(canAccessSettings(UserRole.ACCOUNTANT)).toBe(true)
-    expect(canAccessSettings(UserRole.BOOKKEEPER)).toBe(false)
-    expect(canAccessSettings(UserRole.VIEWER)).toBe(false)
+    expect(canAccessSettings(UserRole.ACCOUNTANT)).toBe(false)
+    expect(canAccessSettings(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should identify roles that can manage users', () => {
-    expect(canManageUsers(UserRole.OWNER)).toBe(true)
+    expect(canManageUsers(UserRole.ADMIN)).toBe(true)
     expect(canManageUsers(UserRole.ADMIN)).toBe(true)
     expect(canManageUsers(UserRole.ACCOUNTANT)).toBe(false)
-    expect(canManageUsers(UserRole.BOOKKEEPER)).toBe(false)
-    expect(canManageUsers(UserRole.VIEWER)).toBe(false)
+    expect(canManageUsers(UserRole.ACCOUNTANT)).toBe(false)
+    expect(canManageUsers(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should identify roles that can modify posted transactions', () => {
-    expect(canModifyPostedTransactions(UserRole.OWNER)).toBe(true)
+    expect(canModifyPostedTransactions(UserRole.ADMIN)).toBe(true)
     expect(canModifyPostedTransactions(UserRole.ADMIN)).toBe(true)
     expect(canModifyPostedTransactions(UserRole.ACCOUNTANT)).toBe(false)
-    expect(canModifyPostedTransactions(UserRole.BOOKKEEPER)).toBe(false)
-    expect(canModifyPostedTransactions(UserRole.VIEWER)).toBe(false)
+    expect(canModifyPostedTransactions(UserRole.ACCOUNTANT)).toBe(false)
+    expect(canModifyPostedTransactions(UserRole.VIEW_ONLY)).toBe(false)
   })
 
   it('should identify roles that can export data', () => {
-    expect(canExportData(UserRole.OWNER)).toBe(true)
+    expect(canExportData(UserRole.ADMIN)).toBe(true)
     expect(canExportData(UserRole.ADMIN)).toBe(true)
     expect(canExportData(UserRole.ACCOUNTANT)).toBe(true)
-    expect(canExportData(UserRole.BOOKKEEPER)).toBe(false)
-    expect(canExportData(UserRole.VIEWER)).toBe(false)
+    expect(canExportData(UserRole.ACCOUNTANT)).toBe(false)
+    expect(canExportData(UserRole.VIEW_ONLY)).toBe(false)
   })
 })
