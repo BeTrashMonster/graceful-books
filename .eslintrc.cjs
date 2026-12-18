@@ -22,6 +22,7 @@ module.exports = {
       {
         argsIgnorePattern: '^_',
         varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_',
         // IMPORTANT: Lazy-loaded route components appear unused to ESLint but are used by React Router.
         // Variables assigned from lazy() imports should NOT be prefixed with underscore.
         // They are consumed by the router configuration, just not in a way TypeScript detects.
@@ -35,9 +36,12 @@ module.exports = {
   overrides: [
     // Test files have relaxed rules
     {
-      files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', '**/*.spec.tsx', '**/test/**', '**/__tests__/**'],
+      files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', '**/*.spec.tsx', '**/test/**', '**/__tests__/**', '**/__mocks__/**', '**/*.mock.*'],
       rules: {
         'no-console': 'off',
+        // Test code legitimately uses 'any' for mocking, partial objects, and testing error paths.
+        // Warnings still surface issues but don't block lint. Security tests verify behavior, not types.
+        '@typescript-eslint/no-explicit-any': 'warn',
       },
     },
     // Playwright e2e tests use 'use' as a fixture function, not a React hook
