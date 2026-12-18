@@ -241,7 +241,7 @@ export class SyncCRDT {
     const merged: VersionVector = { ...v1 }
 
     for (const deviceId in v2) {
-      merged[deviceId] = Math.max(merged[deviceId] || 0, v2[deviceId])
+      merged[deviceId] = Math.max(merged[deviceId] ?? 0, v2[deviceId] ?? 0)
     }
 
     return merged

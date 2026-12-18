@@ -162,7 +162,7 @@ export async function revokeUserAccess(
 
     // Step 4: Mark user as revoked (soft delete)
     await db.users.update(userId, {
-      deletedAt: Date.now(),
+      deletedAt: new Date(),
       updatedAt: new Date(),
     })
 

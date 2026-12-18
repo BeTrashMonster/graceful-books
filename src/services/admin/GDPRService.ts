@@ -240,15 +240,21 @@ export async function processGDPRErasureRequest(
 
         // Process each record
         for (const record of userCreatedRecords) {
-          const deletedAt = record.deletedAt || record.deleted_at
+          const deletedAtRaw = record.deletedAt || record.deleted_at
+          const recordId = typeof record.id === 'string' ? record.id : String(record.id ?? 'unknown')
 
           // Only process soft-deleted records
-          if (!deletedAt) {
+          if (!deletedAtRaw) {
             entityResult.errors.push(
-              `Record ${record.id} not soft-deleted. Soft delete first.`
+              `Record ${recordId} not soft-deleted. Soft delete first.`
             )
             continue
           }
+
+          // Convert deletedAt to number (timestamp)
+          const deletedAt = typeof deletedAtRaw === 'number'
+            ? deletedAtRaw
+            : (deletedAtRaw instanceof Date ? deletedAtRaw.getTime() : null)
 
           // Check if eligible for hard deletion
           const eligible = isEligibleForPurge(
@@ -263,7 +269,7 @@ export async function processGDPRErasureRequest(
             const purgeResult = await purgeRecord(
               companyId,
               entity.type,
-              record.id,
+              recordId,
               'SECURE_DELETE' as DeletionMethod,
               requestedBy,
               `GDPR Right to Erasure: ${reason || 'User request'}`
@@ -282,7 +288,7 @@ export async function processGDPRErasureRequest(
             if (anonymize) {
               const anonymized = await anonymizeRecord(
                 entity.tableName,
-                record.id,
+                recordId,
                 companyId
               )
 

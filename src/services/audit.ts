@@ -16,6 +16,21 @@ import { logger } from '../utils/logger'
 const auditLogger = logger.child('Audit')
 
 /**
+ * Type guard to check if value is a Record
+ */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Convert unknown to Record for audit logging
+ */
+function toRecordOrNull(value: unknown | null): Record<string, unknown> | null {
+  if (value === null) return null
+  return isRecord(value) ? value : null
+}
+
+/**
  * Current audit context - set during session initialization
  */
 interface AuditContext {
@@ -71,7 +86,9 @@ export async function logAudit(
   }
 
   try {
-    const changedFields = calculateChangedFields(beforeValue, afterValue)
+    const beforeRecord = toRecordOrNull(beforeValue)
+    const afterRecord = toRecordOrNull(afterValue)
+    const changedFields = calculateChangedFields(beforeRecord, afterRecord)
 
     const entry = createAuditLog(
       context.companyId,
@@ -79,8 +96,8 @@ export async function logAudit(
       entityType,
       entityId,
       action,
-      beforeValue,
-      afterValue,
+      beforeRecord,
+      afterRecord,
       changedFields
     )
 
@@ -243,15 +260,17 @@ export async function logBatch(
 
   try {
     const logs = entries.map((entry) => {
-      const changedFields = calculateChangedFields(entry.before, entry.after)
+      const beforeRecord = toRecordOrNull(entry.before)
+      const afterRecord = toRecordOrNull(entry.after)
+      const changedFields = calculateChangedFields(beforeRecord, afterRecord)
       const log = createAuditLog(
         context.companyId,
         context.userId,
         entry.entityType,
         entry.entityId,
         entry.action,
-        entry.before,
-        entry.after,
+        beforeRecord,
+        afterRecord,
         changedFields
       )
       log.id = nanoid()

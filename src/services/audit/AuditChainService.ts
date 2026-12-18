@@ -489,6 +489,7 @@ export async function verifyAuditChainIntegrity(
     // Verify each log in chain
     for (let i = 0; i < companyLogs.length; i++) {
       const log = companyLogs[i]
+      if (!log) continue // Guard against undefined array access
       const timestamp = log.timestamp instanceof Date ? log.timestamp : new Date(log.timestamp)
 
       // For Phase 6, we'll simulate HMAC verification

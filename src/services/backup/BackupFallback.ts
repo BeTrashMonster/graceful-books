@@ -247,7 +247,7 @@ function detectBrowser(): { browserName: string; browserVersion: string } {
     const match = ua.match(/Chrome\/(\d+)/);
     return {
       browserName: 'Chrome',
-      browserVersion: match ? match[1] : 'Unknown',
+      browserVersion: match?.[1] ?? 'Unknown',
     };
   }
 
@@ -256,7 +256,7 @@ function detectBrowser(): { browserName: string; browserVersion: string } {
     const match = ua.match(/Edg\/(\d+)/);
     return {
       browserName: 'Edge',
-      browserVersion: match ? match[1] : 'Unknown',
+      browserVersion: match?.[1] ?? 'Unknown',
     };
   }
 
@@ -265,7 +265,7 @@ function detectBrowser(): { browserName: string; browserVersion: string } {
     const match = ua.match(/Version\/(\d+)/);
     return {
       browserName: 'Safari',
-      browserVersion: match ? match[1] : 'Unknown',
+      browserVersion: match?.[1] ?? 'Unknown',
     };
   }
 
@@ -274,7 +274,7 @@ function detectBrowser(): { browserName: string; browserVersion: string } {
     const match = ua.match(/Firefox\/(\d+)/);
     return {
       browserName: 'Firefox',
-      browserVersion: match ? match[1] : 'Unknown',
+      browserVersion: match?.[1] ?? 'Unknown',
     };
   }
 
@@ -523,7 +523,7 @@ export function getBrowserRecommendationMessage(currentBrowser: string): string 
     Unknown: 'For the best backup experience, we recommend using Chrome (version 86 or later) or Microsoft Edge (version 86 or later). These browsers support saving backups directly to a folder. Your current browser will work fine with manual backup downloads.',
   };
 
-  return messages[currentBrowser] || messages.Unknown;
+  return messages[currentBrowser] ?? messages['Unknown'] ?? 'For the best backup experience, we recommend using Chrome or Edge.';
 }
 
 /**

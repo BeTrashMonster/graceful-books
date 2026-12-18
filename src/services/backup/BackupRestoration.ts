@@ -555,12 +555,17 @@ export async function autoDetectBackups(
           );
           let timestamp = file.lastModified;
           if (timestampMatch) {
-            const [, year, month, day, time] = timestampMatch;
-            const hours = time.substring(0, 2);
-            const minutes = time.substring(2, 4);
-            const seconds = time.substring(4, 6);
-            const dateStr = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
-            timestamp = new Date(dateStr).getTime();
+            const year = timestampMatch[1];
+            const month = timestampMatch[2];
+            const day = timestampMatch[3];
+            const time = timestampMatch[4];
+            if (year && month && day && time) {
+              const hours = time.substring(0, 2);
+              const minutes = time.substring(2, 4);
+              const seconds = time.substring(4, 6);
+              const dateStr = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+              timestamp = new Date(dateStr).getTime();
+            }
           }
 
           backups.push({

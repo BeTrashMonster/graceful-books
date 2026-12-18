@@ -432,6 +432,7 @@ export function approvePendingOperation(
     const index = ops.findIndex((op) => op.id === operationId);
     if (index !== -1) {
       const op = ops[index];
+      if (!op) continue; // Guard against undefined array access
       ops.splice(index, 1);
       if (ops.length === 0) {
         pendingApprovals.delete(userId);

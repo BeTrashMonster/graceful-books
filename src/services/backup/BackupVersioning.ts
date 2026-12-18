@@ -167,7 +167,17 @@ export function parseBackupFilename(filename: string): Date | null {
     return null;
   }
 
-  const [, year, month, day, hours, minutes, seconds] = match;
+  const year = match[1];
+  const month = match[2];
+  const day = match[3];
+  const hours = match[4];
+  const minutes = match[5];
+  const seconds = match[6];
+
+  // Validate that all capture groups were matched
+  if (!year || !month || !day || !hours || !minutes || !seconds) {
+    return null;
+  }
 
   // Validate date components
   const yearNum = parseInt(year, 10);

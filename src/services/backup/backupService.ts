@@ -285,12 +285,12 @@ export class BackupService {
       const encryptedData = await encryptionService.encryptObject(dbExport);
 
       // Calculate table counts from v3 format
-      const totalExportedTables = dbExport.tables
-        ? Object.keys(dbExport.tables).length
-        : 0;
-      const tablesWithData = dbExport.tables
-        ? Object.keys(dbExport.tables).filter(k => dbExport.tables![k]?.length > 0).length
-        : 0;
+      const exportTables = dbExport.tables ?? {};
+      const totalExportedTables = Object.keys(exportTables).length;
+      const tablesWithData = Object.keys(exportTables).filter(k => {
+        const table = exportTables[k];
+        return Array.isArray(table) && table.length > 0;
+      }).length;
 
       // Create encrypted backup envelope
       const encryptedBackup: EncryptedBackup = {
@@ -723,33 +723,36 @@ export class BackupService {
 
         // Convert SecureBackupBundle data to DatabaseExport format for atomic import
         const data = restoreResult.data;
-        const dbExport: DatabaseExport = {
-          version: 3,
-          exportedAt: Date.now(),
-          totalRecords: 0,
-          tables: {},
-        };
+        const tables: Record<string, unknown[]> = {};
+        let recordCount = 0;
 
         if (Array.isArray(data.transactions)) {
-          dbExport.tables!.transactions = data.transactions;
-          dbExport.totalRecords += data.transactions.length;
+          tables.transactions = data.transactions;
+          recordCount += data.transactions.length;
         }
         if (Array.isArray(data.accounts)) {
-          dbExport.tables!.accounts = data.accounts;
-          dbExport.totalRecords += data.accounts.length;
+          tables.accounts = data.accounts;
+          recordCount += data.accounts.length;
         }
         if (Array.isArray(data.reports)) {
-          dbExport.tables!.reports = data.reports;
-          dbExport.totalRecords += data.reports.length;
+          tables.reports = data.reports;
+          recordCount += data.reports.length;
         }
         if (Array.isArray(data.contacts)) {
-          dbExport.tables!.contacts = data.contacts;
-          dbExport.totalRecords += data.contacts.length;
+          tables.contacts = data.contacts;
+          recordCount += data.contacts.length;
         }
         if (Array.isArray(data.products)) {
-          dbExport.tables!.products = data.products;
-          dbExport.totalRecords += data.products.length;
+          tables.products = data.products;
+          recordCount += data.products.length;
         }
+
+        const dbExport: DatabaseExport = {
+          version: 3,
+          exported_at: Date.now(),
+          totalRecords: recordCount,
+          tables,
+        };
 
         // Use atomic importAllData (clear + import in single transaction)
         backupLogger.debug('Importing SecureBackupBundle via atomic importAllData');
@@ -1382,34 +1385,37 @@ export class BackupService {
 
         // Convert SecureBackupBundle data to DatabaseExport format for atomic import
         // This ensures the same atomic transaction behavior as EncryptedBackup format
-        const dbExport: DatabaseExport = {
-          version: 3,
-          exportedAt: Date.now(),
-          totalRecords: 0,
-          tables: {},
-        };
+        const tables: Record<string, unknown[]> = {};
+        let recordCount = 0;
 
         // Map SecureBackupBundle arrays to tables format
         if (Array.isArray(data.transactions)) {
-          dbExport.tables!.transactions = data.transactions;
-          dbExport.totalRecords += data.transactions.length;
+          tables.transactions = data.transactions;
+          recordCount += data.transactions.length;
         }
         if (Array.isArray(data.accounts)) {
-          dbExport.tables!.accounts = data.accounts;
-          dbExport.totalRecords += data.accounts.length;
+          tables.accounts = data.accounts;
+          recordCount += data.accounts.length;
         }
         if (Array.isArray(data.reports)) {
-          dbExport.tables!.reports = data.reports;
-          dbExport.totalRecords += data.reports.length;
+          tables.reports = data.reports;
+          recordCount += data.reports.length;
         }
         if (Array.isArray(data.contacts)) {
-          dbExport.tables!.contacts = data.contacts;
-          dbExport.totalRecords += data.contacts.length;
+          tables.contacts = data.contacts;
+          recordCount += data.contacts.length;
         }
         if (Array.isArray(data.products)) {
-          dbExport.tables!.products = data.products;
-          dbExport.totalRecords += data.products.length;
+          tables.products = data.products;
+          recordCount += data.products.length;
         }
+
+        const dbExport: DatabaseExport = {
+          version: 3,
+          exported_at: Date.now(),
+          totalRecords: recordCount,
+          tables,
+        };
 
         // Handle clearExisting=false edge case (rare, non-atomic by nature)
         if (!clearExisting) {
