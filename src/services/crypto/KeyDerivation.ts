@@ -439,7 +439,9 @@ function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
 
   let result = 0;
   for (let i = 0; i < a.length; i++) {
-    result |= a[i] ^ b[i];
+    const byteA = a[i] ?? 0;
+    const byteB = b[i] ?? 0;
+    result |= byteA ^ byteB;
   }
 
   return result === 0;

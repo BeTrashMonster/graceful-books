@@ -13,14 +13,13 @@ import { generateHLC } from '../../db/crdt';
 import type {
   EmailTemplateType,
   EmailDeliveryStatus,
-  EmailPriority,
   EmailServiceConfig,
   EmailSendResult,
   EmailProvider,
   EmailTemplateVariables,
   EmailContent,
 } from '../../types/ic4-email.types';
-import { EmailDeliveryStatus as StatusEnum, EmailErrorCode as ErrorCodeEnum } from '../../types/ic4-email.types';
+import { EmailDeliveryStatus as StatusEnum, EmailErrorCode as ErrorCodeEnum, EmailPriority } from '../../types/ic4-email.types';
 
 const log = logger.child('EmailService');
 
@@ -157,7 +156,7 @@ export class EmailService {
       templateType: params.templateType,
       variables: JSON.stringify(params.variables),
       status: StatusEnum.QUEUED,
-      priority: params.priority || 'NORMAL',
+      priority: params.priority || EmailPriority.NORMAL,
       scheduledAt: params.scheduledAt ? params.scheduledAt.getTime() : now,
       sentAt: null,
       deliveredAt: null,
@@ -170,7 +169,7 @@ export class EmailService {
       providerMessageId: null,
       createdAt: now,
       updatedAt: now,
-      _hlc: generateHLC(),
+      _hlc: String(generateHLC()),
       _deviceId: deviceId,
       _version: 1,
       _deleted: false,
@@ -429,7 +428,7 @@ export class EmailService {
       retryCount: 0,
       createdAt: now,
       updatedAt: now,
-      _hlc: generateHLC(),
+      _hlc: String(generateHLC()),
       _deviceId: deviceId,
       _version: 1,
       _deleted: false,

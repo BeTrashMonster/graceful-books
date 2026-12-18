@@ -93,7 +93,7 @@ export async function createAccountsFromWizard(
       accountCount: accountsToCreate.length,
     })
 
-    const batchResult = await batchCreateAccounts(accountsToCreate, context)
+    const batchResult = await batchCreateAccounts(companyId, accountsToCreate, context)
 
     // Check results
     if (batchResult.failed.length > 0) {

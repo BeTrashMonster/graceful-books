@@ -110,7 +110,7 @@ function isActionAllowed(action: string, allowed: string[]): boolean {
   }
 
   // Check wildcard patterns like "transaction:*"
-  const [resource, operation] = action.split(':');
+  const [resource, _operation] = action.split(':');
   if (allowed.includes(`${resource}:*`)) {
     return true;
   }
@@ -222,17 +222,27 @@ export function validateDelegationChain(
 
   // Validate each hop in the chain
   for (let i = 0; i < chain.length - 1; i++) {
-    const result = validateAttenuation(chain[i], chain[i + 1], requestedActions);
+    const currentTarget = chain[i];
+    const nextTarget = chain[i + 1];
+    if (!currentTarget || !nextTarget) continue;
+
+    const result = validateAttenuation(currentTarget, nextTarget, requestedActions);
     if (!result.valid) {
       return {
         valid: false,
-        reason: `Invalid hop from ${chain[i]} to ${chain[i + 1]}: ${result.reason}`,
+        reason: `Invalid hop from ${currentTarget} to ${nextTarget}: ${result.reason}`,
       };
     }
   }
 
   // Check that final target can perform the actions
   const finalTarget = chain[chain.length - 1];
+  if (!finalTarget) {
+    return {
+      valid: false,
+      reason: 'Chain is empty',
+    };
+  }
   const finalScope = ATTENUATION_CHAIN[finalTarget];
 
   if (!finalScope) {
