@@ -54,6 +54,7 @@ export const ErrorCodes = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   ACCOUNT_SUSPENDED: 'ACCOUNT_SUSPENDED',
   ACCOUNT_FROZEN: 'ACCOUNT_FROZEN',
+  ACCOUNT_INACTIVE: 'ACCOUNT_INACTIVE',
   ALREADY_SUBSCRIBED: 'ALREADY_SUBSCRIBED',
   INVALID_DISCOUNT: 'INVALID_DISCOUNT',
   INVALID_CHARITY: 'INVALID_CHARITY',
@@ -88,6 +89,7 @@ export const ErrorMessages = {
   INVALID_CREDENTIALS: 'Invalid email or password',
   ACCOUNT_SUSPENDED: 'Your account has been suspended',
   ACCOUNT_FROZEN: 'Your account is frozen. Please subscribe to continue.',
+  ACCOUNT_INACTIVE: 'Your account is not active. Please contact support for assistance.',
 
   // System
   INTERNAL_ERROR: 'An unexpected error occurred',

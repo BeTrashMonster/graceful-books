@@ -1088,10 +1088,8 @@ async function handleInvoicePaymentFailed(invoice: any) {
 
           await sendPaymentFailedEmail(
             email,
-            first_name,
             product_name,
-            amount,
-            currency
+            `${currency} ${amount.toFixed(2)}`
           );
           console.log('[Webhook] Payment failure notification sent');
 
