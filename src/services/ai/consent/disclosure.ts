@@ -272,7 +272,7 @@ export function generateBannerText(feature: AIFeature): {
  * Generate accessibility text for AI indicators
  */
 export function generateA11yText(
-  feature: AIFeature,
+  _feature: AIFeature,
   taskType?: AITaskType,
   confidence?: number
 ): string {

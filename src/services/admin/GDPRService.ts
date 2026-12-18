@@ -302,6 +302,7 @@ export async function processGDPRErasureRequest(
             }
 
             // Calculate days until eligible
+            if (deletedAt === null) continue
             const age = Date.now() - deletedAt
             const effectiveRetention =
               entity.type === 'TRANSACTION' ||
@@ -430,7 +431,10 @@ export async function checkErasureEligibility(
         )
 
       for (const record of userRecords) {
-        const deletedAt = record.deletedAt || record.deleted_at
+        const deletedAtRaw = record.deletedAt || record.deleted_at
+        const deletedAt = typeof deletedAtRaw === 'number'
+          ? deletedAtRaw
+          : (deletedAtRaw instanceof Date ? deletedAtRaw.getTime() : Date.now())
         const age = Date.now() - deletedAt
         const daysDeleted = Math.floor(age / (24 * 60 * 60 * 1000))
 

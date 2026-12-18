@@ -111,7 +111,7 @@ export async function executeTask(
     // Step 2: Get plan from Planner LLM
     const planResponse = await generatePlan({
       context: plannerContext,
-      instruction: request.instruction,
+      instruction: request.instruction || `Process ${request.task} task`,
     });
 
     if (!planResponse.success) {

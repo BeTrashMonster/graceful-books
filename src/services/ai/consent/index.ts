@@ -73,8 +73,11 @@ export function canUseAI(
   }
 
   // Check specific feature if provided
-  if (feature && Object.values(AIFeature).includes(feature as AIFeature)) {
-    if (!isFeatureAllowed(userId, companyId, feature as AIFeature)) {
+  const featureValues = Object.values(AIFeature) as string[]
+  if (feature && featureValues.includes(feature)) {
+    // Feature is validated as a known AIFeature value
+    const validatedFeature = feature as unknown as typeof AIFeature[keyof typeof AIFeature]
+    if (!isFeatureAllowed(userId, companyId, validatedFeature)) {
       return {
         allowed: false,
         reason: `The ${feature} feature requires separate consent. Enable it in AI settings.`,
