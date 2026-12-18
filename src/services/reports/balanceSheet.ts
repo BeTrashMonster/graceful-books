@@ -37,8 +37,7 @@ export async function calculateAccountBalance(
   companyId: string
 ): Promise<Decimal> {
   // Get all posted transactions for this account up to the date
-  const transactionsResult = await queryTransactions({
-    companyId,
+  const transactionsResult = await queryTransactions(companyId, {
     accountId,
     status: 'posted',
     toDate: asOfDate,
@@ -51,7 +50,7 @@ export async function calculateAccountBalance(
   const transactions = transactionsResult.data
 
   // Get account to determine type
-  const accountResult = await queryAccounts({ companyId })
+  const accountResult = await queryAccounts(companyId)
   if (!accountResult.success) {
     return new Decimal(0)
   }
@@ -229,8 +228,7 @@ export async function generateBalanceSheet(
     const { companyId, asOfDate = new Date(), includeZeroBalances = false } = filter
 
     // Get all accounts
-    const accountsResult = await queryAccounts({
-      companyId,
+    const accountsResult = await queryAccounts(companyId, {
       isActive: true,
     })
 

@@ -189,7 +189,7 @@ export async function generateProfitLossReport(
   } = options
 
   // Fetch all accounts for the company
-  const accountsResult = await queryAccounts({ companyId, includeDeleted: false })
+  const accountsResult = await queryAccounts(companyId, { includeDeleted: false })
   if (!accountsResult.success) {
     throw new Error(`Failed to fetch accounts: ${accountsResult.error.message}`)
   }
@@ -200,8 +200,7 @@ export async function generateProfitLossReport(
     ? new Date(Math.min(dateRange.startDate.getTime(), comparisonPeriod.startDate.getTime()))
     : dateRange.startDate
 
-  const transactionsResult = await queryTransactions({
-    companyId,
+  const transactionsResult = await queryTransactions(companyId, {
     fromDate: startDate,
     toDate: dateRange.endDate,
     includeDeleted: false,

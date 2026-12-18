@@ -25,6 +25,7 @@ import type {
   CustomerARAging,
   FollowUpRecommendation,
   ARAgingBucket,
+  ARAgingInvoiceSummary,
 } from '../../types/reports.types'
 import { ARAgingBucketLabels } from '../../types/reports.types'
 import type { Contact } from '../../types'
@@ -520,22 +521,8 @@ export function getCustomerInvoiceDetails(
   report: ARAgingReport,
   _customerId: string,
   bucket?: ARAgingBucket
-): Array<{
-  id: string
-  invoiceNumber: string
-  invoiceDate: number
-  dueDate: number
-  amount: number
-  daysOverdue: number
-}> {
-  const invoices: Array<{
-    id: string
-    invoiceNumber: string
-    invoiceDate: number
-    dueDate: number
-    amount: number
-    daysOverdue: number
-  }> = []
+): ARAgingInvoiceSummary[] {
+  const invoices: ARAgingInvoiceSummary[] = []
 
   // If bucket specified, get from that bucket only
   if (bucket) {
