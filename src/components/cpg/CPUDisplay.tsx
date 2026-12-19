@@ -234,7 +234,7 @@ export function CPUDisplay({
 
   const loadFinishedProductCPUs = async () => {
     if (!companyId) {
-      setError('Company ID is required');
+      console.error('Company ID is required');
       return;
     }
 
@@ -261,9 +261,13 @@ export function CPUDisplay({
 
         if (invoices.length > 0) {
           const dates = invoices.map(inv => inv.invoice_date).sort((a, b) => a - b);
-          const startDate = new Date(dates[0]).toISOString().split('T')[0];
-          const endDate = new Date(dates[dates.length - 1]).toISOString().split('T')[0];
-          setDateRange({ start: startDate, end: endDate });
+          const firstDate = dates[0];
+          const lastDate = dates[dates.length - 1];
+          if (firstDate !== undefined && lastDate !== undefined) {
+            const startDate = new Date(firstDate).toISOString().split('T')[0] ?? '';
+            const endDate = new Date(lastDate).toISOString().split('T')[0] ?? '';
+            setDateRange({ start: startDate, end: endDate });
+          }
         }
       } catch (err) {
         console.log('Could not fetch invoice date range:', err);
@@ -337,7 +341,9 @@ export function CPUDisplay({
 
     const parts = value.split('-');
     if (parts.length === 3) {
-      let [year, month, day] = parts;
+      let year = parts[0] ?? '';
+      const month = parts[1] ?? '';
+      const day = parts[2] ?? '';
 
       // Parse year as integer
       const yearNum = parseInt(year, 10);
@@ -387,12 +393,18 @@ export function CPUDisplay({
       }
       case 'custom':
         if (customStartDate && customEndDate) {
-          const [startYear, startMonth, startDay] = customStartDate.split('-').map(Number);
-          const [endYear, endMonth, endDay] = customEndDate.split('-').map(Number);
+          const startParts = customStartDate.split('-').map(Number);
+          const endParts = customEndDate.split('-').map(Number);
+          const startYear = startParts[0] ?? 0;
+          const startMonth = (startParts[1] ?? 1) - 1;
+          const startDay = startParts[2] ?? 1;
+          const endYear = endParts[0] ?? 0;
+          const endMonth = (endParts[1] ?? 1) - 1;
+          const endDay = endParts[2] ?? 1;
 
           return {
-            start: new Date(startYear, startMonth - 1, startDay, 0, 0, 0, 0).getTime(),
-            end: new Date(endYear, endMonth - 1, endDay, 23, 59, 59, 999).getTime(),
+            start: new Date(startYear, startMonth, startDay, 0, 0, 0, 0).getTime(),
+            end: new Date(endYear, endMonth, endDay, 23, 59, 59, 999).getTime(),
           };
         }
         return null;
@@ -446,7 +458,7 @@ export function CPUDisplay({
     if (!draggedProductKey) return;
 
     // Get the current position of the dragged product
-    const draggedPosition = productPositions[draggedProductKey];
+    const draggedPosition = productPositions[draggedProductKey] ?? 0;
 
     // Check if target position is occupied by another product
     const targetProductKey = Object.entries(productPositions).find(
@@ -765,18 +777,22 @@ export function CPUDisplay({
         return { label: 'Average Profit ($)', value: avgProfitDollars !== null ? formatCurrency(avgProfitDollars) : '—' };
       case 'avg-profit-percent':
         return { label: 'Average Profit (%)', value: avgProfitPercent !== null ? formatPercentage(avgProfitPercent) : '—' };
-      case 'highest-cost':
+      case 'highest-cost': {
+        const highestCost = highestCostProducts[0];
         return {
           label: 'Most Expensive',
-          value: highestCostProducts.length > 0 && highestCostProducts[0].cost !== null ? formatCurrency(highestCostProducts[0].cost) : '—',
+          value: highestCost?.cost !== null && highestCost?.cost !== undefined ? formatCurrency(highestCost.cost) : '—',
           subtext: highestCostProducts.map(p => p.productName).join(', ')
         };
-      case 'lowest-cost':
+      }
+      case 'lowest-cost': {
+        const lowestCost = lowestCostProducts[0];
         return {
           label: 'Least Expensive',
-          value: lowestCostProducts.length > 0 && lowestCostProducts[0].cost !== null ? formatCurrency(lowestCostProducts[0].cost) : '—',
+          value: lowestCost?.cost !== null && lowestCost?.cost !== undefined ? formatCurrency(lowestCost.cost) : '—',
           subtext: lowestCostProducts.map(p => p.productName).join(', ')
         };
+      }
       case 'avg-components':
         return { label: 'Avg Components', value: avgComponents !== null ? formatNumber(avgComponents) : '—' };
       default:
@@ -1318,7 +1334,9 @@ export function CPUDisplay({
               </div>
 
               {/* Stat Card 3 - Top Performer */}
-              {topPerformers.length > 0 && (
+              {topPerformers.length > 0 && (() => {
+                const topPerformer = topPerformers[0];
+                return topPerformer ? (
                 <div style={{
                   background: 'linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%)',
                   border: '2px solid #9333ea',
@@ -1337,16 +1355,19 @@ export function CPUDisplay({
                     {topPerformers.map(p => p.productName).join(', ')}
                   </div>
                   <div style={{ fontSize: '2rem', fontWeight: 700, lineHeight: 1, color: '#4b006e' }}>
-                    {topPerformers[0].marginPercent !== null && topPerformers[0].marginPercent !== undefined ? formatPercentage(topPerformers[0].marginPercent) : '—'}
+                    {topPerformer.marginPercent !== null && topPerformer.marginPercent !== undefined ? formatPercentage(topPerformer.marginPercent) : '—'}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#6b21a8' }}>
                     margin
                   </div>
                 </div>
-              )}
+              ) : null;
+              })()}
 
               {/* Stat Card 4 - Opportunity */}
-              {opportunities.length > 0 && (
+              {opportunities.length > 0 && (() => {
+                const opportunity = opportunities[0];
+                return opportunity ? (
                 <div style={{
                   background: 'linear-gradient(135deg, #E5F6DF 0%, #D8E5D8 100%)',
                   border: '2px solid #509724',
@@ -1365,13 +1386,14 @@ export function CPUDisplay({
                     {opportunities.map(p => p.productName).join(', ')}
                   </div>
                   <div style={{ fontSize: '2rem', fontWeight: 700, lineHeight: 1, color: '#2d5a13' }}>
-                    {opportunities[0].marginPercent !== null && opportunities[0].marginPercent !== undefined ? formatPercentage(opportunities[0].marginPercent) : '—'}
+                    {opportunity.marginPercent !== null && opportunity.marginPercent !== undefined ? formatPercentage(opportunity.marginPercent) : '—'}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#3d7a1a' }}>
                     margin
                   </div>
                 </div>
-              )}
+              ) : null;
+              })()}
             </div>
           )}
         </div>
