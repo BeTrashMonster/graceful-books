@@ -20,17 +20,142 @@
  * @see docs/security/AGENTIC_AI_SECURITY_ROADMAP.md
  */
 
-// Re-export architecture module
-export * from './architecture';
+// Re-export architecture module (excludes isAIEnabled to avoid conflict with monitoring)
+export {
+  AITaskType,
+  SuggestionStatus,
+  generatePlan,
+  getAvailableTaskTypes,
+  getTaskSchema,
+  getPlannerHistory,
+  getPlannerFailures,
+  getPlannerStats,
+  clearPlannerHistory,
+  processQuarantineRequest,
+  getQuarantineHistory,
+  getQuarantineFailures,
+  getQuarantineStats,
+  clearQuarantineHistory,
+  addSuggestion,
+  getSuggestion,
+  querySuggestions,
+  getPendingCount,
+  approveSuggestion,
+  rejectSuggestion,
+  modifyAndApprove,
+  batchApprove,
+  batchReject,
+  getApprovalHistory,
+  cleanupExpired,
+  getStagingStats,
+  clearStaging,
+  deleteSuggestion,
+  executeTask,
+  getSystemHealth,
+  getPendingReviewCount,
+  orchestrator,
+  type PlannerContext,
+  type PlannerRequest,
+  type PlannerResponse,
+  type JSONSchemaDefinition,
+  type SanitizedTransaction,
+  type QuarantineRequest,
+  type QuarantineResponse,
+  type AISuggestion,
+  type StagingQueryOptions,
+  type BatchApprovalRequest,
+  type BatchApprovalResult,
+  type AIKillSwitch,
+  type AIHealthStatus,
+  type OrchestrationRequest,
+  type TransactionForProcessing,
+  type OrchestrationResult,
+} from './architecture';
 
-// Re-export monitoring module
-export * from './monitoring';
+// Re-export monitoring module (isAIEnabled comes from here)
+export {
+  isAIEnabled,
+  isAIDegraded,
+  isAIKilled,
+  getKillSwitchStatus,
+  killAI,
+  degradeAI,
+  recoverAI,
+  recordOperation,
+  checkErrorRate,
+  checkConfidenceDrop,
+  getKillSwitchHistory,
+  getKillSwitchStats,
+  updateKillSwitchConfig,
+  getKillSwitchConfig,
+  resetKillSwitch,
+  KillSwitchState,
+  KillTriggerReason,
+  logRequest,
+  logResponse,
+  logError,
+  logSecurityEvent,
+  logAnomaly,
+  logApproval,
+  logSystemEvent,
+  queryLogs,
+  getLogsRequiringReview,
+  markReviewed,
+  getLogStats,
+  exportLogs,
+  clearLogs,
+  LogSeverity,
+  LogCategory,
+  analyzeOutput,
+  analyzeConfidence,
+  analyzeProcessingTime,
+  getRecentAnomalies,
+  getAnomalyStats,
+  updateAnomalyConfig,
+  getAnomalyConfig,
+  resetAnomalyDetector,
+  AnomalyType,
+  AnomalySeverity,
+  getAISystemHealth,
+  type AIActivityLog,
+  type LogQueryOptions,
+  type DetectedAnomaly,
+} from './monitoring';
 
 // Re-export consent module
 export * from './consent';
 
-// Re-export features module
-export * from './features';
+// Re-export features module (excludes duplicate types)
+export {
+  categorizeTransactions,
+  applyCategorizationApproval,
+  rejectCategorization,
+  addNeverSuggestRule,
+  getNeverSuggestRules,
+  removeNeverSuggestRule,
+  getPendingCategorizationSuggestions,
+  clearNeverSuggestRules,
+  AIDisabledError,
+  ConsentNotGrantedError,
+  categorizationService,
+  detectAnomalies,
+  dismissAnomaly,
+  acknowledgeAnomaly,
+  getPendingAnomalySuggestions,
+  getDismissalStats,
+  clearDismissalHistory,
+  anomalyService,
+  forecastingService,
+  behavioralTesting,
+  type TransactionInput,
+  type CategorySuggestion,
+  type CategorizationRequest,
+  type CategorizationResult,
+  type AnomalyTransactionInput,
+  type AnomalyExplanation,
+  type AnomalyDetectionRequest,
+  type AnomalyDetectionResult,
+} from './features';
 
 // Re-export verification module (from parent)
 export * from '../verification';
@@ -60,11 +185,11 @@ export function getAISystemOverview(): {
 } {
   // Import from modules - using require to avoid circular dependency issues
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const monitoringModule = require('./monitoring') as { isAIEnabled: () => boolean; getKillSwitchStatus: () => { state: string }; getAnomalyStats: (minutes: number) => { total_anomalies: number }; getLogStats: (minutes: number) => { requests: number; errors: number } };
+  const monitoringModule = require('./monitoring') as { isAIEnabled: () => boolean; getKillSwitchStatus: () => { state: string }; getAnomalyStats: (minutes: number) => { total_anomalies: number; in_window: number }; getLogStats: (minutes: number) => { requests: number; errors: number; errors_in_window: number } };
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const architectureModule = require('./architecture') as { getPlannerStats: () => { total_plans: number }; getQuarantineStats: () => { total_processed: number }; getStagingStats: () => { total: number; pending: number; approved: number; rejected: number } };
+  const architectureModule = require('./architecture') as { getPlannerStats: () => { total_plans: number; total_sessions: number; failed: number }; getQuarantineStats: () => { total_processed: number; total_sessions: number; failed: number }; getStagingStats: () => { total: number; pending: number; approved: number; rejected: number } };
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const verificationModule = require('../verification') as { getStats: () => { entries_validated: number; entries_blocked: number }; isHealthy: () => boolean };
+  const verificationModule = require('../verification') as { getStats: () => { entries_validated: number; entries_blocked: number; total_validations: number; blocked: number }; isHealthy: () => { healthy: boolean } };
   const { isAIEnabled, getKillSwitchStatus, getAnomalyStats, getLogStats } = monitoringModule;
   const { getPlannerStats, getQuarantineStats, getStagingStats } = architectureModule;
   const { getStats: getProofGateStats, isHealthy } = verificationModule;

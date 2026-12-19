@@ -275,8 +275,8 @@ export async function createForecast(
         company_id: request.companyId,
         user_id: request.userId,
         date_range: {
-          start: sortedDates[0] || new Date().toISOString().split('T')[0],
-          end: new Date().toISOString().split('T')[0],
+          start: sortedDates[0] ?? new Date().toISOString().split('T')[0] ?? '',
+          end: new Date().toISOString().split('T')[0] ?? '',
         },
       },
       sanitizedTransactions

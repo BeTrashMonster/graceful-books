@@ -13,7 +13,7 @@ export {
   clearDismissalHistory,
   AnomalyType,
   AnomalySeverity,
-  type TransactionInput,
+  type AnomalyTransactionInput,
   type AnomalyExplanation,
   type AnomalyDetectionRequest,
   type AnomalyDetectionResult,

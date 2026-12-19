@@ -64,7 +64,7 @@ export enum AnomalySeverity {
 /**
  * Transaction input for anomaly detection
  */
-export interface TransactionInput {
+export interface AnomalyTransactionInput {
   id: string;
   date: string;
   description: string;
@@ -99,7 +99,7 @@ export interface AnomalyExplanation {
 export interface AnomalyDetectionRequest {
   userId: string;
   companyId: string;
-  transactions: TransactionInput[];
+  transactions: AnomalyTransactionInput[];
   sensitivityLevel?: 'low' | 'medium' | 'high';
   lookbackDays?: number;
 }
@@ -365,7 +365,7 @@ function mapConfidenceToSeverity(
 function generateExplanation(
   anomalyType: AnomalyType,
   rawData: Record<string, unknown>,
-  transaction?: TransactionInput
+  transaction?: AnomalyTransactionInput
 ): string {
   switch (anomalyType) {
     case AnomalyType.DUPLICATE:
