@@ -191,7 +191,9 @@ function checkNeverSuggestRules(
         }
         break;
       case 'amount_range': {
-        const [min, max] = rule.pattern.split('-').map(Number);
+        const [minVal, maxVal] = rule.pattern.split('-').map(Number);
+        const min = minVal ?? 0;
+        const max = maxVal ?? Number.MAX_VALUE;
         if (transaction.amount >= min && transaction.amount <= max) {
           return true;
         }
@@ -290,19 +292,24 @@ export async function categorizeTransactions(
     const filteredSuggestions: CategorySuggestion[] = [];
 
     for (const raw of rawSuggestions) {
-      const transaction = request.transactions.find((t) => t.id === raw.transaction_id);
+      const transactionId = typeof raw.transaction_id === 'string' ? raw.transaction_id : String(raw.transaction_id ?? '');
+      const suggestedCategory = typeof raw.suggested_category === 'string' ? raw.suggested_category : '';
+      const confidence = typeof raw.confidence === 'number' ? raw.confidence : 0.5;
+      const reasoning = typeof raw.reasoning === 'string' ? raw.reasoning : undefined;
+
+      const transaction = request.transactions.find((t) => t.id === transactionId);
       if (!transaction) continue;
 
       // Check never suggest rules
-      if (checkNeverSuggestRules(request.companyId, transaction, raw.suggested_category)) {
+      if (checkNeverSuggestRules(request.companyId, transaction, suggestedCategory)) {
         continue; // Skip this suggestion
       }
 
       filteredSuggestions.push({
-        transactionId: raw.transaction_id,
-        suggestedCategory: raw.suggested_category,
-        confidence: raw.confidence || 0.5,
-        reasoning: raw.reasoning,
+        transactionId,
+        suggestedCategory,
+        confidence,
+        reasoning,
       });
     }
 
@@ -324,7 +331,8 @@ export async function categorizeTransactions(
       pendingReview: true, // Always requires review
     };
   } catch (error) {
-    const _durationMs = Date.now() - startTime;
+    // Duration tracked but not logged in error case
+    void (Date.now() - startTime);
     logError(
       undefined,
       error instanceof Error ? error : new Error(String(error)),

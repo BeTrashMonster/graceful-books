@@ -310,7 +310,8 @@ export async function generatePlan(
   request: PlannerRequest,
   config: Partial<PlannerConfig> = {}
 ): Promise<PlannerResponse> {
-  const _fullConfig = { ...DEFAULT_CONFIG, ...config };
+  // Config merged for future use
+  void { ...DEFAULT_CONFIG, ...config };
 
   // Create session record
   const session: PlanningSession = {
