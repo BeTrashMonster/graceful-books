@@ -92,7 +92,9 @@ export function AccountAutocomplete({
 
     // Sort each group
     for (const key of Object.keys(groups)) {
-      groups[key].sort((a, b) => {
+      const group = groups[key]
+      if (!group) continue
+      group.sort((a, b) => {
         // Sort by account number if present, then by name
         if (a.accountNumber && b.accountNumber) {
           return a.accountNumber.localeCompare(b.accountNumber)
@@ -219,10 +221,12 @@ export function AccountAutocomplete({
           )}
 
           {/* Grouped account list */}
-          {TYPE_ORDER.filter((type) => groupedResults[type]?.length > 0).map((type) => (
+          {TYPE_ORDER.filter((type) => (groupedResults[type]?.length ?? 0) > 0).map((type) => {
+            const typeGroup = groupedResults[type] ?? []
+            return (
             <div key={type} className={styles.accountGroup}>
               <div className={styles.groupHeader}>{TYPE_LABELS[type] || type}</div>
-              {groupedResults[type].slice(0, searchTerm ? 50 : 15).map((acc) => (
+              {typeGroup.slice(0, searchTerm ? 50 : 15).map((acc) => (
                 <button
                   key={acc.id}
                   type="button"
@@ -238,7 +242,7 @@ export function AccountAutocomplete({
                 </button>
               ))}
             </div>
-          ))}
+          )})}
         </div>
       )}
     </div>

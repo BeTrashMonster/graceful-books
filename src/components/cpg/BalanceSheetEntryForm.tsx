@@ -71,8 +71,11 @@ export function BalanceSheetEntryForm({
 
   // Helper to parse date string (YYYY-MM-DD) as local date without timezone shift
   const parseDateLocal = (dateString: string): Date => {
-    const [year, month, day] = dateString.split('-').map(Number);
-    return new Date(year, month - 1, day);
+    const parts = dateString.split('-').map(Number);
+    const year = parts[0] ?? 0;
+    const month = (parts[1] ?? 1) - 1;
+    const day = parts[2] ?? 1;
+    return new Date(year, month, day);
   };
 
   // Period selection

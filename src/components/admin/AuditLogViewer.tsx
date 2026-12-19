@@ -22,6 +22,7 @@ import {
   verifyAuditChainIntegrity,
   formatVerificationResult,
   BackupAuditEventType,
+  type ChainVerificationResult,
 } from '../../services/audit/AuditChainService'
 import { Button } from '../core/Button'
 import { Input } from '../forms/Input'
@@ -70,11 +71,7 @@ export function AuditLogViewer() {
   } | null>(null)
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [exportSummary, setExportSummary] = useState<string | null>(null)
-  const [verificationResult, setVerificationResult] = useState<{
-    success: boolean;
-    valid: boolean;
-    error?: string;
-  } | null>(null)
+  const [verificationResult, setVerificationResult] = useState<ChainVerificationResult | null>(null)
   const [isVerifying, setIsVerifying] = useState(false)
 
   // Admin role check
@@ -101,14 +98,18 @@ export function AuditLogViewer() {
     try {
       // Build filter object for querySecurityEvents
       const queryFilters: {
-        eventType?: SecurityEventType | BackupAuditEventType;
+        eventType?: SecurityEventType;
         userId?: string;
         dateFrom?: number;
         dateTo?: number;
       } = {}
 
-      if (filters.eventType && filters.eventType !== 'ALL') {
-        queryFilters.eventType = filters.eventType
+      // Only pass SecurityEventType values to querySecurityEvents (not BackupAuditEventType)
+      const securityEventTypeValues = Object.values(SecurityEventType) as string[]
+      if (filters.eventType && filters.eventType !== 'ALL' && filters.eventType !== 'BACKUP_SYNC_ONLY') {
+        if (securityEventTypeValues.includes(filters.eventType)) {
+          queryFilters.eventType = filters.eventType as SecurityEventType
+        }
       }
 
       if (filters.userId?.trim()) {

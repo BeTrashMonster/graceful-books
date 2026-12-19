@@ -197,8 +197,11 @@ export function WorkshopForm({ workshopId, onSave, onCancel }: WorkshopFormProps
 
   const updateResource = (index: number, field: keyof WorkshopResource, value: string) => {
     const updated = [...postWorkshopResources];
-    updated[index] = { ...updated[index], [field]: value };
-    setPostWorkshopResources(updated);
+    const existing = updated[index];
+    if (existing) {
+      updated[index] = { ...existing, [field]: value };
+      setPostWorkshopResources(updated);
+    }
   };
 
   const sections: { id: FormSection; label: string }[] = [

@@ -23,7 +23,7 @@ interface Props {
 }
 
 export function CharityManagementTab({ charities, onRefresh }: Props) {
-  const [statusFilter, setStatusFilter] = useState<CharityStatus | 'ALL'>('VERIFIED');
+  const [statusFilter, setStatusFilter] = useState<CharityStatus | 'ALL'>(CharityStatus.VERIFIED);
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [selectedCharity, setSelectedCharity] = useState<CharityAnalytics | null>(null);
@@ -260,7 +260,7 @@ function AddCharityModal({ onAdd, onClose }: AddCharityModalProps) {
     name: '',
     ein: '',
     website: '',
-    category: 'EDUCATION',
+    category: CharityCategory.EDUCATION,
     shortDescription: '',
     longDescription: '',
     logo: '',

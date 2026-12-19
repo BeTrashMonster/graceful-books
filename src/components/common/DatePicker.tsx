@@ -26,9 +26,12 @@ export function DatePicker({ value, onChange, placeholder = 'Select date...', cl
     if (!dateStr) return null;
     const parts = dateStr.split('-');
     if (parts.length !== 3) return null;
-    const year = parseInt(parts[0]);
-    const month = parseInt(parts[1]) - 1; // 0-indexed
-    const day = parseInt(parts[2]);
+    const yearStr = parts[0] ?? '';
+    const monthStr = parts[1] ?? '';
+    const dayStr = parts[2] ?? '';
+    const year = parseInt(yearStr);
+    const month = parseInt(monthStr) - 1; // 0-indexed
+    const day = parseInt(dayStr);
     return new Date(year, month, day);
   };
 

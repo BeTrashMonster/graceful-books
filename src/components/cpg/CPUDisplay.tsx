@@ -233,6 +233,11 @@ export function CPUDisplay({
   }, [products]);
 
   const loadFinishedProductCPUs = async () => {
+    if (!companyId) {
+      setError('Company ID is required');
+      return;
+    }
+
     try {
       setLoading(true);
 

@@ -143,9 +143,9 @@ export function CategoryManager({
   };
 
   // Get unit type helper
-  const getUnitType = (unit: string): 'weight' | 'volume' | 'count' | null => {
+  const getUnitType = (unit: string): 'weight' | 'volume' | 'count' | 'each' | null => {
     const unitDef = UNIT_CATALOG[unit as Unit];
-    return unitDef?.type || null;
+    return unitDef?.type ?? null;
   };
 
   // Start editing a conversion for a variant
@@ -242,7 +242,7 @@ export function CategoryManager({
     });
 
     setShowHistoricalPrompt({
-      variant: editingConversionVariant,
+      variant: editingConversionVariant === false ? null : editingConversionVariant,
       fromUnit,
       toUnit,
       factor
@@ -1359,10 +1359,13 @@ export function CategoryManager({
                           <button
                             type="button"
                             onClick={() => {
-                              const dateStr = lockHistoricalDate || new Date().toISOString().split('T')[0];
+                              const dateStr = lockHistoricalDate || new Date().toISOString().split('T')[0] ?? '';
                               // Parse date parts to avoid UTC interpretation
-                              const [year, month, day] = dateStr.split('-').map(Number);
-                              const date = new Date(year, month - 1, day, 12, 0, 0, 0); // Noon local time to avoid DST issues
+                              const parts = dateStr.split('-').map(Number);
+                              const year = parts[0] ?? 0;
+                              const month = (parts[1] ?? 1) - 1;
+                              const day = parts[2] ?? 1;
+                              const date = new Date(year, month, day, 12, 0, 0, 0); // Noon local time to avoid DST issues
                               saveConversion(date.getTime());
                               setLockHistoricalDate('');
                             }}

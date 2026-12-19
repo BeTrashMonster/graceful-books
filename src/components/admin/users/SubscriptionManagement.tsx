@@ -72,18 +72,18 @@ export function SubscriptionManagement({
   const getStatusColor = (status: string): string => {
     switch (status) {
       case 'active':
-        return styles.statusActive;
+        return styles.statusActive ?? '';
       case 'trialing':
-        return styles.statusTrial;
+        return styles.statusTrial ?? '';
       case 'paused':
-        return styles.statusPaused;
+        return styles.statusPaused ?? '';
       case 'cancelled':
       case 'canceled':
-        return styles.statusCancelled;
+        return styles.statusCancelled ?? '';
       case 'frozen':
-        return styles.statusFrozen;
+        return styles.statusFrozen ?? '';
       default:
-        return styles.statusDefault;
+        return styles.statusDefault ?? '';
     }
   };
 

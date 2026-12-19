@@ -83,8 +83,9 @@ export function DataRecoveryModal({ onRestore, onDismiss }: DataRecoveryModalPro
       foundBackups.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 
       setBackups(foundBackups);
-      if (foundBackups.length > 0) {
-        setSelectedBackup(foundBackups[0]); // Auto-select latest
+      const latestBackup = foundBackups[0]
+      if (latestBackup) {
+        setSelectedBackup(latestBackup); // Auto-select latest
       }
       setNeedsFolderSelection(false);
       setLoading(false);
@@ -126,11 +127,12 @@ export function DataRecoveryModal({ onRestore, onDismiss }: DataRecoveryModalPro
   function extractTimestamp(fileName: string): Date | null {
     // Format: audacious-backup-2024-03-29T14-30-00.encrypted
     const match = fileName.match(/audacious-backup-(.+)\.encrypted/);
-    if (!match) return null;
+    const captureGroup = match?.[1]
+    if (!captureGroup) return null;
 
     try {
       // Replace hyphens in time portion back to colons
-      const timestamp = match[1].replace(/T(\d{2})-(\d{2})-(\d{2})/, 'T$1:$2:$3');
+      const timestamp = captureGroup.replace(/T(\d{2})-(\d{2})-(\d{2})/, 'T$1:$2:$3');
       const date = new Date(timestamp);
 
       // Validate date

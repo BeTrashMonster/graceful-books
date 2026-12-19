@@ -91,13 +91,13 @@ function formatTimestamp(date?: Date): string {
 function getRoleBadgeClass(role: string): string {
   switch (role) {
     case 'admin':
-      return styles.roleAdmin
+      return styles.roleAdmin ?? ''
     case 'manager':
-      return styles.roleManager
+      return styles.roleManager ?? ''
     case 'bookkeeper':
-      return styles.roleBookkeeper
+      return styles.roleBookkeeper ?? ''
     case 'view-only':
-      return styles.roleViewOnly
+      return styles.roleViewOnly ?? ''
     default:
       return ''
   }

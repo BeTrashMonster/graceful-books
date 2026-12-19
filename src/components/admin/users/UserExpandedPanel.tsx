@@ -86,14 +86,14 @@ export function UserExpandedPanel({
   const getEmailStatusClass = (status: EmailHistoryItem['status']): string => {
     switch (status) {
       case 'delivered':
-        return styles.statusDelivered;
+        return styles.statusDelivered ?? '';
       case 'sent':
-        return styles.statusSent;
+        return styles.statusSent ?? '';
       case 'pending':
-        return styles.statusPending;
+        return styles.statusPending ?? '';
       case 'bounced':
       case 'failed':
-        return styles.statusFailed;
+        return styles.statusFailed ?? '';
       default:
         return '';
     }

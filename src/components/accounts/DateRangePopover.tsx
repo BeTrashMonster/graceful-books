@@ -23,7 +23,7 @@ export interface DateRangePopoverProps {
  * Format date as YYYY-MM-DD for input
  */
 function formatDateForInput(date: Date): string {
-  return date.toISOString().split('T')[0]
+  return date.toISOString().split('T')[0] ?? ''
 }
 
 /**

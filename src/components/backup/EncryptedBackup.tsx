@@ -791,7 +791,7 @@ export function EncryptedBackup({
   const confirmInputRef = useRef<HTMLInputElement>(null);
 
   const renderManualPassphraseInput = () => {
-    const hasPassphraseError = passphraseError && passphrase !== confirmPassphrase;
+    const hasPassphraseError = (passphraseError && passphrase !== confirmPassphrase) ? passphraseError : undefined;
 
     return (
       <div className={styles.formSection}>
@@ -1513,7 +1513,7 @@ export function EncryptedBackup({
           <div className={styles.actions}>
             <Button
               variant="secondary"
-              onClick={handleClose}
+              onClick={() => handleClose()}
               disabled={isProcessing}
             >
               Cancel

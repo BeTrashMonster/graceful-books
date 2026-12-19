@@ -137,7 +137,8 @@ export const AccountList: FC<AccountListProps> = ({
   }, [selectedPeriod, customDateRange])
 
   // Derive companyId from accounts (they all share the same companyId)
-  const companyId = accounts.length > 0 ? accounts[0].companyId : undefined
+  const firstAccount = accounts[0]
+  const companyId = firstAccount?.companyId
 
   // Get balances: Balance Sheet uses account.balance, Income Statement calculates from transactions
   const calculatedBalances = useAccountBalances(accounts, dateRange, companyId)
@@ -411,7 +412,8 @@ export const AccountList: FC<AccountListProps> = ({
                     'cost-of-goods-sold': 4, 'expense': 5, 'other-income': 6, 'other-expense': 5,
                   }
                   const colorIndex = sectionColors[accountType] ?? defaultColorIndex[accountType] ?? 0
-                  const colorTheme = SECTION_COLOR_PALETTE[colorIndex]
+                  const defaultTheme = { header: '#1e3a5f', card: '#e8f2fc', border: '#a8c8ed' }
+                  const colorTheme = SECTION_COLOR_PALETTE[colorIndex] ?? defaultTheme
 
                   return (
                     <section
