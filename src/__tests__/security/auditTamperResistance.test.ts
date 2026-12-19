@@ -65,8 +65,10 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       // Tamper with an entry (simulate attacker modifying stored data)
       const entries = auditChain._getEntriesRef();
-      const originalAction = entries[1].action;
-      entries[1] = { ...entries[1], action: 'create' }; // Was 'update'
+      const entry1 = entries[1];
+      if (!entry1) throw new Error('Test requires entry at index 1');
+      const originalAction = entry1.action;
+      entries[1] = { ...entry1, action: 'create' as const }; // Was 'update'
 
       // Chain should now be invalid
       const result = await auditChain.verifyChain();
@@ -74,35 +76,39 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       expect(result.broken_at).toBe(2); // Break detected at next entry
 
       // Restore for cleanup
-      entries[1] = { ...entries[1], action: originalAction };
+      entries[1] = { ...entry1, action: originalAction };
     });
 
     it('detects modification of timestamp', async () => {
       expect((await auditChain.verifyChain()).valid).toBe(true);
 
       const entries = auditChain._getEntriesRef();
-      const originalTimestamp = entries[0].timestamp;
-      entries[0] = { ...entries[0], timestamp: '2020-01-01T00:00:00Z' };
+      const entry0 = entries[0];
+      if (!entry0) throw new Error('Test requires entry at index 0');
+      const originalTimestamp = entry0.timestamp;
+      entries[0] = { ...entry0, timestamp: '2020-01-01T00:00:00Z' };
 
       const result = await auditChain.verifyChain();
       expect(result.valid).toBe(false);
       expect(result.broken_at).toBe(1);
 
-      entries[0] = { ...entries[0], timestamp: originalTimestamp };
+      entries[0] = { ...entry0, timestamp: originalTimestamp };
     });
 
     it('detects modification of resource_id', async () => {
       expect((await auditChain.verifyChain()).valid).toBe(true);
 
       const entries = auditChain._getEntriesRef();
-      const originalId = entries[1].resource_id;
-      entries[1] = { ...entries[1], resource_id: 'tampered-id' };
+      const entry1 = entries[1];
+      if (!entry1) throw new Error('Test requires entry at index 1');
+      const originalId = entry1.resource_id;
+      entries[1] = { ...entry1, resource_id: 'tampered-id' };
 
       const result = await auditChain.verifyChain();
       expect(result.valid).toBe(false);
       expect(result.broken_at).toBe(2);
 
-      entries[1] = { ...entries[1], resource_id: originalId };
+      entries[1] = { ...entry1, resource_id: originalId };
     });
 
     it('detects modification of principal_chain', async () => {

@@ -241,8 +241,9 @@ async function discoverLocalStorageUsage(): Promise<string[]> {
       if (setMatches) {
         for (const match of setMatches) {
           const keyMatch = match.match(/['"]([^'"]+)['"]/);
-          if (keyMatch && !keys.includes(keyMatch[1])) {
-            keys.push(keyMatch[1]);
+          const key = keyMatch?.[1];
+          if (key && !keys.includes(key)) {
+            keys.push(key);
           }
         }
       }
