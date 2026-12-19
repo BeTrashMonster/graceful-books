@@ -282,11 +282,9 @@ export async function generateHistoricalExport(
         .equals(companyId)
         .toArray()
 
-      contacts = allContacts.filter(
-        (contact) =>
-          contact.createdBy === userId ||
-          (contact.lastModifiedBy && contact.lastModifiedBy === userId)
-      )
+      // Note: Contacts don't have createdBy field - include all for now
+    // TODO: Add createdBy tracking to ContactEntity when multi-user is implemented
+    contacts = allContacts
     }
 
     // Get invoices
@@ -299,7 +297,9 @@ export async function generateHistoricalExport(
         .equals(companyId)
         .toArray()
 
-      invoices = allInvoices.filter((invoice) => invoice.createdBy === userId)
+      // Note: Invoices don't have createdBy field - include all for now
+      // TODO: Add createdBy tracking to Invoice schema when multi-user is implemented
+      invoices = allInvoices
     }
 
     // Get bills
@@ -309,7 +309,9 @@ export async function generateHistoricalExport(
     } else {
       const allBills = await db.bills.where('companyId').equals(companyId).toArray()
 
-      bills = allBills.filter((bill) => bill.createdBy === userId)
+      // Note: Bills don't have createdBy field - include all for now
+      // TODO: Add createdBy tracking to Bill schema when multi-user is implemented
+      bills = allBills
     }
 
     // Get audit logs (user's actions only)

@@ -95,7 +95,7 @@ export async function getAllCharities(filters?: CharityFilterOptions): Promise<C
         return categoryFiltered.filter(c =>
           c.name.toLowerCase().includes(filters.searchTerm!.toLowerCase()) ||
           c.ein.includes(filters.searchTerm!) ||
-          c.description.toLowerCase().includes(filters.searchTerm!.toLowerCase())
+          (c.shortDescription || '').toLowerCase().includes(filters.searchTerm!.toLowerCase())
         );
       }
 
@@ -109,7 +109,7 @@ export async function getAllCharities(filters?: CharityFilterOptions): Promise<C
       return charities.filter(c =>
         c.name.toLowerCase().includes(filters.searchTerm!.toLowerCase()) ||
         c.ein.includes(filters.searchTerm!) ||
-        c.description.toLowerCase().includes(filters.searchTerm!.toLowerCase())
+        (c.shortDescription || '').toLowerCase().includes(filters.searchTerm!.toLowerCase())
       );
     }
 
