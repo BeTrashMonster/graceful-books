@@ -262,8 +262,10 @@ export async function detectAnomalies(
     };
 
     for (const raw of rawAnomalies) {
-      const confidence = raw.confidence || 0.5;
+      // Extract and type-check values from raw anomaly data
+      const confidence = typeof raw.confidence === 'number' ? raw.confidence : 0.5;
       const anomalyType = (raw.anomaly_type as AnomalyType) || AnomalyType.OTHER;
+      const transactionId = typeof raw.transaction_id === 'string' ? raw.transaction_id : String(raw.transaction_id ?? '');
 
       // Skip low confidence anomalies based on sensitivity
       if (confidence < confidenceThreshold) {
@@ -271,7 +273,7 @@ export async function detectAnomalies(
       }
 
       // Skip if similar was repeatedly dismissed
-      const transaction = request.transactions.find((t) => t.id === raw.transaction_id);
+      const transaction = request.transactions.find((t) => t.id === transactionId);
       if (
         transaction &&
         wasSimilarDismissed(request.companyId, anomalyType, transaction.description)
@@ -280,14 +282,21 @@ export async function detectAnomalies(
       }
 
       const severity = mapConfidenceToSeverity(confidence, anomalyType);
+      const comparisonData = raw.comparison_data as {
+        typicalValue?: number;
+        actualValue?: number;
+        stdDeviations?: number;
+        typicalRange?: { min: number; max: number };
+        similarTransactions?: string[];
+      } | undefined;
 
       filteredAnomalies.push({
-        transactionId: raw.transaction_id,
+        transactionId,
         anomalyType,
         severity,
         confidence,
         explanation: generateExplanation(anomalyType, raw, transaction),
-        comparisonData: raw.comparison_data,
+        comparisonData,
         suggestedAction: generateSuggestedAction(anomalyType),
       });
 

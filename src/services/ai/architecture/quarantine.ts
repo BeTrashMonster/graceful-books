@@ -204,8 +204,7 @@ export async function processQuarantineRequest(
   request: QuarantineRequest,
   config: Partial<QuarantineConfig> = {}
 ): Promise<QuarantineResponse> {
-  // Config merged for future use
-  void { ...DEFAULT_CONFIG, ...config };
+  const fullConfig = { ...DEFAULT_CONFIG, ...config };
 
   // Create session record
   const session: QuarantineSession = {

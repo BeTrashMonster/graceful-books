@@ -268,15 +268,14 @@ export async function createForecast(
     );
 
     // Step 7: Execute CaMeL flow
+    const sortedDates = request.historicalData.map((t) => t.date).sort();
     const result = await executeTask(
       {
         task: AITaskType.FORECAST,
         company_id: request.companyId,
         user_id: request.userId,
         date_range: {
-          start: request.historicalData
-            .map((t) => t.date)
-            .sort()[0],
+          start: sortedDates[0] || new Date().toISOString().split('T')[0],
           end: new Date().toISOString().split('T')[0],
         },
       },
@@ -294,6 +293,8 @@ export async function createForecast(
     }
 
     const rawForecast = ((suggestion.suggested_data as Record<string, unknown>).forecast as Record<string, unknown>) || {};
+    const rawIncome = typeof rawForecast.projected_income === 'number' ? rawForecast.projected_income : 0;
+    const rawExpenses = typeof rawForecast.projected_expenses === 'number' ? rawForecast.projected_expenses : 0;
 
     // Step 9: Build forecast result with uncertainty
     const assumptions = generateAssumptions(request.historicalData, request.forecastPeriod);
@@ -301,11 +302,11 @@ export async function createForecast(
 
     // Calculate confidence intervals (mock for scaffolding)
     const projectedIncome = calculateConfidenceInterval(
-      rawForecast.projected_income || 0,
+      rawIncome,
       dataQuality
     );
     const projectedExpenses = calculateConfidenceInterval(
-      rawForecast.projected_expenses || 0,
+      rawExpenses,
       dataQuality
     );
     const projectedNet: ConfidenceInterval = {
