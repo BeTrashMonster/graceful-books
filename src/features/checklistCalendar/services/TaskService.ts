@@ -64,7 +64,7 @@ export interface UpdateTaskInput {
   featureLinkLabel?: string | null;
   scheduledDate?: Date | null;
   order?: number;
-  userId: string;
+  userId?: string; // Optional for internal updates, required for audit trail
   // Task-level recurrence overrides
   daysOfWeek?: number[] | null;
   taskExcludeWeekends?: boolean | null;
@@ -617,7 +617,7 @@ export async function updateTask(
           ? input.taskExcludeWeekends
           : existing.exclude_weekends,
       order: input.order ?? existing.order,
-      updated_by: input.userId,
+      updated_by: input.userId ?? existing.updated_by,
       updated_at: now,
       version_vector: incrementVersionVector(existing.version_vector, deviceId),
     };
@@ -669,6 +669,7 @@ export async function reorderTasks(
     await db.transaction('rw', db.adminTasks, async () => {
       for (let i = 0; i < orderedIds.length; i++) {
         const id = orderedIds[i];
+        if (!id) continue;
         const task = await db.adminTasks.get(id);
 
         if (

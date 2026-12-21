@@ -501,7 +501,9 @@ class SmartAutoBackupService {
 
     try {
       // Replace hyphens in time portion back to colons: T19-30-00 -> T19:30:00
-      const timestamp = match[1].replace(/T(\d{2})-(\d{2})-(\d{2})/, 'T$1:$2:$3');
+      const matchedTimestamp = match[1];
+      if (!matchedTimestamp) return null;
+      const timestamp = matchedTimestamp.replace(/T(\d{2})-(\d{2})-(\d{2})/, 'T$1:$2:$3');
       const date = new Date(timestamp);
 
       // Validate date

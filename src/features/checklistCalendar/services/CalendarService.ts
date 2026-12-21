@@ -485,7 +485,7 @@ export async function getCalendarMonth(
       data: {
         year,
         month,
-        monthName: MONTH_NAMES[month],
+        monthName: MONTH_NAMES[month] ?? '',
         days,
         totalTasks,
         completedTasks,

@@ -159,11 +159,11 @@ export interface CoaWizardData {
 /**
  * Wizard progress for persistence
  */
-export interface WizardProgress {
+export interface WizardProgress<T = Record<string, unknown>> {
   wizardId: string
   companyId: string
   currentStep: string
-  data: Record<string, unknown>
+  data: T
   isComplete: boolean
   lastUpdated: Date
   createdAt: Date

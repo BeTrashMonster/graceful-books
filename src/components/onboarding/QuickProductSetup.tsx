@@ -38,8 +38,11 @@ export function QuickProductSetup({ onComplete, onSkip }: QuickProductSetupProps
 
   const updateProduct = (index: number, field: keyof Product, value: string) => {
     const updated = [...products];
-    updated[index] = { ...updated[index], [field]: value };
-    setProducts(updated);
+    const existing = updated[index];
+    if (existing) {
+      updated[index] = { ...existing, [field]: value };
+      setProducts(updated);
+    }
   };
 
   const handleSubmit = () => {

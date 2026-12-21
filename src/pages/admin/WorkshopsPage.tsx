@@ -205,9 +205,15 @@ export default function WorkshopsPage() {
         // Parse the deadline as a literal time in the workshop's timezone
         // The stored value "2026-07-15T11:00:00.000Z" means "11:00 AM in workshop timezone"
         const deadlineParts = workshop.registrationDeadline.toString().split('T');
-        const [datePart, timePart] = deadlineParts;
-        const [year, month, day] = datePart.split('-');
-        const [hours, minutes] = (timePart?.split(':') || ['0', '0']);
+        const datePart = deadlineParts[0] ?? '';
+        const timePart = deadlineParts[1];
+        const dateComponents = datePart.split('-');
+        const year = dateComponents[0] ?? '0';
+        const month = dateComponents[1] ?? '1';
+        const day = dateComponents[2] ?? '1';
+        const timeComponents = timePart?.split(':') ?? ['0', '0'];
+        const hours = timeComponents[0] ?? '0';
+        const minutes = timeComponents[1] ?? '0';
 
         // Create a Date object representing the deadline time in the workshop's timezone
         const deadlineDate = new Date(

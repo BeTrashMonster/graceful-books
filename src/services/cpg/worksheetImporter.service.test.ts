@@ -227,72 +227,83 @@ describe('CPG Worksheet Importer Service', () => {
 
     it('should reject invalid temp IDs', () => {
       const data = createValidWorksheetData();
-      data.categories[0].id = 'invalid-id';
+      const category = data.categories[0];
+      if (category) category.id = 'invalid-id';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('Invalid category ID'))).toBe(true);
     });
 
     it('should reject categories without names', () => {
       const data = createValidWorksheetData();
-      data.categories[0].name = '';
+      const category = data.categories[0];
+      if (category) category.name = '';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('has no name'))).toBe(true);
     });
 
     it('should reject products with invalid MSRP', () => {
       const data = createValidWorksheetData();
-      data.finished_products[0].msrp = 'invalid';
+      const product = data.finished_products[0];
+      if (product) product.msrp = 'invalid';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('invalid MSRP'))).toBe(true);
     });
 
     it('should reject recipes referencing non-existent products', () => {
       const data = createValidWorksheetData();
-      data.recipes[0].product_id = 'temp-999-missing';
+      const recipe = data.recipes[0];
+      if (recipe) recipe.product_id = 'temp-999-missing';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('missing product'))).toBe(true);
     });
 
     it('should reject recipes referencing non-existent categories', () => {
       const data = createValidWorksheetData();
-      data.recipes[0].items[0].category_id = 'temp-999-missing';
+      const recipeItem = data.recipes[0]?.items[0];
+      if (recipeItem) recipeItem.category_id = 'temp-999-missing';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('missing category'))).toBe(true);
     });
 
     it('should reject invoices without vendor names', () => {
       const data = createValidWorksheetData();
-      data.invoices[0].vendor_name = '';
+      const invoice = data.invoices[0];
+      if (invoice) invoice.vendor_name = '';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('no vendor name'))).toBe(true);
     });
 
     it('should reject invoices with invalid dates', () => {
       const data = createValidWorksheetData();
-      data.invoices[0].invoice_date = 'not-a-date';
+      const invoice = data.invoices[0];
+      if (invoice) invoice.invoice_date = 'not-a-date';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('invalid date format'))).toBe(true);
     });
 
     it('should reject invoice items with invalid quantities', () => {
       const data = createValidWorksheetData();
-      data.invoices[0].items[0].quantity = 'abc';
+      const invoiceItem = data.invoices[0]?.items[0];
+      if (invoiceItem) invoiceItem.quantity = 'abc';
       const errors = validateWorksheetData(data, 'company-123');
       expect(errors.some(e => e.includes('invalid quantity'))).toBe(true);
     });
 
     it('should allow personal items without category validation', () => {
       const data = createValidWorksheetData();
-      data.invoices[0].items.push({
-        category_id: '__personal__',
-        quantity: '1',
-        unit: 'each',
-        unit_cost: '10.00',
-        line_total: '10.00',
-        is_personal: true,
-      });
-      // Update invoice total to include personal item
-      data.invoices[0].invoice_total = '60.00';
+      const invoice = data.invoices[0];
+      if (invoice) {
+        invoice.items.push({
+          category_id: '__personal__',
+          quantity: '1',
+          unit: 'each',
+          unit_cost: '10.00',
+          line_total: '10.00',
+          is_personal: true,
+        });
+        // Update invoice total to include personal item
+        invoice.invoice_total = '60.00';
+      }
       const errors = validateWorksheetData(data, 'company-123');
       // Should not complain about missing category for personal items
       expect(errors.some(e => e.includes('__personal__'))).toBe(false);
@@ -345,7 +356,7 @@ describe('CPG Worksheet Importer Service', () => {
         variants: [],
         sort_order: 3,
       });
-      data.recipes[0].items.push({
+      data.recipes[0]?.items.push({
         category_id: 'temp-4-jkl012',
         quantity: '2',
         unit: 'each',
@@ -477,7 +488,8 @@ describe('CPG Worksheet Importer Service', () => {
     it('should reject invoices that do not balance', async () => {
       const data = createValidWorksheetData();
       // Set invoice total that doesn't match line items
-      data.invoices[0].invoice_total = '100.00'; // Actual is $50.00
+      const invoice = data.invoices[0];
+      if (invoice) invoice.invoice_total = '100.00'; // Actual is $50.00
 
       const result = await importWorksheetData(data, 'company-123', 'device-abc');
 
@@ -503,15 +515,18 @@ describe('CPG Worksheet Importer Service', () => {
 
     it('should handle personal items in invoices', async () => {
       const data = createValidWorksheetData();
-      data.invoices[0].items.push({
-        category_id: '__personal__',
-        quantity: '1',
-        unit: 'each',
-        unit_cost: '10.00',
-        line_total: '10.00',
-        is_personal: true,
-      });
-      data.invoices[0].invoice_total = '60.00';
+      const invoice = data.invoices[0];
+      if (invoice) {
+        invoice.items.push({
+          category_id: '__personal__',
+          quantity: '1',
+          unit: 'each',
+          unit_cost: '10.00',
+          line_total: '10.00',
+          is_personal: true,
+        });
+        invoice.invoice_total = '60.00';
+      }
 
       const result = await importWorksheetData(data, 'company-123', 'device-abc');
 
@@ -580,7 +595,7 @@ describe('CPG Worksheet Importer Service', () => {
     it('should handle recipes with no variant specified', async () => {
       const { db } = await import('../../db/database');
       const data = createValidWorksheetData();
-      data.recipes[0].items.push({
+      data.recipes[0]?.items.push({
         category_id: 'temp-1-abc123',
         // No variant specified
         quantity: '0.1',
@@ -599,7 +614,8 @@ describe('CPG Worksheet Importer Service', () => {
 
     it('should handle very small quantities', async () => {
       const data = createValidWorksheetData();
-      data.recipes[0].items[0].quantity = '0.001';
+      const recipeItem = data.recipes[0]?.items[0];
+      if (recipeItem) recipeItem.quantity = '0.001';
 
       const result = await importWorksheetData(data, 'company-123', 'device-abc');
       expect(result.success).toBe(true);
@@ -607,7 +623,8 @@ describe('CPG Worksheet Importer Service', () => {
 
     it('should handle invoice with optional invoice_number missing', async () => {
       const data = createValidWorksheetData();
-      delete data.invoices[0].invoice_number;
+      const invoice = data.invoices[0];
+      if (invoice) delete invoice.invoice_number;
 
       const result = await importWorksheetData(data, 'company-123', 'device-abc');
       expect(result.success).toBe(true);
@@ -616,7 +633,8 @@ describe('CPG Worksheet Importer Service', () => {
 
     it('should handle invoice without invoice_total (no balance check)', async () => {
       const data = createValidWorksheetData();
-      delete data.invoices[0].invoice_total;
+      const invoice = data.invoices[0];
+      if (invoice) delete invoice.invoice_total;
 
       const result = await importWorksheetData(data, 'company-123', 'device-abc');
       expect(result.success).toBe(true);

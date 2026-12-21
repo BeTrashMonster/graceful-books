@@ -201,9 +201,9 @@ describe('Authorization Utilities', () => {
       expect(result.authorized).toBe(true)
       if (result.authorized) {
         expect(result.resource).toHaveLength(3)
-        expect(result.resource![0].id).toBe('resource-1')
-        expect(result.resource![1].id).toBe('resource-2')
-        expect(result.resource![2].id).toBe('resource-3')
+        expect(result.resource?.[0]?.id).toBe('resource-1')
+        expect(result.resource?.[1]?.id).toBe('resource-2')
+        expect(result.resource?.[2]?.id).toBe('resource-3')
       }
     })
 
@@ -260,7 +260,7 @@ describe('Authorization Utilities', () => {
       expect(result.authorized).toBe(true)
       if (result.authorized) {
         expect(result.resource).toHaveLength(1)
-        expect(result.resource![0].id).toBe('resource-1')
+        expect(result.resource?.[0]?.id).toBe('resource-1')
       }
     })
 

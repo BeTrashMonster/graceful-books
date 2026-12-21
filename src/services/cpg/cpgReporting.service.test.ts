@@ -91,7 +91,10 @@ describe('CPG Reporting Service', () => {
       expect(report.companyId).toBe(testCompanyId);
       expect(report.cogs).toBe(500);
       expect(report.cpuBreakdown).toHaveLength(1);
-      expect(report.cpuBreakdown[0].cpu).toBe(5);
+      const firstCpu = report.cpuBreakdown[0];
+      expect(firstCpu).toBeDefined();
+      if (!firstCpu) return;
+      expect(firstCpu.cpu).toBe(5);
     });
 
     it('should handle empty data gracefully', async () => {
@@ -156,10 +159,13 @@ describe('CPG Reporting Service', () => {
       const margins = await getGrossMarginByProduct(testCompanyId);
 
       expect(margins).toHaveLength(1);
-      expect(margins[0].categoryName).toBe('Oil');
-      expect(margins[0].variant).toBe('8oz');
-      expect(margins[0].cpu).toBe(5);
-      expect(margins[0].grossMarginPercentage).toBeGreaterThan(0);
+      const firstMargin = margins[0];
+      expect(firstMargin).toBeDefined();
+      if (!firstMargin) return;
+      expect(firstMargin.categoryName).toBe('Oil');
+      expect(firstMargin.variant).toBe('8oz');
+      expect(firstMargin.cpu).toBe(5);
+      expect(firstMargin.grossMarginPercentage).toBeGreaterThan(0);
     });
 
     it('should filter by margin quality', async () => {

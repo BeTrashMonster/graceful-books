@@ -86,7 +86,8 @@ describe('BalanceSheetEntryForm', () => {
       const initialCount = initialDescriptionInputs.length;
 
       // Click first "Add Line" button (Current Assets)
-      fireEvent.click(addButtons[0]);
+      const firstAddButton = addButtons[0];
+      if (firstAddButton) fireEvent.click(firstAddButton);
 
       await waitFor(() => {
         const updatedDescriptionInputs = screen.getAllByLabelText(/Description/i);
@@ -101,7 +102,8 @@ describe('BalanceSheetEntryForm', () => {
 
       // Add a line first
       const addButtons = screen.getAllByText('+ Add Line');
-      fireEvent.click(addButtons[0]);
+      const firstAddBtn = addButtons[0];
+      if (firstAddBtn) fireEvent.click(firstAddBtn);
 
       await waitFor(() => {
         const removeButtons = screen.getAllByLabelText(/Remove line item/i);
@@ -111,7 +113,8 @@ describe('BalanceSheetEntryForm', () => {
       const removeButtons = screen.getAllByLabelText(/Remove line item/i);
       const initialCount = screen.getAllByLabelText(/Description/i).length;
 
-      fireEvent.click(removeButtons[0]);
+      const firstRemoveBtn = removeButtons[0];
+      if (firstRemoveBtn) fireEvent.click(firstRemoveBtn);
 
       await waitFor(() => {
         const updatedDescriptionInputs = screen.getAllByLabelText(/Description/i);
@@ -129,7 +132,8 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set current asset amount
-      fireEvent.change(amountInputs[0], { target: { value: '5000' } });
+      const firstAmountInput = amountInputs[0];
+      if (firstAmountInput) fireEvent.change(firstAmountInput, { target: { value: '5000' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Total Current Assets:/i)).toBeInTheDocument();
@@ -145,10 +149,12 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set current asset
-      fireEvent.change(amountInputs[0], { target: { value: '5000' } });
+      const currentAssetInput = amountInputs[0];
+      if (currentAssetInput) fireEvent.change(currentAssetInput, { target: { value: '5000' } });
 
       // Set fixed asset
-      fireEvent.change(amountInputs[1], { target: { value: '3000' } });
+      const fixedAssetInput = amountInputs[1];
+      if (fixedAssetInput) fireEvent.change(fixedAssetInput, { target: { value: '3000' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Total Assets:/i)).toBeInTheDocument();
@@ -164,15 +170,15 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set Assets = 10,000
-      fireEvent.change(amountInputs[0], { target: { value: '5000' } }); // Current Assets
-      fireEvent.change(amountInputs[1], { target: { value: '5000' } }); // Fixed Assets
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '5000' } }); // Current Assets
+      if (amountInputs[1]) fireEvent.change(amountInputs[1], { target: { value: '5000' } }); // Fixed Assets
 
       // Set Liabilities = 6,000
-      fireEvent.change(amountInputs[2], { target: { value: '3000' } }); // Current Liabilities
-      fireEvent.change(amountInputs[3], { target: { value: '3000' } }); // Long-term Liabilities
+      if (amountInputs[2]) fireEvent.change(amountInputs[2], { target: { value: '3000' } }); // Current Liabilities
+      if (amountInputs[3]) fireEvent.change(amountInputs[3], { target: { value: '3000' } }); // Long-term Liabilities
 
       // Set Equity = 4,000 (so Assets = Liabilities + Equity)
-      fireEvent.change(amountInputs[4], { target: { value: '4000' } });
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '4000' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Balance Sheet is Balanced!/i)).toBeInTheDocument();
@@ -188,9 +194,9 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set unbalanced amounts
-      fireEvent.change(amountInputs[0], { target: { value: '10000' } }); // Assets
-      fireEvent.change(amountInputs[2], { target: { value: '5000' } }); // Liabilities
-      fireEvent.change(amountInputs[4], { target: { value: '3000' } }); // Equity (doesn't balance)
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '10000' } }); // Assets
+      if (amountInputs[2]) fireEvent.change(amountInputs[2], { target: { value: '5000' } }); // Liabilities
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '3000' } }); // Equity (doesn't balance)
 
       await waitFor(() => {
         expect(screen.getByText(/Balance Sheet Needs Adjustment/i)).toBeInTheDocument();
@@ -206,9 +212,9 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set balanced amounts (Assets = Liabilities + Equity)
-      fireEvent.change(amountInputs[0], { target: { value: '10000' } }); // Current Assets
-      fireEvent.change(amountInputs[2], { target: { value: '6000' } }); // Current Liabilities
-      fireEvent.change(amountInputs[4], { target: { value: '4000' } }); // Equity
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '10000' } }); // Current Assets
+      if (amountInputs[2]) fireEvent.change(amountInputs[2], { target: { value: '6000' } }); // Current Liabilities
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '4000' } }); // Equity
 
       await waitFor(() => {
         const saveButton = screen.getByText('Save Balance Sheet');
@@ -230,8 +236,8 @@ describe('BalanceSheetEntryForm', () => {
 
       // Try to save (need to balance first)
       const amountInputs = screen.getAllByLabelText(/Amount/i);
-      fireEvent.change(amountInputs[0], { target: { value: '1000' } });
-      fireEvent.change(amountInputs[4], { target: { value: '1000' } });
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '1000' } });
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '1000' } });
 
       const saveButton = screen.getByText('Save Balance Sheet');
       fireEvent.click(saveButton);
@@ -249,10 +255,10 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set negative amount
-      fireEvent.change(amountInputs[0], { target: { value: '-1000' } });
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '-1000' } });
 
       // Try to save (need to balance first)
-      fireEvent.change(amountInputs[4], { target: { value: '1000' } });
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '1000' } });
 
       const saveButton = screen.getByText('Save Balance Sheet');
       fireEvent.click(saveButton);
@@ -270,8 +276,8 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set unbalanced amounts
-      fireEvent.change(amountInputs[0], { target: { value: '10000' } });
-      fireEvent.change(amountInputs[4], { target: { value: '5000' } });
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '10000' } });
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '5000' } });
 
       // Save button should be disabled
       const saveButton = screen.getByText('Save Balance Sheet');
@@ -288,9 +294,9 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set balanced amounts
-      fireEvent.change(amountInputs[0], { target: { value: '10000' } }); // Assets
-      fireEvent.change(amountInputs[2], { target: { value: '6000' } }); // Liabilities
-      fireEvent.change(amountInputs[4], { target: { value: '4000' } }); // Equity
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '10000' } }); // Assets
+      if (amountInputs[2]) fireEvent.change(amountInputs[2], { target: { value: '6000' } }); // Liabilities
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '4000' } }); // Equity
 
       await waitFor(() => {
         const saveButton = screen.getByText('Save Balance Sheet');
@@ -355,7 +361,8 @@ describe('BalanceSheetEntryForm', () => {
 
       // Add a line to get remove buttons
       const addButtons = screen.getAllByText('+ Add Line');
-      fireEvent.click(addButtons[0]);
+      const firstAddBtn = addButtons[0];
+      if (firstAddBtn) fireEvent.click(firstAddBtn);
 
       const removeButtons = screen.getAllByLabelText(/Remove line item/i);
       expect(removeButtons.length).toBeGreaterThan(0);
@@ -371,8 +378,8 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set unbalanced amounts
-      fireEvent.change(amountInputs[0], { target: { value: '10000' } });
-      fireEvent.change(amountInputs[4], { target: { value: '5000' } });
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '10000' } });
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '5000' } });
 
       await waitFor(() => {
         expect(
@@ -389,9 +396,9 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set balanced amounts
-      fireEvent.change(amountInputs[0], { target: { value: '10000' } });
-      fireEvent.change(amountInputs[2], { target: { value: '6000' } });
-      fireEvent.change(amountInputs[4], { target: { value: '4000' } });
+      if (amountInputs[0]) fireEvent.change(amountInputs[0], { target: { value: '10000' } });
+      if (amountInputs[2]) fireEvent.change(amountInputs[2], { target: { value: '6000' } });
+      if (amountInputs[4]) fireEvent.change(amountInputs[4], { target: { value: '4000' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Great!/i)).toBeInTheDocument();

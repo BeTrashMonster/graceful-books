@@ -117,7 +117,8 @@ export class EnhancedAuditChain {
     }
 
     // Check first entry has GENESIS hash
-    if (this.entries[0].previous_hash !== GENESIS_HASH) {
+    const firstEntry = this.entries[0];
+    if (!firstEntry || firstEntry.previous_hash !== GENESIS_HASH) {
       return {
         valid: false,
         broken_at: 0,
@@ -128,8 +129,11 @@ export class EnhancedAuditChain {
 
     // Verify each subsequent entry's previous_hash matches
     for (let i = 1; i < this.entries.length; i++) {
-      const expectedHash = await hashEntry(this.entries[i - 1]);
-      if (this.entries[i].previous_hash !== expectedHash) {
+      const prevEntry = this.entries[i - 1];
+      const currentEntry = this.entries[i];
+      if (!prevEntry || !currentEntry) continue;
+      const expectedHash = await hashEntry(prevEntry);
+      if (currentEntry.previous_hash !== expectedHash) {
         return {
           valid: false,
           broken_at: i,

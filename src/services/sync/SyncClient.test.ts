@@ -711,7 +711,8 @@ describe('SyncClient', () => {
       vi.advanceTimersByTime(20)
 
       expect(listener).toHaveBeenCalled()
-      const lastCall = listener.mock.calls[listener.mock.calls.length - 1][0]
+      const lastCallArgs = listener.mock.calls[listener.mock.calls.length - 1]
+      const lastCall = lastCallArgs?.[0]
       expect(lastCall).toHaveProperty('oldStatus')
       expect(lastCall).toHaveProperty('newStatus')
     })
@@ -873,7 +874,7 @@ describe('SyncClient', () => {
       await smallPayloadClient.send(largePayload)
 
       expect(errorListener).toHaveBeenCalled()
-      const errorCall = errorListener.mock.calls[0][0] as any
+      const errorCall = errorListener.mock.calls[0]?.[0] as any
       expect(errorCall.code).toBe(SyncErrorCode.PAYLOAD_TOO_LARGE)
 
       smallPayloadClient.disconnect()

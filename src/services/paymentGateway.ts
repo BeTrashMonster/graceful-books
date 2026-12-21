@@ -254,7 +254,7 @@ export async function confirmPayment(
     });
 
     // Mark invoice as paid
-    await markInvoicePaid(payment.invoice_id, now);
+    await markInvoicePaid(payment.invoice_id, payment.company_id, now);
 
     const updatedPayment = await db.payments.get(paymentId);
 

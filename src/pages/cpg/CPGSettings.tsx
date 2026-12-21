@@ -167,6 +167,7 @@ export function CPGSettings() {
    */
   useEffect(() => {
     const loadSettings = async () => {
+      if (!companyId || !deviceId) return;
       setIsLoading(true);
       try {
         const service = new CPGSettingsService(db);

@@ -72,6 +72,8 @@ export function LaborAssignmentModal({
   }, [isOpen, productId, companyId]);
 
   const loadData = async () => {
+    if (!companyId) return;
+
     try {
       setLoading(true);
       const [allRoles, productAssignments] = await Promise.all([
@@ -167,6 +169,7 @@ export function LaborAssignmentModal({
         );
       } else {
         // Create new assignment
+        if (!companyId) return;
         await service.assignRoleToProduct(
           companyId,
           productId,
@@ -201,6 +204,8 @@ export function LaborAssignmentModal({
     if (!quickAddRoleName.trim()) {
       return;
     }
+
+    if (!companyId) return;
 
     setQuickAddSubmitting(true);
     try {

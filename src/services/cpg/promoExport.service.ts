@@ -396,7 +396,8 @@ class PromoExportService {
       } else {
         // Add one row per variant
         variants.forEach((variantName, index) => {
-          const variantData = promo.variant_promo_data![variantName];
+          const variantData = promo.variant_promo_data?.[variantName];
+          if (!variantData) return;
           const variantResults = promo.variant_promo_results?.[variantName];
           const actualUnitsSold = promo.variant_actual_units_sold?.[variantName] || 0;
           const unitsAvailable = parseFloat(variantData.units_available || '0');
@@ -543,15 +544,15 @@ class PromoExportService {
 
         const variants = Object.keys(promo.variant_promo_data);
         const variantRows = variants.map(variantName => {
-          const variantData = promo.variant_promo_data![variantName];
+          const variantData = promo.variant_promo_data?.[variantName];
           const variantResults = promo.variant_promo_results?.[variantName];
           const actualUnitsSold = promo.variant_actual_units_sold?.[variantName] || 0;
-          const unitsAvailable = parseFloat(variantData.units_available || '0');
+          const unitsAvailable = parseFloat(variantData?.units_available || '0');
           const variantSellThrough = unitsAvailable > 0 && isCompleted ? ((actualUnitsSold / unitsAvailable) * 100).toFixed(1) : '';
 
           return [
             variantName,
-            variantData.units_available || '0',
+            variantData?.units_available || '0',
             isCompleted ? actualUnitsSold.toString() : '—',
             variantResults?.sales_promo_cost_per_unit || '—',
             isCompleted && variantSellThrough ? `${variantSellThrough}%` : '—',

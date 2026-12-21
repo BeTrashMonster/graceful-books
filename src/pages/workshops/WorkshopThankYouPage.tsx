@@ -83,9 +83,11 @@ export default function WorkshopThankYouPage() {
     // Parse the ISO string and interpret it in the workshop's timezone
     // The stored value like "2026-06-28T16:00:00.000Z" means "4:00 PM" in workshop timezone
     const parts = dateString.split('T');
-    const [datePart, timePart] = parts;
-    const [_year, _month, _day] = datePart.split('-');
-    const [hours, minutes] = (timePart?.split(':') || ['0', '0']);
+    const datePart = parts[0] ?? '';
+    const timePart = parts[1];
+    const timeComponents = timePart?.split(':') ?? ['0', '0'];
+    const hours = timeComponents[0] ?? '0';
+    const minutes = timeComponents[1] ?? '0';
 
     // Display the literal time from the string
     const hour = parseInt(hours);

@@ -177,7 +177,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     if (!userId) return;
 
     try {
-      const result = await getOrCreatePreferences(userId);
+      const result = await getOrCreatePreferences(userId, companyId);
       if (result.success) {
         setViewModeState(result.data.view_mode);
       }
@@ -467,7 +467,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
           }
         } else {
           // Archive = mark as complete
-          const result = await archiveTask(subTaskId);
+          const result = await archiveTask(subTaskId, userId ?? '');
           if (result.success) {
             setSelectedTask((prev) =>
               prev
@@ -538,7 +538,13 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
           createdByName: 'User',
         });
         if (result.success) {
-          setTaskComments((prev) => [...prev, result.data]);
+          // Add metadata for the new comment (user just created it)
+          const commentWithMeta: CommentWithMeta = {
+            ...result.data,
+            isOwn: true,
+            canEdit: true,
+          };
+          setTaskComments((prev) => [...prev, commentWithMeta]);
         }
       } catch {
         setError('Failed to add comment');
@@ -570,7 +576,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
       if (userId) {
         try {
-          await updatePreferences(userId, { view_mode: mode });
+          await updatePreferences(userId, companyId, { view_mode: mode });
         } catch {
           // Ignore - preferences are optional
         }

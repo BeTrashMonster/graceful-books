@@ -33,7 +33,7 @@ describe('DistributionCostCalculatorService', () => {
 
   beforeEach(async () => {
     // Create in-memory database
-    db = new TreasureChestDB('test-distribution-calculator-db');
+    db = new TreasureChestDB();
     service = new DistributionCostCalculatorService(db);
 
     companyId = 'test-company-123';
@@ -149,7 +149,7 @@ describe('DistributionCostCalculatorService', () => {
       expect(result.totalDistributionCost).toBe('0.00');
       expect(result.distributionCostPerUnit).toBe('0.00');
       expect(result.feeBreakdown).toHaveLength(0);
-      expect(result.variantResults['8oz'].total_cpu).toBe('2.15');
+      expect(result.variantResults['8oz']?.total_cpu).toBe('2.15');
     });
 
     it('should calculate with single fee checked', async () => {
@@ -174,12 +174,15 @@ describe('DistributionCostCalculatorService', () => {
       expect(result.totalDistributionCost).toBe('81.00');
       expect(result.distributionCostPerUnit).toBe('0.81');
       expect(result.feeBreakdown).toHaveLength(1);
-      expect(result.feeBreakdown[0].feeName).toBe('Pallet Cost');
-      expect(result.feeBreakdown[0].feeAmount).toBe('81.00');
+      const firstFee = result.feeBreakdown[0];
+      expect(firstFee).toBeDefined();
+      if (!firstFee) return;
+      expect(firstFee.feeName).toBe('Pallet Cost');
+      expect(firstFee.feeAmount).toBe('81.00');
 
       // Total CPU = Base CPU + Distribution cost per unit
       const expectedTotalCPU = new Decimal('2.15').plus('0.81').toFixed(2);
-      expect(result.variantResults['8oz'].total_cpu).toBe(expectedTotalCPU);
+      expect(result.variantResults['8oz']?.total_cpu).toBe(expectedTotalCPU);
     });
 
     it('should calculate with multiple fees checked', async () => {
@@ -230,8 +233,8 @@ describe('DistributionCostCalculatorService', () => {
 
       expect(result.totalDistributionCost).toBe('100.00');
       expect(result.feeBreakdown).toHaveLength(1);
-      expect(result.feeBreakdown[0].feeName).toBe('Floor Space - Full Day');
-      expect(result.feeBreakdown[0].feeAmount).toBe('100.00');
+      expect(result.feeBreakdown[0]?.feeName).toBe('Floor Space - Full Day');
+      expect(result.feeBreakdown[0]?.feeAmount).toBe('100.00');
     });
 
     it('should calculate floor space - half day', async () => {
@@ -254,7 +257,7 @@ describe('DistributionCostCalculatorService', () => {
       const result = await service.calculateDistributionCost(params);
 
       expect(result.totalDistributionCost).toBe('50.00');
-      expect(result.feeBreakdown[0].feeName).toBe('Floor Space - Half Day');
+      expect(result.feeBreakdown[0]?.feeName).toBe('Floor Space - Half Day');
     });
 
     it('should calculate floor space - multiple days (full)', async () => {
@@ -279,7 +282,7 @@ describe('DistributionCostCalculatorService', () => {
 
       // 100 per day × 3 days = 300
       expect(result.totalDistributionCost).toBe('300.00');
-      expect(result.feeBreakdown[0].feeName).toBe('Floor Space - Full Day (3 days)');
+      expect(result.feeBreakdown[0]?.feeName).toBe('Floor Space - Full Day (3 days)');
     });
 
     it('should calculate floor space - multiple days (half)', async () => {
@@ -304,7 +307,7 @@ describe('DistributionCostCalculatorService', () => {
 
       // 50 per half day × 2 days = 100
       expect(result.totalDistributionCost).toBe('100.00');
-      expect(result.feeBreakdown[0].feeName).toBe('Floor Space - Half Day (2 days)');
+      expect(result.feeBreakdown[0]?.feeName).toBe('Floor Space - Half Day (2 days)');
     });
   });
 
@@ -329,7 +332,7 @@ describe('DistributionCostCalculatorService', () => {
       const result = await service.calculateDistributionCost(params);
 
       expect(result.totalDistributionCost).toBe('100.00');
-      expect(result.feeBreakdown[0].feeName).toBe('Truck Transfer - Zone 1');
+      expect(result.feeBreakdown[0]?.feeName).toBe('Truck Transfer - Zone 1');
     });
 
     it('should calculate truck transfer - zone 2', async () => {
@@ -352,7 +355,7 @@ describe('DistributionCostCalculatorService', () => {
       const result = await service.calculateDistributionCost(params);
 
       expect(result.totalDistributionCost).toBe('160.00');
-      expect(result.feeBreakdown[0].feeName).toBe('Truck Transfer - Zone 2');
+      expect(result.feeBreakdown[0]?.feeName).toBe('Truck Transfer - Zone 2');
     });
   });
 
@@ -378,8 +381,8 @@ describe('DistributionCostCalculatorService', () => {
       const result = await service.calculateDistributionCost(params);
 
       expect(result.totalDistributionCost).toBe('30.00');
-      expect(result.feeBreakdown[0].feeName).toBe('Insurance');
-      expect(result.feeBreakdown[0].feeAmount).toBe('30.00');
+      expect(result.feeBreakdown[0]?.feeName).toBe('Insurance');
+      expect(result.feeBreakdown[0]?.feeAmount).toBe('30.00');
     });
 
     it('should calculate with multiple custom fees', async () => {
@@ -505,7 +508,7 @@ describe('DistributionCostCalculatorService', () => {
 
       // Total CPU = 2.00 + 0.81 = 2.81
       // Margin = ((3.00 - 2.81) / 3.00) × 100 = 6.33%
-      expect(result.variantResults['8oz'].margin_quality).toBe('poor');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('poor');
     });
 
     it('should assign "good" quality for margin 50-60%', async () => {
@@ -551,7 +554,7 @@ describe('DistributionCostCalculatorService', () => {
 
       // Total CPU = 1.30 + 0.081 = 1.381
       // Margin = ((3.00 - 1.381) / 3.00) × 100 = 53.97%
-      expect(result2.variantResults['8oz'].margin_quality).toBe('good');
+      expect(result2.variantResults['8oz']?.margin_quality).toBe('good');
     });
 
     it('should assign "better" quality for margin 60-70%', async () => {
@@ -575,7 +578,7 @@ describe('DistributionCostCalculatorService', () => {
 
       // Total CPU = 1.10 + 0.081 = 1.181
       // Margin = ((3.00 - 1.181) / 3.00) × 100 = 60.63%
-      expect(result.variantResults['8oz'].margin_quality).toBe('better');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('better');
     });
 
     it('should assign "best" quality for margin >= 70%', async () => {
@@ -599,7 +602,7 @@ describe('DistributionCostCalculatorService', () => {
 
       // Total CPU = 0.90 + 0.081 = 0.981
       // Margin = ((3.38 - 0.981) / 3.38) × 100 = 70.98%
-      expect(result.variantResults['8oz'].margin_quality).toBe('best');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('best');
     });
 
     it('should use custom thresholds for margin quality', async () => {
@@ -631,7 +634,7 @@ describe('DistributionCostCalculatorService', () => {
       // Total CPU = 1.30 + 0.81 = 2.11
       // Margin = ((3.00 - 2.11) / 3.00) × 100 = 29.67%
       // With custom thresholds: < 40 = poor
-      expect(result.variantResults['8oz'].margin_quality).toBe('poor');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('poor');
     });
   });
 
@@ -657,7 +660,7 @@ describe('DistributionCostCalculatorService', () => {
       const result = await service.calculateDistributionCost(params);
 
       // MSRP = 3.38 × (1 + 50/100) = 3.38 × 1.5 = 5.07
-      expect(result.variantResults['8oz'].msrp).toBe('5.07');
+      expect(result.variantResults['8oz']?.msrp).toBe('5.07');
     });
 
     it('should calculate MSRP with 100% markup', async () => {
@@ -681,7 +684,7 @@ describe('DistributionCostCalculatorService', () => {
       const result = await service.calculateDistributionCost(params);
 
       // MSRP = 3.00 × (1 + 100/100) = 3.00 × 2 = 6.00
-      expect(result.variantResults['8oz'].msrp).toBe('6.00');
+      expect(result.variantResults['8oz']?.msrp).toBe('6.00');
     });
 
     it('should return null MSRP when markup not provided', async () => {
@@ -703,7 +706,7 @@ describe('DistributionCostCalculatorService', () => {
 
       const result = await service.calculateDistributionCost(params);
 
-      expect(result.variantResults['8oz'].msrp).toBeNull();
+      expect(result.variantResults['8oz']?.msrp).toBeNull();
     });
   });
 
@@ -732,16 +735,16 @@ describe('DistributionCostCalculatorService', () => {
       expect(result.distributionCostPerUnit).toBe('0.81');
 
       // Small: Total CPU = 2.15 + 0.81 = 2.96
-      expect(result.variantResults['Small'].total_cpu).toBe('2.96');
+      expect(result.variantResults['Small']?.total_cpu).toBe('2.96');
       // Small: Margin = ((3.38 - 2.96) / 3.38) × 100 = 12.43%
-      expect(result.variantResults['Small'].net_profit_margin).toBe('12.43');
-      expect(result.variantResults['Small'].margin_quality).toBe('poor');
+      expect(result.variantResults['Small']?.net_profit_margin).toBe('12.43');
+      expect(result.variantResults['Small']?.margin_quality).toBe('poor');
 
       // Large: Total CPU = 3.20 + 0.81 = 4.01
-      expect(result.variantResults['Large'].total_cpu).toBe('4.01');
+      expect(result.variantResults['Large']?.total_cpu).toBe('4.01');
       // Large: Margin = ((5.50 - 4.01) / 5.50) × 100 = 27.09%
-      expect(result.variantResults['Large'].net_profit_margin).toBe('27.09');
-      expect(result.variantResults['Large'].margin_quality).toBe('poor');
+      expect(result.variantResults['Large']?.net_profit_margin).toBe('27.09');
+      expect(result.variantResults['Large']?.margin_quality).toBe('poor');
     });
 
     it('should calculate for multiple variants with custom names', async () => {
@@ -768,9 +771,9 @@ describe('DistributionCostCalculatorService', () => {
       // Distribution cost per unit = (81 + 25) / 100 = 1.06
       expect(result.distributionCostPerUnit).toBe('1.06');
 
-      expect(result.variantResults['8oz'].total_cpu).toBe('2.56');
-      expect(result.variantResults['16oz'].total_cpu).toBe('3.56');
-      expect(result.variantResults['32oz'].total_cpu).toBe('5.06');
+      expect(result.variantResults['8oz']?.total_cpu).toBe('2.56');
+      expect(result.variantResults['16oz']?.total_cpu).toBe('3.56');
+      expect(result.variantResults['32oz']?.total_cpu).toBe('5.06');
     });
   });
 
@@ -836,8 +839,8 @@ describe('DistributionCostCalculatorService', () => {
       const saved = await service.getSavedCalculations(companyId);
 
       expect(saved).toHaveLength(2);
-      expect(saved[0].calculation_name).toBe('Scenario 2'); // Most recent first
-      expect(saved[1].calculation_name).toBe('Scenario 1');
+      expect(saved[0]?.calculation_name).toBe('Scenario 2'); // Most recent first
+      expect(saved[1]?.calculation_name).toBe('Scenario 1');
     });
 
     it('should filter saved calculations by distributor', async () => {
@@ -895,8 +898,8 @@ describe('DistributionCostCalculatorService', () => {
 
       expect(dist1Calculations).toHaveLength(1);
       expect(dist2Calculations).toHaveLength(1);
-      expect(dist1Calculations[0].calculation_name).toBe('Dist 1 Scenario');
-      expect(dist2Calculations[0].calculation_name).toBe('Dist 2 Scenario');
+      expect(dist1Calculations[0]?.calculation_name).toBe('Dist 1 Scenario');
+      expect(dist2Calculations[0]?.calculation_name).toBe('Dist 2 Scenario');
     });
   });
 
@@ -1104,9 +1107,9 @@ describe('DistributionCostCalculatorService', () => {
       // Distribution cost per unit = 361 / 100 = 3.61
       expect(result.distributionCostPerUnit).toBe('3.61');
       // Total CPU = 2.15 + 3.61 = 5.76
-      expect(result.variantResults['8oz'].total_cpu).toBe('5.76');
+      expect(result.variantResults['8oz']?.total_cpu).toBe('5.76');
       // Margin = ((3.38 - 5.76) / 3.38) × 100 = -70.41% (negative margin!)
-      expect(result.variantResults['8oz'].margin_quality).toBe('poor');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('poor');
       expect(result.feeBreakdown).toHaveLength(6);
     });
   });

@@ -147,17 +147,17 @@ export function SyncSettingsPanel({
   }
 
   const getStatusColor = (status?: SyncConnectionStatus): string => {
-    if (!status) return styles.statusDisconnected
+    if (!status) return styles.statusDisconnected ?? ''
     switch (status) {
       case SyncConnectionStatus.CONNECTED:
-        return styles.statusConnected
+        return styles.statusConnected ?? ''
       case SyncConnectionStatus.CONNECTING:
       case SyncConnectionStatus.RECONNECTING:
-        return styles.statusConnecting
+        return styles.statusConnecting ?? ''
       case SyncConnectionStatus.ERROR:
-        return styles.statusError
+        return styles.statusError ?? ''
       default:
-        return styles.statusDisconnected
+        return styles.statusDisconnected ?? ''
     }
   }
 

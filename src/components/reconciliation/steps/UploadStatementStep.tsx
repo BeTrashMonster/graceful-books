@@ -73,8 +73,7 @@ export function UploadStatementStep({
         // Fetch system transactions for matching
         setProgress(`Found ${statement.transactions.length} transactions. Matching with your records...`);
 
-        const systemTxsResult = await queryTransactions({
-          companyId,
+        const systemTxsResult = await queryTransactions(companyId, {
           fromDate: new Date(statement.statementPeriod.startDate),
           toDate: new Date(statement.statementPeriod.endDate),
         });

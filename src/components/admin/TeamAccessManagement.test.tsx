@@ -35,7 +35,7 @@ const mockUsers: UserEntity[] = [
     _encrypted: { email: false, name: false },
     deviceId: 'device-1',
     versionVector: {},
-    lastModifiedAt: Date.now(),
+    lastModifiedAt: new Date(),
   },
   {
     id: 'user-2',
@@ -50,7 +50,7 @@ const mockUsers: UserEntity[] = [
     _encrypted: { email: false, name: false },
     deviceId: 'device-1',
     versionVector: {},
-    lastModifiedAt: Date.now(),
+    lastModifiedAt: new Date(),
   },
   {
     id: 'user-3',
@@ -65,7 +65,7 @@ const mockUsers: UserEntity[] = [
     _encrypted: { email: false, name: false },
     deviceId: 'device-1',
     versionVector: {},
-    lastModifiedAt: Date.now(),
+    lastModifiedAt: new Date(),
   },
   {
     id: 'user-4',
@@ -79,7 +79,7 @@ const mockUsers: UserEntity[] = [
     _encrypted: { email: false, name: false },
     deviceId: 'device-1',
     versionVector: {},
-    lastModifiedAt: Date.now(),
+    lastModifiedAt: new Date(),
   },
 ]
 

@@ -90,8 +90,8 @@ export function PromoAnalyticsTab() {
       if (!startDate && !endDate) {
         const now = new Date();
         const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-        setStartDate(oneYearAgo.toISOString().split('T')[0]);
-        setEndDate(now.toISOString().split('T')[0]);
+        setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
+        setEndDate(now.toISOString().split('T')[0] ?? '');
       }
 
       // Extract retailers
@@ -164,9 +164,10 @@ export function PromoAnalyticsTab() {
       const year = date.getFullYear();
       const key = `${year}-${monthNum}`;
 
-      if (!monthData[key]) {
-        monthData[key] = {
-          month: monthNames[monthNum],
+      let entry = monthData[key];
+      if (!entry) {
+        entry = {
+          month: monthNames[monthNum] ?? '',
           monthNum,
           year,
           promos: [],
@@ -176,17 +177,18 @@ export function PromoAnalyticsTab() {
           hasDemo: false,
           retailers: [],
         };
+        monthData[key] = entry;
       }
 
-      monthData[key].promos.push(promo);
-      monthData[key].totalRevenue += parseFloat(promo.actual_payback || '0');
+      entry.promos.push(promo);
+      entry.totalRevenue += parseFloat(promo.actual_payback || '0');
 
       if (promo.demo_hours_entries && promo.demo_hours_entries.length > 0) {
-        monthData[key].hasDemo = true;
+        entry.hasDemo = true;
       }
 
-      if (promo.retailer_name && !monthData[key].retailers.includes(promo.retailer_name)) {
-        monthData[key].retailers.push(promo.retailer_name);
+      if (promo.retailer_name && !entry.retailers.includes(promo.retailer_name)) {
+        entry.retailers.push(promo.retailer_name);
       }
     });
 
@@ -227,9 +229,10 @@ export function PromoAnalyticsTab() {
         const year = date.getFullYear();
         const key = `${year}-${monthNum}`;
 
-        if (!prevMonthData[key]) {
-          prevMonthData[key] = {
-            month: monthNames[monthNum],
+        let entry = prevMonthData[key];
+        if (!entry) {
+          entry = {
+            month: monthNames[monthNum] ?? '',
             monthNum,
             year,
             promos: [],
@@ -239,17 +242,18 @@ export function PromoAnalyticsTab() {
             hasDemo: false,
             retailers: [],
           };
+          prevMonthData[key] = entry;
         }
 
-        prevMonthData[key].promos.push(promo);
-        prevMonthData[key].totalRevenue += parseFloat(promo.actual_payback || '0');
+        entry.promos.push(promo);
+        entry.totalRevenue += parseFloat(promo.actual_payback || '0');
 
         if (promo.demo_hours_entries && promo.demo_hours_entries.length > 0) {
-          prevMonthData[key].hasDemo = true;
+          entry.hasDemo = true;
         }
 
-        if (promo.retailer_name && !prevMonthData[key].retailers.includes(promo.retailer_name)) {
-          prevMonthData[key].retailers.push(promo.retailer_name);
+        if (promo.retailer_name && !entry.retailers.includes(promo.retailer_name)) {
+          entry.retailers.push(promo.retailer_name);
         }
       });
 
@@ -308,18 +312,20 @@ export function PromoAnalyticsTab() {
       if (!promo.demo_hours_entries) return;
 
       promo.demo_hours_entries.forEach((entry) => {
-        if (!personMap[entry.role_name]) {
-          personMap[entry.role_name] = {
+        let person = personMap[entry.role_name];
+        if (!person) {
+          person = {
             promos: [],
             totalHours: 0,
           };
+          personMap[entry.role_name] = person;
         }
 
-        if (!personMap[entry.role_name].promos.find(p => p.id === promo.id)) {
-          personMap[entry.role_name].promos.push(promo);
+        if (!person.promos.find(p => p.id === promo.id)) {
+          person.promos.push(promo);
         }
 
-        personMap[entry.role_name].totalHours += parseFloat(entry.hours || '0');
+        person.totalHours += parseFloat(entry.hours || '0');
       });
     });
 
@@ -559,13 +565,15 @@ export function PromoAnalyticsTab() {
 
                       // Mark all days in the promo period
                       for (let day = promoStartDay; day <= promoEndDay; day++) {
-                        if (!promosByDate[day]) {
-                          promosByDate[day] = { revenue: 0, hasDemo: false };
+                        let dayEntry = promosByDate[day];
+                        if (!dayEntry) {
+                          dayEntry = { revenue: 0, hasDemo: false };
+                          promosByDate[day] = dayEntry;
                         }
                         // Use FULL promo revenue for each day (don't divide)
                         // This way a $4000 promo shows as $4000 heat on every day
-                        promosByDate[day].revenue += revenue;
-                        if (hasDemo) promosByDate[day].hasDemo = true;
+                        dayEntry.revenue += revenue;
+                        if (hasDemo) dayEntry.hasDemo = true;
                       }
                     }
                   });

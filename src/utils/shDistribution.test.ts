@@ -42,16 +42,24 @@ describe('S+H Distribution Calculator', () => {
       expect(result.method).toBe('weighted');
 
       // $10 is 16.67% of $60, so gets $1.00 of $6
-      expect(result.distributions[0].distributedAmount).toBe(1.00);
-      expect(result.distributions[0].percentage).toBeCloseTo(16.67, 1);
+      const dist0 = result.distributions[0];
+      const dist1 = result.distributions[1];
+      const dist2 = result.distributions[2];
+      expect(dist0).toBeDefined();
+      expect(dist1).toBeDefined();
+      expect(dist2).toBeDefined();
+      if (!dist0 || !dist1 || !dist2) return;
+
+      expect(dist0.distributedAmount).toBe(1.00);
+      expect(dist0.percentage).toBeCloseTo(16.67, 1);
 
       // $20 is 33.33% of $60, so gets $2.00 of $6
-      expect(result.distributions[1].distributedAmount).toBe(2.00);
-      expect(result.distributions[1].percentage).toBeCloseTo(33.33, 1);
+      expect(dist1.distributedAmount).toBe(2.00);
+      expect(dist1.percentage).toBeCloseTo(33.33, 1);
 
       // $30 is 50% of $60, so gets $3.00 of $6
-      expect(result.distributions[2].distributedAmount).toBe(3.00);
-      expect(result.distributions[2].percentage).toBe(50);
+      expect(dist2.distributedAmount).toBe(3.00);
+      expect(dist2.percentage).toBe(50);
     });
 
     it('should handle uneven amounts with penny-perfect distribution', () => {
@@ -105,9 +113,17 @@ describe('S+H Distribution Calculator', () => {
       expect(result.method).toBe('equal');
 
       // Each item gets $2.00 regardless of their total
-      expect(result.distributions[0].distributedAmount).toBe(2.00);
-      expect(result.distributions[1].distributedAmount).toBe(2.00);
-      expect(result.distributions[2].distributedAmount).toBe(2.00);
+      const d0 = result.distributions[0];
+      const d1 = result.distributions[1];
+      const d2 = result.distributions[2];
+      expect(d0).toBeDefined();
+      expect(d1).toBeDefined();
+      expect(d2).toBeDefined();
+      if (!d0 || !d1 || !d2) return;
+
+      expect(d0.distributedAmount).toBe(2.00);
+      expect(d1.distributedAmount).toBe(2.00);
+      expect(d2.distributedAmount).toBe(2.00);
 
       // Percentages must sum to exactly 100% (33.4 + 33.3 + 33.3 = 100.0)
       const percentages = result.distributions.map(d => d.percentage).sort((a, b) => b - a);
@@ -174,12 +190,18 @@ describe('S+H Distribution Calculator', () => {
 
       // $8 / 2 = $4 each
       expect(result.distributions.length).toBe(2);
-      expect(result.distributions[0].distributedAmount).toBe(4.00);
-      expect(result.distributions[1].distributedAmount).toBe(4.00);
+      const catDist0 = result.distributions[0];
+      const catDist1 = result.distributions[1];
+      expect(catDist0).toBeDefined();
+      expect(catDist1).toBeDefined();
+      if (!catDist0 || !catDist1) return;
+
+      expect(catDist0.distributedAmount).toBe(4.00);
+      expect(catDist1.distributedAmount).toBe(4.00);
 
       // Verify correct categories
-      expect(result.distributions[0].categoryId).toBe('cat-flour');
-      expect(result.distributions[1].categoryId).toBe('cat-sugar');
+      expect(catDist0.categoryId).toBe('cat-flour');
+      expect(catDist1.categoryId).toBe('cat-sugar');
     });
 
     it('should distribute weighted within filtered categories', () => {
@@ -204,10 +226,16 @@ describe('S+H Distribution Calculator', () => {
       expect(result.eligibleItemsCount).toBe(2);
       expect(result.eligibleItemsTotal).toBe(40.00);
 
+      const wd0 = result.distributions[0];
+      const wd1 = result.distributions[1];
+      expect(wd0).toBeDefined();
+      expect(wd1).toBeDefined();
+      if (!wd0 || !wd1) return;
+
       // $10 is 25% of $40, gets $1 of $4
-      expect(result.distributions[0].distributedAmount).toBe(1.00);
+      expect(wd0.distributedAmount).toBe(1.00);
       // $30 is 75% of $40, gets $3 of $4
-      expect(result.distributions[1].distributedAmount).toBe(3.00);
+      expect(wd1.distributedAmount).toBe(3.00);
     });
   });
 
@@ -237,12 +265,18 @@ describe('S+H Distribution Calculator', () => {
 
       // Should include items from inv-1 and inv-2, but not inv-3
       expect(result.eligibleItemsCount).toBe(2);
-      expect(result.distributions[0].invoiceId).toBe('inv-1');
-      expect(result.distributions[1].invoiceId).toBe('inv-2');
+      const md0 = result.distributions[0];
+      const md1 = result.distributions[1];
+      expect(md0).toBeDefined();
+      expect(md1).toBeDefined();
+      if (!md0 || !md1) return;
+
+      expect(md0.invoiceId).toBe('inv-1');
+      expect(md1.invoiceId).toBe('inv-2');
 
       // $10 / 2 = $5 each
-      expect(result.distributions[0].distributedAmount).toBe(5.00);
-      expect(result.distributions[1].distributedAmount).toBe(5.00);
+      expect(md0.distributedAmount).toBe(5.00);
+      expect(md1.distributedAmount).toBe(5.00);
     });
 
     it('should distribute weighted across multiple invoices', () => {
@@ -267,10 +301,16 @@ describe('S+H Distribution Calculator', () => {
 
       expect(result.eligibleItemsTotal).toBe(100.00);
 
+      const mwd0 = result.distributions[0];
+      const mwd1 = result.distributions[1];
+      expect(mwd0).toBeDefined();
+      expect(mwd1).toBeDefined();
+      if (!mwd0 || !mwd1) return;
+
       // $25 is 25% of $100, gets $5 of $20
-      expect(result.distributions[0].distributedAmount).toBe(5.00);
+      expect(mwd0.distributedAmount).toBe(5.00);
       // $75 is 75% of $100, gets $15 of $20
-      expect(result.distributions[1].distributedAmount).toBe(15.00);
+      expect(mwd1.distributedAmount).toBe(15.00);
     });
   });
 
@@ -292,7 +332,10 @@ describe('S+H Distribution Calculator', () => {
       const result = calculateSHDistribution(settings, invoices);
 
       expect(result.totalAmount).toBe(0);
-      expect(result.distributions[0].distributedAmount).toBe(0);
+      const zeroDist = result.distributions[0];
+      expect(zeroDist).toBeDefined();
+      if (!zeroDist) return;
+      expect(zeroDist.distributedAmount).toBe(0);
     });
 
     it('should handle no eligible items', () => {
@@ -335,7 +378,10 @@ describe('S+H Distribution Calculator', () => {
 
       // Zero total items should be excluded
       expect(result.eligibleItemsCount).toBe(1);
-      expect(result.distributions[0].distributedAmount).toBe(10.00);
+      const zeroTotalDist = result.distributions[0];
+      expect(zeroTotalDist).toBeDefined();
+      if (!zeroTotalDist) return;
+      expect(zeroTotalDist.distributedAmount).toBe(10.00);
     });
 
     it('should exclude S+H and personal items from distribution', () => {
@@ -359,8 +405,13 @@ describe('S+H Distribution Calculator', () => {
 
       // Should only include cat-a and cat-b
       expect(result.eligibleItemsCount).toBe(2);
-      expect(result.distributions[0].distributedAmount).toBe(5.00);
-      expect(result.distributions[1].distributedAmount).toBe(5.00);
+      const shExcl0 = result.distributions[0];
+      const shExcl1 = result.distributions[1];
+      expect(shExcl0).toBeDefined();
+      expect(shExcl1).toBeDefined();
+      if (!shExcl0 || !shExcl1) return;
+      expect(shExcl0.distributedAmount).toBe(5.00);
+      expect(shExcl1.distributedAmount).toBe(5.00);
     });
 
     it('should exclude categories via excluded_category_ids (for S+H distribution categories)', () => {
@@ -384,10 +435,15 @@ describe('S+H Distribution Calculator', () => {
 
       // Should only include cat-a and cat-b, NOT cat-sh
       expect(result.eligibleItemsCount).toBe(2);
-      expect(result.distributions[0].categoryId).toBe('cat-a');
-      expect(result.distributions[1].categoryId).toBe('cat-b');
-      expect(result.distributions[0].distributedAmount).toBe(5.00);
-      expect(result.distributions[1].distributedAmount).toBe(5.00);
+      const catExcl0 = result.distributions[0];
+      const catExcl1 = result.distributions[1];
+      expect(catExcl0).toBeDefined();
+      expect(catExcl1).toBeDefined();
+      if (!catExcl0 || !catExcl1) return;
+      expect(catExcl0.categoryId).toBe('cat-a');
+      expect(catExcl1.categoryId).toBe('cat-b');
+      expect(catExcl0.distributedAmount).toBe(5.00);
+      expect(catExcl1.distributedAmount).toBe(5.00);
     });
   });
 

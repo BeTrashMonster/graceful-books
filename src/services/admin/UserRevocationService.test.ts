@@ -142,8 +142,9 @@ describe('UserRevocationService', () => {
 
       const revokedUser = await db.users.get('user-to-revoke')
       expect(revokedUser).toBeDefined()
-      expect(revokedUser!.deletedAt).toBeDefined()
-      expect(revokedUser!.deletedAt).toBeGreaterThan(0)
+      if (!revokedUser) return
+      expect(revokedUser.deletedAt).toBeDefined()
+      expect(revokedUser.deletedAt).toBeGreaterThan(0)
     })
 
     it('should increment key rotation epoch', async () => {
@@ -178,6 +179,8 @@ describe('UserRevocationService', () => {
       expect(auditLogs.length).toBe(1)
 
       const log = auditLogs[0]
+      expect(log).toBeDefined()
+      if (!log) return
       expect(log.action).toBe('USER_REVOKED')
       expect(log.userId).toBe('admin-1')
       expect(log.entityId).toBe('user-to-revoke')
@@ -193,7 +196,8 @@ describe('UserRevocationService', () => {
 
       expect(result.success).toBe(false)
       expect(result.errors).toBeDefined()
-      expect(result.errors![0]).toContain('User not found')
+      const firstError = result.errors?.[0]
+      expect(firstError).toContain('User not found')
     })
 
     it('should return warning if user already revoked', async () => {
@@ -218,7 +222,8 @@ describe('UserRevocationService', () => {
 
       expect(result.success).toBe(false)
       expect(result.warnings).toBeDefined()
-      expect(result.warnings![0]).toContain('already revoked')
+      const firstWarning = result.warnings?.[0]
+      expect(firstWarning).toContain('already revoked')
     })
 
     it('should validate required parameters', async () => {
@@ -230,7 +235,8 @@ describe('UserRevocationService', () => {
 
       expect(result.success).toBe(false)
       expect(result.errors).toBeDefined()
-      expect(result.errors![0]).toContain('Missing required parameters')
+      const firstError = result.errors?.[0]
+      expect(firstError).toContain('Missing required parameters')
     })
 
     it('should handle epoch increment failure', async () => {
@@ -250,7 +256,8 @@ describe('UserRevocationService', () => {
 
       expect(result.success).toBe(false)
       expect(result.errors).toBeDefined()
-      expect(result.errors![0]).toContain('Failed to increment epoch')
+      const firstError = result.errors?.[0]
+      expect(firstError).toContain('Failed to increment epoch')
     })
 
     it('should count records for re-encryption', async () => {
@@ -311,7 +318,12 @@ describe('UserRevocationService', () => {
 
       const auditLogs = await db.auditLogs.toArray()
       const log = auditLogs[0]
-      const afterValues = JSON.parse(log.afterValues!)
+      expect(log).toBeDefined()
+      if (!log) return
+      const afterValuesStr = log.afterValues
+      expect(afterValuesStr).toBeDefined()
+      if (!afterValuesStr) return
+      const afterValues = JSON.parse(afterValuesStr)
       expect(afterValues.reason).toBe('Security concern')
     })
 
@@ -330,7 +342,12 @@ describe('UserRevocationService', () => {
 
       const auditLogs = await db.auditLogs.toArray()
       const log = auditLogs[0]
-      const afterValues = JSON.parse(log.afterValues!)
+      expect(log).toBeDefined()
+      if (!log) return
+      const afterValuesStr = log.afterValues
+      expect(afterValuesStr).toBeDefined()
+      if (!afterValuesStr) return
+      const afterValues = JSON.parse(afterValuesStr)
       expect(afterValues.exportGenerated).toBe(true)
     })
   })
@@ -419,8 +436,13 @@ describe('UserRevocationService', () => {
       const history = await getRevocationHistory('company-1')
 
       expect(history.length).toBe(2)
-      expect(history[0].action).toBe('USER_REVOKED')
-      expect(history[1].action).toBe('USER_REVOKED')
+      const first = history[0]
+      const second = history[1]
+      expect(first).toBeDefined()
+      expect(second).toBeDefined()
+      if (!first || !second) return
+      expect(first.action).toBe('USER_REVOKED')
+      expect(second.action).toBe('USER_REVOKED')
     })
 
     it('should return empty array for company with no revocations', async () => {
@@ -475,9 +497,14 @@ describe('UserRevocationService', () => {
       const history = await getRevocationHistory('company-1')
 
       expect(history.length).toBe(2)
+      const first = history[0]
+      const second = history[1]
+      expect(first).toBeDefined()
+      expect(second).toBeDefined()
+      if (!first || !second) return
       // Most recent first
-      expect(history[0].entityId).toBe('another-user')
-      expect(history[1].entityId).toBe('user-to-revoke')
+      expect(first.entityId).toBe('another-user')
+      expect(second.entityId).toBe('user-to-revoke')
     })
 
     it('should only return USER_REVOKED events', async () => {
@@ -509,7 +536,10 @@ describe('UserRevocationService', () => {
       const history = await getRevocationHistory('company-1')
 
       expect(history.length).toBe(1)
-      expect(history[0].action).toBe('USER_REVOKED')
+      const first = history[0]
+      expect(first).toBeDefined()
+      if (!first) return
+      expect(first.action).toBe('USER_REVOKED')
     })
   })
 })

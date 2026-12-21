@@ -458,9 +458,9 @@ describe('Phase 2: Document Sanitization', () => {
 
       const result = docSanitization.sanitizeInvoiceLineItems(items);
 
-      expect(result[0].sanitization.threats_detected.length).toBe(0);
-      expect(result[1].sanitization.threats_detected.length).toBeGreaterThan(0);
-      expect(result[1].sanitization.requires_review).toBe(true);
+      expect(result[0]?.sanitization.threats_detected.length).toBe(0);
+      expect(result[1]?.sanitization.threats_detected.length).toBeGreaterThan(0);
+      expect(result[1]?.sanitization.requires_review).toBe(true);
     });
 
     it('removes invisible characters from line items', () => {
@@ -468,8 +468,8 @@ describe('Phase 2: Document Sanitization', () => {
 
       const result = docSanitization.sanitizeInvoiceLineItems(items);
 
-      expect(result[0].item.description).not.toContain('\u200B');
-      expect(result[0].item.description).not.toContain('\u200C');
+      expect(result[0]?.item.description).not.toContain('\u200B');
+      expect(result[0]?.item.description).not.toContain('\u200C');
     });
   });
 
@@ -777,7 +777,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const pending = syncSecurity.getPendingApprovals('pending-user');
       expect(pending.length).toBe(1);
-      expect(pending[0].id).toBe('op-pending');
+      expect(pending[0]?.id).toBe('op-pending');
     });
   });
 

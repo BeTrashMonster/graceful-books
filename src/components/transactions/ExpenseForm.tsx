@@ -247,7 +247,8 @@ export function ExpenseForm({
   const getFlexAccountOwnerName = (acc: Account): string => {
     // Format is "[Name] - Flex Account (X%)"
     const match = acc.name.match(/^(.+?)\s*-\s*Flex Account/)
-    return match ? match[1].trim() : acc.name
+    const ownerName = match?.[1]
+    return ownerName ? ownerName.trim() : acc.name
   }
 
   // Check if selected payment account is a flex account
@@ -315,15 +316,20 @@ export function ExpenseForm({
 
     for (const acc of allSelectableAccounts) {
       const groupKey = typeLabels[acc.type] || acc.type
-      if (!groups[groupKey]) {
-        groups[groupKey] = []
+      let group = groups[groupKey]
+      if (!group) {
+        group = []
+        groups[groupKey] = group
       }
-      groups[groupKey].push(acc)
+      group.push(acc)
     }
 
     // Sort accounts within each group
     for (const key of Object.keys(groups)) {
-      groups[key].sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+      const group = groups[key]
+      if (group) {
+        group.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+      }
     }
 
     return groups
@@ -445,13 +451,19 @@ export function ExpenseForm({
 
     // Parse date correctly to avoid timezone issues
     // "2026-07-27" should be July 27, not July 26 due to UTC conversion
-    const [year, month, day] = date.split('-').map(Number)
+    const dateParts = date.split('-').map(Number)
+    const year = dateParts[0] ?? 0
+    const month = dateParts[1] ?? 1
+    const day = dateParts[2] ?? 1
     const parsedDate = new Date(year, month - 1, day, 12, 0, 0) // noon local time
 
     // Parse due date the same way if present
     let parsedDueDate: Date | undefined
     if (expenseType === 'bill' && dueDate) {
-      const [dYear, dMonth, dDay] = dueDate.split('-').map(Number)
+      const dueParts = dueDate.split('-').map(Number)
+      const dYear = dueParts[0] ?? 0
+      const dMonth = dueParts[1] ?? 1
+      const dDay = dueParts[2] ?? 1
       parsedDueDate = new Date(dYear, dMonth - 1, dDay, 12, 0, 0)
     }
 

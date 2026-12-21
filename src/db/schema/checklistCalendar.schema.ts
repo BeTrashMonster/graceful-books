@@ -23,6 +23,7 @@ import type { BaseEntity, VersionVector } from '../../types/database.types';
  * Recurrence type for checklists
  */
 export type ChecklistRecurrenceType =
+  | 'none' // No recurrence (procedure/manual only)
   | 'daily' // Every day
   | 'weekly' // Specific day(s) of week
   | 'monthly' // Specific day of month
@@ -431,7 +432,7 @@ export const createDefaultAdminChecklist = (
     company_id: companyId,
     name,
     description: null,
-    color: CHECKLIST_COLORS[0].value, // Default to blue
+    color: CHECKLIST_COLORS[0]?.value ?? '#1e3a5f', // Default to blue
     icon: null,
     checklist_type: checklistType,
     recurrence_type: recurrenceType,

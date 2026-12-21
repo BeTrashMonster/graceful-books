@@ -65,17 +65,17 @@ export default function Checklist() {
       // Build recurrence-specific fields based on recurrence type and wizard config
       // These are required for the calendar to know which dates to show tasks
       const recurrenceFields: {
-        weeklyDays?: number[];
-        monthlyDay?: number;
-        monthlyWeek?: number;
-        monthlyDayOfWeek?: number;
-        recurrenceMonths?: number[];
-        quarterlyDay?: number;
-        annualMonth?: number;
-        annualDay?: number;
-        customIntervalValue?: number;
-        customIntervalUnit?: 'days' | 'weeks' | 'months';
-        customStartDate?: number;
+        weeklyDays?: number[] | null;
+        monthlyDay?: number | null;
+        monthlyWeek?: number | null;
+        monthlyDayOfWeek?: number | null;
+        recurrenceMonths?: number[] | null;
+        quarterlyDay?: number | null;
+        annualMonth?: number | null;
+        annualDay?: number | null;
+        customIntervalValue?: number | null;
+        customIntervalUnit?: 'days' | 'weeks' | 'months' | null;
+        customStartDate?: Date | null;
       } = {};
 
       // Determine actual recurrence type (may change if "every other week" is selected)
@@ -88,7 +88,7 @@ export default function Checklist() {
             actualRecurrence = 'custom';
             recurrenceFields.customIntervalValue = 2;
             recurrenceFields.customIntervalUnit = 'weeks';
-            recurrenceFields.customStartDate = Date.now();
+            recurrenceFields.customStartDate = new Date();
           } else {
             recurrenceFields.weeklyDays = wc.weeklyDays;
           }

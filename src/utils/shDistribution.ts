@@ -88,8 +88,9 @@ function distributeWithLargestRemainder(
   remainders.sort((a, b) => b.remainder - a.remainder);
   for (const item of remainders) {
     if (centsToDistribute <= 0) break;
-    if (flooredAmounts[item.index] !== undefined) {
-      flooredAmounts[item.index]++;
+    const currentAmount = flooredAmounts[item.index];
+    if (currentAmount !== undefined) {
+      flooredAmounts[item.index] = currentAmount + 1;
     }
     centsToDistribute--;
   }
@@ -134,8 +135,9 @@ function distributePercentages(
   remainders.sort((a, b) => b.remainder - a.remainder);
   for (const item of remainders) {
     if (tenthsToDistribute <= 0) break;
-    if (flooredPercentages[item.index] !== undefined) {
-      flooredPercentages[item.index]++;
+    const currentPercent = flooredPercentages[item.index];
+    if (currentPercent !== undefined) {
+      flooredPercentages[item.index] = currentPercent + 1;
     }
     tenthsToDistribute--;
   }

@@ -102,8 +102,8 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
   }, [editEventId, companyId]);
 
   const loadData = async () => {
-    // Don't try to load if companyId isn't available yet
-    if (!companyId) {
+    // Don't try to load if companyId or deviceId isn't available yet
+    if (!companyId || !deviceId) {
       return;
     }
 
@@ -179,8 +179,8 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
       }
 
       // Convert timestamps to YYYY-MM-DD format for date inputs
-      const startDate = new Date(event.event_start_date).toISOString().split('T')[0];
-      const endDate = new Date(event.event_end_date).toISOString().split('T')[0];
+      const startDate = new Date(event.event_start_date).toISOString().split('T')[0] ?? '';
+      const endDate = new Date(event.event_end_date).toISOString().split('T')[0] ?? '';
 
       // Prepare labor entries if they exist
       const laborEntries: LaborEntry[] = event.labor_entries
@@ -328,7 +328,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
     try {
       const parts = value.split('-');
       if (parts.length === 3) {
-        let year = parseInt(parts[0], 10);
+        let year = parseInt(parts[0] ?? '0', 10);
 
         // If year is 2 digits (0-99), convert to current century
         if (year >= 0 && year < 100) {
@@ -492,7 +492,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
 
     formData.selectedProducts.forEach(productName => {
       const data = formData.productData[productName];
-      if (!data.unitsBringing || parseFloat(data.unitsBringing) <= 0) {
+      if (!data || !data.unitsBringing || parseFloat(data.unitsBringing) <= 0) {
         newErrors[`product_${productName}_units`] = `${productName}: Units must be greater than 0`;
       }
     });
@@ -502,6 +502,11 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
   };
 
   const handleAnalyze = async () => {
+    if (!companyId || !deviceId) {
+      setError('User session not found. Please refresh the page.');
+      return;
+    }
+
     if (!validateForm()) {
       return;
     }
@@ -535,11 +540,10 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
         travelingFees: formData.travelingCosts || undefined,
         laborEntries: completeLaborEntries.length > 0 ? completeLaborEntries.map(e => ({
           id: e.id,
-          role_id: e.roleId,
-          role_name: e.roleName,
+          description: e.roleName,
           hours: e.hours,
-          hourly_rate: e.hourlyRate,
-          cost_type: e.costType,
+          hourlyRate: e.hourlyRate,
+          costType: e.costType,
         })) : undefined,
       }, deviceId);
 
@@ -944,6 +948,10 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                       productData: {
                         ...prev.productData,
                         [productName]: {
+                          retailPrice: '',
+                          unitsBringing: '',
+                          baseCPU: '',
+                          productionCPU: '',
                           ...prev.productData[productName],
                           retailPrice: e.target.value,
                         },
@@ -963,6 +971,10 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                       productData: {
                         ...prev.productData,
                         [productName]: {
+                          retailPrice: '',
+                          unitsBringing: '',
+                          baseCPU: '',
+                          productionCPU: '',
                           ...prev.productData[productName],
                           unitsBringing: e.target.value,
                         },
@@ -984,6 +996,10 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                       productData: {
                         ...prev.productData,
                         [productName]: {
+                          retailPrice: '',
+                          unitsBringing: '',
+                          baseCPU: '',
+                          productionCPU: '',
                           ...prev.productData[productName],
                           baseCPU: e.target.value,
                         },
@@ -1003,6 +1019,10 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                       productData: {
                         ...prev.productData,
                         [productName]: {
+                          retailPrice: '',
+                          unitsBringing: '',
+                          baseCPU: '',
+                          productionCPU: '',
                           ...prev.productData[productName],
                           productionCPU: e.target.value,
                         },

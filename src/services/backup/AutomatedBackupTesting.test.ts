@@ -470,8 +470,9 @@ describe('AutomatedBackupTesting', () => {
       await getBackupTestHistory('company-1', 5)
 
       // Verify limit was called with 5
-      const mockChain = vi.mocked(db.auditLogs.where).mock.results[0].value
-      expect(mockChain.between).toHaveBeenCalled()
+      const mockResult = vi.mocked(db.auditLogs.where).mock.results[0]
+      const mockChain = mockResult?.value
+      expect(mockChain?.between).toHaveBeenCalled()
     })
 
     it('should handle errors gracefully', async () => {

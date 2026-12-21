@@ -14,7 +14,7 @@
  * @module components/backup/DataRecoveryModal
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { retrieveDirectoryHandle, storeDirectoryHandle } from '../../services/backup/FileSystemBackup';
 import styles from './DataRecoveryModal.module.css';
 
@@ -61,7 +61,8 @@ export function DataRecoveryModal({ onRestore, onDismiss }: DataRecoveryModalPro
       for await (const entry of handle.values()) {
         if (entry.kind === 'file' && entry.name.startsWith('audacious-backup-')) {
           try {
-            const file = await entry.getFile();
+            const fileHandle = entry as FileSystemFileHandle;
+            const file = await fileHandle.getFile();
             const timestamp = extractTimestamp(entry.name);
 
             if (timestamp) {

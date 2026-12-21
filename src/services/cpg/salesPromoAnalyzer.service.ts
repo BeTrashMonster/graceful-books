@@ -478,6 +478,7 @@ export class SalesPromoAnalyzerService {
     // S6-4: Check for suspicious calculation patterns
     for (const [variantName, variantData] of Object.entries(params.variantPromoData)) {
       const result = variantResults[variantName];
+      if (!result) continue;
       const margin = parseFloat(
         result.netProfitMarginWithLabor || result.netProfitMarginWithPromo
       );

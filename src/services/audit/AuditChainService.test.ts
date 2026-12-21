@@ -133,7 +133,10 @@ describe('AuditChainService', () => {
       })
 
       expect(result.logs).toHaveLength(1)
-      expect(result.logs[0].action).toBe(BackupAuditEventType.BACKUP_CREATED)
+      const firstLog = result.logs[0]
+      expect(firstLog).toBeDefined()
+      if (!firstLog) return
+      expect(firstLog.action).toBe(BackupAuditEventType.BACKUP_CREATED)
     })
 
     it('should filter by entity type', async () => {
@@ -178,8 +181,13 @@ describe('AuditChainService', () => {
       })
 
       expect(result.logs).toHaveLength(2)
-      expect(result.logs[0].action).toBe(BackupAuditEventType.USER_REVOKED)
-      expect(result.logs[1].action).toBe(BackupAuditEventType.KEY_ROTATED)
+      const log0 = result.logs[0]
+      const log1 = result.logs[1]
+      expect(log0).toBeDefined()
+      expect(log1).toBeDefined()
+      if (!log0 || !log1) return
+      expect(log0.action).toBe(BackupAuditEventType.USER_REVOKED)
+      expect(log1.action).toBe(BackupAuditEventType.KEY_ROTATED)
     })
 
     it('should combine multiple filters', async () => {
@@ -197,12 +205,15 @@ describe('AuditChainService', () => {
     it('should sort logs in descending order by default', async () => {
       const result = await getFilteredAuditLogs({})
 
-      expect(result.logs[0].timestamp.getTime()).toBeGreaterThan(
-        result.logs[1].timestamp.getTime()
-      )
-      expect(result.logs[1].timestamp.getTime()).toBeGreaterThan(
-        result.logs[2].timestamp.getTime()
-      )
+      const log0 = result.logs[0]
+      const log1 = result.logs[1]
+      const log2 = result.logs[2]
+      expect(log0).toBeDefined()
+      expect(log1).toBeDefined()
+      expect(log2).toBeDefined()
+      if (!log0 || !log1 || !log2) return
+      expect(log0.timestamp.getTime()).toBeGreaterThan(log1.timestamp.getTime())
+      expect(log1.timestamp.getTime()).toBeGreaterThan(log2.timestamp.getTime())
     })
 
     it('should sort logs in ascending order when specified', async () => {
@@ -210,12 +221,15 @@ describe('AuditChainService', () => {
         sortOrder: 'asc',
       })
 
-      expect(result.logs[0].timestamp.getTime()).toBeLessThan(
-        result.logs[1].timestamp.getTime()
-      )
-      expect(result.logs[1].timestamp.getTime()).toBeLessThan(
-        result.logs[2].timestamp.getTime()
-      )
+      const log0 = result.logs[0]
+      const log1 = result.logs[1]
+      const log2 = result.logs[2]
+      expect(log0).toBeDefined()
+      expect(log1).toBeDefined()
+      expect(log2).toBeDefined()
+      if (!log0 || !log1 || !log2) return
+      expect(log0.timestamp.getTime()).toBeLessThan(log1.timestamp.getTime())
+      expect(log1.timestamp.getTime()).toBeLessThan(log2.timestamp.getTime())
     })
 
     it('should apply limit', async () => {
@@ -361,7 +375,10 @@ describe('AuditChainService', () => {
       // Should only have header
       const lines = csv.split('\n')
       expect(lines).toHaveLength(1)
-      expect(lines[0]).toContain('Timestamp')
+      const firstLine = lines[0]
+      expect(firstLine).toBeDefined()
+      if (!firstLine) return
+      expect(firstLine).toContain('Timestamp')
     })
 
     it('should format timestamps as ISO strings', () => {
@@ -615,8 +632,11 @@ describe('AuditChainService', () => {
       expect(result.success).toBe(true)
       expect(result.valid).toBe(false)
       expect(result.brokenLinks).toBe(1)
-      expect(result.brokenLinkDetails[0].issue).toBe('missing_hmac')
-      expect(result.brokenLinkDetails[0].description).toContain('missing HMAC')
+      const brokenLink0 = result.brokenLinkDetails[0]
+      expect(brokenLink0).toBeDefined()
+      if (!brokenLink0) return
+      expect(brokenLink0.issue).toBe('missing_hmac')
+      expect(brokenLink0.description).toContain('missing HMAC')
     })
 
     it('should detect missing previous hash', async () => {
@@ -660,8 +680,11 @@ describe('AuditChainService', () => {
       expect(result.success).toBe(true)
       expect(result.valid).toBe(false)
       expect(result.brokenLinks).toBe(1)
-      expect(result.brokenLinkDetails[0].issue).toBe('missing_previous_hash')
-      expect(result.brokenLinkDetails[0].description).toContain('missing previousHash')
+      const brokenLink0 = result.brokenLinkDetails[0]
+      expect(brokenLink0).toBeDefined()
+      if (!brokenLink0) return
+      expect(brokenLink0.issue).toBe('missing_previous_hash')
+      expect(brokenLink0.description).toContain('missing previousHash')
     })
 
     it('should detect hash mismatch', async () => {
@@ -705,9 +728,12 @@ describe('AuditChainService', () => {
       expect(result.success).toBe(true)
       expect(result.valid).toBe(false)
       expect(result.brokenLinks).toBe(1)
-      expect(result.brokenLinkDetails[0].issue).toBe('hash_mismatch')
-      expect(result.brokenLinkDetails[0].expected).toBe('hash-1')
-      expect(result.brokenLinkDetails[0].actual).toBe('WRONG-HASH')
+      const brokenLink0 = result.brokenLinkDetails[0]
+      expect(brokenLink0).toBeDefined()
+      if (!brokenLink0) return
+      expect(brokenLink0.issue).toBe('hash_mismatch')
+      expect(brokenLink0.expected).toBe('hash-1')
+      expect(brokenLink0.actual).toBe('WRONG-HASH')
     })
 
     it('should detect invalid first log with non-null previous hash', async () => {
@@ -736,8 +762,11 @@ describe('AuditChainService', () => {
       expect(result.success).toBe(true)
       expect(result.valid).toBe(false)
       expect(result.brokenLinks).toBe(1)
-      expect(result.brokenLinkDetails[0].issue).toBe('hash_mismatch')
-      expect(result.brokenLinkDetails[0].description).toContain('should have null')
+      const brokenLink0 = result.brokenLinkDetails[0]
+      expect(brokenLink0).toBeDefined()
+      if (!brokenLink0) return
+      expect(brokenLink0.issue).toBe('hash_mismatch')
+      expect(brokenLink0.description).toContain('should have null')
     })
 
     it('should handle empty audit log', async () => {

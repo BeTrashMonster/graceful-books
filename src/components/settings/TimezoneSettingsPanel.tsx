@@ -89,11 +89,13 @@ export function TimezoneSettingsPanel() {
   }, [userIdentifier]);
 
   const loadCurrentTimezone = async () => {
+    if (!userIdentifier) return;
     try {
       const users = await db.users.where('email').equals(userIdentifier).toArray();
 
-      if (users.length > 0 && users[0].preferences?.timezone) {
-        const tz = users[0].preferences.timezone;
+      const firstUser = users[0];
+      if (firstUser && firstUser.preferences?.timezone) {
+        const tz = firstUser.preferences.timezone;
         setCurrentTimezone(tz);
         setSelectedTimezone(tz);
       } else {
@@ -113,6 +115,10 @@ export function TimezoneSettingsPanel() {
   };
 
   const handleSave = async () => {
+    if (!userIdentifier) {
+      setError('User not identified');
+      return;
+    }
     setSaving(true);
     setError(null);
     setSuccess(false);
@@ -125,6 +131,9 @@ export function TimezoneSettingsPanel() {
       }
 
       const user = users[0];
+      if (!user) {
+        throw new Error('User not found');
+      }
       await db.users.update(user.id, {
         preferences: {
           ...user.preferences,

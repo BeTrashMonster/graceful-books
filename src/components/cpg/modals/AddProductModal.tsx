@@ -349,7 +349,10 @@ export function AddProductModal({
 
   const updateRecipeItem = (itemIndex: number, field: keyof RecipeItem, value: string) => {
     const updated = [...recipeItems];
-    const item = { ...updated[itemIndex], [field]: value };
+    const existing = updated[itemIndex];
+    if (!existing) return;
+
+    const item: RecipeItem = { ...existing, [field]: value };
 
     // Auto-calculate quantity per unit when in per_batch mode
     if (item.entry_mode === 'per_batch') {
@@ -501,7 +504,10 @@ export function AddProductModal({
 
   const updateLaborItem = (itemIndex: number, field: keyof LaborItem, value: string) => {
     const updated = [...laborItems];
-    const item = { ...updated[itemIndex], [field]: value };
+    const existing = updated[itemIndex];
+    if (!existing) return;
+
+    const item: LaborItem = { ...existing, [field]: value };
 
     // Auto-calculate hours per unit when in per_batch mode
     if (item.entry_mode === 'per_batch') {
@@ -1475,10 +1481,13 @@ export function AddProductModal({
                                 <input
                                   type="number"
                                   value={conversionValues[key]?.leftQty || '1'}
-                                  onChange={(e) => setConversionValues({
-                                    ...conversionValues,
-                                    [key]: { ...conversionValues[key], leftQty: e.target.value }
-                                  })}
+                                  onChange={(e) => {
+                                    const existing = conversionValues[key] ?? { leftQty: '1', leftUnit: '', rightQty: '', rightUnit: '' };
+                                    setConversionValues({
+                                      ...conversionValues,
+                                      [key]: { ...existing, leftQty: e.target.value }
+                                    });
+                                  }}
                                   style={{
                                     width: '60px',
                                     padding: '0.375rem',
@@ -1500,9 +1509,10 @@ export function AddProductModal({
                                     if (newType === getUnitType(newRightUnit as Unit)) {
                                       newRightUnit = newType === 'weight' ? 'cup' : 'lb';
                                     }
+                                    const existing = conversionValues[key] ?? { leftQty: '1', leftUnit: '', rightQty: '', rightUnit: '' };
                                     setConversionValues({
                                       ...conversionValues,
-                                      [key]: { ...conversionValues[key], leftUnit: newUnit, rightUnit: newRightUnit }
+                                      [key]: { ...existing, leftUnit: newUnit, rightUnit: newRightUnit }
                                     });
                                   }}
                                   style={{
@@ -1536,10 +1546,13 @@ export function AddProductModal({
                                 <input
                                   type="number"
                                   value={conversionValues[key]?.rightQty || ''}
-                                  onChange={(e) => setConversionValues({
-                                    ...conversionValues,
-                                    [key]: { ...conversionValues[key], rightQty: e.target.value }
-                                  })}
+                                  onChange={(e) => {
+                                    const existing = conversionValues[key] ?? { leftQty: '1', leftUnit: '', rightQty: '', rightUnit: '' };
+                                    setConversionValues({
+                                      ...conversionValues,
+                                      [key]: { ...existing, rightQty: e.target.value }
+                                    });
+                                  }}
                                   placeholder="?"
                                   style={{
                                     width: '60px',
@@ -1562,9 +1575,10 @@ export function AddProductModal({
                                     if (newType === getUnitType(newLeftUnit as Unit)) {
                                       newLeftUnit = newType === 'weight' ? 'cup' : 'lb';
                                     }
+                                    const existing = conversionValues[key] ?? { leftQty: '1', leftUnit: '', rightQty: '', rightUnit: '' };
                                     setConversionValues({
                                       ...conversionValues,
-                                      [key]: { ...conversionValues[key], rightUnit: newUnit, leftUnit: newLeftUnit }
+                                      [key]: { ...existing, rightUnit: newUnit, leftUnit: newLeftUnit }
                                     });
                                   }}
                                   style={{
@@ -1771,8 +1785,8 @@ export function AddProductModal({
             marginBottom: '1rem'
           }}>
             {laborItems.map((item, itemIndex) => {
-              const _key = `labor-${itemIndex}`;
-              const _selectedRole = laborRoles.find(r => r.id === item.labor_role_id);
+              const key = `labor-${itemIndex}`;
+              void laborRoles.find(r => r.id === item.labor_role_id); // May be used for display later
 
               return (
                 <div key={itemIndex} style={{

@@ -48,7 +48,7 @@ export const createDefaultCPGCategory = (
   variants?: string[],
   unitOfMeasure: string = 'each',
   isDistributionCategory: boolean = false
-): Partial<CPGCategory> => {
+): Omit<CPGCategory, 'id'> => {
   const now = Date.now();
   return {
     company_id: companyId,
@@ -81,12 +81,12 @@ export const validateCPGCategory = (category: Partial<CPGCategory>): string[] =>
 export const createShippingHandlingCategory = (
   companyId: string,
   deviceId: string
-): Partial<CPGCategory> => {
+): Omit<CPGCategory, 'id'> => {
   return createDefaultCPGCategory(
     companyId,
     'Shipping + Handling',
     deviceId,
-    null, // No variants
+    undefined, // No variants
     'total', // Unit of measure
     true // This is a distribution category
   );
@@ -867,7 +867,7 @@ export const createDefaultCPGFinishedProduct = (
   companyId: string,
   name: string,
   deviceId: string
-): Partial<CPGFinishedProduct> => {
+): Omit<CPGFinishedProduct, 'id'> => {
   const now = Date.now();
   return {
     company_id: companyId,
@@ -994,7 +994,7 @@ export const createDefaultCPGRecipe = (
   finishedProductId: string,
   categoryId: string,
   deviceId: string
-): Partial<CPGRecipe> => {
+): Omit<CPGRecipe, 'id'> => {
   const now = Date.now();
   return {
     company_id: companyId,
@@ -1318,7 +1318,7 @@ export const createDefaultCPGLaborRole = (
   companyId: string,
   roleName: string,
   deviceId: string
-): Partial<CPGLaborRole> => {
+): Omit<CPGLaborRole, 'id'> => {
   const now = Date.now();
   return {
     company_id: companyId,
@@ -1485,7 +1485,7 @@ export const createDefaultCPGProductLabor = (
   finishedProductId: string,
   laborRoleId: string,
   deviceId: string
-): Partial<CPGProductLabor> => {
+): Omit<CPGProductLabor, 'id'> => {
   const now = Date.now();
   return {
     company_id: companyId,

@@ -895,9 +895,15 @@ describe('FileSystemBackup - writeBackupToFile (Task 2.5)', () => {
 
     // Verify progress phases
     expect(progressUpdates.length).toBeGreaterThan(0);
-    expect(progressUpdates[0].phase).toBe('preparing');
-    expect(progressUpdates[progressUpdates.length - 1].phase).toBe('complete');
-    expect(progressUpdates[progressUpdates.length - 1].percent).toBe(100);
+    const firstProgress = progressUpdates[0];
+    const lastProgress = progressUpdates[progressUpdates.length - 1];
+    expect(firstProgress).toBeDefined();
+    expect(lastProgress).toBeDefined();
+    if (!firstProgress || !lastProgress) return;
+
+    expect(firstProgress.phase).toBe('preparing');
+    expect(lastProgress.phase).toBe('complete');
+    expect(lastProgress.percent).toBe(100);
   });
 
   it('should fail when no directory handle is stored', async () => {

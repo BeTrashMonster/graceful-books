@@ -16,7 +16,7 @@ describe('db.importAllData', () => {
   function createBackupExport(overrides: Partial<DatabaseExport['data']> = {}): DatabaseExport {
     return {
       version: 1,
-      exportedAt: Date.now(),
+      exported_at: Date.now(),
       data: {
         accounts: [],
         transactions: [],
@@ -83,12 +83,18 @@ describe('db.importAllData', () => {
 
     const accounts = await db.accounts.toArray();
     expect(accounts).toHaveLength(1);
-    expect(accounts[0].id).toBe('acc-1');
-    expect(accounts[0].name).toBe('Cash');
+    const account0 = accounts[0]
+    expect(account0).toBeDefined()
+    if (!account0) return
+    expect(account0.id).toBe('acc-1');
+    expect(account0.name).toBe('Cash');
 
     const companies = await db.companies.toArray();
     expect(companies).toHaveLength(1);
-    expect(companies[0].id).toBe('company-1');
+    const company0 = companies[0]
+    expect(company0).toBeDefined()
+    if (!company0) return
+    expect(company0.id).toBe('company-1');
   });
 
   it('should restore backup into non-empty database with OVERLAPPING IDs', async () => {
@@ -146,8 +152,11 @@ describe('db.importAllData', () => {
     // Verify final state matches backup exactly
     const accounts = await db.accounts.toArray();
     expect(accounts).toHaveLength(1); // Only 1 account (backup data)
-    expect(accounts[0].id).toBe('acc-1');
-    expect(accounts[0].name).toBe('NEW Cash Account'); // Updated value
+    const account0 = accounts[0]
+    expect(account0).toBeDefined()
+    if (!account0) return
+    expect(account0.id).toBe('acc-1');
+    expect(account0.name).toBe('NEW Cash Account'); // Updated value
     // Orphan should be gone
   });
 
@@ -227,16 +236,25 @@ describe('db.importAllData', () => {
     // Verify all tables match backup
     const companies = await db.companies.toArray();
     expect(companies).toHaveLength(1);
-    expect(companies[0].name).toBe('New Company Name');
+    const company0 = companies[0]
+    expect(company0).toBeDefined()
+    if (!company0) return
+    expect(company0.name).toBe('New Company Name');
 
     const accounts = await db.accounts.toArray();
     expect(accounts).toHaveLength(1);
-    expect(accounts[0].name).toBe('New Account');
+    const account0 = accounts[0]
+    expect(account0).toBeDefined()
+    if (!account0) return
+    expect(account0.name).toBe('New Account');
 
     const contacts = await db.contacts.toArray();
     expect(contacts).toHaveLength(1);
-    expect(contacts[0].id).toBe('contact-new'); // Old contact-1 is gone
-    expect(contacts[0].name).toBe('New Contact');
+    const contact0 = contacts[0]
+    expect(contact0).toBeDefined()
+    if (!contact0) return
+    expect(contact0.id).toBe('contact-new'); // Old contact-1 is gone
+    expect(contact0.name).toBe('New Contact');
   });
 
   it('should be atomic - all or nothing (invalid data)', async () => {
@@ -261,7 +279,7 @@ describe('db.importAllData', () => {
     // (missing required fields or invalid data)
     const invalidBackup: DatabaseExport = {
       version: 1,
-      exportedAt: Date.now(),
+      exported_at: Date.now(),
       data: {
         accounts: [
           { id: 'acc-1', name: 'Valid' } as Partial<Account>,
@@ -288,8 +306,11 @@ describe('db.importAllData', () => {
     expect(afterCount).toBe(1);
 
     const accounts = await db.accounts.toArray();
-    expect(accounts[0].id).toBe('acc-existing');
-    expect(accounts[0].name).toBe('Existing Account');
+    const account0 = accounts[0]
+    expect(account0).toBeDefined()
+    if (!account0) return
+    expect(account0.id).toBe('acc-existing');
+    expect(account0.name).toBe('Existing Account');
   });
 
   it('should be FULLY atomic - failure on third table rolls back first two', async () => {
@@ -356,7 +377,7 @@ describe('db.importAllData', () => {
     // The import should succeed for accounts and contacts, then FAIL on products
     const backupWithBadProducts: DatabaseExport = {
       version: 3,
-      exportedAt: Date.now(),
+      exported_at: Date.now(),
       totalRecords: 5,
       tables: {
         accounts: [
@@ -409,18 +430,27 @@ describe('db.importAllData', () => {
 
     const accountsAfter = await db.accounts.toArray();
     expect(accountsAfter).toHaveLength(1);
-    expect(accountsAfter[0].id).toBe('original-account');
-    expect(accountsAfter[0].name).toBe('ORIGINAL Account - Must Survive');
+    const acc0 = accountsAfter[0]
+    expect(acc0).toBeDefined()
+    if (!acc0) return
+    expect(acc0.id).toBe('original-account');
+    expect(acc0.name).toBe('ORIGINAL Account - Must Survive');
 
     const contactsAfter = await db.contacts.toArray();
     expect(contactsAfter).toHaveLength(1);
-    expect(contactsAfter[0].id).toBe('original-contact');
-    expect(contactsAfter[0].name).toBe('ORIGINAL Contact - Must Survive');
+    const con0 = contactsAfter[0]
+    expect(con0).toBeDefined()
+    if (!con0) return
+    expect(con0.id).toBe('original-contact');
+    expect(con0.name).toBe('ORIGINAL Contact - Must Survive');
 
     const productsAfter = await db.products.toArray();
     expect(productsAfter).toHaveLength(1);
-    expect(productsAfter[0].id).toBe('original-product');
-    expect(productsAfter[0].name).toBe('ORIGINAL Product - Must Survive');
+    const prod0 = productsAfter[0]
+    expect(prod0).toBeDefined()
+    if (!prod0) return
+    expect(prod0.id).toBe('original-product');
+    expect(prod0.name).toBe('ORIGINAL Product - Must Survive');
   });
 
   it('should be FULLY atomic - failure during clear phase also rolls back', async () => {
@@ -455,7 +485,7 @@ describe('db.importAllData', () => {
     // (duplicate key that would conflict after clear)
     const backupWithConflict: DatabaseExport = {
       version: 3,
-      exportedAt: Date.now(),
+      exported_at: Date.now(),
       totalRecords: 2,
       tables: {
         accounts: [
@@ -471,7 +501,10 @@ describe('db.importAllData', () => {
     // Original data must be preserved
     const after = await db.accounts.toArray();
     expect(after).toHaveLength(1);
-    expect(after[0].id).toBe('survivor-account');
-    expect(after[0].name).toBe('Survivor Account');
+    const acc0 = after[0]
+    expect(acc0).toBeDefined()
+    if (!acc0) return
+    expect(acc0.id).toBe('survivor-account');
+    expect(acc0.name).toBe('Survivor Account');
   });
 });

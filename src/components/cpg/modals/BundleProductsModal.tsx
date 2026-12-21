@@ -139,6 +139,8 @@ export function BundleProductsModal({ isOpen, onClose, onSuccess, editingBundle 
 
     // Calculate CPU for this product
     const calculateAndAdd = async () => {
+      if (!companyId) return;
+
       let cpu: string | null = null;
       try {
         const cpuResult = await cpuCalculatorService.calculateFinishedProductCPU(
@@ -186,17 +188,24 @@ export function BundleProductsModal({ isOpen, onClose, onSuccess, editingBundle 
       return;
     }
 
+    if (!companyId) {
+      setError('Company ID is required');
+      return;
+    }
+
     try {
       setIsSaving(true);
       setError(null);
 
-      const bundleData = {
+      const bundleData: CPGFinishedProduct = {
         id: editingBundle?.id || uuidv4(),
         company_id: companyId,
         name: bundleName.trim(),
         sku: bundleSku.trim() || null,
         description: bundleDescription.trim() || null,
         msrp: bundleMsrp ? bundleMsrp : null,
+        unit_of_measure: 'each',
+        pieces_per_unit: 1,
         active: true,
         is_bundle: true,
         bundle_items: bundleItems.map(item => ({
@@ -206,12 +215,18 @@ export function BundleProductsModal({ isOpen, onClose, onSuccess, editingBundle 
         created_at: editingBundle?.created_at || Date.now(),
         updated_at: Date.now(),
         deleted_at: null,
-        created_by_device: editingBundle?.created_by_device || deviceId,
-        last_modified_device: deviceId,
+        version_vector: editingBundle?.version_vector || { [deviceId || 'default']: 1 },
       };
 
       if (editingBundle) {
-        await db.cpgFinishedProducts.update(editingBundle.id, bundleData);
+        await db.cpgFinishedProducts.update(editingBundle.id, {
+          name: bundleData.name,
+          sku: bundleData.sku,
+          description: bundleData.description,
+          msrp: bundleData.msrp,
+          bundle_items: bundleData.bundle_items,
+          updated_at: bundleData.updated_at,
+        });
       } else {
         await db.cpgFinishedProducts.add(bundleData);
       }

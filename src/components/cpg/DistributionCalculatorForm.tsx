@@ -590,20 +590,23 @@ export function DistributionCalculatorForm({
   }
 
   function toggleFee(feeId: string) {
+    const existing = feeSelections[feeId];
+    if (!existing) return;
     setFeeSelections({
       ...feeSelections,
       [feeId]: {
-        ...feeSelections[feeId],
-        selected: !feeSelections[feeId].selected,
+        ...existing,
+        selected: !existing.selected,
       },
     });
   }
 
   function updateFeeQuantity(feeId: string, quantity: string) {
+    const existing = feeSelections[feeId] ?? { feeId, selected: false };
     setFeeSelections({
       ...feeSelections,
       [feeId]: {
-        ...feeSelections[feeId],
+        ...existing,
         quantity,
       },
     });
@@ -692,7 +695,7 @@ export function DistributionCalculatorForm({
 
     // Build selected fees from checkboxes
     // IMPORTANT: Exclude zone fees from checkboxes - they come from the Zone Selection radio buttons
-    const selectedFees = Object.entries(feeSelections)
+    const selectedFees: DistributionCalcParams['selectedFees'] = Object.entries(feeSelections)
       .filter(([_, selection]) => selection.selected)
       .map(([feeId, selection]) => {
         const fee = distributor.fee_structure.find(f => f.id === feeId);
@@ -744,7 +747,7 @@ export function DistributionCalculatorForm({
         ])
       ),
       selectedFees,
-      msrpMarkupPercentage: null,
+      msrpMarkupPercentage: undefined,
     };
 
     onCalculate(params);

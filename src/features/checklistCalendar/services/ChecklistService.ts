@@ -140,7 +140,7 @@ export async function createChecklist(
       company_id: input.companyId,
       name: input.name,
       description: input.description ?? null,
-      color: input.color ?? CHECKLIST_COLORS[0].value,
+      color: input.color ?? CHECKLIST_COLORS[0]?.value ?? '#1e3a5f',
       icon: input.icon ?? null,
       checklist_type: input.checklistType ?? 'scheduled',
       recurrence_type: input.recurrenceType,
@@ -487,6 +487,7 @@ export async function reorderChecklists(
     await db.transaction('rw', db.adminChecklists, async () => {
       for (let i = 0; i < orderedIds.length; i++) {
         const id = orderedIds[i];
+        if (!id) continue;
         const checklist = await db.adminChecklists.get(id);
 
         if (checklist && checklist.company_id === companyId) {

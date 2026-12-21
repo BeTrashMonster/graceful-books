@@ -212,7 +212,7 @@ export function RevenueExpensesChart({
                 formatCurrency(value),
                 name === 'revenue' ? 'Revenue' : 'Expenses',
               ]) as any}
-              labelFormatter={(label) => formatDate(label)}
+              labelFormatter={(label) => formatDate(String(label))}
               contentStyle={{
                 backgroundColor: 'var(--color-surface)',
                 border: '1px solid var(--color-border)',

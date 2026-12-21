@@ -15,6 +15,7 @@ import { logger } from '../utils/logger';
 import { restoreBackupBundle } from '../services/backup/BackupEncryption';
 import { getBackupDirectoryStatus } from '../services/backup/FileSystemBackup';
 import type { SecureBackupBundle } from '../services/backup/BackupEncryption';
+import type { TransactionEntity, AccountEntity } from '../store/types';
 
 const recoveryLogger = logger.child('DataRecovery');
 
@@ -178,12 +179,12 @@ export function useDataRecovery(options: UseDataRecoveryOptions = {}) {
         // await db.transactions.clear();
         // await db.accounts.clear();
 
-        // Import restored data
+        // Import restored data (type assertions needed for encrypted backup data)
         if (restoredData.transactions && Array.isArray(restoredData.transactions)) {
-          await db.transactions?.bulkAdd(restoredData.transactions);
+          await db.transactions?.bulkAdd(restoredData.transactions as TransactionEntity[]);
         }
         if (restoredData.accounts && Array.isArray(restoredData.accounts)) {
-          await db.accounts?.bulkAdd(restoredData.accounts);
+          await db.accounts?.bulkAdd(restoredData.accounts as AccountEntity[]);
         }
         if (restoredData.reports && Array.isArray(restoredData.reports)) {
           await db.reports?.bulkAdd(restoredData.reports);

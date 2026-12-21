@@ -58,7 +58,7 @@ export function generateEquityAccounts(
           name: `${owners[0].name} - Flex Account (${owners[0].ownershipPercentage}%)`,
           accountNumber: String(accountNumber),
           type: 'equity',
-          subtype: 'flex-account',
+          subType: 'flex-account',
           description: `Tracks when ${owners[0].name} uses personal funds for business or business funds for personal use`,
           isActive: true,
         })
@@ -68,7 +68,7 @@ export function generateEquityAccounts(
           name: "Owner's Flex Account",
           accountNumber: String(accountNumber),
           type: 'equity',
-          subtype: 'flex-account',
+          subType: 'flex-account',
           description: 'Tracks when personal funds are used for business or business funds for personal use',
           isActive: true,
         })
@@ -106,7 +106,7 @@ export function generateEquityAccounts(
           name: `${owners[0].name} - Flex Account (${owners[0].ownershipPercentage}%)`,
           accountNumber: String(accountNumber),
           type: 'equity',
-          subtype: 'flex-account',
+          subType: 'flex-account',
           description: `Tracks when ${owners[0].name} uses personal funds for business or business funds for personal use`,
           isActive: true,
         })
@@ -116,7 +116,7 @@ export function generateEquityAccounts(
           name: "Member's Flex Account",
           accountNumber: String(accountNumber),
           type: 'equity',
-          subtype: 'flex-account',
+          subType: 'flex-account',
           description: 'Tracks when personal funds are used for business or business funds for personal use',
           isActive: true,
         })
@@ -163,7 +163,7 @@ export function generateEquityAccounts(
           name: `${owner.name} - Flex Account (${owner.ownershipPercentage}%)`,
           accountNumber: String(accountNumber),
           type: 'equity',
-          subtype: 'flex-account',
+          subType: 'flex-account',
           description: `Tracks when ${owner.name} uses personal funds for business or business funds for personal use`,
           isActive: true,
         })

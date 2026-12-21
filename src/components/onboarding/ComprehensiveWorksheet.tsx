@@ -102,7 +102,7 @@ interface UnitConversion {
   conversion_factor: string; // Calculated: rightQty / leftQty (normalized)
 }
 
-interface WorksheetData {
+export interface WorksheetData {
   version: string;
   created_at: string;
   categories: Category[];
@@ -250,7 +250,8 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
   const [conversionForms, setConversionForms] = useState<ConversionFormState[]>([]);
 
   // Track which invoices are expanded (accordion)
-  const [expandedInvoices, setExpandedInvoices] = useState<Set<string>>(new Set([invoices[0].id]));
+  const firstInvoiceId = invoices[0]?.id ?? '';
+  const [expandedInvoices, setExpandedInvoices] = useState<Set<string>>(new Set([firstInvoiceId]));
 
   // Track which recipe cards are expanded
   const [expandedRecipes, setExpandedRecipes] = useState<Set<string>>(new Set());
@@ -676,14 +677,18 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
   const updateProduct = (index: number, field: keyof Omit<Product, 'id'>, value: string) => {
     const updated = [...products];
-    updated[index] = { ...updated[index], [field]: value };
+    const existing = updated[index];
+    if (!existing) return;
+    updated[index] = { ...existing, [field]: value };
     setProducts(updated);
   };
 
   // Recipe item handlers
   const addRecipeItem = (productIndex: number) => {
     const updated = [...products];
-    updated[productIndex].recipeItems.push({
+    const product = updated[productIndex];
+    if (!product) return;
+    product.recipeItems.push({
       category_id: '',
       entry_mode: 'per_batch', // Default to batch entry
       quantity_per_batch: '',
@@ -696,13 +701,19 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
   const removeRecipeItem = (productIndex: number, itemIndex: number) => {
     const updated = [...products];
-    updated[productIndex].recipeItems = updated[productIndex].recipeItems.filter((_, i) => i !== itemIndex);
+    const product = updated[productIndex];
+    if (!product) return;
+    product.recipeItems = product.recipeItems.filter((_, i) => i !== itemIndex);
     setProducts(updated);
   };
 
   const updateRecipeItem = (productIndex: number, itemIndex: number, field: keyof RecipeItem, value: string) => {
     const updated = [...products];
-    const item = { ...updated[productIndex].recipeItems[itemIndex], [field]: value };
+    const product = updated[productIndex];
+    if (!product) return;
+    const existingItem = product.recipeItems[itemIndex];
+    if (!existingItem) return;
+    const item = { ...existingItem, [field]: value };
 
     // Auto-calculate quantity per unit when in per_batch mode
     if (item.entry_mode === 'per_batch') {
@@ -716,7 +727,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
       }
     }
 
-    updated[productIndex].recipeItems[itemIndex] = item;
+    product.recipeItems[itemIndex] = item;
     setProducts(updated);
   };
 
@@ -1175,7 +1186,8 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
                 if (matchingRecipes.length > 0) {
                   const productNames = matchingRecipes.map(r => r.productName).join(', ');
-                  const recipeUnit = matchingRecipes[0].recipeUnit;
+                  const firstMatch = matchingRecipes[0];
+                  const recipeUnit = firstMatch?.recipeUnit ?? 'unknown';
                   updatedItem.unitWarning = `⚠️ Unit mismatch: Recipe for ${productNames} uses ${recipeUnit}, but invoice uses ${invoiceUnit}. These units cannot be automatically converted.`;
                 } else {
                   updatedItem.unitWarning = undefined;
@@ -1222,7 +1234,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
     // Can only go forward if all previous steps are valid
     for (let i = 0; i < targetIndex; i++) {
-      if (!canProceedFromStep(steps[i])) return false;
+      const stepToCheck = steps[i]; if (stepToCheck && !canProceedFromStep(stepToCheck)) return false;
     }
     return true;
   };
@@ -1235,15 +1247,15 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
   const handleNext = () => {
     const nextIndex = currentStepIndex + 1;
-    if (nextIndex < steps.length) {
-      setCurrentStep(steps[nextIndex]);
+    const nextStepVal = steps[nextIndex]; if (nextIndex < steps.length && nextStepVal) {
+      setCurrentStep(nextStepVal);
     }
   };
 
   const handleBack = () => {
     const prevIndex = currentStepIndex - 1;
-    if (prevIndex >= 0) {
-      setCurrentStep(steps[prevIndex]);
+    const prevStepVal = steps[prevIndex]; if (prevIndex >= 0 && prevStepVal) {
+      setCurrentStep(prevStepVal);
     }
   };
 
@@ -2894,10 +2906,12 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
                               // Group distributions by invoice
                               const invoiceGroups = distribution.distributions.reduce((acc, dist) => {
-                                if (!acc[dist.invoiceId]) {
-                                  acc[dist.invoiceId] = [];
+                                const existing = acc[dist.invoiceId];
+                                if (!existing) {
+                                  acc[dist.invoiceId] = [dist];
+                                } else {
+                                  existing.push(dist);
                                 }
-                                acc[dist.invoiceId].push(dist);
                                 return acc;
                               }, {} as Record<string, typeof distribution.distributions>);
 
@@ -2918,7 +2932,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
                                           </span>
                                         )}
                                         <div className={hasMultipleInvoices ? styles.distributionInvoiceItems : undefined}>
-                                          {invoiceGroups[invId].map((dist, idx) => (
+                                          {(invoiceGroups[invId] ?? []).map((dist, idx) => (
                                             <span key={idx} className={styles.distributionPreviewItem}>
                                               {getItemLabel(dist.categoryId, dist.variant)}: ${dist.distributedAmount.toFixed(2)}
                                               {distribution.method === 'weighted' && (

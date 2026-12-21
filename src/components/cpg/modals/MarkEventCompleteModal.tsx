@@ -211,17 +211,17 @@ export function MarkEventCompleteModal({
   };
 
   const getSellThroughColor = (pct: number): string => {
-    if (pct >= 90) return styles.excellentSellThrough;
-    if (pct >= 70) return styles.goodSellThrough;
-    if (pct >= 50) return styles.moderateSellThrough;
-    return styles.lowSellThrough;
+    if (pct >= 90) return styles.excellentSellThrough ?? '';
+    if (pct >= 70) return styles.goodSellThrough ?? '';
+    if (pct >= 50) return styles.moderateSellThrough ?? '';
+    return styles.lowSellThrough ?? '';
   };
 
   const getROIColor = (roiPct: number): string => {
-    if (roiPct >= 100) return styles.excellentROI;
-    if (roiPct >= 50) return styles.goodROI;
-    if (roiPct >= 0) return styles.moderateROI;
-    return styles.negativeROI;
+    if (roiPct >= 100) return styles.excellentROI ?? '';
+    if (roiPct >= 50) return styles.goodROI ?? '';
+    if (roiPct >= 0) return styles.moderateROI ?? '';
+    return styles.negativeROI ?? '';
   };
 
   return (

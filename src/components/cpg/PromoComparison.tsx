@@ -12,7 +12,7 @@ export interface VariantComparisonData {
     cpu: string;
     grossProfit: string;
     margin: string;
-    marginQuality: 'gutCheck' | 'good' | 'better' | 'best';
+    marginQuality: 'gutCheck' | 'good' | 'better' | 'best' | 'poor';
   };
   withPromo: {
     cpu: string;
@@ -21,7 +21,7 @@ export interface VariantComparisonData {
     totalCost: string; // Total of all costs
     grossProfit: string;
     margin: string;
-    marginQuality: 'gutCheck' | 'good' | 'better' | 'best';
+    marginQuality: 'gutCheck' | 'good' | 'better' | 'best' | 'poor';
   };
   marginDifference: string;
 }
@@ -72,18 +72,20 @@ export function PromoComparison({ variants, className }: PromoComparisonProps) {
   const { formatCurrency, formatPercentage } = useCPGSettings();
   const [isExpanded, setIsExpanded] = useState(true);
 
-  const getMarginColorClass = (quality: 'gutCheck' | 'good' | 'better' | 'best'): string => {
+  const getMarginColorClass = (quality: 'gutCheck' | 'good' | 'better' | 'best' | 'poor'): string => {
     const colorMap = {
-      gutCheck: styles.marginGutCheck,
-      good: styles.marginGood,
-      better: styles.marginBetter,
-      best: styles.marginBest,
+      poor: styles.marginPoor ?? styles.marginGutCheck ?? '',
+      gutCheck: styles.marginGutCheck ?? '',
+      good: styles.marginGood ?? '',
+      better: styles.marginBetter ?? '',
+      best: styles.marginBest ?? '',
     };
-    return colorMap[quality]!;
+    return colorMap[quality];
   };
 
-  const getMarginIcon = (quality: 'gutCheck' | 'good' | 'better' | 'best'): string => {
+  const getMarginIcon = (quality: 'gutCheck' | 'good' | 'better' | 'best' | 'poor'): string => {
     const iconMap = {
+      poor: '✗',
       gutCheck: '⚠',
       good: '○',
       better: '◐',
@@ -92,8 +94,9 @@ export function PromoComparison({ variants, className }: PromoComparisonProps) {
     return iconMap[quality];
   };
 
-  const getMarginLabel = (quality: 'gutCheck' | 'good' | 'better' | 'best'): string => {
+  const getMarginLabel = (quality: 'gutCheck' | 'good' | 'better' | 'best' | 'poor'): string => {
     const labelMap = {
+      poor: 'Poor',
       gutCheck: 'Gut Check',
       good: 'Good',
       better: 'Better',

@@ -157,6 +157,10 @@ export interface AlertProps {
    * Additional class name
    */
   className?: string
+  /**
+   * Inline styles
+   */
+  style?: React.CSSProperties
 }
 
 /**
@@ -174,6 +178,7 @@ export const Alert = ({
   variant = 'info',
   showIcon = true,
   className,
+  style,
 }: AlertProps) => {
   const icons = {
     success: '✓',
@@ -187,6 +192,7 @@ export const Alert = ({
       className={clsx(styles.alert, styles[variant], className)}
       role={variant === 'error' ? 'alert' : 'status'}
       aria-live="polite"
+      style={style}
     >
       {showIcon && (
         <span className={styles.alertIcon} aria-hidden="true">

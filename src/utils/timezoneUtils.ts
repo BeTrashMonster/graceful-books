@@ -22,7 +22,10 @@
  */
 export function getStartOfDay(dateString: string, timezone: string): Date {
   // Parse YYYY-MM-DD
-  const [year, month, day] = dateString.split('-').map(Number);
+  const parts = dateString.split('-').map(Number);
+  const year = parts[0] ?? 1970;
+  const month = parts[1] ?? 1;
+  const day = parts[2] ?? 1;
 
   // Create a date at noon UTC on the target date (avoids DST edge cases)
   const noonUTC = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));

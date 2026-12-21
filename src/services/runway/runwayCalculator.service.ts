@@ -158,11 +158,12 @@ async function getMonthlyData(
     const monthData = monthlyData.get(monthKey)!
 
     // Get account types for each line
-    const accountIds = transaction.lines.map((line: any) => line.accountId)
+    const lines = transaction.lines ?? []
+    const accountIds = lines.map((line: any) => line.accountId)
     const accounts = await db.accounts.where('id').anyOf(accountIds).toArray()
     const accountMap = new Map(accounts.map((acc) => [acc.id, acc]))
 
-    for (const line of transaction.lines) {
+    for (const line of lines) {
       const account = accountMap.get(line.accountId)
       if (!account) continue
 

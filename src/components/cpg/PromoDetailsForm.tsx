@@ -34,6 +34,7 @@ const evaluateMathExpression = (expr: string): string => {
       if (pos >= tokens.length) throw new Error('Unexpected end');
 
       const token = tokens[pos];
+      if (token === undefined) throw new Error('Unexpected undefined token');
 
       if (token === '(') {
         pos++; // skip '('
@@ -524,13 +525,16 @@ export function PromoDetailsForm({
 
     try {
       const parts = value.split('-');
-      if (parts.length === 3) {
-        let year = parseInt(parts[0], 10);
+      const yearStr = parts[0];
+      const monthStr = parts[1];
+      const dayStr = parts[2];
+      if (parts.length === 3 && yearStr && monthStr && dayStr) {
+        let year = parseInt(yearStr, 10);
 
         // If year is 2 digits (0-99), convert to current century
         if (year >= 0 && year < 100) {
           year += 2000;
-          const fixedDate = `${year}-${parts[1]}-${parts[2]}`;
+          const fixedDate = `${year}-${monthStr}-${dayStr}`;
           setFormData((prev) => ({ ...prev, [field]: fixedDate }));
         }
       }
@@ -655,10 +659,10 @@ export function PromoDetailsForm({
     });
   };
 
-  const handleDemoHoursBlur = (id: string, value: string) => {
+  const handleDemoHoursBlur = (id: string, value: string, index: number) => {
     const evaluated = evaluateMathExpression(value);
     if (evaluated !== value) {
-      handleDemoEntryChange(id, 'hours', evaluated);
+      handleDemoEntryChange(id, 'hours', evaluated, index);
     }
   };
 
@@ -666,8 +670,9 @@ export function PromoDetailsForm({
     const unselectedVariants = availableVariants.filter(
       (v) => !formData.selectedVariants.includes(v)
     );
-    if (unselectedVariants.length > 0) {
-      handleVariantSelection(unselectedVariants[0], true);
+    const firstUnselected = unselectedVariants[0];
+    if (firstUnselected) {
+      handleVariantSelection(firstUnselected, true);
     }
   };
 
@@ -875,7 +880,7 @@ export function PromoDetailsForm({
                         type="text"
                         value={entry.hours}
                         onChange={(e) => handleDemoEntryChange(entry.id, 'hours', e.target.value, index)}
-                        onBlur={(e) => handleDemoHoursBlur(entry.id, e.target.value)}
+                        onBlur={(e) => handleDemoHoursBlur(entry.id, e.target.value, index)}
                         error={errors[`demoEntry_${index}_hours`]}
                         fullWidth
                       />

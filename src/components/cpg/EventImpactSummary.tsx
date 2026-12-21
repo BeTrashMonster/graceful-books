@@ -476,7 +476,7 @@ export function EventImpactSummary({
                         {formatNumber(adjustedUnits, { maximumFractionDigits: 0 })} units
                         {adjustedUnits < totalUnitsNum && (
                           <span className={styles.percentageBadge}>
-                            ({formatPercentage(percentageSold, { maximumFractionDigits: 0 })} sold)
+                            ({formatPercentage(percentageSold, 0)} sold)
                           </span>
                         )}
                       </span>

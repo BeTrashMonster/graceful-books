@@ -340,7 +340,7 @@ describe('Phase 6 Integration Tests', () => {
       expect(verificationResult.success).toBe(true)
       expect(verificationResult.valid).toBe(false)
       expect(verificationResult.brokenLinks).toBe(1)
-      expect(verificationResult.brokenLinkDetails[0].issue).toBe('hash_mismatch')
+      expect(verificationResult.brokenLinkDetails[0]?.issue).toBe('hash_mismatch')
     })
   })
 

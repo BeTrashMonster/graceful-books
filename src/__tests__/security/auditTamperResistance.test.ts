@@ -115,8 +115,11 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       expect((await auditChain.verifyChain()).valid).toBe(true);
 
       const entries = auditChain._getEntriesRef();
-      const originalPrincipals = entries[0].principal_chain;
-      entries[0] = { ...entries[0], principal_chain: ['attacker-user'] };
+      const firstEntry = entries[0];
+      expect(firstEntry).toBeDefined();
+      if (!firstEntry) return;
+      const originalPrincipals = firstEntry.principal_chain;
+      entries[0] = { ...firstEntry, principal_chain: ['attacker-user'] };
 
       const result = await auditChain.verifyChain();
       expect(result.valid).toBe(false);
@@ -130,6 +133,8 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       // Delete middle entry
       const entries = auditChain._getEntriesRef();
       const deletedEntry = entries.splice(1, 1)[0];
+      expect(deletedEntry).toBeDefined();
+      if (!deletedEntry) return;
 
       // Chain should be invalid
       const result = await auditChain.verifyChain();
@@ -175,9 +180,13 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       // Swap entries 1 and 2
       const entries = auditChain._getEntriesRef();
-      const temp = entries[1];
-      entries[1] = entries[2];
-      entries[2] = temp;
+      const entry1 = entries[1];
+      const entry2 = entries[2];
+      expect(entry1).toBeDefined();
+      expect(entry2).toBeDefined();
+      if (!entry1 || !entry2) return;
+      entries[1] = entry2;
+      entries[2] = entry1;
 
       // Chain should be invalid
       const result = await auditChain.verifyChain();
@@ -185,7 +194,7 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       // Restore order
       entries[2] = entries[1];
-      entries[1] = temp;
+      entries[1] = entry1;
     });
 
     it('detects modification of previous_hash', async () => {
@@ -193,8 +202,11 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       // Modify previous_hash to try to hide tampering
       const entries = auditChain._getEntriesRef();
-      const originalHash = entries[2].previous_hash;
-      entries[2] = { ...entries[2], previous_hash: 'fake_hash' };
+      const entry2 = entries[2];
+      expect(entry2).toBeDefined();
+      if (!entry2) return;
+      const originalHash = entry2.previous_hash;
+      entries[2] = { ...entry2, previous_hash: 'fake_hash' };
 
       // Chain should be invalid
       const result = await auditChain.verifyChain();
@@ -208,8 +220,11 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       expect((await auditChain.verifyChain()).valid).toBe(true);
 
       const entries = auditChain._getEntriesRef();
-      const originalHash = entries[0].previous_hash;
-      entries[0] = { ...entries[0], previous_hash: 'NOT_GENESIS' };
+      const entry0 = entries[0];
+      expect(entry0).toBeDefined();
+      if (!entry0) return;
+      const originalHash = entry0.previous_hash;
+      entries[0] = { ...entry0, previous_hash: 'NOT_GENESIS' };
 
       const result = await auditChain.verifyChain();
       expect(result.valid).toBe(false);
@@ -277,7 +292,7 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       const permEntries = entries.filter(e => e.action === 'permission');
 
       expect(permEntries.length).toBeGreaterThanOrEqual(1);
-      expect(permEntries[0].resource_type).toBe('user');
+      expect(permEntries[0]?.resource_type).toBe('user');
     });
 
     it('denied operations are logged', async () => {
@@ -300,7 +315,7 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       const syncEntries = entries.filter(e => e.source === 'sync');
 
       expect(syncEntries.length).toBeGreaterThanOrEqual(1);
-      expect(syncEntries[0].action).toBe('sync');
+      expect(syncEntries[0]?.action).toBe('sync');
     });
 
     it('import operations are logged with source', async () => {
@@ -332,6 +347,8 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       const entries = auditChain.getEntries();
       const lastEntry = entries[entries.length - 1];
+      expect(lastEntry).toBeDefined();
+      if (!lastEntry) return;
 
       // All required fields must be present
       expect(lastEntry.id).toBeDefined();
@@ -374,7 +391,7 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       await auditChain.addEntry(createTestEntryInput('create', 'transaction'));
 
       const entries = auditChain.getEntries();
-      expect(entries[0].previous_hash).toBe('GENESIS');
+      expect(entries[0]?.previous_hash).toBe('GENESIS');
     });
 
     it('subsequent entries have valid previous_hash (not GENESIS)', async () => {
@@ -382,8 +399,11 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       await auditChain.addEntry(createTestEntryInput('update', 'transaction'));
 
       const entries = auditChain.getEntries();
-      expect(entries[1].previous_hash).not.toBe('GENESIS');
-      expect(entries[1].previous_hash.length).toBeGreaterThan(10);
+      const secondEntry = entries[1];
+      expect(secondEntry).toBeDefined();
+      if (!secondEntry) return;
+      expect(secondEntry.previous_hash).not.toBe('GENESIS');
+      expect(secondEntry.previous_hash.length).toBeGreaterThan(10);
     });
 
     it('principal_chain contains user identification', async () => {
@@ -393,6 +413,8 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       const entries = auditChain.getEntries();
       const lastEntry = entries[entries.length - 1];
+      expect(lastEntry).toBeDefined();
+      if (!lastEntry) return;
 
       expect(lastEntry.principal_chain).toContain('user-123');
       expect(lastEntry.principal_chain).toContain('session-456');
@@ -403,6 +425,8 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       const entries = auditChain.getEntries();
       const lastEntry = entries[entries.length - 1];
+      expect(lastEntry).toBeDefined();
+      if (!lastEntry) return;
 
       // Should be valid ISO 8601
       const parsed = new Date(lastEntry.timestamp);
@@ -447,6 +471,8 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       const entries = auditChain.getEntries();
       const lastEntry = entries[entries.length - 1];
+      expect(lastEntry).toBeDefined();
+      if (!lastEntry) return;
 
       // Entry should not contain raw sensitive data
       const entryString = JSON.stringify(lastEntry);
@@ -544,7 +570,7 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       });
 
       expect(results.length).toBe(1);
-      expect(results[0].resource_type).toBe('account');
+      expect(results[0]?.resource_type).toBe('account');
     });
 
     it('queries by source', () => {
@@ -554,7 +580,7 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
       });
 
       expect(results.length).toBe(1);
-      expect(results[0].resource_id).toBe('txn-2');
+      expect(results[0]?.resource_id).toBe('txn-2');
     });
 
     it('supports pagination with limit and offset', () => {
@@ -571,7 +597,7 @@ describe('GATE 1.3: Audit Trail Tamper Resistance', () => {
 
       expect(page1.length).toBe(2);
       expect(page2.length).toBe(2);
-      expect(page1[0].id).not.toBe(page2[0].id);
+      expect(page1[0]?.id).not.toBe(page2[0]?.id);
     });
   });
 });

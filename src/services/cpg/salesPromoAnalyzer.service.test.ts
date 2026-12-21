@@ -184,7 +184,7 @@ describe('SalesPromoAnalyzerService', () => {
         deviceId
       );
 
-      const initialVersion = promo.version_vector[deviceId];
+      const initialVersion = promo.version_vector[deviceId] ?? 0;
 
       const updated = await service.updatePromo(
         promo.id,
@@ -256,7 +256,7 @@ describe('SalesPromoAnalyzerService', () => {
       );
 
       // Sales promo cost = $10.00 × 10% = $1.00
-      expect(result.variantResults['8oz'].salesPromoCostPerUnit).toBe('1.00');
+      expect(result.variantResults['8oz']?.salesPromoCostPerUnit).toBe('1.00');
     });
 
     it('should calculate CPU with promo correctly', async () => {
@@ -285,7 +285,7 @@ describe('SalesPromoAnalyzerService', () => {
       );
 
       // CPU with promo = $3.00 + $1.00 = $4.00
-      expect(result.variantResults['8oz'].cpuWithPromo).toBe('4.00');
+      expect(result.variantResults['8oz']?.cpuWithPromo).toBe('4.00');
     });
 
     it('should calculate profit margins correctly', async () => {
@@ -314,13 +314,13 @@ describe('SalesPromoAnalyzerService', () => {
       );
 
       // Margin without promo = (($10.00 - $3.00) / $10.00) × 100 = 70%
-      expect(result.variantResults['8oz'].netProfitMarginWithoutPromo).toBe('70.00');
+      expect(result.variantResults['8oz']?.netProfitMarginWithoutPromo).toBe('70.00');
 
       // Margin with promo = (($10.00 - $4.00) / $10.00) × 100 = 60%
-      expect(result.variantResults['8oz'].netProfitMarginWithPromo).toBe('60.00');
+      expect(result.variantResults['8oz']?.netProfitMarginWithPromo).toBe('60.00');
 
       // Margin difference = 60% - 70% = -10%
-      expect(result.variantResults['8oz'].marginDifference).toBe('-10.00');
+      expect(result.variantResults['8oz']?.marginDifference).toBe('-10.00');
     });
 
     it('should calculate total promo cost across all variants', async () => {
@@ -385,15 +385,15 @@ describe('SalesPromoAnalyzerService', () => {
       );
 
       // Sales promo cost = $10.00 × 0% = $0.00
-      expect(result.variantResults['8oz'].salesPromoCostPerUnit).toBe('0.00');
+      expect(result.variantResults['8oz']?.salesPromoCostPerUnit).toBe('0.00');
 
       // CPU with promo should equal base CPU
-      expect(result.variantResults['8oz'].cpuWithPromo).toBe('3.00');
+      expect(result.variantResults['8oz']?.cpuWithPromo).toBe('3.00');
 
       // Margins should be identical
-      expect(result.variantResults['8oz'].netProfitMarginWithPromo).toBe('70.00');
-      expect(result.variantResults['8oz'].netProfitMarginWithoutPromo).toBe('70.00');
-      expect(result.variantResults['8oz'].marginDifference).toBe('0.00');
+      expect(result.variantResults['8oz']?.netProfitMarginWithPromo).toBe('70.00');
+      expect(result.variantResults['8oz']?.netProfitMarginWithoutPromo).toBe('70.00');
+      expect(result.variantResults['8oz']?.marginDifference).toBe('0.00');
     });
 
     it('should handle 100% producer payback (full discount)', async () => {
@@ -422,13 +422,13 @@ describe('SalesPromoAnalyzerService', () => {
       );
 
       // Sales promo cost = $10.00 × 100% = $10.00
-      expect(result.variantResults['8oz'].salesPromoCostPerUnit).toBe('10.00');
+      expect(result.variantResults['8oz']?.salesPromoCostPerUnit).toBe('10.00');
 
       // CPU with promo = $3.00 + $10.00 = $13.00
-      expect(result.variantResults['8oz'].cpuWithPromo).toBe('13.00');
+      expect(result.variantResults['8oz']?.cpuWithPromo).toBe('13.00');
 
       // Margin with promo = (($10.00 - $13.00) / $10.00) × 100 = -30% (negative!)
-      expect(result.variantResults['8oz'].netProfitMarginWithPromo).toBe('-30.00');
+      expect(result.variantResults['8oz']?.netProfitMarginWithPromo).toBe('-30.00');
     });
 
     it('should handle various producer payback percentages', async () => {
@@ -464,7 +464,7 @@ describe('SalesPromoAnalyzerService', () => {
           deviceId
         );
 
-        expect(result.variantResults['8oz'].salesPromoCostPerUnit).toBe(expected);
+        expect(result.variantResults['8oz']?.salesPromoCostPerUnit).toBe(expected);
       }
     });
 
@@ -503,7 +503,7 @@ describe('SalesPromoAnalyzerService', () => {
 
         // Sale percentage doesn't affect producer payback calculation
         // (it's for the customer, not the producer)
-        expect(result.variantResults['8oz'].salesPromoCostPerUnit).toBe('1.00');
+        expect(result.variantResults['8oz']?.salesPromoCostPerUnit).toBe('1.00');
       }
     });
 
@@ -533,7 +533,7 @@ describe('SalesPromoAnalyzerService', () => {
       );
 
       // Sales promo cost = $9.99 × 15% = $1.4985 ≈ $1.50
-      expect(result.variantResults['8oz'].salesPromoCostPerUnit).toBe('1.50');
+      expect(result.variantResults['8oz']?.salesPromoCostPerUnit).toBe('1.50');
     });
 
     it('should handle zero retail price gracefully', async () => {
@@ -562,11 +562,11 @@ describe('SalesPromoAnalyzerService', () => {
       );
 
       // Sales promo cost = $0.00 × 10% = $0.00
-      expect(result.variantResults['8oz'].salesPromoCostPerUnit).toBe('0.00');
+      expect(result.variantResults['8oz']?.salesPromoCostPerUnit).toBe('0.00');
 
       // Margin should be 0% (avoid division by zero)
-      expect(result.variantResults['8oz'].netProfitMarginWithPromo).toBe('0.00');
-      expect(result.variantResults['8oz'].netProfitMarginWithoutPromo).toBe('0.00');
+      expect(result.variantResults['8oz']?.netProfitMarginWithPromo).toBe('0.00');
+      expect(result.variantResults['8oz']?.netProfitMarginWithoutPromo).toBe('0.00');
     });
   });
 
@@ -756,7 +756,7 @@ describe('SalesPromoAnalyzerService', () => {
         deviceId
       );
 
-      expect(result.variantResults['8oz'].marginQualityWithPromo).toBe('poor');
+      expect(result.variantResults['8oz']?.marginQualityWithPromo).toBe('poor');
     });
 
     it('should assign margin quality: good (50-60%)', async () => {
@@ -784,7 +784,7 @@ describe('SalesPromoAnalyzerService', () => {
         deviceId
       );
 
-      expect(result.variantResults['8oz'].marginQualityWithPromo).toBe('good');
+      expect(result.variantResults['8oz']?.marginQualityWithPromo).toBe('good');
     });
 
     it('should assign margin quality: better (60-70%)', async () => {
@@ -812,7 +812,7 @@ describe('SalesPromoAnalyzerService', () => {
         deviceId
       );
 
-      expect(result.variantResults['8oz'].marginQualityWithPromo).toBe('better');
+      expect(result.variantResults['8oz']?.marginQualityWithPromo).toBe('better');
     });
 
     it('should assign margin quality: best (>= 70%)', async () => {
@@ -840,7 +840,7 @@ describe('SalesPromoAnalyzerService', () => {
         deviceId
       );
 
-      expect(result.variantResults['8oz'].marginQualityWithPromo).toBe('best');
+      expect(result.variantResults['8oz']?.marginQualityWithPromo).toBe('best');
     });
   });
 
@@ -1023,8 +1023,8 @@ describe('SalesPromoAnalyzerService', () => {
 
       const promos = await service.getPromosByCompany(companyId);
       expect(promos).toHaveLength(2);
-      expect(promos[0].promo_name).toBe('Promo 1');
-      expect(promos[1].promo_name).toBe('Promo 2');
+      expect(promos[0]?.promo_name).toBe('Promo 1');
+      expect(promos[1]?.promo_name).toBe('Promo 2');
     });
 
     it('should exclude deleted promos when activeOnly=true', async () => {
@@ -1052,7 +1052,7 @@ describe('SalesPromoAnalyzerService', () => {
 
       const activePromos = await service.getPromosByCompany(companyId, true);
       expect(activePromos).toHaveLength(1);
-      expect(activePromos[0].promo_name).toBe('Active Promo');
+      expect(activePromos[0]?.promo_name).toBe('Active Promo');
     });
 
     it('should include deleted promos when activeOnly=false', async () => {
@@ -1140,8 +1140,8 @@ describe('SalesPromoAnalyzerService', () => {
 
       expect(result.variantResults['Tiny']).toBeDefined();
       expect(result.variantResults['Humongous']).toBeDefined();
-      expect(result.variantResults['Tiny'].salesPromoCostPerUnit).toBe('0.50');
-      expect(result.variantResults['Humongous'].salesPromoCostPerUnit).toBe('5.00');
+      expect(result.variantResults['Tiny']?.salesPromoCostPerUnit).toBe('0.50');
+      expect(result.variantResults['Humongous']?.salesPromoCostPerUnit).toBe('5.00');
     });
 
     it('should support numeric variant names', async () => {

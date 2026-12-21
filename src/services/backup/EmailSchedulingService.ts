@@ -526,7 +526,7 @@ export class EmailSchedulingService {
       Sat: 6,
     }
 
-    const currentDay = weekdayMap[currentWeekday || 'Sun']
+    const currentDay = weekdayMap[currentWeekday || 'Sun'] ?? 0
     const targetDay = this.config.dayOfWeek
 
     // Calculate days until next occurrence

@@ -159,7 +159,7 @@ describe('Invoice Store', () => {
       expect(createResult.success).toBe(true);
 
       if (createResult.success) {
-        const getResult = await getInvoice(createResult.data.id);
+        const getResult = await getInvoice(createResult.data.id, testCompanyId);
 
         expect(getResult.success).toBe(true);
         if (getResult.success) {
@@ -170,7 +170,7 @@ describe('Invoice Store', () => {
     });
 
     it('should return error for non-existent invoice', async () => {
-      const result = await getInvoice('non-existent-id');
+      const result = await getInvoice('non-existent-id', testCompanyId);
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -215,7 +215,7 @@ describe('Invoice Store', () => {
           },
         ];
 
-        const updateResult = await updateInvoice(createResult.data.id, {
+        const updateResult = await updateInvoice(createResult.data.id, testCompanyId, {
           lineItems: updatedLineItems,
           notes: 'Updated notes',
         });
@@ -253,10 +253,10 @@ describe('Invoice Store', () => {
 
       if (createResult.success) {
         // Send the invoice first
-        await sendInvoice(createResult.data.id, 'test@example.com');
+        await sendInvoice(createResult.data.id, testCompanyId, 'test@example.com');
 
         // Try to update sent invoice
-        const updateResult = await updateInvoice(createResult.data.id, {
+        const updateResult = await updateInvoice(createResult.data.id, testCompanyId, {
           notes: 'Should not work',
         });
 
@@ -295,6 +295,7 @@ describe('Invoice Store', () => {
       if (createResult.success) {
         const sendResult = await sendInvoice(
           createResult.data.id,
+          testCompanyId,
           'customer@example.com'
         );
 
@@ -332,7 +333,7 @@ describe('Invoice Store', () => {
       expect(createResult.success).toBe(true);
 
       if (createResult.success) {
-        const paidResult = await markInvoicePaid(createResult.data.id, Date.now());
+        const paidResult = await markInvoicePaid(createResult.data.id, testCompanyId, Date.now());
 
         expect(paidResult.success).toBe(true);
         if (paidResult.success) {
@@ -368,7 +369,7 @@ describe('Invoice Store', () => {
       expect(createResult.success).toBe(true);
 
       if (createResult.success) {
-        const voidResult = await voidInvoice(createResult.data.id);
+        const voidResult = await voidInvoice(createResult.data.id, testCompanyId);
 
         expect(voidResult.success).toBe(true);
         if (voidResult.success) {
@@ -403,12 +404,12 @@ describe('Invoice Store', () => {
       expect(createResult.success).toBe(true);
 
       if (createResult.success) {
-        const deleteResult = await deleteInvoice(createResult.data.id);
+        const deleteResult = await deleteInvoice(createResult.data.id, testCompanyId);
 
         expect(deleteResult.success).toBe(true);
 
         // Verify invoice is soft deleted
-        const getResult = await getInvoice(createResult.data.id);
+        const getResult = await getInvoice(createResult.data.id, testCompanyId);
         expect(getResult.success).toBe(false);
       }
     });
@@ -438,10 +439,10 @@ describe('Invoice Store', () => {
 
       if (createResult.success) {
         // Send invoice first
-        await sendInvoice(createResult.data.id, 'test@example.com');
+        await sendInvoice(createResult.data.id, testCompanyId, 'test@example.com');
 
         // Try to delete
-        const deleteResult = await deleteInvoice(createResult.data.id);
+        const deleteResult = await deleteInvoice(createResult.data.id, testCompanyId);
 
         expect(deleteResult.success).toBe(false);
         if (!deleteResult.success) {
@@ -523,7 +524,7 @@ describe('Invoice Store', () => {
 
       if (invoice1.success && invoice2.success) {
         // Send one invoice
-        await sendInvoice(invoice1.data.id, 'test@example.com');
+        await sendInvoice(invoice1.data.id, testCompanyId, 'test@example.com');
 
         // Get only draft invoices
         const draftResult = await getInvoices({

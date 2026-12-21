@@ -41,15 +41,15 @@ export function CPGWorksheetWizard({ onComplete, onSkip }: CPGWorksheetWizardPro
 
   const nextStep = () => {
     const nextIndex = currentStepIndex + 1;
-    if (nextIndex < steps.length) {
-      goToStep(steps[nextIndex]);
+    const stepVal = steps[nextIndex]; if (nextIndex < steps.length && stepVal) {
+      goToStep(stepVal);
     }
   };
 
   const prevStep = () => {
     const prevIndex = currentStepIndex - 1;
-    if (prevIndex >= 0) {
-      goToStep(steps[prevIndex]);
+    const pStepVal = steps[prevIndex]; if (prevIndex >= 0 && pStepVal) {
+      goToStep(pStepVal);
     }
   };
 

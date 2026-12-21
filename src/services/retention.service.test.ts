@@ -368,8 +368,11 @@ describe('Retention Policy Service', () => {
       // Verify deletion log created
       const logs = await getDeletionLogs(testCompanyId, { entityId: contactId });
       expect(logs).toHaveLength(1);
-      expect(logs[0].entity_type).toBe('CONTACT');
-      expect(logs[0].deletion_method).toBe(DeletionMethod.SECURE_DELETE);
+      const contactLog = logs[0];
+      expect(contactLog).toBeDefined();
+      if (!contactLog) return;
+      expect(contactLog.entity_type).toBe('CONTACT');
+      expect(contactLog.deletion_method).toBe(DeletionMethod.SECURE_DELETE);
     });
 
     it('should allow purging financial record when enforceMinimum is false', async () => {
@@ -403,7 +406,10 @@ describe('Retention Policy Service', () => {
       // Verify deletion log
       const logs = await getDeletionLogs(testCompanyId);
       expect(logs).toHaveLength(1);
-      expect(logs[0].entity_type).toBe('ACCOUNT');
+      const accountLog = logs[0];
+      expect(accountLog).toBeDefined();
+      if (!accountLog) return;
+      expect(accountLog.entity_type).toBe('ACCOUNT');
     });
   });
 
@@ -569,9 +575,12 @@ describe('Retention Policy Service', () => {
 
       const logs = await getDeletionLogs(testCompanyId);
       expect(logs).toHaveLength(1);
-      expect(logs[0].company_id).toBe(testCompanyId);
-      expect(logs[0].entity_type).toBe('CONTACT');
-      expect(logs[0].entity_id).toBe(contactId);
+      const purgeLog = logs[0];
+      expect(purgeLog).toBeDefined();
+      if (!purgeLog) return;
+      expect(purgeLog.company_id).toBe(testCompanyId);
+      expect(purgeLog.entity_type).toBe('CONTACT');
+      expect(purgeLog.entity_id).toBe(contactId);
     });
 
     it('should filter logs by entity type', async () => {
@@ -595,7 +604,10 @@ describe('Retention Policy Service', () => {
         entityType: 'CONTACT',
       });
       expect(contactLogs).toHaveLength(1);
-      expect(contactLogs[0].entity_type).toBe('CONTACT');
+      const filteredLog = contactLogs[0];
+      expect(filteredLog).toBeDefined();
+      if (!filteredLog) return;
+      expect(filteredLog.entity_type).toBe('CONTACT');
 
       const accountLogs = await getDeletionLogs(testCompanyId, {
         entityType: 'ACCOUNT',

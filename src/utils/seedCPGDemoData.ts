@@ -78,6 +78,7 @@ export async function seedCPGDemoData(
       description: 'Essential oil bulk purchases',
       variants: null, // No variants - just bulk oil
       unit_of_measure: 'oz',
+      grams_per_cup: null,
       sort_order: 1,
       is_distribution_category: false,
       active: true,
@@ -94,6 +95,7 @@ export async function seedCPGDemoData(
       description: 'Glass bottles for packaging',
       variants: ['1oz', '5oz'], // Two size variants
       unit_of_measure: 'each',
+      grams_per_cup: null,
       sort_order: 2,
       is_distribution_category: false,
       active: true,
@@ -110,6 +112,7 @@ export async function seedCPGDemoData(
       description: 'Packaging boxes',
       variants: ['1oz', '5oz'], // Two size variants
       unit_of_measure: 'each',
+      grams_per_cup: null,
       sort_order: 3,
       is_distribution_category: false,
       active: true,
@@ -126,6 +129,7 @@ export async function seedCPGDemoData(
       description: 'Product labels',
       variants: null, // No variants - one size fits all
       unit_of_measure: 'each',
+      grams_per_cup: null,
       sort_order: 4,
       is_distribution_category: false,
       active: true,

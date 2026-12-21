@@ -73,6 +73,7 @@ export function LaborReportsTab() {
   }, [companyId]);
 
   const loadReportData = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
       setError(null);

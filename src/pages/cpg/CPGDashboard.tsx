@@ -331,9 +331,11 @@ export default function CPGDashboard() {
         if (!dateStr) return now;
         const parts = dateStr.split('-');
         if (parts.length !== 3) return now;
-        const year = parseInt(parts[0]);
-        const month = parseInt(parts[1]) - 1; // 0-indexed
-        const day = parseInt(parts[2]);
+        const [yearStr, monthStr, dayStr] = parts;
+        if (!yearStr || !monthStr || !dayStr) return now;
+        const year = parseInt(yearStr);
+        const month = parseInt(monthStr) - 1; // 0-indexed
+        const day = parseInt(dayStr);
 
         // For end dates, set to end of day (23:59:59.999) to include all invoices from that day
         if (isEndDate) {

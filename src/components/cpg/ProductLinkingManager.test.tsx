@@ -251,8 +251,11 @@ describe('ProductLinkingManager', () => {
     // Verify link created in database
     const links = await db.cpgProductLinks.toArray();
     expect(links.length).toBe(1);
-    expect(links[0].cpg_category_id).toBe('cat-oil');
-    expect(links[0].cpg_variant).toBe('8oz');
+    const firstLink = links[0];
+    expect(firstLink).toBeDefined();
+    if (!firstLink) return;
+    expect(firstLink.cpg_category_id).toBe('cat-oil');
+    expect(firstLink.cpg_variant).toBe('8oz');
   });
 
   it('should display existing links in table', async () => {

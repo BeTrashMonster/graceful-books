@@ -325,6 +325,7 @@ export default function CPUTracker() {
   // };
 
   const handleManualRecalculate = async () => {
+    if (!companyId) return;
     setIsRecalculating(true);
     try {
       console.log('🔧 Manually recalculating all CPUs...');
@@ -536,7 +537,7 @@ export default function CPUTracker() {
             )}
 
             {/* Tab 2: Invoices (Invoice History) */}
-            {activeTab === 'raw-materials' && (
+            {activeTab === 'raw-materials' && companyId && (
               <RawMaterialsTab
                 companyId={companyId}
                 invoices={invoices}
@@ -635,7 +636,7 @@ export default function CPUTracker() {
       )}
 
       {/* Category Manager Modal */}
-      {showCategoryManager && (
+      {showCategoryManager && companyId && (
         <CategoryManager
           companyId={companyId}
           categories={categories}

@@ -293,7 +293,7 @@ describe('Injection Prevention Security Tests', () => {
 
       expect(result.success).toBe(true)
       if (result.success) {
-        expect(result.data!.lines[0].memo).toBe(SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1)
+        expect(result.data?.lines[0]?.memo).toBe(SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1)
       }
     })
 
@@ -343,7 +343,7 @@ describe('Injection Prevention Security Tests', () => {
         name: SQL_INJECTION_PAYLOADS.DROP_TABLE,
         email: 'test@example.com',
         phone: '555-0000',
-        address: '123 Test St',
+        address: { line1: '123 Test St', city: 'Test City', state: 'TS', postalCode: '12345', country: 'US' },
         taxId: undefined,
         is1099Eligible: false,
         notes: 'Test contact',
@@ -366,8 +366,8 @@ describe('Injection Prevention Security Tests', () => {
         type: 'vendor',
         name: 'Test Vendor',
         email: 'vendor@example.com',
-        phone: null,
-        address: null,
+        phone: undefined,
+        address: undefined,
         taxId: undefined,
         is1099Eligible: false,
         notes: SQL_INJECTION_PAYLOADS.NOSQL_WHERE,
@@ -386,11 +386,11 @@ describe('Injection Prevention Security Tests', () => {
         type: 'customer',
         name: 'Customer',
         email: 'customer@example.com',
-        phone: null,
-        address: SQL_INJECTION_PAYLOADS.SPECIAL_CHARS,
+        phone: undefined,
+        address: { line1: SQL_INJECTION_PAYLOADS.SPECIAL_CHARS, city: 'Test', state: 'TS', postalCode: '12345', country: 'US' },
         taxId: undefined,
         is1099Eligible: false,
-        notes: null,
+        notes: undefined,
         isActive: true,
       })
 
@@ -478,11 +478,11 @@ describe('Injection Prevention Security Tests', () => {
         type: 'customer',
         name: 'Customer 1',
         email: 'c1@example.com',
-        phone: null,
-        address: null,
+        phone: undefined,
+        address: undefined,
         taxId: undefined,
         is1099Eligible: false,
-        notes: null,
+        notes: undefined,
         isActive: true,
       })
 
@@ -529,11 +529,11 @@ describe('Injection Prevention Security Tests', () => {
         type: 'customer',
         name: SQL_INJECTION_PAYLOADS.NOSQL_REGEX,
         email: 'test@example.com',
-        phone: null,
-        address: null,
+        phone: undefined,
+        address: undefined,
         taxId: undefined,
         is1099Eligible: false,
-        notes: null,
+        notes: undefined,
         isActive: true,
       })
 
@@ -609,8 +609,8 @@ describe('Injection Prevention Security Tests', () => {
         type: 'customer',
         name: 'Safe Name',
         email: 'test@example.com',
-        phone: null,
-        address: null,
+        phone: undefined,
+        address: undefined,
         taxId: undefined,
         is1099Eligible: false,
         notes: SQL_INJECTION_PAYLOADS.FUNCTION_CONSTRUCTOR,
@@ -689,11 +689,11 @@ describe('Injection Prevention Security Tests', () => {
         type: 'customer',
         name: SQL_INJECTION_PAYLOADS.UNICODE,
         email: 'test@example.com',
-        phone: null,
-        address: null,
+        phone: undefined,
+        address: undefined,
         taxId: undefined,
         is1099Eligible: false,
-        notes: null,
+        notes: undefined,
         isActive: true,
       })
 

@@ -49,6 +49,14 @@ type StatMetric = 'total' | 'avg-cpu' | 'avg-profit-dollars' | 'avg-profit-perce
 type TableSortColumn = 'name' | 'cost' | 'msrp' | 'profit' | 'margin' | 'status';
 type SortDirection = 'asc' | 'desc';
 
+/** Extended product type with computed profitability metrics */
+interface FinishedProductWithMetrics extends Omit<FinishedProductCPUBreakdown, 'msrp'> {
+  msrp: number | null;
+  cost: number | null;
+  profit: number | null;
+  marginPercent: number | null;
+}
+
 export function CPUDisplay({
   isLoading = false,
   onNavigateToRecipe,
@@ -63,7 +71,7 @@ export function CPUDisplay({
   const { companyId } = useAuth();
   const { formatCurrency, formatNumber, formatPercentage } = useCPGSettings();
 
-  const [products, setProducts] = useState<FinishedProductCPUBreakdown[]>([]);
+  const [products, setProducts] = useState<FinishedProductWithMetrics[]>([]);
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState<{ start: string; end: string } | undefined>(undefined);
   const [companyName, setCompanyName] = useState<string>('Your Company');
@@ -104,7 +112,7 @@ export function CPUDisplay({
 
   // Product breakdown modal (for entire product)
   const [showProductBreakdown, setShowProductBreakdown] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<FinishedProductCPUBreakdown | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<FinishedProductWithMetrics | null>(null);
 
   // Recipe and Labor edit modals (opened from ProductBreakdownModal)
   const [showRecipeModal, setShowRecipeModal] = useState(false);
@@ -284,7 +292,7 @@ export function CPUDisplay({
       const dateRange = getDateRangeTimestamps();
 
       // Calculate CPU for each product
-      const productCPUs: FinishedProductCPUBreakdown[] = [];
+      const productCPUs: FinishedProductWithMetrics[] = [];
       for (const product of finishedProducts) {
         try {
           const cpuBreakdown = await cpuCalculatorService.getFinishedProductCPUBreakdown(
@@ -292,7 +300,16 @@ export function CPUDisplay({
             companyId,
             dateRange
           );
-          productCPUs.push(cpuBreakdown);
+          // Calculate profitability metrics
+          const cost = cpuBreakdown.cpu !== null && cpuBreakdown.cpu !== undefined ? parseFloat(cpuBreakdown.cpu) : null;
+          const msrp = cpuBreakdown.msrp !== null && cpuBreakdown.msrp !== undefined ? parseFloat(cpuBreakdown.msrp.toString()) : null;
+          let profit: number | null = null;
+          let marginPercent: number | null = null;
+          if (cost !== null && msrp !== null && msrp > 0) {
+            profit = msrp - cost;
+            marginPercent = (profit / msrp) * 100;
+          }
+          productCPUs.push({ ...cpuBreakdown, msrp, cost, profit, marginPercent });
         } catch (error) {
           console.error(`Failed to calculate CPU for product ${product.id}:`, error);
         }
@@ -306,7 +323,7 @@ export function CPUDisplay({
     }
   };
 
-  const handleShowProductBreakdown = (product: FinishedProductCPUBreakdown) => {
+  const handleShowProductBreakdown = (product: FinishedProductWithMetrics) => {
     setSelectedProduct(product);
     setShowProductBreakdown(true);
   };
@@ -698,27 +715,8 @@ export function CPUDisplay({
     }
   });
 
-  // Calculate profitability metrics for each product
-  const productsWithMetrics = filteredProducts.map(product => {
-    const cost = product.cpu !== null && product.cpu !== undefined ? parseFloat(product.cpu) : null;
-    const msrp = product.msrp !== null && product.msrp !== undefined ? parseFloat(product.msrp.toString()) : null;
-
-    let profit: number | null = null;
-    let marginPercent: number | null = null;
-
-    if (cost !== null && msrp !== null && msrp > 0) {
-      profit = msrp - cost;
-      marginPercent = (profit / msrp) * 100;
-    }
-
-    return {
-      ...product,
-      cost,
-      msrp,
-      profit,
-      marginPercent
-    };
-  });
+  // Products already have metrics computed at load time
+  const productsWithMetrics = filteredProducts;
 
   // Calculate stats
   const totalProducts = filteredProducts.length;
@@ -1879,12 +1877,14 @@ export function CPUDisplay({
                   return 0;
               }
 
-              if (typeof aVal === 'string') {
+              if (typeof aVal === 'string' && typeof bVal === 'string') {
                 return tableSortDirection === 'asc'
                   ? aVal.localeCompare(bVal)
                   : bVal.localeCompare(aVal);
-              } else {
+              } else if (typeof aVal === 'number' && typeof bVal === 'number') {
                 return tableSortDirection === 'asc' ? aVal - bVal : bVal - aVal;
+              } else {
+                return 0;
               }
             });
 
@@ -2103,7 +2103,7 @@ export function CPUDisplay({
           }}
           categoryId={selectedComponent.categoryId}
           variant={selectedComponent.variant}
-          companyId={companyId}
+          companyId={companyId ?? ''}
           onViewInvoice={handleViewInvoice}
         />
       )}
@@ -2153,7 +2153,7 @@ export function CPUDisplay({
           onComponentClick={handleComponentClick}
           dateRange={dateRange}
           companyName={companyName}
-          companyId={companyId}
+          companyId={companyId ?? ''}
           onNavigateToVendorIntel={(vendorName) => {
             // Dispatch custom event to navigate to Vendor Intel tab
             window.dispatchEvent(

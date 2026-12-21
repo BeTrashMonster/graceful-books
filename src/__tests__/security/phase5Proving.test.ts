@@ -277,19 +277,19 @@ describe('Phase 5.2: Authority Attenuation Chain', () => {
 
   describe('Permission Hierarchy', () => {
     it('user has highest level (full)', () => {
-      expect(ATTENUATION_CHAIN.user.level).toBe('full');
+      expect(ATTENUATION_CHAIN.user?.level).toBe('full');
     });
 
     it('application has standard level', () => {
-      expect(ATTENUATION_CHAIN.application.level).toBe('standard');
+      expect(ATTENUATION_CHAIN.application?.level).toBe('standard');
     });
 
     it('ai_feature has limited level', () => {
-      expect(ATTENUATION_CHAIN.ai_feature.level).toBe('limited');
+      expect(ATTENUATION_CHAIN.ai_feature?.level).toBe('limited');
     });
 
     it('integration has minimal level', () => {
-      expect(ATTENUATION_CHAIN.integration.level).toBe('minimal');
+      expect(ATTENUATION_CHAIN.integration?.level).toBe('minimal');
     });
 
     it('integration has zero amount limit', () => {
@@ -328,7 +328,7 @@ describe('Phase 5.2: Authority Attenuation Chain', () => {
     });
 
     it('integration cannot write anything', () => {
-      const writeActions = ATTENUATION_CHAIN.integration.allowed_actions.filter(
+      const writeActions = (ATTENUATION_CHAIN.integration?.allowed_actions ?? []).filter(
         (a) => a.includes(':write') || a.includes(':create') || a.includes(':delete')
       );
       expect(writeActions).toHaveLength(0);

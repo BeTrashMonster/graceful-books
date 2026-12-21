@@ -347,6 +347,13 @@ export type DatabaseErrorCode =
   | 'CONFLICT_ERROR'
   | 'UNBALANCED_TRANSACTION'
   | 'UNKNOWN_ERROR'
+  | 'INVALID_TYPE'
+  | 'CREATE_FAILED'
+  | 'FETCH_FAILED'
+  | 'UPDATE_FAILED'
+  | 'DELETE_FAILED'
+  | 'ALREADY_COMPLETED'
+  | 'INVALID_STATUS'
 
 /**
  * Batch operation result

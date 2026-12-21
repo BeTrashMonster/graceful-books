@@ -97,6 +97,7 @@ export function LaborScenariosTab() {
   }, [scenarioRoles, products]);
 
   const loadData = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
 
@@ -236,12 +237,17 @@ export function LaborScenariosTab() {
 
   // Calculate product CPU summaries (big picture)
   const calculateProductCPUSummaries = async (): Promise<ProductCPUSummary[]> => {
+    if (!companyId) return [];
     const summaries: ProductCPUSummary[] = [];
 
     // Group scenario roles by product
     const rolesByProduct = scenarioRoles.reduce((acc, role) => {
-      if (!acc[role.productId]) acc[role.productId] = [];
-      acc[role.productId].push(role);
+      const existing = acc[role.productId];
+      if (!existing) {
+        acc[role.productId] = [role];
+      } else {
+        existing.push(role);
+      }
       return acc;
     }, {} as Record<string, ScenarioRole[]>);
 
@@ -253,6 +259,7 @@ export function LaborScenariosTab() {
       const cpuData = await cpuCalculatorService.calculateFinishedProductCPU(productId, companyId);
 
       const productRoles = rolesByProduct[productId];
+      if (!productRoles) continue;
       const currentLaborCPU = productRoles.reduce((sum, r) => sum + r.currentCost, 0);
       const scenarioLaborCPU = productRoles.reduce((sum, r) => sum + r.scenarioCost, 0);
 
@@ -349,13 +356,15 @@ export function LaborScenariosTab() {
 
   // Group roles by product
   const groupedRoles = scenarioRoles.reduce((acc, role) => {
-    if (!acc[role.productId]) {
-      acc[role.productId] = {
+    let group = acc[role.productId];
+    if (!group) {
+      group = {
         productName: role.productName,
         roles: [],
       };
+      acc[role.productId] = group;
     }
-    acc[role.productId].roles.push(role);
+    group.roles.push(role);
     return acc;
   }, {} as Record<string, { productName: string; roles: ScenarioRole[] }>);
 

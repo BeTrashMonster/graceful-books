@@ -475,8 +475,8 @@ export class HistoricalAnalyticsService {
       }));
 
       // Use actual date range from data when available (fixes "All Time" showing Dec 31, 1969)
-      const actualStartDate = dataPoints.length > 0 ? dataPoints[0].date : startDate;
-      const actualEndDate = dataPoints.length > 0 ? dataPoints[dataPoints.length - 1].date : endDate;
+      const actualStartDate = dataPoints[0]?.date ?? startDate;
+      const actualEndDate = dataPoints[dataPoints.length - 1]?.date ?? endDate;
 
       // Calculate statistics
       if (dataPoints.length === 0) {

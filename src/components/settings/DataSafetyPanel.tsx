@@ -126,7 +126,7 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
       // Check if passphrase is configured
       await db.open()
       const prefs = await db.backupPreferences.toArray()
-      const hasConfiguredPassphrase = prefs.length > 0 && hasSentinelConfigured(prefs[0])
+      const hasConfiguredPassphrase = prefs.length > 0 && hasSentinelConfigured(prefs[0] ?? null)
       setHasPassphrase(hasConfiguredPassphrase)
       console.log('🔐 Passphrase configured:', hasConfiguredPassphrase)
 
@@ -443,7 +443,7 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
             <div className={styles.statusItem}>
               <span className={styles.statusLabel}>Last Backup:</span>
               <span className={styles.statusValue}>
-                {backupHistory.length > 0
+                {backupHistory.length > 0 && backupHistory[0]
                   ? formatRelativeTime(new Date(backupHistory[0].timestamp))
                   : 'Never'}
               </span>

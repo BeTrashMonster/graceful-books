@@ -468,7 +468,7 @@ export async function deleteAccount(
 
     await db.accounts.update(id, {
       deletedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
+      versionVector: incrementVersionVector(authorizedEntity.versionVector),
       lastModifiedBy: deviceId,
       lastModifiedAt: now,
     })

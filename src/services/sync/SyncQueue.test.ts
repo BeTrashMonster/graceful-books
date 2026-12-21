@@ -93,8 +93,14 @@ describe('SyncQueue', () => {
       const ready = await queue.getReady(10)
 
       // HANDSHAKE (priority 1) should come before CHANGE (priority 4)
-      expect(ready[0].payload.type).toBe(SyncPayloadType.HANDSHAKE)
-      expect(ready[1].payload.type).toBe(SyncPayloadType.CHANGE)
+      const r0 = ready[0]
+      const r1 = ready[1]
+      expect(r0).toBeDefined()
+      expect(r1).toBeDefined()
+      if (!r0 || !r1) return
+
+      expect(r0.payload.type).toBe(SyncPayloadType.HANDSHAKE)
+      expect(r1.payload.type).toBe(SyncPayloadType.CHANGE)
     })
 
     it('should set message as ready immediately', async () => {
@@ -103,7 +109,10 @@ describe('SyncQueue', () => {
 
       const ready = await queue.getReady(10)
       expect(ready.length).toBe(1)
-      expect(ready[0].nextRetryAt).toBeNull()
+      const readyItem = ready[0]
+      expect(readyItem).toBeDefined()
+      if (!readyItem) return
+      expect(readyItem.nextRetryAt).toBeNull()
     })
 
     it('should track queued timestamp', async () => {
@@ -113,8 +122,11 @@ describe('SyncQueue', () => {
       const after = Date.now()
 
       const ready = await queue.getReady(10)
-      expect(ready[0].queuedAt).toBeGreaterThanOrEqual(before)
-      expect(ready[0].queuedAt).toBeLessThanOrEqual(after)
+      const timestampItem = ready[0]
+      expect(timestampItem).toBeDefined()
+      if (!timestampItem) return
+      expect(timestampItem.queuedAt).toBeGreaterThanOrEqual(before)
+      expect(timestampItem.queuedAt).toBeLessThanOrEqual(after)
     })
 
     it('should initialize attempts to 0', async () => {
@@ -122,7 +134,10 @@ describe('SyncQueue', () => {
       await queue.enqueue(payload)
 
       const ready = await queue.getReady(10)
-      expect(ready[0].attempts).toBe(0)
+      const attemptsItem = ready[0]
+      expect(attemptsItem).toBeDefined()
+      if (!attemptsItem) return
+      expect(attemptsItem.attempts).toBe(0)
     })
   })
 
@@ -146,10 +161,20 @@ describe('SyncQueue', () => {
 
       const ready = await queue.getReady(10)
 
-      expect(ready[0].payload.type).toBe(SyncPayloadType.HANDSHAKE) // 1
-      expect(ready[1].payload.type).toBe(SyncPayloadType.SYNC_REQUEST) // 2
-      expect(ready[2].payload.type).toBe(SyncPayloadType.CHANGE) // 4
-      expect(ready[3].payload.type).toBe(SyncPayloadType.HEARTBEAT) // 6
+      const p0 = ready[0]
+      const p1 = ready[1]
+      const p2 = ready[2]
+      const p3 = ready[3]
+      expect(p0).toBeDefined()
+      expect(p1).toBeDefined()
+      expect(p2).toBeDefined()
+      expect(p3).toBeDefined()
+      if (!p0 || !p1 || !p2 || !p3) return
+
+      expect(p0.payload.type).toBe(SyncPayloadType.HANDSHAKE) // 1
+      expect(p1.payload.type).toBe(SyncPayloadType.SYNC_REQUEST) // 2
+      expect(p2.payload.type).toBe(SyncPayloadType.CHANGE) // 4
+      expect(p3.payload.type).toBe(SyncPayloadType.HEARTBEAT) // 6
     })
 
     it('should sort by queued time within same priority', async () => {
@@ -163,8 +188,14 @@ describe('SyncQueue', () => {
       const ready = await queue.getReady(10)
 
       // Earlier message should come first
-      expect(ready[0].id).toBe(id1)
-      expect(ready[1].id).toBe(id2)
+      const time0 = ready[0]
+      const time1 = ready[1]
+      expect(time0).toBeDefined()
+      expect(time1).toBeDefined()
+      if (!time0 || !time1) return
+
+      expect(time0.id).toBe(id1)
+      expect(time1.id).toBe(id2)
     })
 
     it('should respect limit parameter', async () => {
@@ -227,7 +258,10 @@ describe('SyncQueue', () => {
 
       const ready = await queue.getReady(10)
       expect(ready.length).toBe(1)
-      expect(ready[0].id).toBe(id2)
+      const remaining = ready[0]
+      expect(remaining).toBeDefined()
+      if (!remaining) return
+      expect(remaining.id).toBe(id2)
     })
   })
 
@@ -418,7 +452,10 @@ describe('SyncQueue', () => {
       await queue.enqueue(createTestPayload(SyncPayloadType.SYNC_REQUEST))
 
       const ready = await queue.getReady(1)
-      expect(ready[0].payload.type).toBe(SyncPayloadType.HANDSHAKE)
+      const firstReady = ready[0]
+      expect(firstReady).toBeDefined()
+      if (!firstReady) return
+      expect(firstReady.payload.type).toBe(SyncPayloadType.HANDSHAKE)
     })
 
     it('should prioritize SYNC_REQUEST over CHANGE', async () => {
@@ -426,7 +463,10 @@ describe('SyncQueue', () => {
       await queue.enqueue(createTestPayload(SyncPayloadType.SYNC_REQUEST))
 
       const ready = await queue.getReady(1)
-      expect(ready[0].payload.type).toBe(SyncPayloadType.SYNC_REQUEST)
+      const syncReq = ready[0]
+      expect(syncReq).toBeDefined()
+      if (!syncReq) return
+      expect(syncReq.payload.type).toBe(SyncPayloadType.SYNC_REQUEST)
     })
 
     it('should deprioritize HEARTBEAT', async () => {
@@ -434,7 +474,10 @@ describe('SyncQueue', () => {
       await queue.enqueue(createTestPayload(SyncPayloadType.CHANGE))
 
       const ready = await queue.getReady(1)
-      expect(ready[0].payload.type).toBe(SyncPayloadType.CHANGE)
+      const changeMsg = ready[0]
+      expect(changeMsg).toBeDefined()
+      if (!changeMsg) return
+      expect(changeMsg.payload.type).toBe(SyncPayloadType.CHANGE)
     })
   })
 

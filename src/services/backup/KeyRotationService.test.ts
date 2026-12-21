@@ -234,6 +234,8 @@ describe('KeyRotationService', () => {
       await incrementKeyRotationEpoch(testCompanyId);
 
       const updateCall = vi.mocked(db.companies.update).mock.calls[0];
+      expect(updateCall).toBeDefined();
+      if (!updateCall) return;
       expect(updateCall[1].version_vector).toBeDefined();
       expect(updateCall[1].version_vector[testDeviceId]).toBe(2); // Incremented from 1 to 2
     });
@@ -246,6 +248,8 @@ describe('KeyRotationService', () => {
       await incrementKeyRotationEpoch(testCompanyId);
 
       const updateCall = vi.mocked(db.companies.update).mock.calls[0];
+      expect(updateCall).toBeDefined();
+      if (!updateCall) return;
       expect(updateCall[1].updated_at).toBe(now);
     });
 

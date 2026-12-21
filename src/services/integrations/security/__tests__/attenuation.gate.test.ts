@@ -48,46 +48,46 @@ describe('GATE 5.2: Authority Attenuation', () => {
     const levels: PermissionLevel[] = ['none', 'minimal', 'limited', 'standard', 'full'];
 
     it('defines user as highest level', () => {
-      expect(ATTENUATION_CHAIN.user.level).toBe('full');
+      expect(ATTENUATION_CHAIN.user?.level).toBe('full');
     });
 
     it('defines application below user', () => {
-      const userIndex = levels.indexOf(ATTENUATION_CHAIN.user.level);
-      const appIndex = levels.indexOf(ATTENUATION_CHAIN.application.level);
+      const userIndex = levels.indexOf(ATTENUATION_CHAIN.user?.level ?? 'none');
+      const appIndex = levels.indexOf(ATTENUATION_CHAIN.application?.level ?? 'none');
       expect(appIndex).toBeLessThan(userIndex);
     });
 
     it('defines ai_feature below application', () => {
-      const appIndex = levels.indexOf(ATTENUATION_CHAIN.application.level);
-      const aiIndex = levels.indexOf(ATTENUATION_CHAIN.ai_feature.level);
+      const appIndex = levels.indexOf(ATTENUATION_CHAIN.application?.level ?? 'none');
+      const aiIndex = levels.indexOf(ATTENUATION_CHAIN.ai_feature?.level ?? 'none');
       expect(aiIndex).toBeLessThan(appIndex);
     });
 
     it('defines integration as lowest active level', () => {
-      expect(ATTENUATION_CHAIN.integration.level).toBe('minimal');
+      expect(ATTENUATION_CHAIN.integration?.level).toBe('minimal');
     });
 
     it('integration has no write actions', () => {
-      const writeActions = ATTENUATION_CHAIN.integration.allowed_actions.filter(
+      const writeActions = (ATTENUATION_CHAIN.integration?.allowed_actions ?? []).filter(
         (a) => a.includes(':write') || a.includes(':create') || a.includes(':delete')
       );
       expect(writeActions).toHaveLength(0);
     });
 
     it('integration has amount limit of zero', () => {
-      expect(ATTENUATION_CHAIN.integration.max_amount_usd).toBe(0);
+      expect(ATTENUATION_CHAIN.integration?.max_amount_usd).toBe(0);
     });
 
     it('ai_feature cannot write transactions', () => {
-      const writeActions = ATTENUATION_CHAIN.ai_feature.allowed_actions.filter(
+      const writeActions = (ATTENUATION_CHAIN.ai_feature?.allowed_actions ?? []).filter(
         (a) => a === 'transaction:create' || a === 'transaction:update' || a === 'transaction:delete'
       );
       expect(writeActions).toHaveLength(0);
     });
 
     it('ai_feature can only suggest', () => {
-      expect(ATTENUATION_CHAIN.ai_feature.allowed_actions).toContain('transaction:suggest');
-      expect(ATTENUATION_CHAIN.ai_feature.allowed_actions).toContain('transaction:read');
+      expect(ATTENUATION_CHAIN.ai_feature?.allowed_actions).toContain('transaction:suggest');
+      expect(ATTENUATION_CHAIN.ai_feature?.allowed_actions).toContain('transaction:read');
     });
   });
 
@@ -455,11 +455,11 @@ describe('GATE 5.2: Authority Attenuation', () => {
     });
 
     it('INVARIANT: Integration has zero amount limit', () => {
-      expect(ATTENUATION_CHAIN.integration.max_amount_usd).toBe(0);
+      expect(ATTENUATION_CHAIN.integration?.max_amount_usd).toBe(0);
     });
 
     it('INVARIANT: Integration has time limit', () => {
-      expect(ATTENUATION_CHAIN.integration.time_limit_seconds).toBeGreaterThan(0);
+      expect(ATTENUATION_CHAIN.integration?.time_limit_seconds).toBeGreaterThan(0);
     });
 
     it('INVARIANT: Delegation tokens are signed', async () => {

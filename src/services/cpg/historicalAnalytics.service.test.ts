@@ -356,7 +356,7 @@ describe('HistoricalAnalyticsService', () => {
 
       // Should only include invoice with cat-oil
       expect(result.data_points).toHaveLength(1);
-      expect(result.data_points[0].invoice_id).toBe('inv-1');
+      expect(result.data_points[0]?.invoice_id).toBe('inv-1');
     });
   });
 
@@ -583,7 +583,7 @@ describe('HistoricalAnalyticsService', () => {
 
       const result = await service.analyzeTradeSpendROI(companyId, '1yr');
 
-      expect(result.promos[0].margin_impact).toBe('-10.00'); // 68.50 - 78.50
+      expect(result.promos[0]?.margin_impact).toBe('-10.00'); // 68.50 - 78.50
       expect(result.average_margin_impact).toBe('-10.00');
     });
 
@@ -684,8 +684,8 @@ describe('HistoricalAnalyticsService', () => {
       const result8oz = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
       const result16oz = await service.getCPUTrend(companyId, '16oz', undefined, '1yr');
 
-      expect(result8oz.data_points[0].cpu).toBe('2.00');
-      expect(result16oz.data_points[0].cpu).toBe('3.50');
+      expect(result8oz.data_points[0]?.cpu).toBe('2.00');
+      expect(result16oz.data_points[0]?.cpu).toBe('3.50');
     });
   });
 });

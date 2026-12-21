@@ -7,7 +7,7 @@
  * @module components/backup/BackupStatusIndicator
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './BackupStatusIndicator.module.css';
 
 interface BackupEvent {

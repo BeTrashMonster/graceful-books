@@ -134,10 +134,10 @@ export function MarkPromoCompleteModal({
   };
 
   const getSellThroughColor = (pct: number): string => {
-    if (pct >= 90) return styles.excellentSellThrough;
-    if (pct >= 70) return styles.goodSellThrough;
-    if (pct >= 50) return styles.moderateSellThrough;
-    return styles.lowSellThrough;
+    if (pct >= 90) return styles.excellentSellThrough ?? '';
+    if (pct >= 70) return styles.goodSellThrough ?? '';
+    if (pct >= 50) return styles.moderateSellThrough ?? '';
+    return styles.lowSellThrough ?? '';
   };
 
   return (

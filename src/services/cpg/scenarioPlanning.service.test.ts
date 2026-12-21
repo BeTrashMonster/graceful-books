@@ -132,10 +132,10 @@ describe('ScenarioPlanningService', () => {
 
       expect(result.companyId).toBe('company-1');
       expect(result.distributors).toHaveLength(2);
-      expect(result.distributors[0].distributorName).toBeTruthy();
-      expect(result.distributors[0].averageMargin).toBeTruthy();
-      expect(result.distributors[0].recommendationScore).toBeGreaterThanOrEqual(0);
-      expect(result.distributors[0].recommendationScore).toBeLessThanOrEqual(100);
+      expect(result.distributors[0]?.distributorName).toBeTruthy();
+      expect(result.distributors[0]?.averageMargin).toBeTruthy();
+      expect(result.distributors[0]?.recommendationScore).toBeGreaterThanOrEqual(0);
+      expect(result.distributors[0]?.recommendationScore).toBeLessThanOrEqual(100);
       expect(result.bestDistributor).toBeTruthy();
       expect(result.bestDistributor.reason).toBeTruthy();
       expect(result.variantNames).toEqual(['8oz', '16oz']);
@@ -274,12 +274,12 @@ describe('ScenarioPlanningService', () => {
       const result = await service.compareDistributors(params);
 
       // Cheap distributor should be ranked first (best)
-      expect(result.distributors[0].distributorName).toBe('Cheap Distributor');
-      expect(result.distributors[0].recommendationScore).toBeGreaterThan(
-        result.distributors[1].recommendationScore
+      expect(result.distributors[0]?.distributorName).toBe('Cheap Distributor');
+      expect(result.distributors[0]?.recommendationScore).toBeGreaterThan(
+        result.distributors[1]?.recommendationScore ?? 0
       );
-      expect(result.distributors[1].recommendationScore).toBeGreaterThan(
-        result.distributors[2].recommendationScore
+      expect(result.distributors[1]?.recommendationScore).toBeGreaterThan(
+        result.distributors[2]?.recommendationScore ?? 0
       );
       expect(result.bestDistributor.distributorName).toBe('Cheap Distributor');
     });
@@ -340,14 +340,14 @@ describe('ScenarioPlanningService', () => {
 
       expect(result.distributorName).toBe('Test Distributor');
       expect(result.variantComparisons['8oz']).toBeTruthy();
-      expect(result.variantComparisons['8oz'].currentPrice).toBe('10.00');
-      expect(result.variantComparisons['8oz'].newPrice).toBe('12.00');
-      expect(parseFloat(result.variantComparisons['8oz'].priceChange)).toBeCloseTo(
+      expect(result.variantComparisons['8oz']?.currentPrice).toBe('10.00');
+      expect(result.variantComparisons['8oz']?.newPrice).toBe('12.00');
+      expect(parseFloat(result.variantComparisons['8oz']?.priceChange ?? '0')).toBeCloseTo(
         20,
         1
       );
-      expect(result.variantComparisons['8oz'].marginImpact).toBeTruthy();
-      expect(result.variantComparisons['16oz'].priceChange).toBe('0.00');
+      expect(result.variantComparisons['8oz']?.marginImpact).toBeTruthy();
+      expect(result.variantComparisons['16oz']?.priceChange).toBe('0.00');
       expect(result.overallImpact.averageMarginBefore).toBeTruthy();
       expect(result.overallImpact.averageMarginAfter).toBeTruthy();
       expect(result.overallImpact.totalMarginImpact).toBeTruthy();
@@ -402,13 +402,13 @@ describe('ScenarioPlanningService', () => {
 
       const result = await service.calculateWhatIfPricing(params);
 
-      expect(parseFloat(result.variantComparisons['8oz'].marginImpact)).toBeGreaterThan(
+      expect(parseFloat(result.variantComparisons['8oz']?.marginImpact ?? '0')).toBeGreaterThan(
         0
       );
       expect(
-        parseFloat(result.variantComparisons['8oz'].newMargin)
+        parseFloat(result.variantComparisons['8oz']?.newMargin ?? '0')
       ).toBeGreaterThan(
-        parseFloat(result.variantComparisons['8oz'].currentMargin)
+        parseFloat(result.variantComparisons['8oz']?.currentMargin ?? '0')
       );
     });
 

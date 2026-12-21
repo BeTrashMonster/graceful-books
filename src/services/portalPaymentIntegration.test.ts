@@ -107,7 +107,7 @@ describe('Portal and Payment Integration', () => {
       expect((confirmResult as any).data.status).toBe('SUCCEEDED');
 
       // Step 5: Verify invoice is marked as paid
-      const invoiceResult = await getInvoice(mockInvoiceId);
+      const invoiceResult = await getInvoice(mockInvoiceId, mockCompanyId);
       expect(invoiceResult.success).toBe(true);
       expect((invoiceResult as any).data.status).toBe('PAID');
       expect((invoiceResult as any).data.paid_at).toBeTruthy();
@@ -149,7 +149,7 @@ describe('Portal and Payment Integration', () => {
       });
 
       // Verify invoice is NOT marked as paid
-      const invoiceResult = await getInvoice(mockInvoiceId);
+      const invoiceResult = await getInvoice(mockInvoiceId, mockCompanyId);
       expect(invoiceResult.success).toBe(true);
       expect((invoiceResult as any).data.status).toBe('SENT');
       expect((invoiceResult as any).data.paid_at).toBeNull();
@@ -193,7 +193,7 @@ describe('Portal and Payment Integration', () => {
       expect((paymentsResult as any).data.length).toBe(2);
 
       // Verify invoice is paid
-      const invoiceResult = await getInvoice(mockInvoiceId);
+      const invoiceResult = await getInvoice(mockInvoiceId, mockCompanyId);
       expect(invoiceResult.success).toBe(true);
       expect((invoiceResult as any).data.status).toBe('PAID');
     });
@@ -284,7 +284,7 @@ describe('Portal and Payment Integration', () => {
       await confirmPayment((intent1 as any).data.paymentId);
 
       // Verify invoice is paid
-      const invoiceResult = await getInvoice(mockInvoiceId);
+      const invoiceResult = await getInvoice(mockInvoiceId, mockCompanyId);
       expect(invoiceResult.success).toBe(true);
       expect((invoiceResult as any).data.status).toBe('PAID');
 

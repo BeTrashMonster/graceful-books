@@ -605,11 +605,13 @@ export function formatVerificationResult(result: ChainVerificationResult): strin
 
   // Group issues by type
   const issuesByType = result.brokenLinkDetails.reduce((acc, detail) => {
-    if (!acc[detail.issue]) {
-      acc[detail.issue] = []
+    let issueList = acc[detail.issue];
+    if (!issueList) {
+      issueList = [];
+      acc[detail.issue] = issueList;
     }
-    acc[detail.issue].push(detail)
-    return acc
+    issueList.push(detail);
+    return acc;
   }, {} as Record<string, BrokenLinkDetail[]>)
 
   Object.entries(issuesByType).forEach(([issue, details]) => {

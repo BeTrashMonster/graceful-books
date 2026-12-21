@@ -59,6 +59,18 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
   const deviceId = auth.deviceId || 'default-device';
   console.log('AddInvoiceModal - Extracted values:', { companyId, deviceId });
   const { formatCurrency } = useCPGSettingsContext();
+
+  // Type guard - component requires a valid company ID
+  if (!companyId) {
+    return (
+      <div className={styles.modal}>
+        <div className={styles.modalContent}>
+          <p>No company selected. Please select a company first.</p>
+          <button type="button" onClick={onClose}>Close</button>
+        </div>
+      </div>
+    );
+  }
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceDate, setInvoiceDate] = useState(() => {
     const today = new Date();
@@ -181,7 +193,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
             const accounts = await db.accounts
               .where('company_id')
               .equals(companyId)
-              .filter(a => !a.deleted_at && (a.type === 'Bank' || a.type === 'Credit Card'))
+              .filter(a => !a.deleted_at && (a.type === 'asset' || a.type === 'liability'))
               .toArray();
             setPaymentAccounts(accounts.map(a => ({ id: a.id, name: a.name })));
           } catch {
@@ -357,12 +369,14 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
 
           // Check for unit mismatches when category, variant, or unit changes
           if (field === 'category_id' || field === 'variant' || field === 'unit_of_measurement') {
-            const categoryId = field === 'category_id' ? value : updated.category_id;
-            const variant = field === 'variant' ? value : updated.variant;
-            const unit = field === 'unit_of_measurement' ? value : updated.unit_of_measurement;
+            const categoryId = (field === 'category_id' ? String(value ?? '') : updated.category_id);
+            const variant = (field === 'variant' ? (value === null ? null : String(value ?? '')) : updated.variant);
+            const unit = (field === 'unit_of_measurement' ? String(value ?? '') : updated.unit_of_measurement);
 
             // Trigger async check (don't await - it updates state independently)
-            checkUnitMismatch(id, categoryId, variant, unit);
+            if (categoryId && unit) {
+              checkUnitMismatch(id, categoryId, variant, unit as Unit);
+            }
           }
 
           // NOTE: Smart calculation moved to onBlur to prevent mid-typing recalculation
@@ -606,18 +620,18 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
       return false;
     }
 
-    // Build cost attribution object
+    // Build cost attribution object - match CreateInvoiceParams expected type
     const costAttribution: Record<string, {
       category_id: string;
-      variant: string;
+      variant: string | null;
       description?: string;
       units_purchased: string;
-      unit_of_measurement: string;
+      unit_of_measurement?: string;
       unit_price: string;
-      units_received: string;
+      units_received: string | null;
       manual_line_total?: string;
       is_personal?: boolean;
-      distribution_method?: string;
+      distribution_method?: 'equal' | 'weighted';
     }> = {};
     let hasErrors = false;
 
@@ -696,14 +710,14 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
 
       costAttribution[key] = {
         category_id: isPersonal ? 'personal' : item.category_id, // Use 'personal' sentinel for personal items
-        variant: item.variant,
+        variant: item.variant || null,
         description: item.description || undefined,
         units_purchased: normalizeDecimal(item.units_purchased || '1'), // Default to 1 for personal items
         unit_of_measurement: item.unit_of_measurement || 'each', // Default unit for personal items
         unit_price: normalizeDecimal(item.unit_price),
         units_received: normalizeDecimal(item.units_received || item.units_purchased || '1'),
         manual_line_total: item.manual_line_total || undefined,
-        distribution_method: item.distribution_method || undefined,
+        distribution_method: (item.distribution_method === 'equal' || item.distribution_method === 'weighted') ? item.distribution_method : undefined,
         is_personal: isPersonal || undefined, // Mark personal items
       };
     });
@@ -1223,7 +1237,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
                           updateCostItem(item.id, 'distribution_method', 'weighted');
                           updateCostItem(item.id, 'units_purchased', '1'); // S+H always has 1 unit
                         } else {
-                          updateCostItem(item.id, 'distribution_method', undefined);
+                          updateCostItem(item.id, 'distribution_method', null);
                         }
                       }}
                       style={{
@@ -1813,7 +1827,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
                             type="text"
                             placeholder="0.00"
                             value={item.manual_line_total || ''}
-                            onChange={(e) => updateCostItem(item.id, 'manual_line_total', e.target.value || undefined)}
+                            onChange={(e) => updateCostItem(item.id, 'manual_line_total', e.target.value || null)}
                             onBlur={(e) => {
                               const { value } = processMathInput(e.target.value, true);
                               if (value !== e.target.value && value) {
@@ -1879,7 +1893,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
                          onClick={() => setExpandedWarnings(prev => ({ ...prev, [item.id]: !prev[item.id] }))}>
                       <span style={{ fontSize: '1.125rem', flexShrink: 0 }}>⚠️</span>
                       <div style={{ fontWeight: 600, flex: 1 }}>
-                        {unitWarnings[item.id].count} {unitWarnings[item.id].count === 1 ? 'recipe uses' : 'recipes use'} incompatible units
+                        {unitWarnings[item.id]?.count ?? 0} {unitWarnings[item.id]?.count === 1 ? 'recipe uses' : 'recipes use'} incompatible units
                       </div>
                       <span style={{ fontSize: '0.75rem', color: '#92400e', fontWeight: 600 }}>
                         {expandedWarnings[item.id] ? '[Hide Details ▲]' : '[Show Details ▼]'}
@@ -1892,7 +1906,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
                           This invoice uses <strong>{UNIT_CATALOG[item.unit_of_measurement]?.label || item.unit_of_measurement}</strong>, but these recipes can't auto-convert:
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                          {unitWarnings[item.id].items.map((warning, idx) => (
+                          {(unitWarnings[item.id]?.items ?? []).map((warning, idx) => (
                             <div key={idx} style={{
                               display: 'flex',
                               justifyContent: 'space-between',

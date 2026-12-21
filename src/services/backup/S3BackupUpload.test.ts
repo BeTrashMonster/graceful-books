@@ -103,6 +103,8 @@ describe('S3BackupUploadService', () => {
 
       // Should end with completed stage
       const lastUpdate = progressUpdates[progressUpdates.length - 1]
+      expect(lastUpdate).toBeDefined()
+      if (!lastUpdate) return
       expect(lastUpdate.stage).toBe('completed')
       expect(lastUpdate.percentage).toBe(100)
     })
@@ -245,13 +247,16 @@ describe('S3BackupUploadService', () => {
 
       // Progress should increase monotonically
       for (let i = 1; i < progressUpdates.length; i++) {
-        expect(progressUpdates[i].percentage).toBeGreaterThanOrEqual(
-          progressUpdates[i - 1].percentage
-        )
+        const current = progressUpdates[i]
+        const previous = progressUpdates[i - 1]
+        if (!current || !previous) continue
+        expect(current.percentage).toBeGreaterThanOrEqual(previous.percentage)
       }
 
       // Final progress should be 100%
       const lastUpdate = progressUpdates[progressUpdates.length - 1]
+      expect(lastUpdate).toBeDefined()
+      if (!lastUpdate) return
       expect(lastUpdate.percentage).toBe(100)
     })
   })

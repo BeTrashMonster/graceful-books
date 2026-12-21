@@ -1211,9 +1211,11 @@ export default function AdminDashboard() {
                               </div>
                             )}
 
-                            {userProducts[user.id] && userProducts[user.id].length > 0 ? (
+                            {(() => {
+                              const products = userProducts[user.id];
+                              return products && products.length > 0 ? (
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                                {userProducts[user.id].map((product) => (
+                                {products.map((product) => (
                                   <div
                                     key={product.id}
                                     style={{
@@ -1312,7 +1314,8 @@ export default function AdminDashboard() {
                               <div style={{ padding: '1rem', textAlign: 'center', color: '#6b7280', fontSize: '0.875rem' }}>
                                 No products assigned
                               </div>
-                            )}
+                            );
+                            })()}
                           </div>
                         </td>
                       </tr>

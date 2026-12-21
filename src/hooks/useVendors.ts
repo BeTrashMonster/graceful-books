@@ -348,15 +348,19 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   const batchCreate = useCallback(
     async (
       vendorList: Array<Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
-    ) => {
+    ): Promise<BatchResult<Contact>> => {
       // Ensure all have type 'vendor'
       const vendorsData = vendorList.map(vendor => ({
         ...vendor,
         type: 'vendor' as const,
       }))
-      return await batchCreateContacts(vendorsData)
+      if (!companyId) {
+        // Return empty batch result when no company - can't create without company
+        return { successful: [], failed: [] }
+      }
+      return await batchCreateContacts(companyId, vendorsData)
     },
-    []
+    [companyId]
   )
 
   // Search vendors

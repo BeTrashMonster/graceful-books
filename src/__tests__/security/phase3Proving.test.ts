@@ -645,7 +645,8 @@ describe('Phase 3.2: CaMeL Architecture Scaffolding', () => {
       }
 
       // Reject one to make it fail
-      rejectSuggestion(ids[2], 'admin-1', 'Wrong');
+      const id2 = ids[2];
+      if (id2) rejectSuggestion(id2, 'admin-1', 'Wrong');
 
       // Batch approve all
       const result = batchApprove({
@@ -656,7 +657,7 @@ describe('Phase 3.2: CaMeL Architecture Scaffolding', () => {
       expect(result.total).toBe(5);
       expect(result.approved).toBe(4);
       expect(result.failed).toBe(1);
-      expect(result.failures[0].id).toBe(ids[2]);
+      expect(result.failures[0]?.id).toBe(ids[2]);
     });
   });
 
@@ -862,7 +863,7 @@ describe('Phase 3.3: AI Monitoring Infrastructure', () => {
       const reviewLogs = getLogsRequiringReview();
 
       expect(reviewLogs.length).toBeGreaterThan(0);
-      expect(reviewLogs[0].requires_review).toBe(true);
+      expect(reviewLogs[0]?.requires_review).toBe(true);
     });
 
     it('PROVES security events are logged with severity', () => {
@@ -880,7 +881,7 @@ describe('Phase 3.3: AI Monitoring Infrastructure', () => {
       });
 
       expect(logs.length).toBe(1);
-      expect(logs[0].severity).toBe(LogSeverity.WARN);
+      expect(logs[0]?.severity).toBe(LogSeverity.WARN);
     });
   });
 });

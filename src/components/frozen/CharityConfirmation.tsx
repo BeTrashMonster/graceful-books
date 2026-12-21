@@ -97,16 +97,16 @@ const CATEGORY_ICONS: Record<CharityCategory, JSX.Element> = {
 };
 
 const CATEGORY_STYLES: Record<CharityCategory, string> = {
-  [CharityCategory.POVERTY]: styles.categoryPoverty,
-  [CharityCategory.EDUCATION]: styles.categoryEducation,
-  [CharityCategory.ENVIRONMENT]: styles.categoryEnvironment,
-  [CharityCategory.HEALTH]: styles.categoryHealth,
-  [CharityCategory.ANIMAL_WELFARE]: styles.categoryDefault,
-  [CharityCategory.HUMAN_RIGHTS]: styles.categoryHumanitarian,
-  [CharityCategory.DISASTER_RELIEF]: styles.categoryHumanitarian,
-  [CharityCategory.ARTS_CULTURE]: styles.categoryDefault,
-  [CharityCategory.COMMUNITY]: styles.categoryDefault,
-  [CharityCategory.OTHER]: styles.categoryDefault,
+  [CharityCategory.POVERTY]: styles.categoryPoverty ?? '',
+  [CharityCategory.EDUCATION]: styles.categoryEducation ?? '',
+  [CharityCategory.ENVIRONMENT]: styles.categoryEnvironment ?? '',
+  [CharityCategory.HEALTH]: styles.categoryHealth ?? '',
+  [CharityCategory.ANIMAL_WELFARE]: styles.categoryDefault ?? '',
+  [CharityCategory.HUMAN_RIGHTS]: styles.categoryHumanitarian ?? '',
+  [CharityCategory.DISASTER_RELIEF]: styles.categoryHumanitarian ?? '',
+  [CharityCategory.ARTS_CULTURE]: styles.categoryDefault ?? '',
+  [CharityCategory.COMMUNITY]: styles.categoryDefault ?? '',
+  [CharityCategory.OTHER]: styles.categoryDefault ?? '',
 };
 
 // =============================================================================
@@ -197,7 +197,8 @@ export function CharityConfirmation({
       if (workshopEnrollment?.charityId) {
         setSelectedCharityId(workshopEnrollment.charityId);
       } else if (result.length > 0) {
-        setSelectedCharityId(result[0].id);
+        const firstCharity = result[0];
+        if (firstCharity) setSelectedCharityId(firstCharity.id);
       }
     } catch (err) {
       console.error('[CharityConfirmation] Failed to load charities:', err);
@@ -207,7 +208,8 @@ export function CharityConfirmation({
       if (isDebugMode) {
         console.log('[CharityConfirmation] Debug mode: using fallback charities');
         setCharities(FALLBACK_CHARITIES);
-        setSelectedCharityId(FALLBACK_CHARITIES[0].id);
+        const firstFallback = FALLBACK_CHARITIES[0];
+        if (firstFallback) setSelectedCharityId(firstFallback.id);
         setError(null);
       } else {
         setError('Unable to load charity options. Please try again.');

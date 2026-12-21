@@ -428,8 +428,8 @@ describe('Session Security', () => {
 
       expect(result.success).toBe(true);
       expect(result.sessionsRevoked).toBe(1);
-      expect(mockSessions[0].is_active).toBe(false);
-      expect(mockSessions[1].is_active).toBe(true);
+      expect(mockSessions[0]?.is_active).toBe(false);
+      expect(mockSessions[1]?.is_active).toBe(true);
     });
 
     it('should set revoked_at timestamp', async () => {
@@ -662,7 +662,7 @@ describe('Session Security', () => {
       const active = cleanupExpiredSessions(sessions);
 
       expect(active).toHaveLength(1);
-      expect(active[0].id).toBe('session-2');
+      expect(active[0]?.id).toBe('session-2');
     });
 
     it('should remove revoked sessions', () => {

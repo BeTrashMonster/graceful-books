@@ -143,7 +143,7 @@ export default function Signup() {
       // Store created user info for pricing table
       setCreatedUser({
         email: response.user.email,
-        id: response.user.id,
+        id: String(response.user.id),
       });
 
       // Show the pricing table step (user will select monthly/annual and pay)

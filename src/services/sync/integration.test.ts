@@ -82,8 +82,8 @@ describe('Sync Integration Tests', () => {
 
       // Device reconnects and can send queued changes
       expect(offlineChanges).toHaveLength(2)
-      expect(offlineChanges[0].id).toBe('txn-1')
-      expect(offlineChanges[1].id).toBe('txn-2')
+      expect(offlineChanges[0]?.id).toBe('txn-1')
+      expect(offlineChanges[1]?.id).toBe('txn-2')
 
       // Verify records are intact and have version vectors
       expect(record1.metadata.versionVector['device-1']).toBeDefined()

@@ -129,8 +129,8 @@ export default function WorkshopEnrollmentsPage() {
           bValue = new Date(b.enrolledAt).getTime();
           break;
         case 'status':
-          aValue = a.status;
-          bValue = b.status;
+          aValue = a.status ?? '';
+          bValue = b.status ?? '';
           break;
         case 'accessGrantedAt':
           aValue = a.accessGrantedAt ? new Date(a.accessGrantedAt).getTime() : 0;
@@ -1023,8 +1023,9 @@ function EnrollmentDetailModal({ enrollment, onClose, onUpdate: _onUpdate }: Enr
               <h3>Email Activity Timeline</h3>
               <div className={styles.timeline}>
                 {emailTracking.events.map((event, index) => {
+                  const prevEvent = emailTracking.events[index - 1];
                   const isFirstOfMessage = index === 0 ||
-                    event.message_id !== emailTracking.events[index - 1].message_id;
+                    event.message_id !== prevEvent?.message_id;
 
                   return (
                     <div key={`${event.message_id}-${event.event_type}-${index}`}

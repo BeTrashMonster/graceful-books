@@ -70,7 +70,7 @@ export async function createInvoice(
 
     // SECURITY: Verify customer belongs to same company
     const customer = await db.contacts.get(customerId);
-    if (!customer || customer.deletedAt) {
+    if (!customer || customer.deleted_at) {
       return {
         success: false,
         error: {
@@ -79,7 +79,7 @@ export async function createInvoice(
         },
       };
     }
-    if (customer.companyId !== companyId) {
+    if (customer.company_id !== companyId) {
       return {
         success: false,
         error: {
@@ -762,15 +762,17 @@ export async function getInvoices(
       collection = db.invoices.where('company_id').equals(companyId);
     }
 
-    if (query.date_from && query.date_to) {
+    if (query?.date_from && query?.date_to) {
+      const dateFrom = query.date_from;
+      const dateTo = query.date_to;
       collection = collection.and(
         (inv) =>
-          inv.invoice_date >= query.date_from! && inv.invoice_date <= query.date_to!
+          inv.invoice_date >= dateFrom && inv.invoice_date <= dateTo
       );
     }
 
     // Filter out deleted unless explicitly requested
-    if (!query.include_deleted) {
+    if (!query?.include_deleted) {
       collection = collection.and((inv) => !inv.deleted_at);
     }
 

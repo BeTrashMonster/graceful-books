@@ -55,7 +55,10 @@ export function processDateInput(dateString: string): { formatted: string; iso: 
 
   // Handle YYYY-MM-DD format (native date input) - convert to MM/DD/YYYY for display
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    const [year, month, day] = trimmed.split('-');
+    const parts = trimmed.split('-');
+    const year = parts[0] ?? '';
+    const month = parts[1] ?? '';
+    const day = parts[2] ?? '';
     // Fix edge case: browser creates "0026" when user types "26"
     const expandedYear = year.length === 4 && parseInt(year, 10) < 100 ? expandYear(year.slice(-2)) : year;
     const iso = `${expandedYear}-${month}-${day}`;
@@ -86,7 +89,9 @@ export function processDateInput(dateString: string): { formatted: string; iso: 
   // Handle MM/DD/YY or MM/DD/YYYY
   const slashMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
   if (slashMatch) {
-    const [, month, day, year] = slashMatch;
+    const month = slashMatch[1] ?? '';
+    const day = slashMatch[2] ?? '';
+    const year = slashMatch[3] ?? '';
     const expandedYear = expandYear(year);
     const paddedMonth = month.padStart(2, '0');
     const paddedDay = day.padStart(2, '0');
@@ -98,10 +103,12 @@ export function processDateInput(dateString: string): { formatted: string; iso: 
   // Handle YYYY-MM-D or YYYY-M-DD or YYYY-M-D (missing padding)
   const dashMatch = trimmed.match(/^(\d{2,4})-(\d{1,2})-(\d{1,2})$/);
   if (dashMatch) {
-    const [, year, month, day] = dashMatch;
-    const expandedYear = expandYear(year);
-    const paddedMonth = month.padStart(2, '0');
-    const paddedDay = day.padStart(2, '0');
+    const yearPart = dashMatch[1] ?? '';
+    const monthPart = dashMatch[2] ?? '';
+    const dayPart = dashMatch[3] ?? '';
+    const expandedYear = expandYear(yearPart);
+    const paddedMonth = monthPart.padStart(2, '0');
+    const paddedDay = dayPart.padStart(2, '0');
     const formatted = `${paddedMonth}/${paddedDay}/${expandedYear}`;
     const iso = `${expandedYear}-${paddedMonth}-${paddedDay}`;
     return { formatted, iso };

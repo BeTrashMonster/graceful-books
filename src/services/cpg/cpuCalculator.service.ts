@@ -77,7 +77,7 @@ export interface CreateInvoiceParams {
       units_purchased: string;
       unit_of_measurement?: string; // Unit (oz, lb, ml, each, etc.)
       unit_price: string;
-      units_received?: string; // Optional - defaults to units_purchased
+      units_received: string | null; // Can be null, defaults to units_purchased in calculation
       manual_line_total?: string; // Optional override for rounding issues
       distribution_method?: 'equal' | 'weighted';
       is_personal?: boolean; // True if personal item (not business expense)
@@ -1179,7 +1179,7 @@ export class CPUCalculatorService {
         serviceLogger.info('Calculating bundle CPU', { productId, bundleItems: product.bundle_items });
 
         const breakdown: FinishedProductCPUResult['breakdown'] = [];
-        const bundleProducts: FinishedProductCPUResult['bundleStructure']['products'] = [];
+        const bundleProducts: NonNullable<FinishedProductCPUResult['bundleStructure']>['products'] = [];
         let totalCPU = new Decimal(0);
         let isComplete = true;
 
@@ -1641,6 +1641,7 @@ export class CPUCalculatorService {
         units_received?: string;
         manual_line_total?: string;
         distribution_method?: 'equal' | 'weighted';
+        is_personal?: boolean;
       }
     >
   ): CPGInvoice['cost_attribution'] {
@@ -1669,7 +1670,7 @@ export class CPUCalculatorService {
    *
    * Additional costs are allocated proportionally based on direct costs
    */
-  private calculateInvoiceCPUs(
+  public calculateInvoiceCPUs(
     costAttribution: CPGInvoice['cost_attribution'],
     additionalCosts: Record<string, string> | null
   ): { totalPaid: string; calculatedCPUs: Record<string, string> } {

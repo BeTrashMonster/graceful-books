@@ -17,7 +17,7 @@ import type { DatabaseExport } from '../../db';
 function createMockDatabaseExport(): DatabaseExport {
   return {
     version: 1,
-    exportedAt: Date.now(),
+    exported_at: Date.now(),
     data: {
       accounts: [
         { id: 'acc1', name: 'Cash', type: 'ASSET', balance: '1000' } as any,
@@ -77,6 +77,8 @@ describe('RoleFilterService', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
         expect(filtered.filterMetadata.userRole).toBe(UserRole.ADMIN);
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.accounts).toBeDefined();
         expect(filtered.data.transactions).toBeDefined();
         expect(filtered.data.transactionLineItems).toBeDefined();
@@ -93,6 +95,8 @@ describe('RoleFilterService', () => {
       it('should preserve all data records for Admin', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.accounts?.length).toBe(2);
         expect(filtered.data.transactions?.length).toBe(2);
         expect(filtered.data.transactionLineItems?.length).toBe(2);
@@ -102,6 +106,8 @@ describe('RoleFilterService', () => {
       it('should include audit logs for Admin only', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADMIN);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.auditLogs).toBeDefined();
         expect(filtered.data.auditLogs?.length).toBe(2);
       });
@@ -118,6 +124,8 @@ describe('RoleFilterService', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
         expect(filtered.filterMetadata.userRole).toBe(UserRole.ADDED_USER);
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.accounts).toBeDefined();
         expect(filtered.data.transactions).toBeDefined();
         expect(filtered.data.transactionLineItems).toBeDefined();
@@ -129,6 +137,8 @@ describe('RoleFilterService', () => {
       it('should exclude audit logs for Manager', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.auditLogs).toBeUndefined();
         expect(filtered.filterMetadata.excludedDataTypes).toContain('auditLogs');
       });
@@ -136,6 +146,8 @@ describe('RoleFilterService', () => {
       it('should exclude user management data for Manager', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.users).toBeUndefined();
         expect(filtered.data.companyUsers).toBeUndefined();
         expect(filtered.data.sessions).toBeUndefined();
@@ -145,6 +157,8 @@ describe('RoleFilterService', () => {
       it('should preserve financial records for Manager', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.accounts?.length).toBe(2);
         expect(filtered.data.transactions?.length).toBe(2);
         expect(filtered.data.contacts?.length).toBe(2);
@@ -156,6 +170,8 @@ describe('RoleFilterService', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
         expect(filtered.filterMetadata.userRole).toBe(UserRole.ACCOUNTANT);
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.accounts).toBeDefined();
         expect(filtered.data.transactions).toBeDefined();
         expect(filtered.data.transactionLineItems).toBeDefined();
@@ -166,6 +182,8 @@ describe('RoleFilterService', () => {
       it('should exclude settings and user data for Bookkeeper', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.auditLogs).toBeUndefined();
         expect(filtered.data.users).toBeUndefined();
         expect(filtered.data.companyUsers).toBeUndefined();
@@ -177,6 +195,8 @@ describe('RoleFilterService', () => {
       it('should preserve transaction records for Bookkeeper', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.accounts?.length).toBe(2);
         expect(filtered.data.transactions?.length).toBe(2);
         expect(filtered.data.transactionLineItems?.length).toBe(2);
@@ -204,6 +224,8 @@ describe('RoleFilterService', () => {
       it('should exclude all raw transaction data for View-Only', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.transactions).toBeUndefined();
         expect(filtered.data.transactionLineItems).toBeUndefined();
         expect(filtered.data.accounts).toBeUndefined();
@@ -223,6 +245,8 @@ describe('RoleFilterService', () => {
       it('should include empty reports array if no reports exist', () => {
         const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         // reports data type exists but may be empty
         expect(filtered.data.reports).toBeUndefined(); // since mockFullData doesn't have reports
         // When no reports exist in source data, includedDataTypes will be empty
@@ -240,7 +264,7 @@ describe('RoleFilterService', () => {
       it('should handle empty database export', () => {
         const emptyExport: DatabaseExport = {
           version: 1,
-          exportedAt: Date.now(),
+          exported_at: Date.now(),
           data: {
             accounts: [],
             transactions: [],
@@ -258,6 +282,8 @@ describe('RoleFilterService', () => {
 
         const filtered = RoleFilterService.filterDataByRole(emptyExport, UserRole.ADMIN);
 
+        expect(filtered.data).toBeDefined();
+        if (!filtered.data) return;
         expect(filtered.data.accounts).toEqual([]);
         expect(filtered.data.transactions).toEqual([]);
       });
@@ -554,7 +580,9 @@ describe('RoleFilterService', () => {
       const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
       // Manually inject unauthorized data
-      filtered.data.auditLogs = mockFullData.data.auditLogs;
+      if (filtered.data && mockFullData.data) {
+        filtered.data.auditLogs = mockFullData.data.auditLogs;
+      }
       filtered.filterMetadata.includedDataTypes.push('auditLogs');
 
       const isValid = RoleFilterService.validateFilteredBackup(filtered);
@@ -580,18 +608,18 @@ describe('RoleFilterService', () => {
       const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.VIEW_ONLY);
 
       // IDOR Test: Ensure no sensitive data leaks
-      expect(filtered.data.transactions).toBeUndefined();
-      expect(filtered.data.transactionLineItems).toBeUndefined();
-      expect(filtered.data.accounts).toBeUndefined();
-      expect(filtered.data.users).toBeUndefined();
-      expect(filtered.data.auditLogs).toBeUndefined();
+      expect(filtered.data?.transactions).toBeUndefined();
+      expect(filtered.data?.transactionLineItems).toBeUndefined();
+      expect(filtered.data?.accounts).toBeUndefined();
+      expect(filtered.data?.users).toBeUndefined();
+      expect(filtered.data?.auditLogs).toBeUndefined();
     });
 
     it('should never allow Bookkeeper to access audit logs', () => {
       const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ACCOUNTANT);
 
       // IDOR Test: Audit logs should never be accessible
-      expect(filtered.data.auditLogs).toBeUndefined();
+      expect(filtered.data?.auditLogs).toBeUndefined();
       expect(filtered.filterMetadata.includedDataTypes).not.toContain('auditLogs');
     });
 
@@ -599,10 +627,10 @@ describe('RoleFilterService', () => {
       const filtered = RoleFilterService.filterDataByRole(mockFullData, UserRole.ADDED_USER);
 
       // IDOR Test: User management data should be protected
-      expect(filtered.data.users).toBeUndefined();
-      expect(filtered.data.companyUsers).toBeUndefined();
-      expect(filtered.data.sessions).toBeUndefined();
-      expect(filtered.data.devices).toBeUndefined();
+      expect(filtered.data?.users).toBeUndefined();
+      expect(filtered.data?.companyUsers).toBeUndefined();
+      expect(filtered.data?.sessions).toBeUndefined();
+      expect(filtered.data?.devices).toBeUndefined();
     });
 
     it('should enforce fail-closed on invalid role', () => {
@@ -660,8 +688,8 @@ describe('RoleFilterService', () => {
       const filtered = RoleFilterService.filterDataByRole(largeExport, UserRole.ADDED_USER);
       const endTime = Date.now();
 
-      expect(filtered.data.accounts?.length).toBe(1000);
-      expect(filtered.data.transactions?.length).toBe(5000);
+      expect(filtered.data?.accounts?.length).toBe(1000);
+      expect(filtered.data?.transactions?.length).toBe(5000);
       expect(endTime - startTime).toBeLessThan(1000); // Should be fast (<1 second)
     });
 
@@ -686,8 +714,8 @@ describe('RoleFilterService', () => {
 
       const filtered = RoleFilterService.filterDataByRole(partialExport, UserRole.ADMIN);
 
-      expect(filtered.data.accounts).toBeDefined();
-      expect(filtered.data.transactions).toEqual([]);
+      expect(filtered.data?.accounts).toBeDefined();
+      expect(filtered.data?.transactions).toEqual([]);
     });
   });
 });

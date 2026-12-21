@@ -139,7 +139,7 @@ export function RecipeBuilder({
           .equals(companyId)
           .filter((s) => s.active && !s.deleted_at)
           .first();
-        setCpgSettings(settings);
+        setCpgSettings(settings ?? null);
 
         // Load saved unit conversions
         const conversions = await db.cpgUnitConversions
@@ -1153,19 +1153,19 @@ export function RecipeBuilder({
                   <div style={{
                     marginTop: '0.5rem',
                     padding: '0.75rem 1rem',
-                    backgroundColor: unitWarnings[component.id].hasConversionButDateRestricted
+                    backgroundColor: unitWarnings[component.id]?.hasConversionButDateRestricted
                       ? '#fefce8' // Light yellow for date-restricted
-                      : unitWarnings[component.id].canConvert ? '#f0f9ff' : '#fef3c7',
-                    border: `2px solid ${unitWarnings[component.id].hasConversionButDateRestricted
+                      : unitWarnings[component.id]?.canConvert ? '#f0f9ff' : '#fef3c7',
+                    border: `2px solid ${unitWarnings[component.id]?.hasConversionButDateRestricted
                       ? '#eab308' // Yellow for date-restricted
-                      : unitWarnings[component.id].canConvert ? '#0ea5e9' : '#f59e0b'}`,
+                      : unitWarnings[component.id]?.canConvert ? '#0ea5e9' : '#f59e0b'}`,
                     borderRadius: '0.375rem',
                     fontSize: '0.875rem',
-                    color: unitWarnings[component.id].hasConversionButDateRestricted
+                    color: unitWarnings[component.id]?.hasConversionButDateRestricted
                       ? '#854d0e' // Dark yellow text
-                      : unitWarnings[component.id].canConvert ? '#0369a1' : '#92400e'
+                      : unitWarnings[component.id]?.canConvert ? '#0369a1' : '#92400e'
                   }}>
-                    {unitWarnings[component.id].hasConversionButDateRestricted ? (
+                    {unitWarnings[component.id]?.hasConversionButDateRestricted ? (
                       // Conversion exists but is date-restricted - show informational message
                       <div>
                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.5rem' }}>
@@ -1177,8 +1177,8 @@ export function RecipeBuilder({
                             <p style={{ margin: '0 0 0.5rem 0', lineHeight: 1.5 }}>
                               A unit conversion exists for this category, but it was set to only apply from{' '}
                               <strong>
-                                {unitWarnings[component.id].conversionEffectiveFrom
-                                  ? new Date(unitWarnings[component.id].conversionEffectiveFrom!).toLocaleDateString()
+                                {unitWarnings[component.id]?.conversionEffectiveFrom
+                                  ? new Date(unitWarnings[component.id]?.conversionEffectiveFrom ?? 0).toLocaleDateString()
                                   : 'a specific date'}
                               </strong>{' '}
                               forward. Some of your invoices are dated before this.
@@ -1192,7 +1192,7 @@ export function RecipeBuilder({
                           <button
                             type="button"
                             onClick={() => {
-                              setPreSelectedCategoryId(unitWarnings[component.id].categoryId);
+                              setPreSelectedCategoryId(unitWarnings[component.id]?.categoryId ?? '');
                               setShowCategoryManager(true);
                             }}
                             style={{
@@ -1210,10 +1210,11 @@ export function RecipeBuilder({
                           </button>
                         </div>
                       </div>
-                    ) : unitWarnings[component.id].canConvert ? (
+                    ) : unitWarnings[component.id]?.canConvert ? (
                       // Weight↔Volume mismatch - show fully editable conversion input
                       (() => {
                         const warning = unitWarnings[component.id];
+                        if (!warning) return null;
                         const recipeUnitType = getUnitType(component.unit_of_measurement as Unit);
                         const isRecipeVolume = recipeUnitType === 'volume';
 
@@ -1438,7 +1439,7 @@ export function RecipeBuilder({
                              onClick={() => setExpandedWarnings(prev => ({ ...prev, [component.id]: !prev[component.id] }))}>
                           <span style={{ fontSize: '1.125rem', flexShrink: 0 }}>⚠️</span>
                           <div style={{ fontWeight: 600, flex: 1 }}>
-                            {unitWarnings[component.id].count} {unitWarnings[component.id].count === 1 ? 'invoice uses' : 'invoices use'} incompatible units
+                            {unitWarnings[component.id]?.count ?? 0} {unitWarnings[component.id]?.count === 1 ? 'invoice uses' : 'invoices use'} incompatible units
                           </div>
                           <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>
                             {expandedWarnings[component.id] ? '[Hide ▲]' : '[Show ▼]'}
@@ -1451,7 +1452,7 @@ export function RecipeBuilder({
                               This recipe uses <strong>{UNIT_CATALOG[component.unit_of_measurement as Unit]?.label || component.unit_of_measurement}</strong>, but these units can't be converted:
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                              {unitWarnings[component.id].items.map((warning, idx) => (
+                              {(unitWarnings[component.id]?.items ?? []).map((warning, idx) => (
                                 <div key={idx} style={{
                                   display: 'flex',
                                   justifyContent: 'space-between',

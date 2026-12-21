@@ -76,7 +76,10 @@ function getToday(): Date {
  * This fixes timezone issues where "2026-12-04" gets parsed as UTC midnight
  */
 function parseLocalDate(dateStr: string): Date {
-  const [year, month, day] = dateStr.split('-').map(Number)
+  const parts = dateStr.split('-').map(Number)
+  const year = parts[0] ?? 0
+  const month = parts[1] ?? 1
+  const day = parts[2] ?? 1
   const date = new Date(year, month - 1, day)
   date.setHours(0, 0, 0, 0)
   return date
@@ -96,7 +99,8 @@ function getBillDueDate(bill: JournalEntry): Date | null {
   // For string dates, parse as local to avoid timezone issues
   const dateStr = String(bill.dueDate)
   if (dateStr.includes('-')) {
-    return parseLocalDate(dateStr.split('T')[0])
+    const datePart = dateStr.split('T')[0]
+    return datePart ? parseLocalDate(datePart) : null
   }
   const dueDate = new Date(bill.dueDate)
   dueDate.setHours(0, 0, 0, 0)
@@ -172,15 +176,15 @@ function getBillStatus(bill: JournalEntry, paidAmount?: number): string {
 function getStatusClass(status: string): string {
   switch (status) {
     case 'Paid':
-      return styles.statusPaid
+      return styles.statusPaid ?? ''
     case 'Partial':
-      return styles.statusPartial
+      return styles.statusPartial ?? ''
     case 'Overdue':
-      return styles.statusOverdue
+      return styles.statusOverdue ?? ''
     case 'Voided':
-      return styles.statusVoid
+      return styles.statusVoid ?? ''
     default:
-      return styles.statusDue
+      return styles.statusDue ?? ''
   }
 }
 
@@ -303,9 +307,11 @@ export const VendorBills: FC<VendorBillsProps> = ({
       // For now, distribute payment amount across linked bills proportionally or use full amount for single bill
       if (linkedIds.length === 1) {
         const billId = linkedIds[0]
-        const paymentAmount = payment.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
-        const current = map.get(billId) || 0
-        map.set(billId, current + paymentAmount)
+        if (billId) {
+          const paymentAmount = payment.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
+          const current = map.get(billId) || 0
+          map.set(billId, current + paymentAmount)
+        }
       } else if (linkedIds.length > 1) {
         // For multi-bill payments, check if payment has specific amounts per bill
         // Otherwise, we can't accurately distribute - mark as paid if payment exists

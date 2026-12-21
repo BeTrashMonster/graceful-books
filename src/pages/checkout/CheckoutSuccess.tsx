@@ -9,13 +9,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CharitySelector } from '../../components/charity';
 import { BackupLocationSetup } from '../../components/onboarding/BackupLocationSetup';
-import { ComprehensiveWorksheet } from '../../components/onboarding/ComprehensiveWorksheet';
+import { ComprehensiveWorksheet, type ImportResultCallback, type WorksheetData } from '../../components/onboarding/ComprehensiveWorksheet';
 import type { Charity } from '../../types/database.types';
 import { selectCharity } from '../../services/charities.api';
 import { importWorksheetData } from '../../services/cpg/worksheetImporter.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceId } from '../../utils/device';
-import type { WorksheetData } from '../../types/cpg-quickstart.types';
 import styles from './CheckoutSuccess.module.css';
 
 type OnboardingStep = 'processing' | 'success' | 'charity' | 'backup' | 'worksheet' | 'complete';
@@ -225,7 +224,7 @@ export default function CheckoutSuccess() {
     }
   };
 
-  const handleWorksheetComplete = async (worksheetData: WorksheetData) => {
+  const handleWorksheetComplete = async (worksheetData: WorksheetData): Promise<ImportResultCallback> => {
     console.log('🎯 CheckoutSuccess handleWorksheetComplete called');
     console.log('📊 Auth companyId:', authCompanyId);
     console.log('📊 Auth userIdentifier:', userIdentifier);
@@ -249,7 +248,7 @@ export default function CheckoutSuccess() {
       console.error('❌ No company_id found anywhere');
       console.log('🔍 Full sessionStorage data:', sessionStorage.getItem('graceful_books_session'));
       setError('User session not found. Please refresh the page and try again.');
-      return;
+      return { success: false, errors: ['User session not found'] };
     }
 
     console.log('✅ Using company_id:', companyId);
@@ -274,7 +273,7 @@ export default function CheckoutSuccess() {
       if (!result.success) {
         console.error('❌ Import failed:', result.errors);
         setError(`Failed to import data: ${result.errors.join(', ')}`);
-        return;
+        return { success: false, errors: result.errors };
       }
 
       // Mark worksheet as completed
@@ -296,9 +295,12 @@ export default function CheckoutSuccess() {
       // Navigate to CPG dashboard
       console.log('📍 Navigating to /cpg');
       navigate('/cpg');
+      return { success: true };
     } catch (error) {
       console.error('💥 Exception in handleWorksheetComplete:', error);
-      setError(error instanceof Error ? error.message : 'Failed to save worksheet data');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to save worksheet data';
+      setError(errorMessage);
+      return { success: false, errors: [errorMessage] };
     } finally {
       setIsSubmitting(false);
     }

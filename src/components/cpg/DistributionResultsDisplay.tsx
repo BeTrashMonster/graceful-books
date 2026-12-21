@@ -107,9 +107,24 @@ export function DistributionResultsDisplay({
     });
   };
 
+  // Type for enriched fee breakdown with optional unit/quantity
+  type EnrichedFee = {
+    feeId: string;
+    feeName: string;
+    feeAmount: string;
+    unit?: string;
+    quantity?: string;
+  };
+
   // Match fee breakdown with params to get full details
-  const getEnrichedFeeBreakdown = () => {
-    if (!params) return results.feeBreakdown;
+  const getEnrichedFeeBreakdown = (): EnrichedFee[] => {
+    if (!params) {
+      return results.feeBreakdown.map(fee => ({
+        ...fee,
+        unit: undefined,
+        quantity: undefined,
+      }));
+    }
 
     return results.feeBreakdown.map((fee) => {
       const matchedFee = params.selectedFees.find(sf => sf.feeId === fee.feeId);
@@ -294,10 +309,10 @@ export function DistributionResultsDisplay({
                     {enrichedFees.map((fee, index) => (
                       <tr key={index}>
                         <td>{fee.feeName}</td>
-                        <td className={styles.unitCell}>{getUnitLabel(fee.unit)}</td>
+                        <td className={styles.unitCell}>{getUnitLabel(fee.unit ?? 'flat_fee')}</td>
                         {onRecalculate && (
                           <td>
-                            {isVariableFee(fee.unit) && fee.quantity ? (
+                            {fee.unit && isVariableFee(fee.unit) && fee.quantity ? (
                               <div className={styles.sliderWrapper}>
                                 <input
                                   type="range"

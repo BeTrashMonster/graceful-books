@@ -796,8 +796,9 @@ export function getRecurrenceDescription(checklist: AdminChecklist): string {
         const weekName =
           checklist.monthly_week === -1
             ? 'last'
-            : weekNames[checklist.monthly_week - 1];
-        return `${weekName.charAt(0).toUpperCase() + weekName.slice(1)} ${dayNames[checklist.monthly_day_of_week]} of each month`;
+            : weekNames[checklist.monthly_week - 1] ?? 'first';
+        const dayName = dayNames[checklist.monthly_day_of_week] ?? 'day';
+        return `${weekName.charAt(0).toUpperCase() + weekName.slice(1)} ${dayName} of each month`;
       }
       return 'Monthly';
 
@@ -879,5 +880,5 @@ export function getRecurrenceDescription(checklist: AdminChecklist): string {
 function getOrdinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  return n + (s[(v - 20) % 10] ?? s[v] ?? s[0] ?? 'th');
 }

@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { UserActivityDashboard } from './UserActivityDashboard'
 import * as userActivityService from '../../services/userActivity'
-import type { AuditLog } from '../../types/database.types'
+import { type AuditLog, AuditEntityType, AuditAction } from '../../types/database.types'
 
 // Mock the auth context
 vi.mock('../../contexts/AuthContext', () => ({
@@ -45,9 +45,9 @@ describe('UserActivityDashboard', () => {
       id: 'log-1',
       user_id: 'user-123',
       company_id: 'company-123',
-      entity_type: 'TRANSACTION',
+      entity_type: AuditEntityType.TRANSACTION,
       entity_id: 'txn-456',
-      action: 'CREATE',
+      action: AuditAction.CREATE,
       timestamp: Date.now() - 1000 * 60 * 5, // 5 minutes ago
       changed_fields: ['amount', 'description'],
       before_value: null,
@@ -63,9 +63,9 @@ describe('UserActivityDashboard', () => {
       id: 'log-2',
       user_id: 'user-456',
       company_id: 'company-123',
-      entity_type: 'ACCOUNT',
+      entity_type: AuditEntityType.ACCOUNT,
       entity_id: 'acc-789',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       timestamp: Date.now() - 1000 * 60 * 10, // 10 minutes ago
       changed_fields: ['balance'],
       before_value: JSON.stringify({ balance: 1000 }),
@@ -81,9 +81,9 @@ describe('UserActivityDashboard', () => {
       id: 'log-3',
       user_id: 'user-123',
       company_id: 'company-123',
-      entity_type: 'SETTINGS',
+      entity_type: AuditEntityType.USER,
       entity_id: 'theme',
-      action: 'SETTINGS_CHANGE',
+      action: AuditAction.SETTINGS_CHANGE,
       timestamp: Date.now() - 1000 * 60 * 15, // 15 minutes ago
       changed_fields: ['theme'],
       before_value: JSON.stringify({ theme: 'light' }),
@@ -242,7 +242,8 @@ describe('UserActivityDashboard', () => {
     })
 
     const showDetailsButtons = screen.getAllByText('Show Details')
-    fireEvent.click(showDetailsButtons[0])
+    const firstDetailsBtn = showDetailsButtons[0]
+    if (firstDetailsBtn) fireEvent.click(firstDetailsBtn)
 
     await waitFor(() => {
       expect(screen.getByText('Full Information')).toBeInTheDocument()
@@ -259,7 +260,8 @@ describe('UserActivityDashboard', () => {
     })
 
     const showDetailsButtons = screen.getAllByText('Show Details')
-    fireEvent.click(showDetailsButtons[0])
+    const firstDetailsBtn = showDetailsButtons[0]
+    if (firstDetailsBtn) fireEvent.click(firstDetailsBtn)
 
     await waitFor(() => {
       expect(screen.getByText('Hide Details')).toBeInTheDocument()
@@ -300,11 +302,12 @@ describe('UserActivityDashboard', () => {
 
   it('should handle pagination', async () => {
     // Create more activities to test pagination
-    const manyActivities = Array.from({ length: 60 }, (_, i) => ({
-      ...mockActivities[0],
+    const baseActivity = mockActivities[0]
+    const manyActivities = baseActivity ? Array.from({ length: 60 }, (_, i) => ({
+      ...baseActivity,
       id: `log-${i}`,
       entity_id: `txn-${i}`,
-    }))
+    })) : []
 
     vi.mocked(userActivityService.queryUserActivity).mockResolvedValue(manyActivities as AuditLog[])
 

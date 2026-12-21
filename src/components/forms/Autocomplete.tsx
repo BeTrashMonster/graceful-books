@@ -176,9 +176,12 @@ export function Autocomplete({
     setTimeout(() => {
       // Auto-select if there's exactly one match
       if (filteredOptions.length === 1) {
-        console.log('Auto-selecting single match on blur:', filteredOptions[0].label);
-        handleOptionSelect(filteredOptions[0]);
-        return;
+        const singleOption = filteredOptions[0];
+        if (singleOption) {
+          console.log('Auto-selecting single match on blur:', singleOption.label);
+          handleOptionSelect(singleOption);
+          return;
+        }
       }
 
       // If there's an exact case-insensitive match, use the properly-cased version
@@ -233,15 +236,19 @@ export function Autocomplete({
       case 'Enter':
         e.preventDefault();
         if (highlightedIndex >= 0) {
-          if (highlightedIndex < filteredOptions.length) {
-            handleOptionSelect(filteredOptions[highlightedIndex]);
+          const selectedOption = filteredOptions[highlightedIndex];
+          if (highlightedIndex < filteredOptions.length && selectedOption) {
+            handleOptionSelect(selectedOption);
           } else if (showCreateOption) {
             handleCreateNew();
           }
         } else if (showCreateOption) {
           handleCreateNew();
         } else if (filteredOptions.length === 1) {
-          handleOptionSelect(filteredOptions[0]);
+          const firstOption = filteredOptions[0];
+          if (firstOption) {
+            handleOptionSelect(firstOption);
+          }
         }
         break;
       case 'Escape':

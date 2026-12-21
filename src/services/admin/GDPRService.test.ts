@@ -365,7 +365,9 @@ describe('GDPRService', () => {
 
       // Should not attempt to delete active records
       expect(RetentionService.purgeRecord).not.toHaveBeenCalled()
-      expect(result.details[0].errors.length).toBeGreaterThan(0)
+      const firstDetail = result.details[0]
+      expect(firstDetail).toBeDefined()
+      if (firstDetail) expect(firstDetail.errors.length).toBeGreaterThan(0)
     })
   })
 

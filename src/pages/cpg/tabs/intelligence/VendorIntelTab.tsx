@@ -482,7 +482,7 @@ export default function VendorIntelTab({
     for (const [compKey, data] of componentData.entries()) {
       if (data.avgPrices.length === 0) continue;
 
-      const [categoryId, variant] = compKey.split(':');
+      const [categoryId = '', variant = ''] = compKey.split(':');
       const category = categories.find(c => c.id === categoryId);
 
       const avgPrice = data.avgPrices.reduce((sum, p) => sum + p, 0) / data.avgPrices.length;
@@ -845,6 +845,8 @@ export default function VendorIntelTab({
       if (endDate > 0 && inv.invoice_date > endDate) return;
       if (!inv.vendor_name) return;
 
+      const vendorName = inv.vendor_name; // Capture for TypeScript narrowing
+
       Object.values(inv.cost_attribution || {}).forEach(attr => {
         // Filter based on whether viewing S+H or materials
         if (!shouldIncludeLineItem(attr)) return;
@@ -857,13 +859,13 @@ export default function VendorIntelTab({
         }
 
         const vendorMap = variantMap.get(variant)!;
-        if (!vendorMap.has(inv.vendor_name)) {
-          vendorMap.set(inv.vendor_name, []);
+        if (!vendorMap.has(vendorName)) {
+          vendorMap.set(vendorName, []);
         }
 
         const unitPrice = parseFloat(attr.unit_price);
         if (!isNaN(unitPrice)) {
-          vendorMap.get(inv.vendor_name)!.push(unitPrice);
+          vendorMap.get(vendorName)!.push(unitPrice);
         }
       });
     });
@@ -2008,6 +2010,7 @@ export default function VendorIntelTab({
                             const attrs = inv.cost_attribution || {};
                             return Object.keys(attrs).some(key => {
                               const attr = attrs[key];
+                              if (!attr) return false;
                               // Filter based on whether viewing S+H or materials
                               if (!shouldIncludeLineItem(attr)) return false;
                               return attr.category_id === comp.categoryId &&

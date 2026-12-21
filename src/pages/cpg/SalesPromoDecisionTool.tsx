@@ -55,7 +55,10 @@ import styles from './SalesPromoDecisionTool.module.css';
  * Prevents timezone shifts when saving/loading dates
  */
 const dateStringToLocalTimestamp = (dateString: string): number => {
-  const [year, month, day] = dateString.split('-').map(Number);
+  const parts = dateString.split('-').map(Number);
+  const year = parts[0] ?? 0;
+  const month = parts[1] ?? 1;
+  const day = parts[2] ?? 1;
   return new Date(year, month - 1, day).getTime();
 };
 
@@ -247,8 +250,8 @@ export default function SalesPromoDecisionTool() {
 
   // Load finished products (SKUs) and their CPUs
   useEffect(() => {
-    // Don't try to load if companyId isn't available yet
-    if (!companyId) {
+    // Don't try to load if companyId or deviceId isn't available yet
+    if (!companyId || !deviceId) {
       return;
     }
 
@@ -490,6 +493,7 @@ export default function SalesPromoDecisionTool() {
    * Handle form submission - analyze the promo
    */
   const handleAnalyzePromo = async (formData: PromoFormData) => {
+    if (!companyId || !deviceId) return;
     setIsAnalyzing(true);
     setHasUnsavedChanges(false); // Clear unsaved changes flag since we're analyzing
 
@@ -655,7 +659,7 @@ export default function SalesPromoDecisionTool() {
    * Handle approve participation decision (after confirmation)
    */
   const handleApproveConfirmed = async () => {
-    if (!analysisResult || !submittedFormData) return;
+    if (!analysisResult || !submittedFormData || !deviceId) return;
 
     setConfirmationDialog({ ...confirmationDialog, isOpen: false });
     setIsSaving(true);
@@ -770,7 +774,7 @@ export default function SalesPromoDecisionTool() {
    * Handle decline participation decision (after confirmation)
    */
   const handleDeclineConfirmed = async () => {
-    if (!analysisResult || !submittedFormData) return;
+    if (!analysisResult || !submittedFormData || !deviceId) return;
 
     setConfirmationDialog({ ...confirmationDialog, isOpen: false });
     setIsSaving(true);
@@ -867,7 +871,7 @@ export default function SalesPromoDecisionTool() {
    * Handle save for later decision (after unsaved changes check)
    */
   const handleSaveForLaterConfirmed = async () => {
-    if (!analysisResult || !submittedFormData) return;
+    if (!analysisResult || !submittedFormData || !deviceId) return;
 
     setConfirmationDialog({ ...confirmationDialog, isOpen: false });
     setIsSaving(true);
@@ -1172,7 +1176,7 @@ export default function SalesPromoDecisionTool() {
               <Button
                 type="button"
                 variant="secondary"
-                size="small"
+                size="sm"
                 onClick={() => setErrorMessage(null)}
                 className={styles.dismissButton}
               >
@@ -1215,7 +1219,7 @@ export default function SalesPromoDecisionTool() {
             )}
 
             {/* Empty State - No Products */}
-            {availableVariants.length === 0 ? (
+            {!companyId || availableVariants.length === 0 ? (
               <div className={styles.emptyState}>
                 <div className={styles.emptyStateIcon}>📦</div>
                 <h3 className={styles.emptyStateTitle}>No Products Available</h3>

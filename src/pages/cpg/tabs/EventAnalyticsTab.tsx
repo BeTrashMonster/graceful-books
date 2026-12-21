@@ -99,8 +99,8 @@ export function EventAnalyticsTab() {
       if (!startDate && !endDate) {
         const now = new Date();
         const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-        setStartDate(oneYearAgo.toISOString().split('T')[0]);
-        setEndDate(now.toISOString().split('T')[0]);
+        setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
+        setEndDate(now.toISOString().split('T')[0] ?? '');
       }
 
       // Extract locations
@@ -616,13 +616,15 @@ export function EventAnalyticsTab() {
 
                       // Mark all days in the event period
                       for (let day = eventStartDay; day <= eventEndDay; day++) {
-                        if (!eventsByDate[day]) {
-                          eventsByDate[day] = { revenue: 0, hasPaidLabor: false, hasSweatEquity: false };
+                        let dayEntry = eventsByDate[day];
+                        if (!dayEntry) {
+                          dayEntry = { revenue: 0, hasPaidLabor: false, hasSweatEquity: false };
+                          eventsByDate[day] = dayEntry;
                         }
                         // Use FULL event revenue for each day (don't divide)
-                        eventsByDate[day].revenue += revenue;
-                        if (hasPaidLabor) eventsByDate[day].hasPaidLabor = true;
-                        if (hasSweatEquity) eventsByDate[day].hasSweatEquity = true;
+                        dayEntry.revenue += revenue;
+                        if (hasPaidLabor) dayEntry.hasPaidLabor = true;
+                        if (hasSweatEquity) dayEntry.hasSweatEquity = true;
                       }
                     }
                   });

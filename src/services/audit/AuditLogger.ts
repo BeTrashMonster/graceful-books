@@ -109,6 +109,7 @@ export async function verifyAuditChain(
     // Verify each event in the chain
     for (let i = 0; i < events.length; i++) {
       const event = events[i];
+      if (!event) continue;
 
       // Recompute the hash for this event
       const expectedHash = await computeEventHash(event);
@@ -131,6 +132,7 @@ export async function verifyAuditChain(
       // Verify chain linkage (except for first event)
       if (i > 0) {
         const previousEvent = events[i - 1];
+        if (!previousEvent) continue;
         if (event.previousEventHash !== previousEvent.eventHash) {
           logger.warn('Audit chain break detected', {
             eventId: event.id,
@@ -203,11 +205,13 @@ export async function getAuditEvents(
 
     // Filter by date range
     if (filters?.startDate) {
-      events = events.filter((e) => e.timestamp >= filters.startDate!);
+      const startDate = filters.startDate;
+      events = events.filter((e) => e.timestamp >= startDate);
     }
 
     if (filters?.endDate) {
-      events = events.filter((e) => e.timestamp <= filters.endDate!);
+      const endDate = filters.endDate;
+      events = events.filter((e) => e.timestamp <= endDate);
     }
 
     // Apply limit

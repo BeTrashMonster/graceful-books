@@ -750,8 +750,14 @@ describe('Date Range Queries', () => {
       const dates = getDatesInMonth(2024, 5); // June 2024
 
       expect(dates.length).toBe(30);
-      expect(dates[0].getDate()).toBe(1);
-      expect(dates[29].getDate()).toBe(30);
+      const firstDate = dates[0];
+      const lastDate = dates[29];
+      expect(firstDate).toBeDefined();
+      expect(lastDate).toBeDefined();
+      if (!firstDate || !lastDate) return;
+
+      expect(firstDate.getDate()).toBe(1);
+      expect(lastDate.getDate()).toBe(30);
     });
 
     it('should handle February in leap year', () => {
@@ -772,8 +778,14 @@ describe('Date Range Queries', () => {
       const dates = getDatesInRange(start, end);
 
       expect(dates.length).toBe(6);
-      expect(dates[0].getDate()).toBe(10);
-      expect(dates[5].getDate()).toBe(15);
+      const rangeFirst = dates[0];
+      const rangeLast = dates[5];
+      expect(rangeFirst).toBeDefined();
+      expect(rangeLast).toBeDefined();
+      if (!rangeFirst || !rangeLast) return;
+
+      expect(rangeFirst.getDate()).toBe(10);
+      expect(rangeLast.getDate()).toBe(15);
     });
 
     it('should work across months', () => {

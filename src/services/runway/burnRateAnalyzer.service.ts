@@ -127,12 +127,13 @@ export async function analyzeBurnRate(
     const monthKey = `${txDate.getFullYear()}-${String(txDate.getMonth() + 1).padStart(2, '0')}`
 
     // Get account details for each line
-    const accountIds = transaction.lines.map((line: any) => line.accountId)
+    const lines = transaction.lines ?? []
+    const accountIds = lines.map((line: any) => line.account_id)
     const accounts = await db.accounts.where('id').anyOf(accountIds).toArray()
     const accountMap = new Map(accounts.map((acc) => [acc.id, acc]))
 
-    for (const line of transaction.lines) {
-      const account = accountMap.get(line.accountId)
+    for (const line of lines) {
+      const account = accountMap.get(line.account_id)
       if (!account) continue
 
       // Only process expense accounts
@@ -289,12 +290,13 @@ export async function analyzeRevenueBreakdown(
     const monthKey = `${txDate.getFullYear()}-${String(txDate.getMonth() + 1).padStart(2, '0')}`
 
     // Get account details
-    const accountIds = transaction.lines.map((line: any) => line.accountId)
+    const lines = transaction.lines ?? []
+    const accountIds = lines.map((line: any) => line.account_id)
     const accounts = await db.accounts.where('id').anyOf(accountIds).toArray()
     const accountMap = new Map(accounts.map((acc) => [acc.id, acc]))
 
-    for (const line of transaction.lines) {
-      const account = accountMap.get(line.accountId)
+    for (const line of lines) {
+      const account = accountMap.get(line.account_id)
       if (!account) continue
 
       // Only process income accounts

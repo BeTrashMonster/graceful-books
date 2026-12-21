@@ -213,15 +213,19 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
   const batchCreate = useCallback(
     async (
       customerList: Array<Omit<Contact, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
-    ) => {
+    ): Promise<BatchResult<Contact>> => {
       // Ensure all have type 'customer'
       const customersData = customerList.map(customer => ({
         ...customer,
         type: 'customer' as const,
       }))
-      return await batchCreateContacts(customersData)
+      if (!companyId) {
+        // Return empty batch result when no company - can't create without company
+        return { successful: [], failed: [] }
+      }
+      return await batchCreateContacts(companyId, customersData)
     },
-    []
+    [companyId]
   )
 
   // Search customers

@@ -344,7 +344,7 @@ export default function CostIntelligenceTab({
 
     const parts = value.split('-');
     if (parts.length === 3) {
-      let [year, month, day] = parts;
+      let [year = '', month = '', day = ''] = parts;
 
       // Parse year as integer
       const yearNum = parseInt(year, 10);
@@ -1717,7 +1717,6 @@ export default function CostIntelligenceTab({
                     categoryFilter={comparisonCategoryFilter}
                     variantFilter={comparisonVariantFilter}
                     vendorFilter={comparisonVendorFilter}
-                    laborFilter={comparisonLaborFilter}
                     onOpenCategoryManager={onOpenCategoryManager}
                     onViewInvoice={onViewInvoice}
                     onEditInvoice={onEditInvoice}
@@ -1732,7 +1731,12 @@ export default function CostIntelligenceTab({
                     productCPUData={productCPUData}
                     categories={categories}
                     invoices={invoices}
-                    dateRange={comparisonDateRange}
+                    dateRange={
+                      comparisonDateRange === '3mo' || comparisonDateRange === '6mo' ||
+                      comparisonDateRange === '12mo' || comparisonDateRange === 'all'
+                        ? comparisonDateRange
+                        : undefined
+                    }
                     onNavigateToVendorIntel={(filters) => {
                       // Switch to Vendor Intel tab
                       setIntelligenceTab('vendors');

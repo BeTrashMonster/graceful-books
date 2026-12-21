@@ -277,10 +277,14 @@ export function useAccounts(options: UseAccountsOptions = {}): UseAccountsReturn
   const batchCreate = useCallback(
     async (
       accountList: Array<Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>>
-    ) => {
-      return await batchCreateAccounts(accountList)
+    ): Promise<BatchResult<Account>> => {
+      if (!companyId) {
+        // Return empty batch result when no company - can't create without company
+        return { successful: [], failed: [] }
+      }
+      return await batchCreateAccounts(companyId, accountList)
     },
-    []
+    [companyId]
   )
 
   // Get accounts hierarchy

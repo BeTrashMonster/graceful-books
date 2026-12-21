@@ -370,7 +370,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
     accounts.forEach((acc) => {
       map.set(acc.id, {
         name: acc.name,
-        color: categoryColors[colorIndex % categoryColors.length],
+        color: categoryColors[colorIndex % categoryColors.length] ?? '#8884d8',
       })
       colorIndex++
     })

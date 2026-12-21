@@ -461,9 +461,17 @@ describe('KeyDerivation Service', () => {
       });
 
       // All should be different
-      expect(results[0].key).not.toEqual(results[1].key);
-      expect(results[1].key).not.toEqual(results[2].key);
-      expect(results[0].key).not.toEqual(results[2].key);
+      const r0 = results[0];
+      const r1 = results[1];
+      const r2 = results[2];
+      expect(r0).toBeDefined();
+      expect(r1).toBeDefined();
+      expect(r2).toBeDefined();
+      if (!r0 || !r1 || !r2) return;
+
+      expect(r0.key).not.toEqual(r1.key);
+      expect(r1.key).not.toEqual(r2.key);
+      expect(r0.key).not.toEqual(r2.key);
     });
 
     it('should work with very long passwords', async () => {

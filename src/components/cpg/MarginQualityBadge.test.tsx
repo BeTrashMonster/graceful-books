@@ -5,10 +5,10 @@ import { MarginQualityBadge } from './MarginQualityBadge';
 describe('MarginQualityBadge', () => {
   describe('Rendering', () => {
     it('renders with poor quality (red)', () => {
-      render(<MarginQualityBadge quality="poor" marginPercentage="45.00" />);
+      render(<MarginQualityBadge quality="gutCheck" marginPercentage="45.00" />);
 
       expect(screen.getByText('45.00%')).toBeInTheDocument();
-      expect(screen.getByText('Poor')).toBeInTheDocument();
+      expect(screen.getByText('Gut Check')).toBeInTheDocument();
       expect(screen.getByRole('status')).toHaveAttribute(
         'aria-label',
         'Profit margin: 45.00%, Below 50% - Use caution, margins are low'
@@ -95,7 +95,7 @@ describe('MarginQualityBadge', () => {
 
   describe('Accessibility', () => {
     it('has proper role and aria-label', () => {
-      render(<MarginQualityBadge quality="poor" marginPercentage="45.00" />);
+      render(<MarginQualityBadge quality="gutCheck" marginPercentage="45.00" />);
 
       const badge = screen.getByRole('status');
       expect(badge).toHaveAttribute('aria-label');
@@ -114,11 +114,11 @@ describe('MarginQualityBadge', () => {
   describe('Color Coding', () => {
     it('applies correct class for poor quality', () => {
       const { container } = render(
-        <MarginQualityBadge quality="poor" marginPercentage="40.00" />
+        <MarginQualityBadge quality="gutCheck" marginPercentage="40.00" />
       );
 
       const badge = container.querySelector('[role="status"]');
-      expect(badge).toHaveClass('poor');
+      expect(badge).toHaveClass('gutCheck');
     });
 
     it('applies correct class for good quality', () => {

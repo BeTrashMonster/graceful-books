@@ -78,7 +78,7 @@ export function CreateChecklistModal({
 
   // Checklist details
   const [name, setName] = useState('');
-  const [color, setColor] = useState(CHECKLIST_COLORS[0].value);
+  const [color, setColor] = useState(CHECKLIST_COLORS[0]?.value ?? '#1e3a5f');
   const [recurrence, setRecurrence] = useState<ChecklistRecurrenceType>('weekly');
   const [excludeWeekends, setExcludeWeekends] = useState(false);
 
@@ -87,7 +87,7 @@ export function CreateChecklistModal({
     dailyDays: [0, 1, 2, 3, 4, 5, 6], // Default to all days
     weeklyDays: [5], // Default to Friday
     isEveryOtherWeek: false,
-    biweeklyStartDate: new Date().toISOString().split('T')[0],
+    biweeklyStartDate: new Date().toISOString().split('T')[0] ?? '',
     monthlyScheduleType: 'day',
     monthlyDay: 15,
     monthlyWeek: 1,
@@ -237,14 +237,14 @@ export function CreateChecklistModal({
     setStep(1);
     setChecklistType(defaultType);
     setName('');
-    setColor(CHECKLIST_COLORS[0].value);
+    setColor(CHECKLIST_COLORS[0]?.value ?? '#1e3a5f');
     setRecurrence('weekly');
     setExcludeWeekends(false);
     setScheduleConfig({
       dailyDays: [0, 1, 2, 3, 4, 5, 6],
       weeklyDays: [5],
       isEveryOtherWeek: false,
-      biweeklyStartDate: new Date().toISOString().split('T')[0],
+      biweeklyStartDate: new Date().toISOString().split('T')[0] ?? '',
       monthlyScheduleType: 'day',
       monthlyDay: 15,
       monthlyWeek: 1,

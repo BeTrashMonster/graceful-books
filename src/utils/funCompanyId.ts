@@ -116,7 +116,10 @@ export function formatFunCompanyId(id: string): string {
   }
 
   const parts = id.split('_')
-  return `${capitalize(parts[0])} ${capitalize(parts[1])} ${parts[2]}`
+  const word1 = parts[0] ?? ''
+  const word2 = parts[1] ?? ''
+  const word3 = parts[2] ?? ''
+  return `${capitalize(word1)} ${capitalize(word2)} ${word3}`
 }
 
 function capitalize(word: string): string {

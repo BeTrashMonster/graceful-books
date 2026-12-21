@@ -102,7 +102,7 @@ interface ChecklistFormProps {
 function ChecklistForm({ checklist, onSave, onCancel }: ChecklistFormProps) {
   const [name, setName] = useState(checklist?.name || '');
   const [description, setDescription] = useState(checklist?.description || '');
-  const [color, setColor] = useState(checklist?.color || CHECKLIST_COLORS[0].value);
+  const [color, setColor] = useState(checklist?.color || CHECKLIST_COLORS[0]?.value || '#1e3a5f');
   const [recurrence, setRecurrence] = useState<ChecklistRecurrenceType>(
     checklist?.recurrence_type || 'weekly'
   );
@@ -112,8 +112,10 @@ function ChecklistForm({ checklist, onSave, onCancel }: ChecklistFormProps) {
 
   // Schedule configuration state
   const [scheduleConfig, setScheduleConfig] = useState<ScheduleConfig>({
+    dailyDays: [0, 1, 2, 3, 4, 5, 6], // Default to all days
     weeklyDays: checklist?.weekly_days || [5], // Default to Friday
     isEveryOtherWeek: false,
+    biweeklyStartDate: new Date().toISOString().split('T')[0] ?? '',
     monthlyScheduleType: checklist?.monthly_week !== null ? 'weekday' : 'day',
     monthlyDay: checklist?.monthly_day || 15,
     monthlyWeek: checklist?.monthly_week || 1,

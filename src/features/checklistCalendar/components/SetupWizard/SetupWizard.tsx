@@ -105,7 +105,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'daily',
     name: 'Daily Tasks',
     description: 'Tasks to complete every business day',
-    color: CHECKLIST_COLORS[0].value,
+    color: CHECKLIST_COLORS[0]?.value ?? '#1e3a5f',
     checklistType: 'scheduled',
     recurrence: 'daily',
     enabled: true,
@@ -154,7 +154,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'weekly',
     name: 'Weekly Tasks',
     description: 'Tasks to complete each week',
-    color: CHECKLIST_COLORS[1].value,
+    color: CHECKLIST_COLORS[1]?.value ?? '#276749',
     checklistType: 'scheduled',
     recurrence: 'weekly',
     enabled: true,
@@ -212,7 +212,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'monthly',
     name: 'Monthly Close Tasks',
     description: 'Month-end closing procedures',
-    color: CHECKLIST_COLORS[2].value,
+    color: CHECKLIST_COLORS[2]?.value ?? '#6b21a8',
     checklistType: 'scheduled',
     recurrence: 'monthly',
     enabled: true,
@@ -288,7 +288,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'quarterly',
     name: 'Quarterly Tasks',
     description: 'End-of-quarter procedures',
-    color: CHECKLIST_COLORS[3].value,
+    color: CHECKLIST_COLORS[3]?.value ?? '#9a3412',
     checklistType: 'scheduled',
     recurrence: 'quarterly',
     enabled: true,
@@ -338,7 +338,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'annual',
     name: 'Annual Tasks',
     description: 'Year-end procedures and filings',
-    color: CHECKLIST_COLORS[4].value,
+    color: CHECKLIST_COLORS[4]?.value ?? '#b45309',
     checklistType: 'scheduled',
     recurrence: 'annual',
     enabled: true,
@@ -401,7 +401,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'client-onboarding',
     name: 'Client Onboarding',
     description: 'Complete process for new client setup',
-    color: CHECKLIST_COLORS[5].value, // Teal
+    color: CHECKLIST_COLORS[5]?.value ?? '#0f766e', // Teal
     checklistType: 'procedure',
     recurrence: 'one-time',
     enabled: false,
@@ -477,7 +477,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'employee-onboarding',
     name: 'Employee Onboarding',
     description: 'New team member setup checklist',
-    color: CHECKLIST_COLORS[6].value, // Red
+    color: CHECKLIST_COLORS[6]?.value ?? '#9b2c2c', // Red
     checklistType: 'procedure',
     recurrence: 'one-time',
     enabled: false,
@@ -562,7 +562,7 @@ const DEFAULT_CHECKLISTS: WizardChecklist[] = [
     id: 'contractor-setup',
     name: 'Contractor Setup',
     description: '1099 contractor onboarding process',
-    color: CHECKLIST_COLORS[7].value, // Yellow
+    color: CHECKLIST_COLORS[7]?.value ?? '#d4af37', // Yellow
     checklistType: 'procedure',
     recurrence: 'one-time',
     enabled: false,

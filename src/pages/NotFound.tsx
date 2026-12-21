@@ -38,10 +38,13 @@ const funFacts = [
   "Cool fact: Your financial records matter! Every business, big or small, deserves accurate books. ❤️"
 ]
 
+const defaultMessage = messages[0] ?? { title: '404 - Not Found', subtitle: 'Page not found', emoji: '📚' }
+const defaultFunFact = funFacts[0] ?? 'Fun fact: Good bookkeeping is the foundation of a healthy business!'
+
 export default function NotFound() {
   const location = useLocation()
-  const [message, setMessage] = useState(messages[0])
-  const [funFact, setFunFact] = useState(funFacts[0])
+  const [message, setMessage] = useState(defaultMessage)
+  const [funFact, setFunFact] = useState(defaultFunFact)
 
   // Determine if user was on CPG routes
   const isCPGRoute = location.pathname.startsWith('/cpg')
@@ -50,8 +53,10 @@ export default function NotFound() {
 
   useEffect(() => {
     // Randomly select a message on mount
-    setMessage(messages[Math.floor(Math.random() * messages.length)])
-    setFunFact(funFacts[Math.floor(Math.random() * funFacts.length)])
+    const randomMessage = messages[Math.floor(Math.random() * messages.length)]
+    const randomFact = funFacts[Math.floor(Math.random() * funFacts.length)]
+    if (randomMessage) setMessage(randomMessage)
+    if (randomFact) setFunFact(randomFact)
   }, [])
 
   return (

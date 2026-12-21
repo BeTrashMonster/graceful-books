@@ -12,7 +12,7 @@ const WIZARD_STORAGE_PREFIX = 'graceful-books-wizard-'
 /**
  * Save wizard progress to localStorage
  */
-export function saveWizardProgress(progress: WizardProgress): void {
+export function saveWizardProgress<T = Record<string, unknown>>(progress: WizardProgress<T>): void {
   try {
     const key = `${WIZARD_STORAGE_PREFIX}${progress.wizardId}-${progress.companyId}`
     localStorage.setItem(key, JSON.stringify(progress))
@@ -24,17 +24,17 @@ export function saveWizardProgress(progress: WizardProgress): void {
 /**
  * Load wizard progress from localStorage
  */
-export function loadWizardProgress(
+export function loadWizardProgress<T = Record<string, unknown>>(
   wizardId: string,
   companyId: string
-): WizardProgress | null {
+): WizardProgress<T> | null {
   try {
     const key = `${WIZARD_STORAGE_PREFIX}${wizardId}-${companyId}`
     const stored = localStorage.getItem(key)
 
     if (!stored) return null
 
-    const progress = JSON.parse(stored) as WizardProgress
+    const progress = JSON.parse(stored) as WizardProgress<T>
 
     // Restore Date objects
     progress.lastUpdated = new Date(progress.lastUpdated)

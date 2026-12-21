@@ -12,12 +12,17 @@ import type { CPGSettings } from '../db/schema/cpg.schema';
 import { CPGSettingsService } from '../services/cpg/cpgSettings.service';
 import { initializeCPGFormatting } from '../utils/cpgFormatting';
 
+interface NumberFormatOptions {
+  minimumFractionDigits?: number;
+  maximumFractionDigits?: number;
+}
+
 interface CPGSettingsContextValue {
   settings: CPGSettings | null;
   isLoading: boolean;
   formatCurrency: (value: number) => string;
-  formatNumber: (value: number) => string;
-  formatPercentage: (value: number) => string;
+  formatNumber: (value: number, options?: NumberFormatOptions) => string;
+  formatPercentage: (value: number, decimals?: number) => string;
   formatDate: (date: Date | string | number) => string;
 }
 
@@ -100,21 +105,22 @@ export function CPGSettingsProvider({ children }: { children: ReactNode }) {
     return `${symbol}${formatted}`;
   };
 
-  const formatNumber = (value: number): string => {
+  const formatNumber = (value: number, options?: NumberFormatOptions): string => {
     if (!settings) return value.toFixed(2);
 
     return value.toLocaleString(settings.number_format, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: settings.decimal_places_numbers,
+      minimumFractionDigits: options?.minimumFractionDigits ?? 0,
+      maximumFractionDigits: options?.maximumFractionDigits ?? settings.decimal_places_numbers,
     });
   };
 
-  const formatPercentage = (value: number): string => {
-    if (!settings) return `${value.toFixed(2)}%`;
+  const formatPercentage = (value: number, decimals?: number): string => {
+    if (!settings) return `${value.toFixed(decimals ?? 2)}%`;
 
+    const maxDecimals = decimals ?? settings.decimal_places_percentage;
     const formatted = value.toLocaleString(settings.number_format, {
       minimumFractionDigits: 0,
-      maximumFractionDigits: settings.decimal_places_percentage,
+      maximumFractionDigits: maxDecimals,
     });
 
     return `${formatted}%`;

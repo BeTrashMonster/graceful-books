@@ -8,7 +8,7 @@
  * @see docs/governance/NIST_AI_RMF_IMPLEMENTATION.md
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 /**
@@ -182,9 +182,9 @@ export function useCurrentUser(): UserContext {
 function getOverallStatus(metrics: DashboardMetrics): 'good' | 'warning' | 'critical' {
   if (!metrics.ai_enabled) return 'warning';
   if (metrics.audit_chain_integrity === 'broken') return 'critical';
-  if (metrics.proof_gate_failure_rate_7d > 0.1) return 'critical';
+  if (metrics.proof_gate_failure_rate_7d !== null && metrics.proof_gate_failure_rate_7d > 0.1) return 'critical';
   if (metrics.injection_attempts_24h > 10) return 'warning';
-  if (metrics.ai_accuracy_7d < 0.85) return 'warning';
+  if (metrics.ai_accuracy_7d !== null && metrics.ai_accuracy_7d < 0.85) return 'warning';
   return 'good';
 }
 

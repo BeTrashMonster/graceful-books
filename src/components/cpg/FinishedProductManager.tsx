@@ -271,9 +271,9 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
       }
     };
 
-    window.addEventListener('cpg:edit-product', handleEditProductRequest as EventListener);
+    window.addEventListener('cpg:edit-product', handleEditProductRequest as unknown as EventListener);
     return () => {
-      window.removeEventListener('cpg:edit-product', handleEditProductRequest as EventListener);
+      window.removeEventListener('cpg:edit-product', handleEditProductRequest as unknown as EventListener);
     };
   }, []);
 
@@ -547,6 +547,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
 
     // Get the current position of the dragged product
     const draggedPosition = productPositions[draggedProductId];
+    if (draggedPosition === undefined) return;
 
     // Check if target position is occupied by another product
     const targetProductId = Object.entries(productPositions).find(

@@ -8,26 +8,11 @@
 import { useState, useEffect } from 'react';
 import type { Charity } from '../../types/database.types';
 import { CharitySelector } from '../charity';
-import { getMyCharitySelection, selectCharity } from '../../services/charities.api';
+import { getMyCharitySelection, selectCharity, type CharitySelection } from '../../services/charities.api';
 import styles from './CharitySettingsPanel.module.css';
 
-interface UserCharitySelection {
-  id: string;
-  charityId: string;
-  selectedAt: string;
-  effectiveFrom: string;
-  charity: {
-    name: string;
-    shortDescription: string;
-    website: string;
-    ein: string;
-    category: string;
-    logo?: string;
-  };
-}
-
 export function CharitySettingsPanel() {
-  const [currentSelection, setCurrentSelection] = useState<UserCharitySelection | null>(null);
+  const [currentSelection, setCurrentSelection] = useState<CharitySelection | null>(null);
   const [isChanging, setIsChanging] = useState(false);
   const [selectedCharity, setSelectedCharity] = useState<Charity | null>(null);
   const [loading, setLoading] = useState(true);

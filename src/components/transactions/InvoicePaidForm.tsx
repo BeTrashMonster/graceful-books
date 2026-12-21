@@ -85,7 +85,7 @@ export function InvoicePaidForm({
 }: InvoicePaidFormProps) {
   // Payment details state
   const [paymentDate, setPaymentDate] = useState<string>(
-    new Date().toISOString().split('T')[0]
+    new Date().toISOString().split('T')[0] ?? ''
   )
   const [paymentAmount, setPaymentAmount] = useState<string>('')
   const [paymentAccountId, setPaymentAccountId] = useState<string>('')
@@ -386,7 +386,10 @@ export function InvoicePaidForm({
     if (selectedInvoices.size === 0 || !paymentAccountId || !isBalanced) return
 
     // Parse payment date
-    const [year, month, day] = paymentDate.split('-').map(Number)
+    const dateParts = paymentDate.split('-').map(Number)
+    const year = dateParts[0] ?? 0
+    const month = dateParts[1] ?? 1
+    const day = dateParts[2] ?? 1
     const parsedDate = new Date(year, month - 1, day, 12, 0, 0)
 
     // Build journal entry lines

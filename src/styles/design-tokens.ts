@@ -148,24 +148,29 @@ export const dateRangeOptions: { value: DateRangePreset; label: string }[] = [
 ];
 
 // Helper function to calculate date range
+// Helper to extract date portion from ISO string (safe access)
+function getDateString(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
 export function getDateRangeFromPreset(preset: DateRangePreset): { start: string; end: string } {
   const today = new Date();
-  const endDate = today.toISOString().split('T')[0];
+  const endDate = getDateString(today);
 
   switch (preset) {
     case '3mo':
       return {
-        start: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        start: getDateString(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)),
         end: endDate,
       };
     case '6mo':
       return {
-        start: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        start: getDateString(new Date(Date.now() - 180 * 24 * 60 * 60 * 1000)),
         end: endDate,
       };
     case '12mo':
       return {
-        start: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        start: getDateString(new Date(Date.now() - 365 * 24 * 60 * 60 * 1000)),
         end: endDate,
       };
     case 'last-calendar-year':

@@ -171,13 +171,13 @@ export function InvoiceEntryFormIntegrated({
 
   const calculatePreview = () => {
     try {
-      // Build cost attribution
+      // Build cost attribution - match expected type for generateJournalPreview
       const costAttribution: Record<string, {
         category_id: string;
-        variant: string;
-        units_purchased: number;
+        variant: string | null;
+        units_purchased: string;
         unit_price: string;
-        units_received: number;
+        units_received: string;
       }> = {};
       let totalDirectCost = new Decimal(0);
 
@@ -196,7 +196,7 @@ export function InvoiceEntryFormIntegrated({
 
         costAttribution[key] = {
           category_id: line.category_id,
-          variant: line.variant,
+          variant: line.variant || null,
           units_purchased: line.units_purchased,
           unit_price: line.unit_price,
           units_received: line.units_received || line.units_purchased,
@@ -249,10 +249,10 @@ export function InvoiceEntryFormIntegrated({
   const generateJournalPreview = async (
     costAttribution: Record<string, {
       category_id: string;
-      variant: string;
-      units_purchased: number;
+      variant: string | null;
+      units_purchased: string;
       unit_price: string;
-      units_received: number;
+      units_received: string;
     }>,
     _totalPaid: Decimal
   ) => {
@@ -329,9 +329,12 @@ export function InvoiceEntryFormIntegrated({
     // Process unit_price through math parser to preserve precision
     let processedValue = value;
     if (field === 'unit_price') {
-      const { value: mathValue } = processMathInput(value, true);
+      const { value: mathValue } = processMathInput(String(value), true);
       processedValue = mathValue;
     }
+
+    // Convert value to string for consistent type handling
+    const stringValue = String(value);
 
     setLines(
       lines.map((line) =>
@@ -341,7 +344,7 @@ export function InvoiceEntryFormIntegrated({
               [field]: processedValue,
               // Auto-set units_received = units_purchased if not manually edited
               ...(field === 'units_purchased' && !line.units_received
-                ? { units_received: value }
+                ? { units_received: stringValue }
                 : {}),
             }
           : line
@@ -458,10 +461,10 @@ export function InvoiceEntryFormIntegrated({
       // Build cost attribution
       const costAttribution: Record<string, {
         category_id: string;
-        variant: string;
-        units_purchased: number;
+        variant: string | null;
+        units_purchased: string;
         unit_price: string;
-        units_received: number;
+        units_received: string;
       }> = {};
 
       for (const line of lines) {
@@ -472,7 +475,7 @@ export function InvoiceEntryFormIntegrated({
 
         costAttribution[key] = {
           category_id: line.category_id,
-          variant: line.variant,
+          variant: line.variant || null,
           units_purchased: line.units_purchased,
           unit_price: line.unit_price,
           units_received: line.units_received || line.units_purchased,
@@ -688,7 +691,7 @@ export function InvoiceEntryFormIntegrated({
                           label="Variant"
                           value={line.variant || ''}
                           onChange={(e) =>
-                            handleLineChange(line.id, 'variant', e.target.value || null)
+                            handleLineChange(line.id, 'variant', e.target.value)
                           }
                           placeholder="Select variant"
                           fullWidth

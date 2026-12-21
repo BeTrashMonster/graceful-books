@@ -24,6 +24,7 @@ export const createTestCPGCategory = (overrides?: Partial<CPGCategory>): CPGCate
     description: null,
     variants: null,
     unit_of_measure: 'each',
+    grams_per_cup: null,
     sort_order: 0,
     is_distribution_category: false,
     active: true,

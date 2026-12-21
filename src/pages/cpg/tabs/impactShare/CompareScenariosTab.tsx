@@ -55,6 +55,7 @@ export function CompareScenariosTab() {
 
   useEffect(() => {
     const loadScenarios = async () => {
+      if (!companyId) return;
       try {
         setLoading(true);
         setError(null);

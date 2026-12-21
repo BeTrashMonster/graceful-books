@@ -58,7 +58,7 @@ export default function WorkshopCountdownPage() {
     const updateCountdown = () => {
       const now = new Date().getTime();
       // Use workshop's accessGrantDatetime
-      const accessTime = enrollment.workshop.accessGrantDatetime || enrollment.accessGrantedAt;
+      const accessTime = enrollment.workshop?.accessGrantDatetime || enrollment.accessGrantedAt;
       if (!accessTime) {
         // No access time set, redirect to CPG dashboard
         navigate('/cpg');

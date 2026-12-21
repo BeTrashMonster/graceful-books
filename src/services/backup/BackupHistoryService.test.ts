@@ -53,7 +53,10 @@ describe('BackupHistoryService', () => {
 
       // Only .gbbackup file should appear
       expect(history).toHaveLength(1);
-      expect(history[0].filename).toBe('audacious-backup-2024-01-15.gbbackup');
+      const historyEntry = history[0];
+      expect(historyEntry).toBeDefined();
+      if (!historyEntry) return;
+      expect(historyEntry.filename).toBe('audacious-backup-2024-01-15.gbbackup');
     });
 
     it('filters out files smaller than 1KB (corrupted error-JSON)', async () => {
@@ -154,9 +157,17 @@ describe('BackupHistoryService', () => {
       const history = await loadBackupHistory();
 
       expect(history).toHaveLength(3);
-      expect(history[0].id).toBe('newest');
-      expect(history[1].id).toBe('middle');
-      expect(history[2].id).toBe('oldest');
+      const h0 = history[0];
+      const h1 = history[1];
+      const h2 = history[2];
+      expect(h0).toBeDefined();
+      expect(h1).toBeDefined();
+      expect(h2).toBeDefined();
+      if (!h0 || !h1 || !h2) return;
+
+      expect(h0.id).toBe('newest');
+      expect(h1.id).toBe('middle');
+      expect(h2.id).toBe('oldest');
     });
 
     it('respects limit parameter after filtering', async () => {
@@ -218,9 +229,16 @@ describe('BackupHistoryService', () => {
       const historyB = await loadBackupHistory('company-b');
 
       expect(historyA).toHaveLength(1);
-      expect(historyA[0].companyId).toBe('company-a');
+      const entryA = historyA[0];
+      expect(entryA).toBeDefined();
+      if (!entryA) return;
+      expect(entryA.companyId).toBe('company-a');
+
       expect(historyB).toHaveLength(1);
-      expect(historyB[0].companyId).toBe('company-b');
+      const entryB = historyB[0];
+      expect(entryB).toBeDefined();
+      if (!entryB) return;
+      expect(entryB.companyId).toBe('company-b');
     });
   });
 });

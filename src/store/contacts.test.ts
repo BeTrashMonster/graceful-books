@@ -300,7 +300,7 @@ describe('Contacts Store - Vendor Management', () => {
 
       vi.mocked(db.contacts.get).mockResolvedValue(mockEntity)
 
-      const result = await getContact('vendor-123')
+      const result = await getContact('vendor-123', mockCompanyId)
 
       expect(result.success).toBe(true)
       if (result.success) {
@@ -312,7 +312,7 @@ describe('Contacts Store - Vendor Management', () => {
     it('should return error when vendor not found', async () => {
       vi.mocked(db.contacts.get).mockResolvedValue(undefined)
 
-      const result = await getContact('non-existent-id')
+      const result = await getContact('non-existent-id', mockCompanyId)
 
       expect(result.success).toBe(false)
       if (!result.success) {
@@ -381,7 +381,7 @@ describe('Contacts Store - Vendor Management', () => {
       vi.mocked(db.contacts.get).mockResolvedValue(existingEntity)
       vi.mocked(db.contacts.put).mockResolvedValue('vendor-123')
 
-      const result = await updateContact('vendor-123', {
+      const result = await updateContact('vendor-123', mockCompanyId, {
         name: 'New Name',
         email: 'new@example.com',
       })
@@ -434,7 +434,7 @@ describe('Contacts Store - Vendor Management', () => {
     it('should return error when vendor not found', async () => {
       vi.mocked(db.contacts.get).mockResolvedValue(undefined)
 
-      const result = await updateContact('non-existent-id', { name: 'New Name' })
+      const result = await updateContact('non-existent-id', mockCompanyId, { name: 'New Name' })
 
       expect(result.success).toBe(false)
       if (!result.success) {
@@ -460,7 +460,7 @@ describe('Contacts Store - Vendor Management', () => {
       vi.mocked(db.contacts.get).mockResolvedValue(existingEntity)
       vi.mocked(db.contacts.put).mockResolvedValue('vendor-123')
 
-      await updateContact('vendor-123', { name: 'Updated Name' })
+      await updateContact('vendor-123', mockCompanyId, { name: 'Updated Name' })
 
       expect(db.contacts.put).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -493,7 +493,7 @@ describe('Contacts Store - Vendor Management', () => {
       vi.mocked(db.contacts.get).mockResolvedValue(existingEntity)
       vi.mocked(db.contacts.update).mockResolvedValue(1)
 
-      const result = await deleteContact('vendor-123')
+      const result = await deleteContact('vendor-123', mockCompanyId)
 
       expect(result.success).toBe(true)
       expect(db.contacts.update).toHaveBeenCalledWith(
@@ -507,7 +507,7 @@ describe('Contacts Store - Vendor Management', () => {
     it('should return error when vendor not found', async () => {
       vi.mocked(db.contacts.get).mockResolvedValue(undefined)
 
-      const result = await deleteContact('non-existent-id')
+      const result = await deleteContact('non-existent-id', mockCompanyId)
 
       expect(result.success).toBe(false)
       if (!result.success) {
@@ -654,7 +654,7 @@ describe('Contacts Store - Vendor Management', () => {
 
       vi.mocked(db.contacts.add).mockResolvedValue('vendor-id')
 
-      const result = await batchCreateContacts(vendors)
+      const result = await batchCreateContacts(mockCompanyId, vendors)
 
       expect(result.successful).toHaveLength(3)
       expect(result.failed).toHaveLength(0)
@@ -675,7 +675,7 @@ describe('Contacts Store - Vendor Management', () => {
 
       vi.mocked(db.contacts.add).mockResolvedValue('vendor-id')
 
-      const result = await batchCreateContacts(vendors, context)
+      const result = await batchCreateContacts(mockCompanyId, vendors, context)
 
       expect(result.successful).toHaveLength(2)
       expect(mockEncryptionService.encrypt).toHaveBeenCalled()
@@ -691,7 +691,7 @@ describe('Contacts Store - Vendor Management', () => {
 
       vi.mocked(db.contacts.bulkAdd).mockResolvedValue('1')
 
-      const result = await batchCreateContacts(vendors)
+      const result = await batchCreateContacts(mockCompanyId, vendors)
 
       expect(result.successful.length).toBeGreaterThan(0)
       expect(result.failed.length).toBeGreaterThan(0)

@@ -31,8 +31,9 @@ export function useTimezone(): string {
       try {
         const users = await db.users.where('email').equals(userIdentifier).toArray();
 
-        if (users.length > 0 && users[0].preferences?.timezone) {
-          setTimezone(users[0].preferences.timezone);
+        const firstUser = users[0];
+        if (firstUser && firstUser.preferences?.timezone) {
+          setTimezone(firstUser.preferences.timezone);
         } else {
           // User exists but no timezone set, use browser timezone
           const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;

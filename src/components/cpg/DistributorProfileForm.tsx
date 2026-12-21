@@ -95,11 +95,13 @@ export function DistributorProfileForm({
   const [contactInfo, setContactInfo] = useState(distributor?.contact_info || '');
 
   // Fee tracking
-  const [lastFeeUpdateDate, setLastFeeUpdateDate] = useState<string>(
-    distributor?.last_fee_update_date
-      ? new Date(distributor.last_fee_update_date).toISOString().split('T')[0]
-      : ''
-  );
+  const [lastFeeUpdateDate, setLastFeeUpdateDate] = useState<string>(() => {
+    if (distributor?.last_fee_update_date) {
+      const dateStr = new Date(distributor.last_fee_update_date).toISOString().split('T')[0];
+      return dateStr ?? '';
+    }
+    return '';
+  });
   const [typicalUpdateFrequency, setTypicalUpdateFrequency] = useState<string>(
     distributor?.typical_update_frequency || ''
   );
@@ -124,11 +126,12 @@ export function DistributorProfileForm({
   const [hasShownZoneInfoThisSession, setHasShownZoneInfoThisSession] = useState(false);
   const [pendingZoneFee, setPendingZoneFee] = useState<{ label: string; unit: typeof fees[0]['unit'] } | null>(null);
 
-  // Quick Add customization state
+  // Quick Add customization state - use Fee['unit'] type for broader compatibility
+  type QuickAddItem = { label: string; unit: Fee['unit'] };
   const [showQuickAddCustomizer, setShowQuickAddCustomizer] = useState(false);
-  const [customQuickAdds, setCustomQuickAdds] = useState<typeof COMMON_FEE_SUGGESTIONS>([]);
+  const [customQuickAdds, setCustomQuickAdds] = useState<QuickAddItem[]>([]);
   const [removedDefaultLabels, setRemovedDefaultLabels] = useState<string[]>([]);
-  const [quickAddSuggestions, setQuickAddSuggestions] = useState<typeof COMMON_FEE_SUGGESTIONS>(COMMON_FEE_SUGGESTIONS);
+  const [quickAddSuggestions, setQuickAddSuggestions] = useState<QuickAddItem[]>(COMMON_FEE_SUGGESTIONS);
   const [newQuickAddLabel, setNewQuickAddLabel] = useState('');
   const [newQuickAddUnit, setNewQuickAddUnit] = useState<typeof fees[0]['unit']>('per_pallet');
 
@@ -140,7 +143,7 @@ export function DistributorProfileForm({
       const savedCustom = localStorage.getItem(`cpg-quick-adds-custom-${companyId}`);
       const savedRemoved = localStorage.getItem(`cpg-quick-adds-removed-${companyId}`);
 
-      let custom: typeof COMMON_FEE_SUGGESTIONS = [];
+      let custom: QuickAddItem[] = [];
       let removed: string[] = [];
 
       if (savedCustom) {

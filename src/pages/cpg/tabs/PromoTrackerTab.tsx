@@ -653,15 +653,15 @@ export function PromoTrackerTab() {
           projectedUnits={getTotalUnitsAvailable(selectedPromoForComplete).toString()}
           variants={
             selectedPromoForComplete.variant_promo_data && selectedPromoForComplete.variant_promo_results
-              ? Object.keys(selectedPromoForComplete.variant_promo_data).map((variantName) => ({
-                  name: variantName,
-                  projectedUnits: parseFloat(
-                    selectedPromoForComplete.variant_promo_data![variantName].units_available || '0'
-                  ),
-                  promoCostPerUnit: parseFloat(
-                    selectedPromoForComplete.variant_promo_results![variantName]?.sales_promo_cost_per_unit || '0'
-                  ),
-                }))
+              ? Object.keys(selectedPromoForComplete.variant_promo_data).map((variantName) => {
+                  const variantData = selectedPromoForComplete.variant_promo_data?.[variantName];
+                  const variantResults = selectedPromoForComplete.variant_promo_results?.[variantName];
+                  return {
+                    name: variantName,
+                    projectedUnits: parseFloat(variantData?.units_available || '0'),
+                    promoCostPerUnit: parseFloat(variantResults?.sales_promo_cost_per_unit || '0'),
+                  };
+                })
               : []
           }
         />

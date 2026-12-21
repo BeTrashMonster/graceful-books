@@ -50,12 +50,12 @@ describe('GATE 5.1: MCP Server Security', () => {
   describe('5.1.T.1: Policy Definition', () => {
     it('has policy defined for Stripe', () => {
       expect(INTEGRATION_POLICIES.stripe).toBeDefined();
-      expect(INTEGRATION_POLICIES.stripe.allowed_tools).toBeDefined();
+      expect(INTEGRATION_POLICIES.stripe?.allowed_tools).toBeDefined();
     });
 
     it('has policy defined for Plaid', () => {
       expect(INTEGRATION_POLICIES.plaid).toBeDefined();
-      expect(INTEGRATION_POLICIES.plaid.token_scope).toBeDefined();
+      expect(INTEGRATION_POLICIES.plaid?.token_scope).toBeDefined();
     });
 
     it('has policy defined for Shopify', () => {
@@ -63,21 +63,21 @@ describe('GATE 5.1: MCP Server Security', () => {
     });
 
     it('Stripe blocks payment creation', () => {
-      const createCharge = INTEGRATION_POLICIES.stripe.allowed_tools?.find(
+      const createCharge = INTEGRATION_POLICIES.stripe?.allowed_tools?.find(
         (t) => t.tool_name === 'create_charge'
       );
       expect(createCharge?.allowed).toBe(false);
     });
 
     it('Stripe blocks refund creation', () => {
-      const createRefund = INTEGRATION_POLICIES.stripe.allowed_tools?.find(
+      const createRefund = INTEGRATION_POLICIES.stripe?.allowed_tools?.find(
         (t) => t.tool_name === 'create_refund'
       );
       expect(createRefund?.allowed).toBe(false);
     });
 
     it('Plaid has read-only scopes', () => {
-      for (const scope of INTEGRATION_POLICIES.plaid.token_scope || []) {
+      for (const scope of INTEGRATION_POLICIES.plaid?.token_scope ?? []) {
         expect(scope).toMatch(/:read$/);
       }
     });

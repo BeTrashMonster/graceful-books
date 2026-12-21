@@ -103,6 +103,7 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
 
   useEffect(() => {
     const loadData = async () => {
+      if (!companyId) return;
       try {
         setLoading(true);
         setError(null);
@@ -154,6 +155,7 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
 
   useEffect(() => {
     const calculatePreviews = async () => {
+      if (!companyId) return;
       if (selectedProductIds.length === 0) {
         setCalculations([]);
         return;
@@ -205,9 +207,12 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
             ? new Decimal(0)
             : margin.div(retailPrice).times(100);
 
+          // Skip if no CPG settings available
+          if (!cpgSettings) continue;
+
           const marginQuality = getProfitMarginQualityWithSettings(
-            parseFloat(marginPercent.toFixed(2)),
-            cpgSettings || undefined
+            marginPercent.toFixed(2),
+            cpgSettings
           );
 
           results.push({
@@ -278,6 +283,11 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
   };
 
   const handleSave = async (activate: boolean = false) => {
+    if (!companyId || !deviceId) {
+      setError('User session not found. Please refresh the page.');
+      return;
+    }
+
     if (!scenarioName.trim()) {
       setError('Please enter a scenario name.');
       return;
@@ -574,7 +584,7 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
             onClick={() => handleSave(false)}
             disabled={saving || !scenarioName.trim() || selectedProductIds.length === 0}
             variant="secondary"
-            size="large"
+            size="lg"
           >
             {saving ? 'Saving...' : 'Save Scenario'}
           </Button>
@@ -582,12 +592,12 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
             onClick={() => handleSave(true)}
             disabled={saving || !scenarioName.trim() || selectedProductIds.length === 0}
             variant="primary"
-            size="large"
+            size="lg"
           >
             {saving ? 'Activating...' : 'Save & Activate'}
           </Button>
           {lastSavedScenarioId && (
-            <Button onClick={handleCompare} variant="outline" size="large">
+            <Button onClick={handleCompare} variant="outline" size="lg">
               Compare
             </Button>
           )}

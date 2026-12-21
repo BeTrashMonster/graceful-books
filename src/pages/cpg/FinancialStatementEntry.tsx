@@ -541,7 +541,7 @@ export default function FinancialStatementEntry() {
 
           {/* Tab Content */}
           <div className={styles.tabContent} role="tabpanel">
-            {activeTab === 'pl' && (
+            {activeTab === 'pl' && companyId && (
               <div className={styles.formContainer}>
                 <PLEntryForm
                   key={`pl-${selectedMonth}-${selectedYear}`}
@@ -555,7 +555,7 @@ export default function FinancialStatementEntry() {
               </div>
             )}
 
-            {activeTab === 'balance_sheet' && (
+            {activeTab === 'balance_sheet' && companyId && (
               <div className={styles.formContainer}>
                 <BalanceSheetEntryForm
                   key={`bs-${selectedMonth}-${selectedYear}`}

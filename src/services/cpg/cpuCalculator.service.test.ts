@@ -14,7 +14,6 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Decimal from 'decimal.js';
 import { nanoid } from 'nanoid';
 import Database from '../../db/database';
 import { CPUCalculatorService } from './cpuCalculator.service';
@@ -46,7 +45,7 @@ describe('CPUCalculatorService', () => {
 
     const boxCategory: CPGCategory = {
       id: nanoid(),
-      ...createDefaultCPGCategory(testCompanyId, 'Box', testDeviceId, null),
+      ...createDefaultCPGCategory(testCompanyId, 'Box', testDeviceId, undefined),
     } as CPGCategory;
 
     testCategories = [oilCategory, bottleCategory, boxCategory];
@@ -659,12 +658,14 @@ describe('CPUCalculatorService', () => {
       expect(result.invoice_id).toBe(invoice.id);
       expect(result.total_paid).toBe('300.00');
       expect(result.categories).toHaveLength(1);
-      expect(result.categories[0].category_name).toBe('Oil');
-      expect(result.categories[0].variant).toBe('8oz');
-      expect(result.categories[0].direct_cost).toBe('200.00');
-      expect(result.categories[0].allocated_additional_costs).toBe('100.00');
-      expect(result.categories[0].total_cost).toBe('300.00');
-      expect(result.categories[0].cpu).toBe('3.00');
+      const category = result.categories[0];
+      expect(category).toBeDefined();
+      expect(category?.category_name).toBe('Oil');
+      expect(category?.variant).toBe('8oz');
+      expect(category?.direct_cost).toBe('200.00');
+      expect(category?.allocated_additional_costs).toBe('100.00');
+      expect(category?.total_cost).toBe('300.00');
+      expect(category?.cpu).toBe('3.00');
     });
 
     it('should handle multiple categories with proportional allocation', async () => {
@@ -1070,8 +1071,9 @@ describe('CPUCalculatorService', () => {
       expect(invoice.calculated_cpus!['16oz']).toBeDefined();
 
       // Verify no NaN or Infinity
-      expect(isNaN(parseFloat(invoice.calculated_cpus!['8oz']))).toBe(false);
-      expect(isFinite(parseFloat(invoice.calculated_cpus!['8oz']))).toBe(true);
+      const cpu8oz = invoice.calculated_cpus?.['8oz'] ?? '';
+      expect(isNaN(parseFloat(cpu8oz))).toBe(false);
+      expect(isFinite(parseFloat(cpu8oz))).toBe(true);
     });
   });
 });

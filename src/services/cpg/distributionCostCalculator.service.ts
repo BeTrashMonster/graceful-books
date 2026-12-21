@@ -359,6 +359,7 @@ export class DistributionCostCalculatorService {
     // S6-4: Check for suspicious calculation patterns
     for (const [variantName, variantData] of Object.entries(params.variantData)) {
       const result = variantResults[variantName];
+      if (!result) continue;
       const suspicious = detectSuspiciousCalculation({
         type: 'distribution',
         values: {

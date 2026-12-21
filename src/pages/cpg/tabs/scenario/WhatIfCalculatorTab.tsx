@@ -325,7 +325,10 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
 
             // Get most recent (latest calculation_date)
             const sortedCalcs = [...calculations].sort((a, b) => b.calculation_date - a.calculation_date);
-            mostRecentCPU = parseFloat(sortedCalcs[0].distribution_cost_per_unit);
+            const mostRecent = sortedCalcs[0];
+            if (mostRecent) {
+              mostRecentCPU = parseFloat(mostRecent.distribution_cost_per_unit);
+            }
           }
         }
 
@@ -2663,11 +2666,12 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
                         <tbody>
                           {adjustedResults.map((adjusted, idx) => {
                             const original = results[idx];
-                            const hasChange =
+                            const hasChange = original ? (
                               adjusted.baseCPU !== original.baseCPU ||
                               adjusted.distributionCPU !== original.distributionCPU ||
                               adjusted.promoCPU !== original.promoCPU ||
-                              adjusted.retailPrice !== original.retailPrice;
+                              adjusted.retailPrice !== original.retailPrice
+                            ) : false;
 
                             return (
                               <tr key={adjusted.productId} className={hasChange ? styles.hasAdjustments : ''}>

@@ -125,8 +125,14 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
       // Get date range (custom or preset)
       let range: DateRangePreset | { start: number; end: number } = dateRange;
       if (dateRange === 'custom' && customStartDate && customEndDate) {
-        const [startYear, startMonth, startDay] = customStartDate.split('-').map(Number);
-        const [endYear, endMonth, endDay] = customEndDate.split('-').map(Number);
+        const startParts = customStartDate.split('-').map(Number);
+        const endParts = customEndDate.split('-').map(Number);
+        const startYear = startParts[0] ?? 0;
+        const startMonth = startParts[1] ?? 1;
+        const startDay = startParts[2] ?? 1;
+        const endYear = endParts[0] ?? 0;
+        const endMonth = endParts[1] ?? 1;
+        const endDay = endParts[2] ?? 1;
 
         const startDate = new Date(startYear, startMonth - 1, startDay, 0, 0, 0, 0);
         const endDate = new Date(endYear, endMonth - 1, endDay, 23, 59, 59, 999);
@@ -207,11 +213,11 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
   const getTrendDirectionClass = (direction: 'increasing' | 'decreasing' | 'stable'): string => {
     switch (direction) {
       case 'increasing':
-        return styles.trendIncreasing;
+        return styles.trendIncreasing ?? '';
       case 'decreasing':
-        return styles.trendDecreasing;
+        return styles.trendDecreasing ?? '';
       case 'stable':
-        return styles.trendStable;
+        return styles.trendStable ?? '';
     }
   };
 
@@ -1430,18 +1436,22 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                               {formatCurrency(avgCost)}/unit
                             </div>
                           </div>
-                          <div>
-                            <div style={{ color: '#10b981', marginBottom: '0.25rem' }}>✓ Best Deal</div>
-                            <div style={{ fontSize: '1rem', fontWeight: '600' }}>
-                              {formatCurrency(bestDeal.distribution_cost_per_unit)} on {formatDate(bestDeal.date)}
+                          {bestDeal && (
+                            <div>
+                              <div style={{ color: '#10b981', marginBottom: '0.25rem' }}>✓ Best Deal</div>
+                              <div style={{ fontSize: '1rem', fontWeight: '600' }}>
+                                {formatCurrency(bestDeal.distribution_cost_per_unit)} on {formatDate(bestDeal.date)}
+                              </div>
                             </div>
-                          </div>
-                          <div>
-                            <div style={{ color: '#ef4444', marginBottom: '0.25rem' }}>⚠ Highest Cost</div>
-                            <div style={{ fontSize: '1rem', fontWeight: '600' }}>
-                              {formatCurrency(worstDeal.distribution_cost_per_unit)} on {formatDate(worstDeal.date)}
+                          )}
+                          {worstDeal && (
+                            <div>
+                              <div style={{ color: '#ef4444', marginBottom: '0.25rem' }}>⚠ Highest Cost</div>
+                              <div style={{ fontSize: '1rem', fontWeight: '600' }}>
+                                {formatCurrency(worstDeal.distribution_cost_per_unit)} on {formatDate(worstDeal.date)}
+                              </div>
                             </div>
-                          </div>
+                          )}
                         </div>
                         <div style={{
                           marginTop: '0.75rem',
@@ -1579,8 +1589,9 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                       )}
                       <Tooltip
                         content={({ active, payload, label: _label }) => {
-                          if (active && payload && payload.length > 0) {
-                            const dataPoint = payload[0].payload;
+                          const firstPayload = payload?.[0];
+                          if (active && payload && payload.length > 0 && firstPayload) {
+                            const dataPoint = firstPayload.payload;
 
                             // Comparison Mode Tooltip - show whichever distributor this point belongs to
                             if (showComparison && compareDistributorTrend) {

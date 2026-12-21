@@ -112,6 +112,7 @@ export default function ScenarioPlanning() {
   }, [companyId]);
 
   const loadDistributors = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
       setError(null);
@@ -179,7 +180,7 @@ export default function ScenarioPlanning() {
       </div>
 
       {/* Tab Content */}
-      {analysisType === 'whatif' && (
+      {analysisType === 'whatif' && companyId && deviceId && (
         <WhatIfCalculatorTab
           distributors={distributors}
           companyId={companyId}
@@ -201,13 +202,13 @@ export default function ScenarioPlanning() {
                 Go to Distribution Center
               </Button>
             </div>
-          ) : (
+          ) : companyId ? (
             <CompareDistributorsTab
               distributors={distributors}
               companyId={companyId}
               service={service}
             />
-          )}
+          ) : null}
         </>
       )}
     </div>

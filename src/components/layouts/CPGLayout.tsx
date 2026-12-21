@@ -270,10 +270,10 @@ export function CPGLayout() {
       const distributor = {
         id: uuidv4(),
         company_id: companyId,
-        device_id: deviceId || 'default',
         name: data.name,
         description: data.description,
         contact_info: data.contact_info,
+        linked_contact_id: null,
         fee_structure: data.fee_structure,
         last_fee_update_date: data.last_fee_update_date,
         typical_update_frequency: data.typical_update_frequency,
@@ -281,6 +281,7 @@ export function CPGLayout() {
         created_at: Date.now(),
         updated_at: Date.now(),
         deleted_at: null,
+        version_vector: { [deviceId || 'default']: 1 },
       };
 
       await db.cpgDistributors.add(distributor);

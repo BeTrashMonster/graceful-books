@@ -41,6 +41,13 @@ function getActionColor(action: AuditAction): string {
     LOGOUT: 'bg-gray-100 text-gray-800',
     EXPORT: 'bg-yellow-100 text-yellow-800',
     IMPORT: 'bg-orange-100 text-orange-800',
+    FAILED_LOGIN: 'bg-red-100 text-red-800',
+    AUTHORIZATION_FAILURE: 'bg-red-100 text-red-800',
+    RATE_LIMIT_EXCEEDED: 'bg-orange-100 text-orange-800',
+    SUSPICIOUS_ACTIVITY: 'bg-red-100 text-red-800',
+    ACCOUNT_LOCKOUT: 'bg-red-100 text-red-800',
+    SETTINGS_CHANGE: 'bg-blue-100 text-blue-800',
+    VIEW: 'bg-gray-100 text-gray-800',
   };
   return colors[action] || 'bg-gray-100 text-gray-800';
 }
@@ -60,6 +67,11 @@ function getEntityTypeColor(entityType: AuditEntityType): string {
     RECONCILIATION_PATTERN: 'bg-teal-100 text-teal-800',
     RECONCILIATION_RECORD: 'bg-cyan-100 text-cyan-800',
     RECONCILIATION_STREAK: 'bg-emerald-100 text-emerald-800',
+    SECURITY: 'bg-red-100 text-red-800',
+    SETTINGS: 'bg-orange-100 text-orange-800',
+    INVOICE: 'bg-blue-100 text-blue-800',
+    VENDOR: 'bg-purple-100 text-purple-800',
+    REPORT: 'bg-green-100 text-green-800',
   };
   return colors[entityType] || 'bg-gray-100 text-gray-800';
 }
@@ -77,6 +89,13 @@ function formatAction(action: AuditAction): string {
     LOGOUT: 'Logged Out',
     EXPORT: 'Exported',
     IMPORT: 'Imported',
+    FAILED_LOGIN: 'Failed Login',
+    AUTHORIZATION_FAILURE: 'Authorization Failure',
+    RATE_LIMIT_EXCEEDED: 'Rate Limit Exceeded',
+    SUSPICIOUS_ACTIVITY: 'Suspicious Activity',
+    ACCOUNT_LOCKOUT: 'Account Lockout',
+    SETTINGS_CHANGE: 'Settings Changed',
+    VIEW: 'Viewed',
   };
   return names[action] || action;
 }
@@ -96,6 +115,11 @@ function formatEntityType(entityType: AuditEntityType): string {
     RECONCILIATION_PATTERN: 'Reconciliation Pattern',
     RECONCILIATION_RECORD: 'Reconciliation Record',
     RECONCILIATION_STREAK: 'Reconciliation Streak',
+    SECURITY: 'Security',
+    SETTINGS: 'Settings',
+    INVOICE: 'Invoice',
+    VENDOR: 'Vendor',
+    REPORT: 'Report',
   };
   return names[entityType] || entityType;
 }

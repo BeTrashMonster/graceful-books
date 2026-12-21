@@ -393,7 +393,11 @@ describe('BackupService', () => {
       await BackupService.restoreBackup(mockBackupFile, testPassphrase);
 
       expect(db.importAllData).toHaveBeenCalledTimes(1);
-      const importedData = vi.mocked(db.importAllData).mock.calls[0][0];
+      const mockCalls = vi.mocked(db.importAllData).mock.calls;
+      const firstCall = mockCalls[0];
+      expect(firstCall).toBeDefined();
+      if (!firstCall) return;
+      const importedData = firstCall[0];
       // v3 format uses tables, v1/v2 uses data - check for either
       const accounts = importedData.tables?.accounts || importedData.data?.accounts;
       const transactions = importedData.tables?.transactions || importedData.data?.transactions;
@@ -534,7 +538,11 @@ describe('BackupService', () => {
       expect(restoreResult.success).toBe(true);
 
       // Verify importAllData was called with correct data (v3 format uses tables)
-      const importedData = vi.mocked(db.importAllData).mock.calls[0][0];
+      const importCalls = vi.mocked(db.importAllData).mock.calls;
+      const importCall = importCalls[0];
+      expect(importCall).toBeDefined();
+      if (!importCall) return;
+      const importedData = importCall[0];
       const accounts = importedData.tables?.accounts || importedData.data?.accounts;
       const transactions = importedData.tables?.transactions || importedData.data?.transactions;
       const contacts = importedData.tables?.contacts || importedData.data?.contacts;
@@ -637,7 +645,11 @@ describe('BackupService', () => {
         expect(restoreResult.success).toBe(true);
 
         // Verify importAllData was called with rewritten company IDs
-        const importedData = vi.mocked(db.importAllData).mock.calls[0][0];
+        const claimCalls = vi.mocked(db.importAllData).mock.calls;
+        const claimCall = claimCalls[0];
+        expect(claimCall).toBeDefined();
+        if (!claimCall) return;
+        const importedData = claimCall[0];
         const accounts = importedData.tables?.accounts || [];
 
         // All accounts should have the new company ID

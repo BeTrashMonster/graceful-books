@@ -248,7 +248,7 @@ export async function generateInvoiceFromRecurring(
     let sentAt: number | null = null;
     if (recurringInvoice.auto_send) {
       // Get customer email (this would need to be implemented based on contacts)
-      const sendResult = await sendInvoice(invoice.id, 'customer@example.com');
+      const sendResult = await sendInvoice(invoice.id, recurringInvoice.company_id, 'customer@example.com');
       if (sendResult.success) {
         sentAt = Date.now();
       } else {

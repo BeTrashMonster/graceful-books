@@ -79,7 +79,9 @@ export async function loadArgon2(): Promise<Argon2Module> {
           clearInterval(checkLoaded);
           argon2Module = (window as any).argon2;
           console.log('[Argon2] Module loaded (waited for existing script)');
-          resolve(argon2Module);
+          if (argon2Module) {
+            resolve(argon2Module);
+          }
         }
       }, 50);
       // Timeout after 10 seconds

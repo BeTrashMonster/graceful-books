@@ -64,7 +64,13 @@ const isValidDate = (dateStr: string): boolean => {
   // Must be in YYYY-MM-DD format
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false
 
-  const [year, month, day] = dateStr.split('-').map(Number)
+  const parts = dateStr.split('-').map(Number)
+  const year = parts[0]
+  const month = parts[1]
+  const day = parts[2]
+
+  // Check all parts exist
+  if (year === undefined || month === undefined || day === undefined) return false
 
   // Check year is reasonable (1900-2100)
   if (year < 1900 || year > 2100) return false

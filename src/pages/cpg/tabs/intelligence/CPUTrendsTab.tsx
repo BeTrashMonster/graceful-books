@@ -18,7 +18,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import type { CPGCategory, CPGInvoice, FinishedProduct } from '../../../../db/schema/cpg.schema';
+import type { CPGCategory, CPGInvoice, CPGFinishedProduct } from '../../../../db/schema/cpg.schema';
 import { formatCurrency as $ } from '../../../../utils/cpgFormatting';
 import styles from './CPUTrendsTab.module.css';
 import lockAndKeyImage from '../../../../assets/images/lock-and-key.png';
@@ -27,7 +27,7 @@ export interface CPUTrendsTabProps {
   companyId: string;
   selectedProducts: Set<string>;
   productCPUData: Map<string, ProductCPUData>;
-  products: FinishedProduct[];
+  products: CPGFinishedProduct[];
   categories: CPGCategory[];
   invoices: CPGInvoice[];
   dateRange: '3mo' | '6mo' | '12mo' | 'last-calendar-year' | 'this-calendar-year' | 'custom' | 'all';
@@ -174,7 +174,7 @@ export default function CPUTrendsTab({
         : ['all-components'];
 
       for (const productId of productsToProcess) {
-        let product: FinishedProduct | undefined;
+        let product: CPGFinishedProduct | undefined;
         let cpuData: ProductCPUData | undefined;
         let productName = 'All Components';
         let aggregateCPU: string | null = null;
@@ -387,12 +387,14 @@ export default function CPUTrendsTab({
             data.priceHistory.sort((a, b) => a.date - b.date);
 
             // Calculate current (most recent), average, and change
-            const currentPrice = data.priceHistory[data.priceHistory.length - 1].price;
+            const lastEntry = data.priceHistory[data.priceHistory.length - 1];
+            if (!lastEntry) return;
+            const currentPrice = lastEntry.price;
             const avgPrice = data.priceHistory.reduce((sum, p) => sum + p.price, 0) / data.priceHistory.length;
             const priceChange = ((currentPrice - avgPrice) / avgPrice) * 100;
 
             // Calculate days since last purchase
-            const lastBuyDate = data.priceHistory[data.priceHistory.length - 1].date;
+            const lastBuyDate = lastEntry.date;
             const lastBuyDays = Math.floor((today - lastBuyDate) / (24 * 60 * 60 * 1000));
 
             componentTrends.push({
@@ -476,7 +478,9 @@ export default function CPUTrendsTab({
               data.priceHistory.sort((a, b) => a.date - b.date);
 
               // Calculate current, average, and change
-              const currentSH = data.priceHistory[data.priceHistory.length - 1].price;
+              const lastSHEntry = data.priceHistory[data.priceHistory.length - 1];
+              if (!lastSHEntry) return;
+              const currentSH = lastSHEntry.price;
               const avgSH = data.priceHistory.reduce((sum, p) => sum + p.price, 0) / data.priceHistory.length;
               const change = ((currentSH - avgSH) / avgSH) * 100;
 
@@ -619,7 +623,7 @@ export default function CPUTrendsTab({
       '#14b8a6', // Teal
       '#f97316', // Orange
     ];
-    return colors[index % colors.length];
+    return colors[index % colors.length] ?? '#6b7280';
   };
 
   /**

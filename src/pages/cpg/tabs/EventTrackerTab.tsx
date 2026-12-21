@@ -208,10 +208,10 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
 
     const quality = getMarginQuality(event.recommendation);
     const badges: Record<MarginQuality, { text: string; className: string }> = {
-      best: { text: 'Best', className: styles.marginBest },
-      better: { text: 'Better', className: styles.marginBetter },
-      good: { text: 'Good', className: styles.marginGood },
-      gutCheck: { text: 'Gut Check', className: styles.marginGutCheck },
+      best: { text: 'Best', className: styles.marginBest ?? '' },
+      better: { text: 'Better', className: styles.marginBetter ?? '' },
+      good: { text: 'Good', className: styles.marginGood ?? '' },
+      gutCheck: { text: 'Gut Check', className: styles.marginGutCheck ?? '' },
       all: { text: '', className: '' },
     };
 
@@ -238,26 +238,26 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
   const getStatusBadgeClass = (status: string): string => {
     switch (status) {
       case 'completed':
-        return styles.statusCompleted;
+        return styles.statusCompleted ?? '';
       case 'planned':
-        return styles.statusPlanned;
+        return styles.statusPlanned ?? '';
       default:
-        return styles.statusPlanned;
+        return styles.statusPlanned ?? '';
     }
   };
 
   const getStatusBadgeClassForEvent = (event: CPGEvent): string => {
     if (event.status === 'completed') {
-      return styles.statusCompleted;
+      return styles.statusCompleted ?? '';
     }
 
     // Check if event has ended
     const now = Date.now();
     if (event.event_end_date < now) {
-      return styles.statusPending;
+      return styles.statusPending ?? '';
     }
 
-    return styles.statusUpcoming;
+    return styles.statusUpcoming ?? '';
   };
 
   const formatDate = (timestamp: number): string => {
@@ -382,10 +382,10 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
   };
 
   const getSellThroughColor = (percentage: number): string => {
-    if (percentage >= 90) return styles.sellThroughExcellent;
-    if (percentage >= 70) return styles.sellThroughGood;
-    if (percentage >= 50) return styles.sellThroughModerate;
-    return styles.sellThroughLow;
+    if (percentage >= 90) return styles.sellThroughExcellent ?? '';
+    if (percentage >= 70) return styles.sellThroughGood ?? '';
+    if (percentage >= 50) return styles.sellThroughModerate ?? '';
+    return styles.sellThroughLow ?? '';
   };
 
   const toggleActionMenu = (eventId: string) => {
@@ -707,18 +707,15 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
           totalEventCost={selectedEventForComplete.total_event_cost}
           variants={
             selectedEventForComplete.variant_event_data
-              ? Object.keys(selectedEventForComplete.variant_event_data).map((variantName) => ({
-                  name: variantName,
-                  unitsBrought: parseFloat(
-                    selectedEventForComplete.variant_event_data![variantName].units_bringing || '0'
-                  ),
-                  retailPrice: parseFloat(
-                    selectedEventForComplete.variant_event_data![variantName].retail_price || '0'
-                  ),
-                  baseCPU: parseFloat(
-                    selectedEventForComplete.variant_event_data![variantName].base_cpu || '0'
-                  ),
-                }))
+              ? Object.keys(selectedEventForComplete.variant_event_data).map((variantName) => {
+                  const variantData = selectedEventForComplete.variant_event_data?.[variantName];
+                  return {
+                    name: variantName,
+                    unitsBrought: parseFloat(variantData?.units_bringing || '0'),
+                    retailPrice: parseFloat(variantData?.retail_price || '0'),
+                    baseCPU: parseFloat(variantData?.base_cpu || '0'),
+                  };
+                })
               : []
           }
         />

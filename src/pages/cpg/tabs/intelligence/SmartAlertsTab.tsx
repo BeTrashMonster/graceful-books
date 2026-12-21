@@ -204,6 +204,7 @@ export default function SmartAlertsTab({
             const prices = priceData.map(d => d.price);
             const dates = priceData.map(d => d.date);
             const lastEntry = priceData[priceData.length - 1];
+            if (!lastEntry) continue;
 
             // Calculate stats
             const currentPrice = lastEntry.price;

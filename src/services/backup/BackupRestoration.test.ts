@@ -522,8 +522,11 @@ describe('BackupRestoration', () => {
 
       expect(result.found).toBe(true);
       expect(result.backups).toHaveLength(1);
-      expect(result.backups![0].filename).toBe(mockFileHandle.name);
-      expect(result.backups![0].size).toBe(1024000);
+      const firstBackup = result.backups?.[0];
+      expect(firstBackup).toBeDefined();
+      if (!firstBackup) return;
+      expect(firstBackup.filename).toBe(mockFileHandle.name);
+      expect(firstBackup.size).toBe(1024000);
     });
 
     it('should filter out non-backup files (requires browser support)', async () => {
@@ -561,7 +564,10 @@ describe('BackupRestoration', () => {
 
       expect(result.found).toBe(true);
       expect(result.backups).toHaveLength(1);
-      expect(result.backups![0].filename).toBe(mockBackupFile.name);
+      const filteredBackup = result.backups?.[0];
+      expect(filteredBackup).toBeDefined();
+      if (!filteredBackup) return;
+      expect(filteredBackup.filename).toBe(mockBackupFile.name);
     });
 
     it('should sort backups by timestamp (newest first, requires browser support)', async () => {
@@ -600,8 +606,13 @@ describe('BackupRestoration', () => {
       expect(result.found).toBe(true);
       expect(result.backups).toHaveLength(2);
       // Newest should be first
-      expect(result.backups![0].filename).toBe(mockNewBackup.name);
-      expect(result.backups![1].filename).toBe(mockOldBackup.name);
+      const newestBackup = result.backups?.[0];
+      const oldestBackup = result.backups?.[1];
+      expect(newestBackup).toBeDefined();
+      expect(oldestBackup).toBeDefined();
+      if (!newestBackup || !oldestBackup) return;
+      expect(newestBackup.filename).toBe(mockNewBackup.name);
+      expect(oldestBackup.filename).toBe(mockOldBackup.name);
     });
   });
 

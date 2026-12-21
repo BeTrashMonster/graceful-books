@@ -12,11 +12,13 @@ import { ErrorMessage } from '../components/feedback/ErrorMessage';
 import { Button } from '../components/core/Button';
 import { Card } from '../components/ui/Card';
 import { getAccount, hasCompletedReconciliation } from '../store';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Reconciliation() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const accountId = searchParams.get('accountId');
+  const { companyId: authCompanyId } = useAuth();
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export default function Reconciliation() {
 
       try {
         // Load account details
-        const accountResult = await getAccount(accountId);
+        const accountResult = await getAccount(accountId, authCompanyId ?? '');
 
         if (!accountResult.success) {
           setError('We could not find that account. Please try again.');

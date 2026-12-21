@@ -68,6 +68,7 @@ export function LaborRolesTab() {
   }, [companyId]);
 
   const loadRoles = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
       setError(null);
@@ -93,7 +94,7 @@ export function LaborRolesTab() {
   };
 
   const handleDeleteRole = async () => {
-    if (!confirmDeleteRole) return;
+    if (!confirmDeleteRole || !deviceId) return;
 
     try {
       setDeletingRoleId(confirmDeleteRole.id);

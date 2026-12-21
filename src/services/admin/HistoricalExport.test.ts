@@ -243,8 +243,8 @@ describe('HistoricalExport', () => {
       })
 
       expect(result.success).toBe(true)
-      expect(result.data!.contacts.length).toBe(1)
-      expect(result.data!.contacts[0].createdBy).toBe('revoked-user')
+      expect(result.data?.contacts.length).toBe(1)
+      expect(result.data?.contacts[0]?.createdBy).toBe('revoked-user')
     })
 
     it('should include all data when includeAllData is true', async () => {

@@ -12,7 +12,7 @@ import styles from './ActivityTab.module.css';
 interface ActivityEntry {
   id: string;
   userId: string;
-  activityType: 'login' | 'page_view' | 'action' | 'system' | 'email' | 'payment';
+  activityType: 'login' | 'page_view' | 'action' | 'system' | 'email' | 'payment' | 'charity';
   activityName: string;
   metadata: Record<string, unknown>;
   ipAddress: string | null;

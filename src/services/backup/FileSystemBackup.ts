@@ -1244,6 +1244,7 @@ function extractBackupTimestamp(fileName: string): Date | null {
     // Replace hyphens in time portion back to colons
     // Handle both T19-30-00 -> T19:30:00 and -193000 patterns
     let timestamp = match[1];
+    if (!timestamp) return null;
 
     // Pattern 1: *-backup-2026-09-09T19-30-00
     if (timestamp.includes('T')) {
@@ -1252,7 +1253,11 @@ function extractBackupTimestamp(fileName: string): Date | null {
       // Pattern 2: *-backup-2026-09-09-193000
       const dateTimeParts = timestamp.match(/^(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})$/);
       if (dateTimeParts) {
-        timestamp = `${dateTimeParts[1]}T${dateTimeParts[2]}:${dateTimeParts[3]}:${dateTimeParts[4]}`;
+        const datePart = dateTimeParts[1] ?? '';
+        const hourPart = dateTimeParts[2] ?? '00';
+        const minPart = dateTimeParts[3] ?? '00';
+        const secPart = dateTimeParts[4] ?? '00';
+        timestamp = `${datePart}T${hourPart}:${minPart}:${secPart}`;
       }
     }
 

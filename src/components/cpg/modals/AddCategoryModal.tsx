@@ -15,7 +15,7 @@ import { Button } from '../../core/Button';
 import { FrozenGuardButton } from '../../frozen/FrozenGuardButton';
 import { useAuth } from '../../../contexts/AuthContext';
 import { db } from '../../../db/database';
-import { createDefaultCPGCategory, validateCPGCategory } from '../../../db/schema/cpg.schema';
+import { createDefaultCPGCategory, validateCPGCategory, type CPGCategory } from '../../../db/schema/cpg.schema';
 import { v4 as uuidv4 } from 'uuid';
 import styles from './CPGModals.module.css';
 
@@ -89,9 +89,21 @@ export function AddCategoryModal({ isOpen, onClose, onSuccess }: AddCategoryModa
     setIsSubmitting(true);
     try {
       const newId = uuidv4();
-      const fullCategory = {
-        ...categoryData,
+      const fullCategory: CPGCategory = {
         id: newId,
+        company_id: companyId,
+        name: categoryData.name ?? name,
+        description: categoryData.description ?? null,
+        variants: categoryData.variants ?? null,
+        unit_of_measure: categoryData.unit_of_measure ?? 'each',
+        grams_per_cup: categoryData.grams_per_cup ?? null,
+        sort_order: categoryData.sort_order ?? 999,
+        is_distribution_category: categoryData.is_distribution_category ?? false,
+        active: categoryData.active ?? true,
+        created_at: categoryData.created_at ?? Date.now(),
+        updated_at: categoryData.updated_at ?? Date.now(),
+        deleted_at: categoryData.deleted_at ?? null,
+        version_vector: categoryData.version_vector ?? { [deviceId || 'default']: 1 },
       };
 
       console.log('🔵 STEP 1: About to add category:', fullCategory);

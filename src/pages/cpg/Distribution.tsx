@@ -274,6 +274,7 @@ export default function Distribution() {
   }, [selectedDistributorId, distributors]);
 
   const loadDistributors = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
       setError(null);
@@ -293,6 +294,7 @@ export default function Distribution() {
   };
 
   const loadPaymentAccounts = async () => {
+    if (!companyId) return;
     try {
       // Check if they have Chart of Accounts (bookkeeping side)
       // Require at least 5 accounts to distinguish from auto-created accounts
@@ -373,8 +375,9 @@ export default function Distribution() {
         // Aggregate quantities from pallet_data
         calculation.pallet_data.forEach((pallet: PalletData) => {
           pallet.products.forEach((product: PalletProduct) => {
-            if (variantDataWithQuantities[product.product_name]) {
-              variantDataWithQuantities[product.product_name].quantity += product.quantity;
+            const existing = variantDataWithQuantities[product.product_name];
+            if (existing) {
+              existing.quantity += product.quantity;
             } else {
               variantDataWithQuantities[product.product_name] = {
                 price_per_unit: product.price_per_unit,
@@ -472,6 +475,7 @@ export default function Distribution() {
   };
 
   const handleCreateDistributor = async (data: DistributorFormData) => {
+    if (!companyId || !deviceId) return;
     try {
       setSavingDistributor(true);
       setError(null);
@@ -508,7 +512,7 @@ export default function Distribution() {
   };
 
   const handleUpdateDistributor = async (data: DistributorFormData) => {
-    if (!selectedDistributor) return;
+    if (!selectedDistributor || !deviceId) return;
 
     try {
       setSavingDistributor(true);
@@ -660,7 +664,9 @@ export default function Distribution() {
     // Handle partial year input (e.g., "0026-02-18" -> "2026-02-18")
     const parts = value.split('-');
     if (parts.length === 3) {
-      let [year, month, day] = parts;
+      let year = parts[0] ?? '';
+      const month = parts[1] ?? '';
+      const day = parts[2] ?? '';
 
       // Parse year as integer to remove leading zeros
       const yearNum = parseInt(year, 10);
@@ -688,8 +694,9 @@ export default function Distribution() {
         // Aggregate quantities from pallet_data
         scenario.pallet_data.forEach((pallet: PalletData) => {
           pallet.products.forEach((product: PalletProduct) => {
-            if (variantDataWithQuantities[product.product_name]) {
-              variantDataWithQuantities[product.product_name].quantity += product.quantity;
+            const existing = variantDataWithQuantities[product.product_name];
+            if (existing) {
+              existing.quantity += product.quantity;
             } else {
               variantDataWithQuantities[product.product_name] = {
                 price_per_unit: product.price_per_unit,
@@ -773,8 +780,9 @@ export default function Distribution() {
         // Aggregate quantities from pallet_data
         scenario.pallet_data.forEach((pallet: PalletData) => {
           pallet.products.forEach((product: PalletProduct) => {
-            if (variantDataWithQuantities[product.product_name]) {
-              variantDataWithQuantities[product.product_name].quantity += product.quantity;
+            const existing = variantDataWithQuantities[product.product_name];
+            if (existing) {
+              existing.quantity += product.quantity;
             } else {
               variantDataWithQuantities[product.product_name] = {
                 price_per_unit: product.price_per_unit,
@@ -911,7 +919,7 @@ export default function Distribution() {
   };
 
   const handleSaveScenario = async () => {
-    if (!calculationResults || !selectedDistributor || !lastCalculationParams) {
+    if (!calculationResults || !selectedDistributor || !lastCalculationParams || !companyId || !deviceId) {
       return;
     }
 
@@ -955,7 +963,10 @@ export default function Distribution() {
       setError(null);
 
       // Convert the selected date to timestamp (parse manually to avoid timezone issues)
-      const [year, month, day] = calculationDate.split('-').map(Number);
+      const dateParts = calculationDate.split('-').map(Number);
+      const year = dateParts[0] ?? 0;
+      const month = dateParts[1] ?? 1;
+      const day = dateParts[2] ?? 1;
       const selectedDate = new Date(year, month - 1, day, 12, 0, 0, 0); // Set to noon local time
       const calculationTimestamp = selectedDate.getTime();
 
@@ -968,12 +979,25 @@ export default function Distribution() {
       }
 
       // Prepare invoice data (only for invoices)
-      let invoiceData: InvoiceData | undefined = undefined;
+      let invoiceData: {
+        invoice_number: string;
+        invoice_total_amount: string;
+        invoice_due_date: number | null;
+        payment_status: 'unpaid' | 'partially_paid' | 'paid';
+        amount_paid: string | null;
+        payment_date: number | null;
+        payment_method: string | null;
+        payment_account_id: string | null;
+        check_number: string | null;
+      } | undefined = undefined;
       if (!isDraft) {
         // Convert due date to timestamp
         let dueDateTimestamp: number | null = null;
         if (invoiceDueDate) {
-          const [dueYear, dueMonth, dueDay] = invoiceDueDate.split('-').map(Number);
+          const dueParts = invoiceDueDate.split('-').map(Number);
+          const dueYear = dueParts[0] ?? 0;
+          const dueMonth = dueParts[1] ?? 1;
+          const dueDay = dueParts[2] ?? 1;
           const dueDate = new Date(dueYear, dueMonth - 1, dueDay, 12, 0, 0, 0);
           dueDateTimestamp = dueDate.getTime();
         }
@@ -981,7 +1005,10 @@ export default function Distribution() {
         // Convert payment date to timestamp
         let paymentDateTimestamp: number | null = null;
         if (paymentDate) {
-          const [pYear, pMonth, pDay] = paymentDate.split('-').map(Number);
+          const pParts = paymentDate.split('-').map(Number);
+          const pYear = pParts[0] ?? 0;
+          const pMonth = pParts[1] ?? 1;
+          const pDay = pParts[2] ?? 1;
           const pDate = new Date(pYear, pMonth - 1, pDay, 12, 0, 0, 0);
           paymentDateTimestamp = pDate.getTime();
         }
@@ -1247,7 +1274,7 @@ export default function Distribution() {
         )}
 
         {/* Distributor Costs Tab */}
-        {viewMode === 'costs' && (
+        {viewMode === 'costs' && companyId && (
           <div className={styles.costsSection}>
             <DistributorCostsTab companyId={companyId} />
           </div>
@@ -1351,7 +1378,7 @@ export default function Distribution() {
         )}
 
         {/* Saved Scenarios Tab */}
-        {viewMode === 'scenarios' && (
+        {viewMode === 'scenarios' && companyId && deviceId && (
           <div className={styles.scenariosSection}>
             <SavedScenarios
               companyId={companyId}

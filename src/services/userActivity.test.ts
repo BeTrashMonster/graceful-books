@@ -379,7 +379,7 @@ describe('User Activity Logging Service', () => {
       })
 
       expect(activities).toHaveLength(1)
-      expect(activities[0].action).toBe('CREATE')
+      expect(activities[0]?.action).toBe('CREATE')
     })
 
     it('should filter by entity type', async () => {
@@ -388,7 +388,7 @@ describe('User Activity Logging Service', () => {
       })
 
       expect(activities).toHaveLength(1)
-      expect(activities[0].entity_type).toBe('ACCOUNT')
+      expect(activities[0]?.entity_type).toBe('ACCOUNT')
     })
 
     it('should apply pagination', async () => {

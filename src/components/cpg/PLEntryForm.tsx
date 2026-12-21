@@ -72,7 +72,7 @@ export function PLEntryForm({
   // Helper to parse date string (YYYY-MM-DD) as local date without timezone shift
   const parseDateLocal = (dateString: string): Date => {
     const [year, month, day] = dateString.split('-').map(Number);
-    return new Date(year, month - 1, day);
+    return new Date(year ?? 0, (month ?? 1) - 1, day ?? 1);
   };
 
   // Period selection - Default to last completed month

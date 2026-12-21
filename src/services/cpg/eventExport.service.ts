@@ -355,7 +355,8 @@ class EventExportService {
       } else {
         // Add one row per variant
         variants.forEach((variantName, index) => {
-          const variantData = event.variant_event_data![variantName];
+          const variantData = event.variant_event_data?.[variantName];
+          if (!variantData) return;
           const unitsSold = event.variant_actual_units_sold?.[variantName] || 0;
           const unitsDamaged = event.variant_units_damaged?.[variantName] || 0;
           const unitsDemo = event.variant_units_demo?.[variantName] || 0;
@@ -499,12 +500,12 @@ class EventExportService {
 
         const variants = Object.keys(event.variant_event_data);
         const variantRows = variants.map(variantName => {
-          const variantData = event.variant_event_data![variantName];
+          const variantData = event.variant_event_data?.[variantName];
           const unitsSold = event.variant_actual_units_sold?.[variantName] || 0;
           const unitsDamaged = event.variant_units_damaged?.[variantName] || 0;
           const unitsDemo = event.variant_units_demo?.[variantName] || 0;
-          const unitsBrought = parseFloat(variantData.units_bringing || '0');
-          const retailPrice = parseFloat(variantData.retail_price || '0');
+          const unitsBrought = parseFloat(variantData?.units_bringing || '0');
+          const retailPrice = parseFloat(variantData?.retail_price || '0');
           const variantRevenue = unitsSold * retailPrice;
           const variantSellThrough = unitsBrought > 0 && isCompleted ? ((unitsSold / unitsBrought) * 100).toFixed(1) : '';
 

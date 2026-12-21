@@ -189,7 +189,10 @@ export class RoleFilterService {
       for (const dataType of availableDataTypes) {
         if (this.validateRoleAccess(userRole, dataType)) {
           // User has access to this data type
-          filteredData[dataType] = fullData.data[dataType];
+          const dataValue = fullData.data?.[dataType];
+          if (dataValue !== undefined) {
+            filteredData[dataType] = dataValue;
+          }
         }
       }
 
@@ -382,10 +385,12 @@ export class RoleFilterService {
   static countFilteredRecords(filteredData: FilteredBackupData): number {
     let count = 0;
 
-    for (const dataType of Object.keys(filteredData.data)) {
-      const records = filteredData.data[dataType as keyof typeof filteredData.data];
-      if (Array.isArray(records)) {
-        count += records.length;
+    if (filteredData.data) {
+      for (const dataType of Object.keys(filteredData.data)) {
+        const records = filteredData.data[dataType as keyof typeof filteredData.data];
+        if (Array.isArray(records)) {
+          count += records.length;
+        }
       }
     }
 

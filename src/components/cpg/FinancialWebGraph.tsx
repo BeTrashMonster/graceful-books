@@ -110,7 +110,7 @@ export function FinancialWebGraph({
       .selectAll('line')
       .data(d3Links)
       .join('line')
-      .attr('class', styles.link)
+      .attr('class', styles.link ?? '')
       .attr('stroke-width', d => Math.max(2, Math.sqrt(d.productCount) * 5)) // Increased multiplier to 5, min width 2
       .style('cursor', onConnectionClick ? 'pointer' : 'default')
       .on('mouseover', function(event, d) {
@@ -128,7 +128,7 @@ export function FinancialWebGraph({
         });
       })
       .on('mouseout', function() {
-        d3.select(this).attr('class', styles.link);
+        d3.select(this).attr('class', styles.link ?? '');
         setTooltip(prev => ({ ...prev, visible: false }));
       })
       .on('click', function(event, d) {
@@ -146,7 +146,7 @@ export function FinancialWebGraph({
       .selectAll('g')
       .data(d3Nodes)
       .join('g')
-      .attr('class', styles.nodeGroup)
+      .attr('class', styles.nodeGroup ?? '')
       // d3 drag typing requires explicit cast for complex generics
       .call(d3.drag<SVGGElement, D3Node>()
         .on('start', dragstarted)
@@ -155,13 +155,16 @@ export function FinancialWebGraph({
 
     // Node circles
     node.append('circle')
-      .attr('class', d => d.isActive ? styles.nodeActive : styles.nodeInactive)
+      .attr('class', d => d.isActive ? (styles.nodeActive ?? '') : (styles.nodeInactive ?? ''))
       .attr('r', d => nodeScale(parseFloat(d.totalSpent)))
       .attr('data-type', d => d.type)
       .on('click', (event, d) => {
         event.stopPropagation();
         // Pass grouped category IDs for "Other Materials" node
-        const groupedIds = d.groupedCategories?.map(c => c.id);
+        // groupedCategories only exists on CategoryNode type
+        const groupedIds = 'groupedCategories' in d && d.groupedCategories
+          ? d.groupedCategories.map((c: { id: string }) => c.id)
+          : undefined;
         onNodeClick(d.id, d.type, groupedIds);
       })
       .on('mouseover', function(event, d) {
@@ -260,7 +263,7 @@ export function FinancialWebGraph({
 
     // Node labels
     node.append('text')
-      .attr('class', styles.nodeLabel)
+      .attr('class', styles.nodeLabel ?? '')
       .attr('text-anchor', 'middle')
       .attr('dy', d => nodeScale(parseFloat(d.totalSpent)) + 20)
       .text(d => d.name)
@@ -272,7 +275,7 @@ export function FinancialWebGraph({
     // Font size proportional to node size for better readability
     node.filter(d => d.isActive && parseFloat(d.totalSpent) > 0)
       .append('text')
-      .attr('class', styles.nodeAmount)
+      .attr('class', styles.nodeAmount ?? '')
       .attr('text-anchor', 'middle')
       .attr('dy', '-0.5em') // Back to centered position
       .text(d => `$${parseFloat(d.totalSpent).toLocaleString(undefined, {

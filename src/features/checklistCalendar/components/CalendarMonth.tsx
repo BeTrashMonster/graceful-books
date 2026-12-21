@@ -127,6 +127,7 @@ export function CalendarMonth({
     }
 
     const firstDay = data.days[0];
+    if (!firstDay) return [];
     const firstDayOfWeek = firstDay.date.getDay();
 
     // Calculate days to prepend from previous month
@@ -245,7 +246,8 @@ export function CalendarMonth({
           e.preventDefault();
           // Go to last day of current month
           for (let i = calendarGrid.length - 1; i >= 0; i--) {
-            if (calendarGrid[i].isCurrentMonth) {
+            const cell = calendarGrid[i];
+            if (cell && cell.isCurrentMonth) {
               newIndex = i;
               break;
             }
@@ -263,7 +265,8 @@ export function CalendarMonth({
         case ' ':
           e.preventDefault();
           if (currentIndex >= 0 && currentIndex < calendarGrid.length) {
-            handleDateClick(calendarGrid[currentIndex].date);
+            const cell = calendarGrid[currentIndex];
+            if (cell) handleDateClick(cell.date);
           }
           return;
         default:

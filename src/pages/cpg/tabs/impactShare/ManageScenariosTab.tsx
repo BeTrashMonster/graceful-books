@@ -55,6 +55,7 @@ export function ManageScenariosTab() {
   // ========================================
 
   const loadScenarios = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
       setError(null);
@@ -95,6 +96,7 @@ export function ManageScenariosTab() {
   };
 
   const handleActivate = async (scenarioId: string) => {
+    if (!deviceId) return;
     try {
       setActionLoading(scenarioId);
       setError(null);
@@ -113,6 +115,7 @@ export function ManageScenariosTab() {
   };
 
   const handleDeactivate = async (scenarioId: string) => {
+    if (!deviceId) return;
     try {
       setActionLoading(scenarioId);
       setError(null);
@@ -174,13 +177,13 @@ export function ManageScenariosTab() {
   const getStatusBadgeClass = (status: string): string => {
     switch (status) {
       case 'active':
-        return styles.activeBadge;
+        return styles.activeBadge ?? '';
       case 'saved':
-        return styles.savedBadge;
+        return styles.savedBadge ?? '';
       case 'inactive':
-        return styles.inactiveBadge;
+        return styles.inactiveBadge ?? '';
       default:
-        return styles.savedBadge;
+        return styles.savedBadge ?? '';
     }
   };
 
@@ -217,7 +220,7 @@ export function ManageScenariosTab() {
         <p className={styles.emptyStateMessage}>
           Create your first Impact Share scenario in the Scenario Builder tab to get started.
         </p>
-        <Button onClick={() => navigate('/cpg/impact-share?tab=builder')} variant="primary" size="large">
+        <Button onClick={() => navigate('/cpg/impact-share?tab=builder')} variant="primary" size="lg">
           Create Scenario
         </Button>
       </div>
@@ -240,7 +243,7 @@ export function ManageScenariosTab() {
           <Button
             onClick={() => setShowInactive(!showInactive)}
             variant="outline"
-            size="medium"
+            size="md"
           >
             {showInactive ? 'Hide' : 'Show'} Inactive Scenarios
           </Button>
@@ -338,13 +341,13 @@ export function ManageScenariosTab() {
               </p>
             </div>
             <div className={styles.modalFooter}>
-              <Button onClick={() => setDeleteConfirmId(null)} variant="outline" size="medium">
+              <Button onClick={() => setDeleteConfirmId(null)} variant="outline" size="md">
                 Cancel
               </Button>
               <Button
                 onClick={() => handleDelete(deleteConfirmId)}
                 variant="danger"
-                size="medium"
+                size="md"
               >
                 Delete
               </Button>
@@ -366,13 +369,13 @@ export function ManageScenariosTab() {
               </p>
             </div>
             <div className={styles.modalFooter}>
-              <Button onClick={() => setDeactivateConfirmId(null)} variant="outline" size="medium">
+              <Button onClick={() => setDeactivateConfirmId(null)} variant="outline" size="md">
                 Cancel
               </Button>
               <Button
                 onClick={() => handleDeactivate(deactivateConfirmId)}
                 variant="primary"
-                size="medium"
+                size="md"
               >
                 Deactivate
               </Button>

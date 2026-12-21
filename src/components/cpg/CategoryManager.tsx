@@ -1359,7 +1359,7 @@ export function CategoryManager({
                           <button
                             type="button"
                             onClick={() => {
-                              const dateStr = lockHistoricalDate || new Date().toISOString().split('T')[0] ?? '';
+                              const dateStr = lockHistoricalDate || (new Date().toISOString().split('T')[0] ?? '');
                               // Parse date parts to avoid UTC interpretation
                               const parts = dateStr.split('-').map(Number);
                               const year = parts[0] ?? 0;

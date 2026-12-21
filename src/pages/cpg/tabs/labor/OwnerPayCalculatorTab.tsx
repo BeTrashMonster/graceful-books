@@ -89,7 +89,7 @@ export function OwnerPayCalculatorTab() {
   const [existingLaborRoles, setExistingLaborRoles] = useState<Record<string, CPGLaborRole>>({});
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState({ title: '', details: '' });
-  const [effectiveDate, setEffectiveDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [effectiveDate, setEffectiveDate] = useState<string>(new Date().toISOString().split('T')[0] ?? '');
 
   useEffect(() => {
     loadData();
@@ -107,6 +107,7 @@ export function OwnerPayCalculatorTab() {
   }, [owners, companyId]);
 
   const loadData = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
 
@@ -133,11 +134,12 @@ export function OwnerPayCalculatorTab() {
   };
 
   const loadExistingLaborRoles = async () => {
+    if (!companyId) return;
     try {
       const allRoles = await db.cpgLaborRoles
         .where('company_id')
         .equals(companyId)
-        .and((role) => role.active && role.deleted_at === null && role.description?.includes('[OWNERS_PAY]'))
+        .and((role) => role.active === true && role.deleted_at === null && role.description?.includes('[OWNERS_PAY]'))
         .toArray();
 
       // Index by role name for quick lookup
@@ -296,6 +298,7 @@ export function OwnerPayCalculatorTab() {
   };
 
   const createOrUpdateLaborRole = async (owner: Owner, scenario: 'breakeven' | 'good' | 'better' | 'best') => {
+    if (!companyId) return;
     try {
       const breakEven = calculateBreakEven(owner.expenses).monthly;
       let monthlyPay = breakEven;
@@ -722,7 +725,7 @@ export function OwnerPayCalculatorTab() {
       )}
 
       {/* Product Impact Analysis */}
-      {owners.filter((o) => o.active).length > 0 && (
+      {owners.filter((o) => o.active).length > 0 && companyId && (
         <div className={styles.section}>
           <h2>Product Impact Analysis</h2>
           <p>Test your sales projections to see if they'll cover raw costs, labor, and owner's pay.</p>
@@ -731,7 +734,7 @@ export function OwnerPayCalculatorTab() {
             companyId={companyId}
             owners={owners.filter((o) => o.active)}
             calculateBreakEven={calculateBreakEven}
-            calculateScenario={calculateScenario}
+            calculateScenario={(owner, scenario) => calculateScenario(owner, scenario)}
             showScenarioTabs={true}
           />
         </div>

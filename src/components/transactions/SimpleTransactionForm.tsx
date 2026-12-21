@@ -277,7 +277,10 @@ export function SimpleTransactionForm({
     }
 
     // Parse date correctly to avoid timezone issues
-    const [year, month, day] = date.split('-').map(Number)
+    const dateParts = date.split('-').map(Number)
+    const year = dateParts[0] ?? 0
+    const month = dateParts[1] ?? 1
+    const day = dateParts[2] ?? 1
     const parsedDate = new Date(year, month - 1, day, 12, 0, 0) // noon local time
 
     // Build the transaction with the generated lines - set status to 'posted' so it appears in registers

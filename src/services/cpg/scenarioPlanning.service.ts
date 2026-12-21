@@ -302,9 +302,10 @@ export class ScenarioPlanningService {
       // Use customFees if provided, otherwise use distributor's fee structure
       let selectedFees: DistributionCalcParams['selectedFees'];
 
-      if (params.customFees && params.customFees[distributor.id]) {
+      const distributorFees = params.customFees?.[distributor.id];
+      if (distributorFees) {
         // Use distributor-specific custom fees
-        selectedFees = params.customFees[distributor.id]
+        selectedFees = distributorFees
           .filter(fee => fee.enabled)
           .map(fee => ({
             feeId: fee.feeId,

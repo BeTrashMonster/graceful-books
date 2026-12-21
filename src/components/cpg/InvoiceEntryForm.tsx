@@ -125,7 +125,7 @@ export function InvoiceEntryForm({
     // Process unit_price through math parser to preserve precision
     let processedValue = value;
     if (field === 'unit_price') {
-      const { value: mathValue } = processMathInput(value, true);
+      const { value: mathValue } = processMathInput(String(value), true);
       processedValue = mathValue;
     }
 
@@ -218,14 +218,18 @@ export function InvoiceEntryForm({
     setError(null);
 
     try {
-      // Build cost attribution
+      // Build cost attribution - match CreateInvoiceParams expected type
       const costAttribution: Record<string, {
         category_id: string;
-        variant: string;
+        variant: string | null;
         description?: string;
-        units_purchased: number;
+        units_purchased: string;
+        unit_of_measurement?: string;
         unit_price: string;
-        units_received: number;
+        units_received: string | null;
+        manual_line_total?: string;
+        distribution_method?: 'equal' | 'weighted';
+        is_personal?: boolean;
       }> = {};
 
       for (const line of lines) {
@@ -236,11 +240,11 @@ export function InvoiceEntryForm({
 
         costAttribution[key] = {
           category_id: line.category_id,
-          variant: line.variant,
+          variant: line.variant || null,
           description: line.description || undefined,
           units_purchased: line.units_purchased,
           unit_price: line.unit_price,
-          units_received: line.units_received || line.units_purchased,
+          units_received: line.units_received || null,
         };
       }
 
@@ -425,7 +429,7 @@ export function InvoiceEntryForm({
                           label="Variant"
                           value={line.variant || ''}
                           onChange={(e) =>
-                            handleLineChange(line.id, 'variant', e.target.value || null)
+                            handleLineChange(line.id, 'variant', e.target.value)
                           }
                           placeholder="Select variant"
                           fullWidth

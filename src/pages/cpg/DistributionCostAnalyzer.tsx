@@ -122,6 +122,7 @@ export default function DistributionCostAnalyzer() {
   }, [selectedDistributorId, distributors]);
 
   const loadDistributors = async () => {
+    if (!companyId) return;
     try {
       setLoading(true);
       setError(null);
@@ -141,6 +142,7 @@ export default function DistributionCostAnalyzer() {
   };
 
   const handleCreateDistributor = async (data: DistributorFormData) => {
+    if (!companyId || !deviceId) return;
     try {
       setSavingDistributor(true);
       setError(null);
@@ -172,7 +174,7 @@ export default function DistributionCostAnalyzer() {
   };
 
   const handleUpdateDistributor = async (data: DistributorFormData) => {
-    if (!selectedDistributor) return;
+    if (!selectedDistributor || !deviceId) return;
 
     try {
       setSavingDistributor(true);
@@ -232,7 +234,7 @@ export default function DistributionCostAnalyzer() {
   };
 
   const handleSaveScenario = async () => {
-    if (!calculationResults || !selectedDistributor || !lastCalculationParams) return;
+    if (!calculationResults || !selectedDistributor || !lastCalculationParams || !companyId || !deviceId) return;
 
     try {
       setSavingScenario(true);

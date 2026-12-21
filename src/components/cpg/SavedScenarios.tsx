@@ -256,12 +256,12 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
       products.forEach((variant) => {
         const varData = scenario.variant_data[variant];
         const result = scenario.variant_results?.[variant];
-        if (!result) return;
+        if (!result || !varData) return;
 
         // Get product-specific data
         const productInfo = productLookup[variant];
         const palletNum = productInfo ? productInfo.pallet_number : 'N/A';
-        const productUnits = productInfo ? productInfo.quantity : (varData.quantity || 'N/A');
+        const productUnits = productInfo ? productInfo.quantity : ((varData as { quantity?: string | number }).quantity || 'N/A');
 
         const baseCPU = parseFloat(varData.base_cpu);
         const distCostPerUnit = parseFloat(scenario.distribution_cost_per_unit);
@@ -761,6 +761,7 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
 
         // Calculate cost differences from baseline (first scenario)
         const baseline = selectedItems[0];
+        if (!baseline) return null;
         const baselineCost = parseFloat(baseline.total_distribution_cost);
         const baselineCostPerUnit = parseFloat(baseline.distribution_cost_per_unit);
 

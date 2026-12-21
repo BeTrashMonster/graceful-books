@@ -87,8 +87,8 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
         const [endYear, endMonth, endDay] = customEndDate.split('-').map(Number);
 
         // Create dates in local time (month is 0-indexed)
-        const start = new Date(startYear, startMonth - 1, startDay, 0, 0, 0, 0).getTime();
-        const end = new Date(endYear, endMonth - 1, endDay, 23, 59, 59, 999).getTime();
+        const start = new Date(startYear ?? 0, (startMonth ?? 1) - 1, startDay ?? 1, 0, 0, 0, 0).getTime();
+        const end = new Date(endYear ?? 0, (endMonth ?? 1) - 1, endDay ?? 1, 23, 59, 59, 999).getTime();
 
         return { start, end };
       }
@@ -199,15 +199,20 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
 
     const parts = value.split('-');
     if (parts.length === 3) {
-      let [year, month, day] = parts;
+      const year = parts[0];
+      const month = parts[1];
+      const day = parts[2];
+
+      // Guard against undefined (TypeScript array destructuring limitation)
+      if (!year || !month || !day) return;
 
       // Parse year as integer
       const yearNum = parseInt(year, 10);
 
       // If year is 0-99, assume 20xx
       if (yearNum >= 0 && yearNum <= 99) {
-        year = '20' + String(yearNum).padStart(2, '0');
-        setter(`${year}-${month}-${day}`);
+        const fullYear = '20' + String(yearNum).padStart(2, '0');
+        setter(`${fullYear}-${month}-${day}`);
       }
     }
   };
@@ -291,10 +296,9 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
       calculations.forEach(calc => {
         if (!calc.distributor_id) return;
 
-        if (!invoicesByDistributor[calc.distributor_id]) {
-          invoicesByDistributor[calc.distributor_id] = [];
-        }
-        invoicesByDistributor[calc.distributor_id].push(calc);
+        const existing = invoicesByDistributor[calc.distributor_id] ?? [];
+        existing.push(calc);
+        invoicesByDistributor[calc.distributor_id] = existing;
       });
 
       // Don't sort here - let the drawer handle sorting dynamically
@@ -308,16 +312,15 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
           return;
         }
 
-        if (!dataByDistributor[calc.distributor_id]) {
-          dataByDistributor[calc.distributor_id] = { total: 0, count: 0 };
-        }
+        const existing = dataByDistributor[calc.distributor_id] ?? { total: 0, count: 0 };
 
         const costPerUnit = parseFloat(calc.distribution_cost_per_unit);
 
         if (!isNaN(costPerUnit)) {
-          dataByDistributor[calc.distributor_id].total += costPerUnit;
-          dataByDistributor[calc.distributor_id].count += 1;
+          existing.total += costPerUnit;
+          existing.count += 1;
         }
+        dataByDistributor[calc.distributor_id] = existing;
       });
 
       // Calculate averages and track latest calculation date
@@ -357,9 +360,9 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
     if (data) {
       // Blended format: Lead with cost, concise calc count
       if (data.calcCount === 1) {
-        return `${formatCurrency(data.avgCostPerUnit)}/unit`;
+        return `${formatCurrency(parseFloat(data.avgCostPerUnit))}/unit`;
       } else {
-        return `${formatCurrency(data.avgCostPerUnit)}/unit (${data.calcCount} calcs)`;
+        return `${formatCurrency(parseFloat(data.avgCostPerUnit))}/unit (${data.calcCount} calcs)`;
       }
     } else {
       // No calculations yet
@@ -548,7 +551,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
       products.forEach((variant) => {
         const varData = invoice.variant_data[variant];
         const result = invoice.variant_results?.[variant];
-        if (!result) return;
+        if (!result || !varData) return;
 
         // Get product-specific data
         const productInfo = productLookup[variant];
@@ -646,10 +649,10 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
       const tableBody = sortedInvoices.map(invoice => [
         formatDate(invoice.calculation_date),
         invoice.invoice_number || '—',
-        formatCurrency(invoice.total_distribution_cost),
-        formatCurrency(invoice.distribution_cost_per_unit),
+        formatCurrency(parseFloat(invoice.total_distribution_cost)),
+        formatCurrency(parseFloat(invoice.distribution_cost_per_unit)),
         getPaymentStatus(invoice),
-        formatCurrency(getAmountDue(invoice))
+        formatCurrency(parseFloat(getAmountDue(invoice)))
       ]);
 
       // Create PDF document definition
@@ -660,7 +663,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
           {
             text: [
               { text: 'Average Cost Per Unit: ', bold: true },
-              data ? formatCurrency(data.avgCostPerUnit) : 'N/A',
+              data ? formatCurrency(parseFloat(data.avgCostPerUnit)) : 'N/A',
               { text: '  |  Total Invoices: ', bold: true },
               invoices.length.toString()
             ],
@@ -1848,7 +1851,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#6b7280' }}>Total Cost:</span>
-                  <span style={{ fontWeight: 600, color: '#111827' }}>{formatCurrency(calculation.total_distribution_cost)}</span>
+                  <span style={{ fontWeight: 600, color: '#111827' }}>{formatCurrency(parseFloat(calculation.total_distribution_cost))}</span>
                 </div>
               </div>
             )}
@@ -1890,7 +1893,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
                     </h2>
                     <div className={styles.drawerSubtitle}>
                       <span>
-                        {data ? `${formatCurrency(data.avgCostPerUnit)}/unit average` : 'No calculations yet'}
+                        {data ? `${formatCurrency(parseFloat(data.avgCostPerUnit))}/unit average` : 'No calculations yet'}
                       </span>
                       <span>•</span>
                       <span>
@@ -2284,10 +2287,10 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
                               )}
                             </td>
                             <td style={{ padding: '0.75rem 1rem', textAlign: 'right', color: '#111827', fontWeight: 600, borderBottom: '1px solid #f3f4f6' }}>
-                              {formatCurrency(invoice.total_distribution_cost)}
+                              {formatCurrency(parseFloat(invoice.total_distribution_cost))}
                             </td>
                             <td style={{ padding: '0.75rem 1rem', textAlign: 'right', color: '#6b7280', borderBottom: '1px solid #f3f4f6' }}>
-                              {formatCurrency(invoice.distribution_cost_per_unit)}
+                              {formatCurrency(parseFloat(invoice.distribution_cost_per_unit))}
                             </td>
                             <td style={{ padding: '0.75rem 1rem', textAlign: 'center', borderBottom: '1px solid #f3f4f6' }}>
                               <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap' }}>

@@ -25,11 +25,12 @@ import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 // import styles from './CPGModals.module.css';
 
 export interface ProductBreakdownComponent {
-  categoryId?: string;
+  categoryId: string;
   categoryName: string;
   variant: string | null;
-  quantity: number;
+  quantity: string;
   unitOfMeasure: string;
+  unitCost: string | null;
   subtotal: string | null;
   hasCostData: boolean;
 }
@@ -43,7 +44,7 @@ export interface ProductBreakdownModalProps {
   isComplete: boolean;
   breakdown: ProductBreakdownComponent[];
   missingComponents: string[];
-  msrp?: number | null;
+  msrp?: string | number | null;
   onComponentClick?: (categoryId: string, variant: string | null) => void;
   dateRange?: { start: string; end: string };
   companyName?: string;
@@ -137,7 +138,7 @@ export function ProductBreakdownModal({
   // Select first component by default when modal opens
   useEffect(() => {
     if (isOpen && breakdown.length > 0 && !selectedComponent) {
-      setSelectedComponent(breakdown[0]);
+      setSelectedComponent(breakdown[0] ?? null);
     }
   }, [isOpen, breakdown]);
 
@@ -1265,7 +1266,7 @@ export function ProductBreakdownModal({
                   {parseFloat(selectedLaborRole.hoursPerUnit).toFixed(4)} hours × ${parseFloat(selectedLaborRole.hourlyRate).toFixed(2)} per hour = ${parseFloat(selectedLaborRole.costPerUnit).toFixed(2)} per unit
                 </div>
               </div>
-            ) : (
+            ) : selectedComponent ? (
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1.5rem', overflowY: 'auto' }}>
                 {/* Hero Answer */}
                 <div style={{
@@ -1517,7 +1518,7 @@ export function ProductBreakdownModal({
                   </>
                 )}
               </div>
-            )}
+            ) : null}
           </div>
           </div>
         )}

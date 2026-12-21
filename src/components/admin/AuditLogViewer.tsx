@@ -149,18 +149,18 @@ export function AuditLogViewer() {
       }
 
       // Combine security and non-security logs
-      const combinedLogs = [...securityLogs, ...allAuditLogs]
+      const combinedLogs: AuditLog[] = [...securityLogs, ...allAuditLogs]
 
       // Remove duplicates (security logs are also in auditLogs)
-      const uniqueLogs = combinedLogs.reduce((acc, log) => {
-        if (!acc.find(l => l.id === log.id)) {
+      const uniqueLogs = combinedLogs.reduce((acc: AuditLog[], log: AuditLog) => {
+        if (!acc.find((l: AuditLog) => l.id === log.id)) {
           acc.push(log)
         }
         return acc
       }, [] as AuditLog[])
 
       // Sort by timestamp (newest first)
-      uniqueLogs.sort((a, b) => b.timestamp - a.timestamp)
+      uniqueLogs.sort((a: AuditLog, b: AuditLog) => b.timestamp - a.timestamp)
 
       setAllLogs(uniqueLogs)
       setPagination(prev => ({
