@@ -133,7 +133,7 @@ export function ProcedureInstanceView({
       // Preserve view mode after reload
       setViewMode(currentViewMode);
       onUpdated();
-    } catch {
+    } catch (err) {
       console.error('Failed to toggle task:', err);
     }
   };
@@ -165,7 +165,7 @@ export function ProcedureInstanceView({
       if (result.success) {
         setTaskComments(result.data);
       }
-    } catch {
+    } catch (err) {
       console.error('Failed to load comments:', err);
     } finally {
       setIsLoadingComments(false);
@@ -219,7 +219,7 @@ export function ProcedureInstanceView({
         }));
         setNewCommentText('');
       }
-    } catch {
+    } catch (err) {
       console.error('Failed to add comment:', err);
     }
   };
@@ -236,7 +236,7 @@ export function ProcedureInstanceView({
           [taskId]: Math.max(0, (prev[taskId] || 0) - 1),
         }));
       }
-    } catch {
+    } catch (err) {
       console.error('Failed to delete comment:', err);
     }
   };
@@ -261,7 +261,7 @@ export function ProcedureInstanceView({
       await loadInstance();
       setEditingTaskId(null);
       onUpdated();
-    } catch {
+    } catch (err) {
       console.error('Failed to update task:', err);
     }
   };
@@ -287,7 +287,7 @@ export function ProcedureInstanceView({
       setSchedulingTaskId(null);
       setScheduleDate('');
       onUpdated();
-    } catch {
+    } catch (err) {
       console.error('Failed to schedule task:', err);
     }
   };
@@ -311,7 +311,7 @@ export function ProcedureInstanceView({
       setNewTaskPriority('medium');
       setShowAddTask(false);
       onUpdated();
-    } catch {
+    } catch (err) {
       console.error('Failed to add task:', err);
     }
   };
@@ -324,7 +324,7 @@ export function ProcedureInstanceView({
       await completeProcedureInstance(instanceId, userId);
       await loadInstance();
       onUpdated();
-    } catch {
+    } catch (err) {
       console.error('Failed to complete procedure:', err);
     }
   };
@@ -341,7 +341,7 @@ export function ProcedureInstanceView({
       await cancelProcedureInstance(instanceId, userId);
       await loadInstance();
       onUpdated();
-    } catch {
+    } catch (err) {
       console.error('Failed to cancel procedure:', err);
     }
   };

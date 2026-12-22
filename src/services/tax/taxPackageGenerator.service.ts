@@ -143,7 +143,7 @@ function generateTransactionCSV(transactions: Transaction[]): string {
         `"${(transaction.description || '').replace(/"/g, '""')}"`,
         transaction.type,
         transaction.status,
-        line.accountId,
+        line.account_id,
         line.debit.toString(),
         line.credit.toString(),
         `"${(line.memo || '').replace(/"/g, '""')}"`,

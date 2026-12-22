@@ -10,6 +10,10 @@ import { useAuth } from '../../../../contexts/AuthContext';
 export function ProductImpactTab() {
   const { companyId } = useAuth();
 
+  if (!companyId) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <div>
       <div style={{ marginBottom: '2rem' }}>

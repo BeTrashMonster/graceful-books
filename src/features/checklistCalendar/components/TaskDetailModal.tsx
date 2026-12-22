@@ -246,7 +246,7 @@ interface CommentItemProps {
 }
 
 function CommentItem({ comment, currentUserId, onDelete }: CommentItemProps) {
-  const canDelete = currentUserId === comment.created_by;
+  const canDelete = currentUserId === comment.author_id;
   const createdAt = new Date(comment.created_at);
 
   return (

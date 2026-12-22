@@ -27,6 +27,7 @@ import {
 } from '../store/contacts'
 import { useAuth } from '../contexts/AuthContext'
 import type { Vendor, VendorFormData, DuplicateVendorCheck } from '../types/vendor.types'
+import type { Contact } from '../types'
 import type {
   DatabaseResult,
   BatchResult,

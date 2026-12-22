@@ -456,8 +456,8 @@ export interface Charity {
   name: string; // Charity name (e.g., "Khan Academy", "GiveDirectly")
   ein: string; // EIN/Tax ID (format: XX-XXXXXXX)
   description: string | null; // General description (used in admin views and validation)
-  shortDescription: string | null; // 1-2 sentence description for cards/previews
-  longDescription: string | null; // Detailed description for charity detail pages
+  shortDescription?: string | null; // 1-2 sentence description for cards/previews
+  longDescription?: string | null; // Detailed description for charity detail pages
   category: CharityCategory; // Charity category
   website: string; // Charity website URL
   logo: string | null; // Logo URL or icon identifier
@@ -469,10 +469,10 @@ export interface Charity {
   created_at: number; // Unix timestamp
   updated_at: number; // Unix timestamp
   active: boolean; // Whether the charity is currently available for selection (deprecated - use status instead)
-  displayOrder: number; // Sort order for displaying charities (lower numbers first)
-  brandColorBackground: string | null; // Hex color for charity card background (e.g., "#4BA9A0")
-  brandColorTitle: string | null; // Hex color for charity title text (e.g., "#FFFFFF")
-  brandColorDescription: string | null; // Hex color for charity description text (e.g., "#FFFFFF")
+  displayOrder?: number; // Sort order for displaying charities (lower numbers first, default: 0)
+  brandColorBackground?: string | null; // Hex color for charity card background (e.g., "#4BA9A0")
+  brandColorTitle?: string | null; // Hex color for charity title text (e.g., "#FFFFFF")
+  brandColorDescription?: string | null; // Hex color for charity description text (e.g., "#FFFFFF")
 }
 
 // ============================================================================

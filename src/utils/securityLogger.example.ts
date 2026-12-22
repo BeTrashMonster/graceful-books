@@ -247,7 +247,7 @@ export async function exampleResourceAccessWithLogging(
   }
 
   // Check if account belongs to the user's company
-  if (account.companyId !== companyId) {
+  if (account.company_id !== companyId) {
     // Log authorization failure - IDOR attempt
     await logAuthorizationFailure(
       userId,
@@ -259,7 +259,7 @@ export async function exampleResourceAccessWithLogging(
         reason: 'forbidden',
         companyIdMismatch: {
           requested: companyId,
-          actual: account.companyId,
+          actual: account.company_id,
         },
       },
       db

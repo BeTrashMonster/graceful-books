@@ -7,7 +7,7 @@
 
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import type { JournalEntry, JournalEntryLine } from '../../types'
+import type { JournalEntry } from '../../types'
 
 export interface BillExportFilters {
   viewMode: 'outstanding' | 'all'

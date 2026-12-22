@@ -206,10 +206,9 @@ export function ExpenseForm({
           acc.isActive &&
           acc.subType !== 'flex-account' &&
           acc.type === 'asset' &&
+          acc.subType === 'current-asset' &&
           (acc.name.toLowerCase().includes('checking') ||
-            acc.name.toLowerCase().includes('savings') ||
-            acc.subType === 'checking' ||
-            acc.subType === 'savings')
+            acc.name.toLowerCase().includes('savings'))
       ),
     [accounts, isSelectable]
   )

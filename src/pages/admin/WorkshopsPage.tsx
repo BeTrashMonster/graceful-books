@@ -195,7 +195,7 @@ export default function WorkshopsPage() {
   // Uses timezone-aware comparison to check if deadline has passed in the workshop's timezone
   const getEffectiveStatus = (workshop: WorkshopAnalytics): string => {
     // If status is open_registration, check if deadline has passed IN THE WORKSHOP'S TIMEZONE
-    if ((workshop.status === 'open_registration' || workshop.status === 'open') && workshop.registrationDeadline) {
+    if (workshop.status === 'open_registration' && workshop.registrationDeadline) {
       try {
         const timezone = workshop.primaryTimezone || 'America/Los_Angeles';
 

@@ -193,7 +193,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
             const accounts = await db.accounts
               .where('company_id')
               .equals(companyId)
-              .filter(a => !a.deleted_at && (a.type === 'asset' || a.type === 'liability'))
+              .filter(a => !a.deleted_at && (a.type === 'ASSET' || a.type === 'LIABILITY'))
               .toArray();
             setPaymentAccounts(accounts.map(a => ({ id: a.id, name: a.name })));
           } catch {

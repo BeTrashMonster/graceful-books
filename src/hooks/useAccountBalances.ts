@@ -10,7 +10,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import Decimal from 'decimal.js'
 import { db } from '../store/database'
 import { useAuth } from '../contexts/AuthContext'
-import type { Account, AccountType } from '../types'
+import type { Account } from '../types'
 import type { DateRange } from '../utils/dateRanges'
 
 /**

@@ -13,7 +13,7 @@
  * user data to ensure all security controls are applied.
  */
 
-import type { CSVExportConfig, CSVExportResult } from '../../types/csv.types'
+import type { CSVExportConfig } from '../../types/csv.types'
 import type { SecureExportRequest, SecureExportResult } from '../secureDataExport.service'
 import { csvExporterService } from './csvExporter.service'
 import { secureDataExport, getExportQuotaStatus } from '../secureDataExport.service'

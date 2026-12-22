@@ -49,13 +49,7 @@ import styles from './WhatIfCalculatorTab.module.css';
 // Types
 // ============================================================================
 
-interface ProductData {
-  id: string;
-  name: string;
-  baseCPU: number;
-  msrp: number | null;
-  source: 'distributor' | 'promo' | 'both' | 'manual'; // How this product was added
-}
+// ProductData interface removed - was unused
 
 interface DistributorData {
   id: string;
@@ -773,7 +767,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
     const totalCPU = baseCPU + distributionCPU + promoCPU;
     const margin = retailPrice > 0 ? ((retailPrice - totalCPU) / retailPrice) * 100 : 0;
     const marginQuality = cpgSettings
-      ? getProfitMarginQualityWithSettings(margin, cpgSettings)
+      ? getProfitMarginQualityWithSettings(margin.toFixed(6), cpgSettings)
       : 'gutCheck';
 
     return {
@@ -900,7 +894,10 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
       await fetchCPUForCategoryAndVariant(categoryName, null);
     } else if (variants.length === 1) {
       // One variant - auto-select and fetch CPU
-      handleVariantChange(categoryName, variants[0]);
+      const firstVariant = variants[0];
+      if (firstVariant) {
+        handleVariantChange(categoryName, firstVariant);
+      }
     }
     // Multiple variants - wait for user to select
   };
@@ -1059,7 +1056,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
         description: convertProductData.description.trim() || null,
         unit_of_measure: convertProductData.unitOfMeasure,
         pieces_per_unit: piecesPerUnitNum,
-        msrp: targetRetailPrice ? parseFloat(targetRetailPrice) : null,
+        msrp: targetRetailPrice || null,
         active: true,
         created_at: now,
         updated_at: now,

@@ -199,25 +199,27 @@ export default function Invoices() {
     ...invoices,
     ...cpgInvoices.map((cpgInv): Invoice => ({
       id: cpgInv.id,
-      companyId: cpgInv.company_id,
-      customerId: cpgInv.vendor_name || 'Unknown Vendor', // CPG invoices use vendor_name instead of customerId
-      invoiceNumber: cpgInv.invoice_number || '',
-      invoiceDate: cpgInv.invoice_date,
-      dueDate: cpgInv.invoice_date + (30 * 24 * 60 * 60 * 1000), // Default to 30 days for CPG invoices
-      lineItems: [], // CPG invoices use cost_attribution instead of line items
+      company_id: cpgInv.company_id,
+      customer_id: cpgInv.vendor_name || 'Unknown Vendor', // CPG invoices use vendor_name instead of customer_id
+      invoice_number: cpgInv.invoice_number || '',
+      invoice_date: cpgInv.invoice_date,
+      due_date: cpgInv.invoice_date + (30 * 24 * 60 * 60 * 1000), // Default to 30 days for CPG invoices
+      line_items: '[]', // CPG invoices use cost_attribution instead of line items
       subtotal: cpgInv.total_paid.toString(),
       tax: '0.00',
       total: cpgInv.total_paid.toString(),
-      status: 'paid' as const, // CPG invoices are always paid
+      status: 'PAID', // CPG invoices are always paid
       notes: cpgInv.notes,
-      templateId: 'classic',
-      paidAt: cpgInv.invoice_date, // Mark as paid on invoice date
-      createdAt: cpgInv.created_at,
-      updatedAt: cpgInv.updated_at,
-      versionVector: cpgInv.version_vector,
-      deletedAt: cpgInv.deleted_at,
+      internal_memo: null,
+      template_id: 'classic',
+      paid_at: cpgInv.invoice_date, // Mark as paid on invoice date
+      transaction_id: null,
+      created_at: cpgInv.created_at,
+      updated_at: cpgInv.updated_at,
+      version_vector: cpgInv.version_vector,
+      deleted_at: cpgInv.deleted_at,
     }))
-  ].sort((a, b) => b.invoiceDate - a.invoiceDate); // Sort by invoice date descending
+  ].sort((a, b) => b.invoice_date - a.invoice_date); // Sort by invoice date descending
 
   return (
     <div className="p-6">

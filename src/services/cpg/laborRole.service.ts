@@ -12,7 +12,7 @@
 
 import { nanoid } from 'nanoid';
 import type { TreasureChestDB } from '../../db/database';
-import type { CPGLaborRole, CPGProductLabor, CPGFinishedProduct } from '../../db/schema/cpg.schema';
+import type { CPGLaborRole, CPGProductLabor } from '../../db/schema/cpg.schema';
 import {
   createDefaultCPGLaborRole,
   validateCPGLaborRole,

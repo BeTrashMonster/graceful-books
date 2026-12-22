@@ -15,7 +15,7 @@ import { db } from '../../db';
 import { logger } from '../../utils/logger';
 import { AppError, ErrorCode } from '../../utils/errors';
 import type { BackupAuditEvent } from '../../db/schema/backupAudit.schema';
-import type { AuditEventType, AuditFilters } from './types';
+import type { AuditFilters } from './types';
 
 /**
  * Logs an audit event with blockchain-style chaining

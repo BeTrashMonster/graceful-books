@@ -23,7 +23,7 @@ import Decimal from 'decimal.js';
 import { nanoid } from 'nanoid';
 import type { TreasureChestDB } from '../../db/database';
 import { db } from '../../db/database';
-import type { CPGImpactScenario, CPGFinishedProduct } from '../../db/schema/cpg.schema';
+import type { CPGImpactScenario } from '../../db/schema/cpg.schema';
 import {
   createDefaultCPGImpactScenario,
   validateCPGImpactScenario,

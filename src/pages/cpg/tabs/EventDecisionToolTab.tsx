@@ -949,7 +949,6 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                       productData: {
                         ...prev.productData,
                         [productName]: {
-                          retailPrice: '',
                           unitsBringing: '',
                           baseCPU: '',
                           productionCPU: '',
@@ -973,7 +972,6 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                         ...prev.productData,
                         [productName]: {
                           retailPrice: '',
-                          unitsBringing: '',
                           baseCPU: '',
                           productionCPU: '',
                           ...prev.productData[productName],
@@ -999,7 +997,6 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                         [productName]: {
                           retailPrice: '',
                           unitsBringing: '',
-                          baseCPU: '',
                           productionCPU: '',
                           ...prev.productData[productName],
                           baseCPU: e.target.value,
@@ -1023,7 +1020,6 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                           retailPrice: '',
                           unitsBringing: '',
                           baseCPU: '',
-                          productionCPU: '',
                           ...prev.productData[productName],
                           productionCPU: e.target.value,
                         },

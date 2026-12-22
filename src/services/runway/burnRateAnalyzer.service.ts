@@ -111,7 +111,7 @@ export async function analyzeBurnRate(
       return (
         txDate >= dateRange.startDate &&
         txDate <= dateRange.endDate &&
-        tx.status !== 'void'
+        tx.status !== 'VOID'
       )
     })
     .toArray()
@@ -270,7 +270,7 @@ export async function analyzeRevenueBreakdown(
       return (
         txDate >= dateRange.startDate &&
         txDate <= dateRange.endDate &&
-        tx.status !== 'void'
+        tx.status !== 'VOID'
       )
     })
     .toArray()

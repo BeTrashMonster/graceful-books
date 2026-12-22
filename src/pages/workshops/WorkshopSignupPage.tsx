@@ -282,8 +282,8 @@ export default function WorkshopSignupPage() {
       maxEnrollment: workshop.maxEnrollment,
     });
 
-    // Check if status is open_registration (note: old data might still have 'open' status)
-    if (workshop.status !== 'open_registration' && workshop.status !== 'open') {
+    // Check if status is open_registration
+    if (workshop.status !== 'open_registration') {
       console.log('Status not open:', workshop.status);
       return false;
     }

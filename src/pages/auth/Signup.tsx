@@ -524,7 +524,7 @@ export default function Signup() {
                 id="product-select"
                 value=""
                 onChange={(e) => {
-                  const product = products.find(p => p.id === parseInt(e.target.value));
+                  const product = products.find(p => p.id === e.target.value);
                   setSelectedProduct(product || null);
                 }}
                 className={styles.input}

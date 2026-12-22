@@ -22,20 +22,11 @@ interface ExportData {
   marginQuality: string;
 }
 
-interface _DetailExportData extends ExportData {
-  variants: Array<{
-    name: string;
-    unitsAvailable: string;
-    actualUnitsSold: string;
-    promoCostPerUnit: string;
-    totalPromoCost: string;
-    sellThrough: string;
-  }>;
-  demoWarriors: string;
-  totalPromoCost: string;
-  netProfitMargin: string;
-  recommendation: string;
-}
+// _DetailExportData interface removed - was unused
+// interface _DetailExportData extends ExportData {
+//   variants: Array<{...}>;
+//   ...
+// }
 
 class PromoExportService {
   /**

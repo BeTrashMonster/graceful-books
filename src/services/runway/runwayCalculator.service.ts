@@ -140,7 +140,7 @@ async function getMonthlyData(
     .equals(companyId)
     .and((tx) => {
       const txDate = new Date(tx.date)
-      return txDate >= startDate && txDate <= endDate && tx.status !== 'void'
+      return txDate >= startDate && txDate <= endDate && tx.status !== 'VOID'
     })
     .toArray()
 
@@ -159,12 +159,12 @@ async function getMonthlyData(
 
     // Get account types for each line
     const lines = transaction.lines ?? []
-    const accountIds = lines.map((line: any) => line.accountId)
+    const accountIds = lines.map((line: any) => line.account_id)
     const accounts = await db.accounts.where('id').anyOf(accountIds).toArray()
     const accountMap = new Map(accounts.map((acc) => [acc.id, acc]))
 
     for (const line of lines) {
-      const account = accountMap.get(line.accountId)
+      const account = accountMap.get(line.account_id)
       if (!account) continue
 
       const amount = new Decimal(line.credit).minus(line.debit)

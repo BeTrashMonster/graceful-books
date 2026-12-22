@@ -244,12 +244,12 @@ export const validateBackupAuditLog = (log: Partial<BackupAuditEvent>): string[]
     errors.push('id is required');
   }
 
-  if (!log.company_id) {
-    errors.push('company_id is required');
+  if (!log.companyId) {
+    errors.push('companyId is required');
   }
 
-  if (!log.user_id) {
-    errors.push('user_id is required');
+  if (!log.userId) {
+    errors.push('userId is required');
   }
 
   if (!log.eventType) {

@@ -22,20 +22,7 @@ interface ExportData {
   marginQuality: string;
 }
 
-interface _DetailExportData extends ExportData {
-  variants: Array<{
-    name: string;
-    unitsBrought: string;
-    unitsSold: string;
-    unitsDamaged: string;
-    unitsDemo: string;
-    variantRevenue: string;
-    sellThrough: string;
-  }>;
-  laborCosts: string;
-  totalLaborCost: string;
-  recommendation: string;
-}
+// _DetailExportData interface removed - was unused
 
 class EventExportService {
   /**

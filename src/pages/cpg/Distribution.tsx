@@ -42,12 +42,7 @@ interface VariantDataItem {
   quantity?: number;
 }
 
-interface InvoiceData {
-  number: string;
-  date: number;
-  dueDate: number | null;
-  vendorId: string;
-}
+// InvoiceData interface removed - was unused
 import { FeatureActivationBanner } from '../../components/cpg/FeatureActivationBanner';
 import styles from './Distribution.module.css';
 
@@ -389,8 +384,8 @@ export default function Distribution() {
         });
       } else {
         // Fallback: use variant_data from database (old calculations without pallet_data)
-        Object.entries(calculation.variant_data).forEach(([_productName, data]: [string, VariantDataItem]) => {
-          variantDataWithQuantities[productName] = {
+        Object.entries(calculation.variant_data).forEach(([variantName, data]: [string, VariantDataItem]) => {
+          variantDataWithQuantities[variantName] = {
             price_per_unit: data.price_per_unit,
             base_cpu: data.base_cpu,
             quantity: data.quantity || 0,
@@ -699,8 +694,8 @@ export default function Distribution() {
         });
       } else {
         // Fallback: use variant_data from database (old calculations without pallet_data)
-        Object.entries(scenario.variant_data).forEach(([_productName, data]: [string, VariantDataItem]) => {
-          variantDataWithQuantities[productName] = {
+        Object.entries(scenario.variant_data).forEach(([variantName, data]: [string, VariantDataItem]) => {
+          variantDataWithQuantities[variantName] = {
             price_per_unit: data.price_per_unit,
             base_cpu: data.base_cpu,
             quantity: data.quantity || 0,
@@ -785,8 +780,8 @@ export default function Distribution() {
         });
       } else {
         // Fallback: use variant_data from database (old calculations without pallet_data)
-        Object.entries(scenario.variant_data).forEach(([_productName, data]: [string, VariantDataItem]) => {
-          variantDataWithQuantities[productName] = {
+        Object.entries(scenario.variant_data).forEach(([variantName, data]: [string, VariantDataItem]) => {
+          variantDataWithQuantities[variantName] = {
             price_per_unit: data.price_per_unit,
             base_cpu: data.base_cpu,
             quantity: data.quantity || 0,

@@ -20,7 +20,7 @@
 import { db } from '../../db';
 import { logger } from '../../utils/logger';
 import { validateCompanyId } from '../../utils/authorization';
-import { error, success, type OperationResult } from '../../utils/errors';
+import { error, success, ErrorCode, type OperationResult } from '../../utils/errors';
 // Company type available for future use
 // import type { Company } from '../../types/database.types';
 import { incrementVersionVector, getDeviceId } from '../../db/crdt';
