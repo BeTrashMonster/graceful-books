@@ -113,7 +113,7 @@ export function WorkshopForm({ workshopId, onSave, onCancel }: WorkshopFormProps
   const [postWorkshopResources, setPostWorkshopResources] = useState<WorkshopResource[]>([]);
 
   const [customEmailTemplates, setCustomEmailTemplates] = useState<EmailTemplates>({});
-  const [selectedEmailType, setSelectedEmailType] = useState<'welcome' | 'reminder' | 'week1' | 'week2' | 'week3' | 'week4' | 'wrapUp' | 'trialEnding'>('welcome');
+  const [selectedEmailType, _setSelectedEmailType] = useState<'welcome' | 'reminder' | 'week1' | 'week2' | 'week3' | 'week4' | 'wrapUp' | 'trialEnding'>('welcome');
 
   useEffect(() => {
     if (workshopId) {

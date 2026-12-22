@@ -15,7 +15,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
-import type { User } from '../../store/types'
+import type { User } from '../../types/database.types'
 import { db } from '../../store/database'
 import { Button } from '../core/Button'
 import { Loading } from '../feedback/Loading'

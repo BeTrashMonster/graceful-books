@@ -10,7 +10,7 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import type { CalendarMonthData, CommentWithMeta } from '../services';
+import type { CalendarMonth, CommentWithMeta } from '../services';
 import type { AdminChecklist, AdminTask, TaskViewMode } from '../../../db/schema/checklistCalendar.schema';
 
 /**
@@ -32,6 +32,7 @@ import {
   createSubTask,
   deleteTask as deleteTaskService,
   archiveTask,
+  unarchiveTask,
   createComment,
   deleteComment,
 } from '../services';
@@ -364,8 +365,8 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
       try {
         const result = await updateTask(selectedTask.task.id, {
-          feature_link: link || undefined,
-          feature_link_label: label || undefined,
+          featureLink: link || undefined,
+          featureLinkLabel: label || undefined,
         });
         if (result.success) {
           setSelectedTask((prev) =>
@@ -452,7 +453,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
       try {
         if (subTask.is_archived) {
           // Unarchive = mark as incomplete
-          const result = await updateTask(subTaskId, { is_archived: false });
+          const result = await unarchiveTask(subTaskId, userId ?? '');
           if (result.success) {
             setSelectedTask((prev) =>
               prev
@@ -534,8 +535,9 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
         const result = await createComment({
           taskId: selectedTask.task.id,
           content,
-          createdBy: userId,
-          createdByName: 'User',
+          authorId: userId ?? '',
+          authorName: 'User',
+          authorInitials: 'U',
         });
         if (result.success) {
           // Add metadata for the new comment (user just created it)
@@ -576,7 +578,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
       if (userId) {
         try {
-          await updatePreferences(userId, companyId, { view_mode: mode });
+          await updatePreferences(userId, companyId, { viewMode: mode });
         } catch {
           // Ignore - preferences are optional
         }

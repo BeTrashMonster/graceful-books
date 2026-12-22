@@ -128,7 +128,6 @@ export const BackupLocationSetup: React.FC<BackupLocationSetupProps> = ({
         return
       }
       // Show directory picker
-      // @ts-expect-error - File System Access API not in TypeScript DOM types yet
       const directoryHandle = await window.showDirectoryPicker({
         mode: 'readwrite',
         startIn: 'documents',

@@ -471,7 +471,7 @@ export const createDefaultAdminTask = (
   companyId: string,
   title: string,
   userId: string,
-  _deviceId: string
+  deviceId: string
 ): Partial<AdminTask> => {
   const now = Date.now();
 
@@ -627,7 +627,7 @@ export const createDefaultProcedureInstance = (
   userId: string,
   userName: string,
   totalTasks: number,
-  _deviceId: string
+  deviceId: string
 ): Partial<ProcedureInstance> => {
   const now = Date.now();
 
