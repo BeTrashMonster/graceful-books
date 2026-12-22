@@ -46,6 +46,7 @@ export interface WorkshopEnrollment {
   id: string;
   userId: string;
   workshopId: string;
+  charityId?: string; // Optional charity selection during enrollment
   enrolledAt: string;
   firstLoginAt?: string;
   trialStartedAt?: string;

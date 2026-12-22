@@ -146,6 +146,8 @@ export interface UserEntity extends Omit<UserProfile, 'deletedAt'>, CRDTEntity {
   encryptedMasterKey?: string
   /** Last login timestamp */
   lastLoginAt?: Date
+  /** Additional user metadata for storing arbitrary user-related data */
+  metadata?: Record<string, unknown>
   /** Original unencrypted fields marker */
   _encrypted: {
     email: boolean

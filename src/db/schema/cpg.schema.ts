@@ -1622,6 +1622,125 @@ export const calculateLaborCostPerUnit = (
 };
 
 // ============================================================================
+// CPG Impact Scenario - Mission-driven pricing scenarios
+// ============================================================================
+
+/**
+ * CPG Impact Scenario
+ * Represents a mission-driven pricing scenario that adds social/environmental
+ * impact costs to product pricing. Supports multiple calculation methods.
+ */
+export interface CPGImpactScenario extends BaseEntity {
+  id: string;
+  company_id: string;
+  scenario_name: string;
+
+  // Calculation method
+  method_type: 'fixed_amount' | 'percent_retail' | 'percent_cpu' | 'percent_profit';
+  amount: string; // For fixed_amount method (e.g., "0.50" for $0.50 per unit)
+  percentage: string; // For percent methods (e.g., "5" for 5%)
+
+  // Products this scenario applies to
+  selected_product_ids: string[]; // Array of finished product IDs
+
+  // Status
+  status: 'active' | 'saved' | 'inactive';
+
+  // Notes/description
+  notes: string | null;
+
+  // Standard fields
+  active: boolean;
+  created_at: number;
+  updated_at: number;
+  deleted_at: number | null;
+  version_vector: Record<string, number>;
+}
+
+export const cpgImpactScenariosSchema =
+  'id, company_id, status, [company_id+status], scenario_name, active, updated_at, deleted_at';
+
+/**
+ * Create a default CPG impact scenario with all required fields
+ */
+export const createDefaultCPGImpactScenario = (
+  companyId: string,
+  scenarioName: string,
+  deviceId: string
+): Omit<CPGImpactScenario, 'id'> => {
+  const now = Date.now();
+  return {
+    company_id: companyId,
+    scenario_name: scenarioName,
+    method_type: 'fixed_amount',
+    amount: '0',
+    percentage: '0',
+    selected_product_ids: [],
+    status: 'saved',
+    notes: null,
+    active: true,
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: { [deviceId]: 1 },
+  };
+};
+
+/**
+ * Validate a CPG impact scenario
+ * Returns array of error messages (empty if valid)
+ */
+export const validateCPGImpactScenario = (
+  scenario: Partial<CPGImpactScenario>
+): string[] => {
+  const errors: string[] = [];
+
+  // company_id required
+  if (!scenario.company_id) {
+    errors.push('company_id is required');
+  }
+
+  // scenario_name required, non-empty
+  if (!scenario.scenario_name || scenario.scenario_name.trim() === '') {
+    errors.push('scenario_name is required');
+  }
+
+  // method_type required and valid
+  const validMethods = ['fixed_amount', 'percent_retail', 'percent_cpu', 'percent_profit'];
+  if (!scenario.method_type || !validMethods.includes(scenario.method_type)) {
+    errors.push('method_type must be one of: fixed_amount, percent_retail, percent_cpu, percent_profit');
+  }
+
+  // Validate amount for fixed_amount method
+  if (scenario.method_type === 'fixed_amount') {
+    if (scenario.amount !== undefined && scenario.amount !== null) {
+      const amount = parseFloat(scenario.amount);
+      if (isNaN(amount) || amount < 0) {
+        errors.push('amount must be a non-negative number for fixed_amount method');
+      }
+    }
+  }
+
+  // Validate percentage for percent methods
+  if (scenario.method_type && scenario.method_type !== 'fixed_amount') {
+    if (scenario.percentage !== undefined && scenario.percentage !== null) {
+      const percentage = parseFloat(scenario.percentage);
+      if (isNaN(percentage) || percentage < 0 || percentage > 100) {
+        errors.push('percentage must be between 0 and 100 for percentage-based methods');
+      }
+    }
+  }
+
+  // status required and valid
+  const validStatuses = ['active', 'saved', 'inactive'];
+  if (scenario.status && !validStatuses.includes(scenario.status)) {
+    errors.push('status must be one of: active, saved, inactive');
+  }
+
+  return errors;
+};
+
+// ============================================================================
 // Variant Normalization Utility
 // ============================================================================
 

@@ -454,6 +454,7 @@ export interface Charity {
   id: string; // UUID
   name: string; // Charity name (e.g., "Khan Academy", "GiveDirectly")
   ein: string; // EIN/Tax ID (format: XX-XXXXXXX)
+  description: string | null; // General description (used in admin views and validation)
   shortDescription: string | null; // 1-2 sentence description for cards/previews
   longDescription: string | null; // Detailed description for charity detail pages
   category: CharityCategory; // Charity category

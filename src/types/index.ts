@@ -175,10 +175,14 @@ export interface JournalEntry {
 
   // Consolidation fields for bill payments
   linkedTransactionIds?: string[]  // For payments that cover multiple bills
+  linkedBillIds?: string[]  // Alternative to linkedTransactionIds for bill payments
   consolidatedIntoPaymentId?: string  // Marks expense/check as consolidated into a bill payment
   consolidatedTransactionIds?: string[]  // IDs of expenses/checks absorbed into this payment (separate - already hit cash)
   consolidatedCashOffset?: number  // Amount of cash already recorded by consolidated transactions
   voidTransactionIds?: string[]  // IDs of expenses/checks to void (included - merge into this payment)
+
+  // Description field for journal entries
+  description?: string  // User-friendly description for the transaction
 }
 
 /**

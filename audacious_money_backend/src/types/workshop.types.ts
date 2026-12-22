@@ -68,6 +68,9 @@ export interface WorkshopEnrollment {
   userId: string;
   workshopId: string;
 
+  // Charity selection (optional, for charity selection during enrollment)
+  charityId?: string;
+
   // Enrollment tracking
   enrolledAt: Date;
   firstLoginAt?: Date;
@@ -246,6 +249,9 @@ export interface WorkshopEnrollmentRow {
   id: string;
   user_id: string;
   workshop_id: string;
+
+  // Charity selection
+  charity_id?: string;
 
   enrolled_at: Date;
   first_login_at?: Date;

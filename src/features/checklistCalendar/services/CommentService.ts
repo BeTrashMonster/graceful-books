@@ -48,6 +48,7 @@ export interface UpdateCommentInput {
 export interface CommentWithMeta extends AdminTaskComment {
   isOwn: boolean; // True if the comment was written by the current user
   canEdit: boolean; // True if the current user can edit this comment
+  created_by_name?: string | null; // For displaying the commenter's name
 }
 
 // =============================================================================

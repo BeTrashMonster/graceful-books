@@ -232,6 +232,7 @@ import {
   cpgLaborRolesSchema,
   cpgProductLaborsSchema,
   cpgUnitConversionsSchema,
+  cpgImpactScenariosSchema,
 } from './schema/cpg.schema';
 import type {
   CPGCategory,
@@ -247,6 +248,7 @@ import type {
   CPGLaborRole,
   CPGProductLabor,
   CPGUnitConversion,
+  CPGImpactScenario,
 } from './schema/cpg.schema';
 import {
   standaloneFinancialsSchema,
@@ -386,6 +388,7 @@ export class TreasureChestDB extends Dexie {
   cpgLaborRoles!: Table<CPGLaborRole, string>;
   cpgProductLabors!: Table<CPGProductLabor, string>;
   cpgUnitConversions!: Table<CPGUnitConversion, string>;
+  cpgImpactScenarios!: Table<CPGImpactScenario, string>;
   standaloneFinancials!: Table<StandaloneFinancials, string>;
   skuCountTrackers!: Table<SKUCountTracker, string>;
   userFeaturePreferences!: Table<UserFeaturePreference, string>;
@@ -2322,6 +2325,7 @@ export class TreasureChestDB extends Dexie {
       cpgLaborRoles: cpgLaborRolesSchema,
       cpgProductLabors: cpgProductLaborsSchema,
       cpgUnitConversions: cpgUnitConversionsSchema,
+      cpgImpactScenarios: cpgImpactScenariosSchema,
       standaloneFinancials: standaloneFinancialsSchema,
       skuCountTrackers: skuCountTrackersSchema,
       userFeaturePreferences: userFeaturePreferencesSchema,
@@ -2422,6 +2426,7 @@ export class TreasureChestDB extends Dexie {
       cpgLaborRoles: cpgLaborRolesSchema,
       cpgProductLabors: cpgProductLaborsSchema,
       cpgUnitConversions: cpgUnitConversionsSchema,
+      cpgImpactScenarios: cpgImpactScenariosSchema,
       userFeaturePreferences: userFeaturePreferencesSchema,
       tabPreferences: tabPreferencesSchema,
       backupAuditLogs: backupAuditLogsSchema,

@@ -19,6 +19,11 @@ interface FileSystemFileHandle extends FileSystemHandle {
   readonly kind: 'file';
   getFile(): Promise<File>;
   createWritable(options?: FileSystemCreateWritableOptions): Promise<FileSystemWritableFileStream>;
+  /**
+   * Removes the file represented by this handle.
+   * This is a newer addition to the File System Access API (Chrome 110+).
+   */
+  remove(): Promise<void>;
 }
 
 interface FileSystemDirectoryHandle extends FileSystemHandle {

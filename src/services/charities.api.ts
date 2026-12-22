@@ -18,6 +18,7 @@ export interface Charity {
   ein: string;
   shortDescription?: string;
   longDescription?: string;
+  description?: string; // General description (used in admin views and validation)
   website: string;
   category: CharityCategory;
   logo?: string;
@@ -30,6 +31,9 @@ export interface Charity {
   createdBy?: string;
   createdAt: string;
   updatedAt: string;
+  brandColorBackground?: string; // Hex color for charity card background
+  brandColorTitle?: string; // Hex color for charity title text
+  brandColorDescription?: string; // Hex color for charity description text
 }
 
 export interface CharityAnalytics extends Charity {

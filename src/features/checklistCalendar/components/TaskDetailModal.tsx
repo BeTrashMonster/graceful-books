@@ -313,23 +313,23 @@ export function TaskDetailModal({
 }: TaskDetailModalProps) {
   // Local state for editing
   const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [editTitle, setEditTitle] = useState(task.task.title);
+  const [editTitle, setEditTitle] = useState(task.title);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
-  const [editDescription, setEditDescription] = useState(task.task.description || '');
+  const [editDescription, setEditDescription] = useState(task.description || '');
   const [newSubTask, setNewSubTask] = useState('');
   const [newComment, setNewComment] = useState('');
   const [isEditingFeatureLink, setIsEditingFeatureLink] = useState(false);
-  const [editFeatureLink, setEditFeatureLink] = useState(task.task.feature_link || '');
+  const [editFeatureLink, setEditFeatureLink] = useState(task.feature_link || '');
   const [editFeatureLinkLabel, setEditFeatureLinkLabel] = useState(
-    task.task.feature_link_label || ''
+    task.feature_link_label || ''
   );
 
   // Reset local state when task changes
   useEffect(() => {
-    setEditTitle(task.task.title);
-    setEditDescription(task.task.description || '');
-    setEditFeatureLink(task.task.feature_link || '');
-    setEditFeatureLinkLabel(task.task.feature_link_label || '');
+    setEditTitle(task.title);
+    setEditDescription(task.description || '');
+    setEditFeatureLink(task.feature_link || '');
+    setEditFeatureLinkLabel(task.feature_link_label || '');
   }, [task]);
 
   // Get priority style
@@ -349,19 +349,19 @@ export function TaskDetailModal({
 
   // Handle title save
   const handleTitleSave = useCallback(() => {
-    if (editTitle.trim() && editTitle !== task.task.title) {
+    if (editTitle.trim() && editTitle !== task.title) {
       onUpdateTitle?.(editTitle.trim());
     }
     setIsEditingTitle(false);
-  }, [editTitle, task.task.title, onUpdateTitle]);
+  }, [editTitle, task.title, onUpdateTitle]);
 
   // Handle description save
   const handleDescriptionSave = useCallback(() => {
-    if (editDescription !== task.task.description) {
+    if (editDescription !== task.description) {
       onUpdateDescription?.(editDescription);
     }
     setIsEditingDescription(false);
-  }, [editDescription, task.task.description, onUpdateDescription]);
+  }, [editDescription, task.description, onUpdateDescription]);
 
   // Handle feature link save
   const handleFeatureLinkSave = useCallback(() => {
@@ -474,7 +474,7 @@ export function TaskDetailModal({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleTitleSave();
                   if (e.key === 'Escape') {
-                    setEditTitle(task.task.title);
+                    setEditTitle(task.title);
                     setIsEditingTitle(false);
                   }
                 }}
@@ -486,7 +486,7 @@ export function TaskDetailModal({
                 className={clsx(styles.title, isComplete && styles.completed)}
                 onClick={() => onUpdateTitle && setIsEditingTitle(true)}
               >
-                {task.task.title}
+                {task.title}
               </h2>
             )}
           </div>
@@ -497,10 +497,10 @@ export function TaskDetailModal({
             <div className={styles.metadataItem}>
               <label className={styles.metadataLabel}>Priority</label>
               <select
-                className={clsx(styles.prioritySelect, styles[task.task.priority])}
-                value={task.task.priority}
+                className={clsx(styles.prioritySelect, styles[task.priority])}
+                value={task.priority}
                 onChange={(e) => onUpdatePriority?.(e.target.value as TaskPriority)}
-                style={getPriorityStyle(task.task.priority)}
+                style={getPriorityStyle(task.priority)}
                 disabled={!onUpdatePriority}
               >
                 {PRIORITY_OPTIONS.map((opt) => (
@@ -517,7 +517,7 @@ export function TaskDetailModal({
                 <label className={styles.metadataLabel}>Assigned to</label>
                 <select
                   className={styles.assigneeSelect}
-                  value={task.task.assignee_id || ''}
+                  value={task.assignee_id || ''}
                   onChange={(e) => {
                     const member = teamMembers.find((m) => m.id === e.target.value);
                     onUpdateAssignee?.(
@@ -538,14 +538,14 @@ export function TaskDetailModal({
             )}
 
             {/* Current assignee display when no team members */}
-            {teamMembers.length === 0 && task.task.assignee_name && (
+            {teamMembers.length === 0 && task.assignee_name && (
               <div className={styles.metadataItem}>
                 <label className={styles.metadataLabel}>Assigned to</label>
                 <div className={styles.assigneeDisplay}>
                   <span className={styles.assigneeAvatar}>
-                    {getInitials(task.task.assignee_name)}
+                    {getInitials(task.assignee_name)}
                   </span>
-                  {task.task.assignee_name}
+                  {task.assignee_name}
                 </div>
               </div>
             )}
@@ -557,7 +557,7 @@ export function TaskDetailModal({
             <div className={styles.section}>
               <div className={styles.sectionHeader}>
                 <h3 className={styles.sectionTitle}>Days of Week</h3>
-                {onUpdateDaysOfWeek && task.task.days_of_week !== null && (
+                {onUpdateDaysOfWeek && task.days_of_week !== null && (
                   <button
                     type="button"
                     className={styles.resetButton}
@@ -568,12 +568,12 @@ export function TaskDetailModal({
                 )}
               </div>
               <div className={styles.daysOfWeekContent}>
-                {task.task.days_of_week === null ? (
+                {task.days_of_week === null ? (
                   <div className={styles.inheritedDays}>
                     <span className={styles.inheritedLabel}>
                       {checklist.recurrence_type === 'daily'
                         ? 'Shows every day'
-                        : `Inheriting from checklist: ${getTaskDaysDescription(task.task, checklist)}`}
+                        : `Inheriting from checklist: ${getTaskDaysDescription(task, checklist)}`}
                     </span>
                     <DayPicker
                       selectedDays={
@@ -605,10 +605,10 @@ export function TaskDetailModal({
                 ) : (
                   <div className={styles.customDays}>
                     <span className={styles.customLabel}>
-                      Custom schedule: {getTaskDaysDescription(task.task, checklist)}
+                      Custom schedule: {getTaskDaysDescription(task, checklist)}
                     </span>
                     <DayPicker
-                      selectedDays={task.task.days_of_week}
+                      selectedDays={task.days_of_week}
                       onChange={(days) =>
                         onUpdateDaysOfWeek?.(days.length > 0 ? days : null)
                       }
@@ -651,7 +651,7 @@ export function TaskDetailModal({
                     type="button"
                     className={styles.cancelButton}
                     onClick={() => {
-                      setEditDescription(task.task.description || '');
+                      setEditDescription(task.description || '');
                       setIsEditingDescription(false);
                     }}
                   >
@@ -670,11 +670,11 @@ export function TaskDetailModal({
               <div
                 className={clsx(
                   styles.descriptionContent,
-                  !task.task.description && styles.empty
+                  !task.description && styles.empty
                 )}
                 onClick={() => onUpdateDescription && setIsEditingDescription(true)}
               >
-                {task.task.description || 'No description. Click to add SOP or notes.'}
+                {task.description || 'No description. Click to add SOP or notes.'}
               </div>
             )}
           </div>
@@ -689,7 +689,7 @@ export function TaskDetailModal({
                   className={styles.editButton}
                   onClick={() => setIsEditingFeatureLink(true)}
                 >
-                  {task.task.feature_link ? 'Edit' : 'Add'}
+                  {task.feature_link ? 'Edit' : 'Add'}
                 </button>
               )}
             </div>
@@ -714,8 +714,8 @@ export function TaskDetailModal({
                     type="button"
                     className={styles.cancelButton}
                     onClick={() => {
-                      setEditFeatureLink(task.task.feature_link || '');
-                      setEditFeatureLinkLabel(task.task.feature_link_label || '');
+                      setEditFeatureLink(task.feature_link || '');
+                      setEditFeatureLinkLabel(task.feature_link_label || '');
                       setIsEditingFeatureLink(false);
                     }}
                   >
@@ -730,14 +730,14 @@ export function TaskDetailModal({
                   </button>
                 </div>
               </div>
-            ) : task.task.feature_link ? (
+            ) : task.feature_link ? (
               <button
                 type="button"
                 className={styles.featureLinkButton}
-                onClick={() => onFeatureLinkClick?.(task.task.feature_link!)}
+                onClick={() => onFeatureLinkClick?.(task.feature_link!)}
               >
                 <span className={styles.linkIcon}>→</span>
-                {task.task.feature_link_label || 'Go to feature'}
+                {task.feature_link_label || 'Go to feature'}
               </button>
             ) : (
               <div className={styles.emptyState}>
