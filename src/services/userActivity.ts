@@ -268,13 +268,6 @@ export async function logSettingsChange(
     const sanitizedOld = sanitizeObject({ [settingKey]: oldValue })
     const sanitizedNew = sanitizeObject({ [settingKey]: newValue })
 
-    const details: SettingsChangeDetails = {
-      settingKey,
-      oldValue: sanitizedOld[settingKey],
-      newValue: sanitizedNew[settingKey],
-      category,
-    }
-
     const entry = createAuditLog(
       context.companyId,
       context.userId,

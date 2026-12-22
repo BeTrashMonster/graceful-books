@@ -11,7 +11,6 @@
  */
 
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
 import { useAuth } from '../../contexts/AuthContext';
@@ -70,8 +69,6 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [checkNumber, setCheckNumber] = useState('');
-  const _navigate = useNavigate();
-
   /**
    * Get date range based on filter
    */
@@ -948,7 +945,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
 
     setIsSaving(true);
     try {
-      const _distributor = await calculatorService.createDistributor(
+      await calculatorService.createDistributor(
         companyId,
         formData.name,
         formData.description,

@@ -28,7 +28,6 @@ import {
   type StandaloneTotals,
   generateLineItemId,
   calculatePLTotals,
-  generatePeriodLabel,
 } from '../../db/schema/standaloneFinancials.schema';
 import styles from './PLEntryForm.module.css';
 
@@ -401,11 +400,6 @@ export function PLEntryForm({
       </div>
     </div>
   );
-
-  // Get dynamic period label for info box
-  const _currentPeriodLabel = periodStart && periodEnd
-    ? generatePeriodLabel(periodType, parseDateLocal(periodStart).getTime(), parseDateLocal(periodEnd).getTime())
-    : 'your most recent period';
 
   return (
     <div className={styles.form}>

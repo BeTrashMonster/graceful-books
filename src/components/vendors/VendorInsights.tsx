@@ -541,11 +541,6 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
     }).sort((a, b) => b.date.getTime() - a.date.getTime())
   }, [rawTransactions, accountMap])
 
-  // Transactions for display - excludes consolidated items (they show nested under payments)
-  const _displayTransactions = useMemo(() => {
-    return allTransactions.filter((txn) => !txn.isConsolidated)
-  }, [allTransactions])
-
   // Filter ALL transactions by date range
   const filteredTransactions = useMemo(() => {
     return allTransactions.filter((txn) => {

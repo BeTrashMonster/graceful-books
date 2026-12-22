@@ -253,11 +253,6 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
     }
   }
 
-  // Type assertion for customer to Contact
-  const _handleDeleteFromInsights = (customer: Contact) => {
-    setModalState({ type: 'delete', customer })
-  }
-
   return (
     <div className={styles.container}>
       <header className={styles.header}>

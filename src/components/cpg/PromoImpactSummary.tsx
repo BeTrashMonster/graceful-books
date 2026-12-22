@@ -88,7 +88,7 @@ export interface PromoImpactSummaryProps {
  * ```
  */
 export function PromoImpactSummary({
-  marginDifference,
+  marginDifference: _marginDifference,
   totalPromoCost,
   totalActualLaborCost,
   totalOpportunityCost,
@@ -101,10 +101,7 @@ export function PromoImpactSummary({
   variantData,
   className,
 }: PromoImpactSummaryProps) {
-  const { formatCurrency, formatNumber: _formatNumber, formatPercentage } = useCPGSettings();
-  const marginDiff = parseFloat(marginDifference);
-  const _isPositiveImpact = marginDiff >= 0;
-  const _isNegativeImpact = marginDiff < 0;
+  const { formatCurrency, formatPercentage } = useCPGSettings();
 
   // Tab state for what-if scenarios
   type WhatIfMode = 'per-variant' | 'overall';
@@ -145,8 +142,6 @@ export function PromoImpactSummary({
   const totalPromoCostNum = parseFloat(totalPromoCost);
   const expectedTotalPayback = totalPromoCostNum;
   const adjustedTotalPayback = totalUnitsNum > 0 ? (totalPromoCostNum * (adjustedUnits / totalUnitsNum)) : 0;
-  const _paybackDifference = expectedTotalPayback - adjustedTotalPayback;
-
   // Calculate adjusted financial metrics (if we have the average data)
   const hasFinancialData = averageRetailPrice && averageCPU && averageSalesPromoCost;
   let adjustedGrossProfitPerUnit = 0;
@@ -156,8 +151,6 @@ export function PromoImpactSummary({
 
   if (hasFinancialData) {
     const retailPrice = parseFloat(averageRetailPrice);
-    const _cpu = parseFloat(averageCPU);
-    const _salesPromo = parseFloat(averageSalesPromoCost);
 
     // Expected scenario uses the expected labor cost per unit
     const expectedGrossProfit = parseFloat(averageGrossProfitWithPromo || '0');

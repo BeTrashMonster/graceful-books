@@ -466,10 +466,6 @@ export function CPUDisplay({
     setDragOverIndex(targetIndex);
   };
 
-  const _handleDragLeave = () => {
-    setDragOverIndex(null);
-  };
-
   const handleDrop = (e: React.DragEvent, targetIndex: number) => {
     e.preventDefault();
     if (!draggedProductKey) return;

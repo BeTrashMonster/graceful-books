@@ -50,7 +50,6 @@ export function ReactivationFlow({
   const {
     isFrozen,
     frozenReason,
-    workshopEnrollment,
     isReactivationFlowOpen,
     closeReactivationFlow,
   } = useFrozenState();

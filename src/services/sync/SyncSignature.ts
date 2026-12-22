@@ -25,7 +25,6 @@
 
 import {
   type SyncPayload,
-  type SyncChangeMetadata,
   SyncErrorCode,
   type SyncError,
 } from '../../config/syncConfig'
@@ -72,7 +71,6 @@ export interface VerificationResult {
  */
 export class SyncSignature {
   private signatureKey: CryptoKey | null = null
-  private masterKey: CryptoKey | null = null
   private currentEpoch: number = 0
 
   constructor() {
@@ -88,7 +86,6 @@ export class SyncSignature {
    * @param epoch - Current key rotation epoch
    */
   async initialize(masterKey: CryptoKey, epoch: number): Promise<void> {
-    this.masterKey = masterKey
     this.currentEpoch = epoch
 
     // Derive signature key from master key
@@ -340,22 +337,6 @@ export class SyncSignature {
       }
     }
     return btoa(binary)
-  }
-
-  /**
-   * Convert base64 to ArrayBuffer
-   *
-   * @param base64 - Base64 string
-   * @returns ArrayBuffer
-   * @private
-   */
-  private base64ToBuffer(base64: string): ArrayBuffer {
-    const binary = atob(base64)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i)
-    }
-    return bytes.buffer
   }
 
   /**

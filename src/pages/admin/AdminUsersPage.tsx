@@ -141,8 +141,6 @@ export default function AdminUsersPage() {
     return null;
   }
 
-  const _session = JSON.parse(sessionData);
-
   return (
     <div className={styles.page}>
       <div className={styles.container}>

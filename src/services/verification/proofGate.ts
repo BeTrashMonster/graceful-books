@@ -21,7 +21,6 @@ import {
   type JournalEntry,
   type ProofGateResult,
   type BusinessRuleContext,
-  type InvariantViolation,
 } from './accountingInvariants';
 
 /**

@@ -78,7 +78,6 @@ export function SubscriptionStatusCard({
     );
   }
 
-  const _isActive = subscription.status === 'active' || subscription.status === 'trial';
   const isPaused = subscription.status === 'paused';
   const isInGracePeriod = subscription.gracePeriodEndsAt !== null;
   const isBeta = subscription.isBeta;

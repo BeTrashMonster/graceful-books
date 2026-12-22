@@ -67,14 +67,7 @@ const BRAND_COLORS = {
 export function generateRestorationEmail(
   options: EmailTemplateOptions
 ): EmailTemplateResult {
-  const {
-    _recipientEmail,
-    _restorationUrl,
-    companyName,
-    _backupDate,
-    _expirationDate,
-    _backupSizeFormatted,
-  } = options
+  const { companyName } = options
 
   const subject = `Your ${companyName} Backup is Ready`
 

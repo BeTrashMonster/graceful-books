@@ -119,11 +119,6 @@ export function CompareScenariosTab() {
   // Helper Functions
   // ========================================
 
-  const getScenarioName = (scenarioId: string) => {
-    const scenario = availableScenarios.find((s) => s.id === scenarioId);
-    return scenario ? scenario.scenario_name : 'Unknown';
-  };
-
   const getScenarioStatus = (scenarioId: string) => {
     const scenario = availableScenarios.find((s) => s.id === scenarioId);
     return scenario ? scenario.status : 'saved';

@@ -75,12 +75,10 @@ const phoneSchema = z
  */
 const shortTextSchema = z.string().min(1).max(100, 'Text exceeds maximum length');
 const mediumTextSchema = z.string().max(500, 'Text exceeds maximum length');
-const _longTextSchema = z.string().max(5000, 'Text exceeds maximum length');
 
 /**
  * Optional text field validation
  */
-const _optionalShortTextSchema = z.string().max(100).or(z.null()).optional();
 const optionalMediumTextSchema = z.string().max(500).or(z.null()).optional();
 const optionalLongTextSchema = z.string().max(5000).or(z.null()).optional();
 

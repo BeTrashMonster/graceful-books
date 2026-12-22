@@ -22,7 +22,7 @@
  * - Type safety with proper error handling
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../../components/core/Button';
 import { Input } from '../../../../components/forms/Input';
@@ -630,41 +630,6 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
   // ========================================
   // Value Adjustment Helpers
   // ========================================
-
-  // Evaluate math expressions in input (e.g., "0.81 + 0.04" or just "+ 0.04")
-  const evaluateMathExpression = useCallback((expression: string, currentValue: number): number | null => {
-    try {
-      // Remove $ and commas
-      const cleaned = expression.trim().replace(/[$,]/g, '');
-
-      // If it starts with an operator, prepend the current value
-      const mathExpression = /^[\+\-\*\/]/.test(cleaned) ? `${currentValue}${cleaned}` : cleaned;
-
-      // Simple expression validation to prevent eval abuse
-      // Only allow numbers, operators, parentheses, and decimal points
-      if (!/^[\d\.\+\-\*\/\(\)\s]+$/.test(mathExpression)) {
-        return null;
-      }
-
-      // Evaluate the expression
-      const result = eval(mathExpression);
-
-      if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
-        return result;
-      }
-
-      return null;
-    } catch {
-      return null;
-    }
-  }, []);
-
-  // Get adjusted value for a specific product and field
-  const getAdjustedValue = (productId: string, field: string): number | null => {
-    const productAdjustments = adjustedValues.get(productId);
-    if (!productAdjustments) return null;
-    return productAdjustments.get(field) || null;
-  };
 
   // Set adjusted value for a specific product and field
   const setAdjustedValue = (productId: string, field: string, value: number) => {
@@ -1578,7 +1543,6 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
                 // Calculate ranges for sliders
                 const materialCPURange = calculateRange(result.materialCPU, 50);
                 const laborRange = calculateRange(result.laborCost, 50);
-                const baseCPURange = calculateRange(result.baseCPU, 50);
                 const distCPURange = calculateRange(result.distributionCPU, 50);
                 const promoCPURange = calculateRange(result.promoCPU, 50);
                 const retailRange = calculateRange(result.retailPrice, 30);
@@ -1586,7 +1550,6 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
                 // Get toggle states
                 const materialCPUToggle = getSliderToggle(result.productId, 'materialCPU');
                 const laborToggle = getSliderToggle(result.productId, 'laborCost');
-                const baseCPUToggle = getSliderToggle(result.productId, 'baseCPU');
                 const distCPUToggle = getSliderToggle(result.productId, 'distributionCPU');
                 const promoCPUToggle = getSliderToggle(result.productId, 'promoCPU');
                 const retailToggle = getSliderToggle(result.productId, 'retailPrice');

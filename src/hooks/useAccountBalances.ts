@@ -14,19 +14,6 @@ import type { Account, AccountType } from '../types'
 import type { DateRange } from '../utils/dateRanges'
 
 /**
- * Check if account is an Income Statement account
- */
-function _isIncomeStatementAccount(accountType: AccountType): boolean {
-  return (
-    accountType === 'income' ||
-    accountType === 'other-income' ||
-    accountType === 'expense' ||
-    accountType === 'cost-of-goods-sold' ||
-    accountType === 'other-expense'
-  )
-}
-
-/**
  * Check if account is the Retained Earnings account
  * Retained Earnings is auto-generated with name "Retained Earnings" and account number "3900"
  */

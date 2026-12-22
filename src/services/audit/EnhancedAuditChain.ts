@@ -62,12 +62,10 @@ export async function hashArgs(args: unknown): Promise<string> {
  */
 export class EnhancedAuditChain {
   private entries: AuditEntry[] = [];
-  private storageKey: string;
   private companyId: string;
 
-  constructor(companyId: string, storageKey = 'audit_chain') {
+  constructor(companyId: string, _storageKey = 'audit_chain') {
     this.companyId = companyId;
-    this.storageKey = `${storageKey}_${companyId}`;
   }
 
   /**
@@ -359,7 +357,7 @@ export function createAccountAuditEntry(
  * Create an audit entry for a permission change
  */
 export function createPermissionAuditEntry(
-  userId: string,
+  _userId: string,
   targetUserId: string,
   newRole: string,
   context: {

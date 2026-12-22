@@ -134,16 +134,6 @@ const generateTempId = (): string => {
   return `temp-${tempIdCounter}-${random}`;
 };
 
-// Units of measurement (matching CPG system and unitConversion.ts)
-const UNITS_OF_MEASUREMENT = [
-  // Weight (small to large)
-  'mg', 'g', 'kg', 'oz', 'lb',
-  // Volume (small to large)
-  'ml', 'tsp', 'tbsp', 'fl oz', 'cup', 'pt', 'qt', 'L', 'gal',
-  // Count
-  'each'
-];
-
 // Calculate quantity per unit from batch data
 const calculateQuantityPerUnit = (quantityPerBatch: string, batchSize: string): string => {
   const qty = parseFloat(quantityPerBatch);
@@ -153,16 +143,6 @@ const calculateQuantityPerUnit = (quantityPerBatch: string, batchSize: string): 
 
   const qtyPerUnit = qty / size;
   return qtyPerUnit.toFixed(6); // 6 decimal precision like labor system
-};
-
-// Calculate invoice line total
-const calculateLineTotal = (quantity: string, unitCost: string): string => {
-  const qty = parseFloat(quantity);
-  const cost = parseFloat(unitCost);
-
-  if (isNaN(qty) || isNaN(cost)) return '0.00';
-
-  return (qty * cost).toFixed(2);
 };
 
 // Evaluate basic math expressions (150-15.99 = 134.01)
@@ -342,13 +322,6 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
     }
     return null;
   }, [products]);
-
-  // Get existing conversion form for a category+variant
-  const getConversionForm = useCallback((categoryId: string, variant: string | null | undefined): ConversionFormState | null => {
-    return conversionForms.find(
-      c => c.category_id === categoryId && c.variant === (variant || null)
-    ) || null;
-  }, [conversionForms]);
 
   // Check if a conversion exists and is valid for this category+variant
   const hasValidConversion = useCallback((categoryId: string, variant: string | null | undefined): boolean => {
@@ -640,7 +613,6 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
   const steps: Step[] = ['products', 'recipes', 'invoices', 'review'];
   const currentStepIndex = steps.indexOf(currentStep);
-  const progress = ((currentStepIndex + 1) / steps.length) * 100;
 
   const stepTitles: Record<Step, string> = {
     products: 'Your Products',
@@ -767,14 +739,6 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
         : cat
     );
     setCategories(updated);
-  };
-
-  const toggleNewCategoryInput = (productIndex: number, itemIndex: number) => {
-    const key = `${productIndex}-${itemIndex}`;
-    setShowNewCategoryInput({
-      ...showNewCategoryInput,
-      [key]: !showNewCategoryInput[key]
-    });
   };
 
   // Vendor handlers (create on-the-fly, like categories)

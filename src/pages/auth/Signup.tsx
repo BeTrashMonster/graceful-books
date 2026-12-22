@@ -1,4 +1,4 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { CharitySelector } from '../../components/charity';
 import type { Charity } from '../../types/database.types';
@@ -14,7 +14,6 @@ const SIGNUP_PRICING_TABLE_ID = 'prctbl_1U1ZbTDAS9U3cd2I1eUmsesi';
 const STRIPE_PUBLISHABLE_KEY = 'pk_live_51QAb8kDAS9U3cd2IJbZUErA5r9RymOJHLivsvpjRG0DCWIcuRFAvC2lenopH1SDGE0NQDrAMw9PqP2pwqoliYYfN00e3dg3eag';
 
 export default function Signup() {
-  const _navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [step, setStep] = useState<SignupStep>('credentials');
   const [email, setEmail] = useState('');

@@ -761,19 +761,15 @@ export default function ScenarioBuilderTab({
                   }
 
                   // Slider range based on mode
-                  let sliderMin, sliderMax, sliderStep, minLabel, maxLabel;
+                  let sliderMin, sliderMax, sliderStep;
                   if (currentMode === 'percentage') {
                     sliderMin = -50;
                     sliderMax = 100;
                     sliderStep = 1;
-                    minLabel = '-50%';
-                    maxLabel = '+100%';
                   } else {
                     sliderMin = -baseSubtotal * 0.5;
                     sliderMax = baseSubtotal * 1.0;
                     sliderStep = 0.01;
-                    minLabel = `-${formatCurrency(baseSubtotal * 0.5)}`;
-                    maxLabel = `+${formatCurrency(baseSubtotal * 1.0)}`;
                   }
 
                   return (

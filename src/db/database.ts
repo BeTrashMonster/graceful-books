@@ -2515,7 +2515,7 @@ export class TreasureChestDB extends Dexie {
 
       // Create a hook that validates company_id on insert
       const validateCompanyId = (tableName: string) => {
-        return (primKey: unknown, obj: unknown) => {
+        return (_primKey: unknown, obj: unknown) => {
           try {
             const record = obj as Record<string, unknown>;
             const recordCompanyId = record.company_id ?? record.companyId;

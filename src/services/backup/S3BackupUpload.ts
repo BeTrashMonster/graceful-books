@@ -355,7 +355,7 @@ export class S3BackupUploadService {
       const numParts = Math.ceil(size / partSizeBytes)
 
       // Upload parts in parallel (with concurrency limit)
-      const _parts = await this.uploadPartsInParallel(
+      await this.uploadPartsInParallel(
         key,
         options.data,
         uploadState,
@@ -492,8 +492,8 @@ export class S3BackupUploadService {
    * @returns Part upload result
    */
   private async uploadPart(
-    key: string,
-    uploadId: string,
+    _key: string,
+    _uploadId: string,
     partNumber: number,
     _data: Uint8Array | Buffer | Blob
   ): Promise<{ etag: string }> {

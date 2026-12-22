@@ -83,21 +83,12 @@ export function formatDateInTimezone(date: Date, timezone: string, format: 'shor
 /**
  * Get current date/time in user's timezone
  */
-export function getNowInTimezone(timezone: string): Date {
+export function getNowInTimezone(_timezone: string): Date {
   const now = new Date();
-  // Convert to user's timezone
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-
-  return now; // Browser Date objects are already timezone-aware
+  // Browser Date objects are already timezone-aware
+  // The timezone parameter is kept for API consistency but
+  // Date objects internally track UTC and can format for any timezone
+  return now;
 }
 
 /**

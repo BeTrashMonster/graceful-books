@@ -31,7 +31,6 @@ import type {
 import {
   DEFAULT_RETENTION_DAYS,
   LEGAL_MINIMUM_RETENTION_DAYS,
-  FINANCIAL_ENTITY_TYPES,
   requiresLegalRetention,
   calculateEffectiveRetention,
   isEligibleForPurge,
@@ -41,12 +40,9 @@ import {
   createRetentionPolicy,
   createDeletionLog,
   validateRetentionPolicy,
-  validateDeletionLog,
-  DEFAULT_RETENTION_POLICY,
 } from '../db/schema/retention.schema';
 import { logger } from '../utils/logger';
 import { validateCompanyId } from '../utils/authorization';
-import type { AppError } from '../utils/errors';
 import { db } from '../store/database';
 
 const retentionLogger = logger.child('Retention');
@@ -254,7 +250,6 @@ export async function getRetentionStatistics(
   validateCompanyId(companyId);
 
   try {
-    const policies = await getRetentionPolicies(companyId);
     const tables = [
       { name: 'accounts', type: 'ACCOUNT' as RetentionEntityType },
       { name: 'transactions', type: 'TRANSACTION' as RetentionEntityType },

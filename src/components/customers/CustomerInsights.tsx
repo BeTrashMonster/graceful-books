@@ -25,10 +25,6 @@ type OverdueFilter = 'all' | 'current' | 'overdue'
 
 export interface CustomerInsightsProps {
   /**
-   * Current company ID
-   */
-  companyId: string
-  /**
    * List of customers
    */
   customers: Contact[]
@@ -40,10 +36,6 @@ export interface CustomerInsightsProps {
    * Callback to create a new customer
    */
   onCreateCustomer?: () => void
-  /**
-   * Loading state
-   */
-  isLoading?: boolean
 }
 
 // Types for customer insights data
@@ -207,11 +199,9 @@ function isDateInRange(dateStr: string, start: string | null, end: string | null
  * CustomerInsights Component
  */
 export const CustomerInsights: FC<CustomerInsightsProps> = ({
-  companyId: _companyId,
   customers,
   onEditCustomer,
   onCreateCustomer,
-  isLoading = false,
 }) => {
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
   const [dateRange, setDateRange] = useState<DateRangeFilter>('12mo')

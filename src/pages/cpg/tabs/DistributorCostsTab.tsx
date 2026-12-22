@@ -48,7 +48,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
   const service = createHistoricalAnalyticsService(db);
 
   // Get formatting functions from context (respects user decimal settings)
-  const { formatCurrency: formatCurrencyFromContext, formatNumber } = useCPGSettingsContext();
+  const { formatCurrency: formatCurrencyFromContext } = useCPGSettingsContext();
 
   // Read URL parameters
   const urlParams = new URLSearchParams(window.location.search);
@@ -199,17 +199,6 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     return formatCurrencyFromContext(num);
   };
 
-  const getTrendDirectionIcon = (direction: 'increasing' | 'decreasing' | 'stable'): string => {
-    switch (direction) {
-      case 'increasing':
-        return '📈';
-      case 'decreasing':
-        return '📉';
-      case 'stable':
-        return '➡️';
-    }
-  };
-
   const getTrendDirectionClass = (direction: 'increasing' | 'decreasing' | 'stable'): string => {
     switch (direction) {
       case 'increasing':
@@ -289,13 +278,12 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     rows.push(`Total Calculations: ${fullCalcs.length}`);
     rows.push('');
 
-    fullCalcs.forEach((calc, index) => {
+    fullCalcs.forEach((calc) => {
       if (!calc) return;
 
       const point = trend.data_points.find(p => p.calculation_id === calc.id);
       if (!point) return;
 
-      const calcNumber = index + 1;
       const totalUnits = parseFloat(calc.num_pallets) * parseFloat(calc.units_per_pallet);
       const numPallets = parseFloat(calc.num_pallets);
       const products = Object.keys(calc.variant_data || {});
@@ -561,7 +549,6 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
       const point = trend.data_points.find(p => p.calculation_id === calc.id);
       if (!point) return;
 
-      const calcNumber = index + 1;
       const totalUnits = parseFloat(calc.num_pallets) * parseFloat(calc.units_per_pallet);
       const numPallets = parseFloat(calc.num_pallets);
       const palletWord = numPallets === 1 ? 'Pallet' : 'Pallets';
@@ -863,13 +850,11 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     rows.push(headers.join(','));
 
     // Data rows - one row per product per calculation
-    fullCalcs.forEach((calc, index) => {
+    fullCalcs.forEach((calc) => {
       if (!calc) return;
 
       const point = trend.data_points.find(p => p.calculation_id === calc.id);
       if (!point) return;
-
-      const calcNumber = index + 1;
 
       // Build product lookup from pallet_data for accurate quantities
       const productLookup: Record<string, { pallet_number: number, quantity: number }> = {};

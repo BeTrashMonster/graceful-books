@@ -18,7 +18,6 @@ import type {
   TaskViewMode,
 } from '../../../db/schema/checklistCalendar.schema';
 import { DEFAULT_PRIORITY_COLORS } from '../../../db/schema/checklistCalendar.schema';
-import { getDeviceId } from '../../../utils/device';
 import { logger } from '../../../utils/logger';
 
 const preferencesLogger = logger.child('PreferencesService');
@@ -77,7 +76,6 @@ export async function getOrCreatePreferences(
     }
 
     // Create default preferences
-    const _deviceId = await getDeviceId();
     const id = nanoid();
     const now = Date.now();
 

@@ -385,11 +385,6 @@ export function RecipeBuilder({
         .filter(c => c.effective_from !== null && c.effective_from !== undefined)
         .sort((a, b) => (a.effective_from || 0) - (b.effective_from || 0))[0]?.effective_from || null;
 
-      // Check if ANY conversion applies to all dates (no date restriction)
-      const _hasUnrestrictedConversion = allApplicableConversions.some(c =>
-        c.effective_from === null || c.effective_from === undefined
-      );
-
       // Find ALL invoices with incompatible units (not just the first one)
       const incompatibleItems: Array<{ invoiceNumber: string; invoiceDate: string; invoiceUnit: string; invoiceId: string }> = [];
       let detectedInvoiceUnit: string | null = null;
@@ -1232,10 +1227,6 @@ export function RecipeBuilder({
                             [component.id]: { ...inputs, [field]: value }
                           }));
                         };
-
-                        // Determine which units go in which dropdown based on what's selected
-                        const leftUnitType = getUnitType(inputs.leftUnit as Unit);
-                        const _showWeightOnLeft = leftUnitType === 'weight';
 
                         return (
                           <div>

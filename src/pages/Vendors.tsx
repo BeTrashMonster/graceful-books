@@ -197,10 +197,6 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
     setModalState({ type: 'edit', vendor })
   }
 
-  const _handleDelete = (vendor: Vendor) => {
-    setModalState({ type: 'delete', vendor })
-  }
-
   const handleCloseModal = () => {
     setModalState({ type: 'closed' })
     setIsSubmitting(false)

@@ -210,8 +210,6 @@ export function EventAnalyticsTab() {
 
       const revenue = parseFloat(event.actual_total_revenue || '0');
       const totalCost = parseFloat(event.total_event_cost);
-      const profit = revenue - totalCost;
-      const roi = totalCost > 0 ? (profit / totalCost) * 100 : 0;
 
       const labor = calculateTotalLabor(event);
       const hasLabor = labor.actual > 0 || labor.opportunity > 0;
@@ -416,10 +414,6 @@ export function EventAnalyticsTab() {
     })).sort((a, b) => b.avgProfit - a.avgProfit);
 
     setLocationPerformance(locationPerf);
-  };
-
-  const formatDate = (timestamp: number): string => {
-    return new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
   if (isLoading) {

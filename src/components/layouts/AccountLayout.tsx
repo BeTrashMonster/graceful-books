@@ -10,7 +10,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Outlet, Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, Link, NavLink, useNavigate } from 'react-router-dom';
 import { SupportModal } from '../modals/SupportModal';
 import styles from './AccountLayout.module.css';
 
@@ -18,9 +18,8 @@ const ACCOUNT_ORIGIN_KEY = 'audacious_account_origin';
 
 export function AccountLayout() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [showSupportModal, setShowSupportModal] = useState(false);
-  const [companyName, setCompanyName] = useState('My Company');
+  const [_companyName, setCompanyName] = useState('My Company');
   const [originPath, setOriginPath] = useState<string>('/dashboard');
 
   // Read origin from sessionStorage (set by navigation handlers in Header/Sidebar/CPGLayout)

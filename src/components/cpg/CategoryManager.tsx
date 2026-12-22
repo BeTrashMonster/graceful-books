@@ -364,13 +364,6 @@ export function CategoryManager({
       });
   };
 
-  // Get the "current" conversion for a variant (most recent or base)
-  const _getCurrentConversionForVariant = (variant: string | null): CPGUnitConversion | undefined => {
-    const conversions = getConversionsForVariant(variant);
-    // Return the most recent one (last in sorted array)
-    return conversions.length > 0 ? conversions[conversions.length - 1] : undefined;
-  };
-
   // Default category templates
   const defaultCategories = [
     { name: 'Ingredients', description: 'Raw materials and components' },

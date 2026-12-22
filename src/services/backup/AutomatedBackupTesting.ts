@@ -422,7 +422,7 @@ export async function runAutomatedBackupTest(
  * @returns Validation result
  */
 async function validateRestoredData(
-  companyId: string,
+  _companyId: string,
   backupData: any
 ): Promise<{
   valid: boolean

@@ -270,22 +270,6 @@ export function ExpenseForm({
     [accounts, isSelectable]
   )
 
-  // Expense/category accounts (NOT including flex - those are added separately)
-  // Note: this is currently unused but kept for potential future use
-  const _expenseAccounts = useMemo(
-    () =>
-      accounts.filter(
-        (acc) =>
-          isSelectable(acc) &&
-          acc.isActive &&
-          acc.subType !== 'flex-account' && // Exclude flex accounts
-          (acc.type === 'expense' ||
-            acc.type === 'cost-of-goods-sold' ||
-            acc.type === 'other-expense')
-      ),
-    [accounts, isSelectable]
-  )
-
   // ALL accounts for category selection (user requested full access)
   // Grouped by account type for easier navigation
   const allSelectableAccounts = useMemo(
@@ -298,42 +282,6 @@ export function ExpenseForm({
       ),
     [accounts, isSelectable]
   )
-
-  // Group accounts by type for the dropdown
-  // Note: currently unused but kept for potential future UI enhancements
-  const _groupedAccounts = useMemo(() => {
-    const groups: Record<string, Account[]> = {}
-    const typeLabels: Record<string, string> = {
-      'asset': 'Assets',
-      'liability': 'Liabilities',
-      'equity': 'Equity',
-      'income': 'Income',
-      'expense': 'Expenses',
-      'cost-of-goods-sold': 'Cost of Goods Sold',
-      'other-income': 'Other Income',
-      'other-expense': 'Other Expense',
-    }
-
-    for (const acc of allSelectableAccounts) {
-      const groupKey = typeLabels[acc.type] || acc.type
-      let group = groups[groupKey]
-      if (!group) {
-        group = []
-        groups[groupKey] = group
-      }
-      group.push(acc)
-    }
-
-    // Sort accounts within each group
-    for (const key of Object.keys(groups)) {
-      const group = groups[key]
-      if (group) {
-        group.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
-      }
-    }
-
-    return groups
-  }, [allSelectableAccounts])
 
   // Calculate total from category lines
   const calculatedTotal = useMemo(() => {

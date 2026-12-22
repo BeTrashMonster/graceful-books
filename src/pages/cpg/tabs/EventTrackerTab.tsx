@@ -235,17 +235,6 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
     return 'Upcoming';
   };
 
-  const getStatusBadgeClass = (status: string): string => {
-    switch (status) {
-      case 'completed':
-        return styles.statusCompleted ?? '';
-      case 'planned':
-        return styles.statusPlanned ?? '';
-      default:
-        return styles.statusPlanned ?? '';
-    }
-  };
-
   const getStatusBadgeClassForEvent = (event: CPGEvent): string => {
     if (event.status === 'completed') {
       return styles.statusCompleted ?? '';
@@ -356,13 +345,6 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
     const totalSold = getTotalUnitsSold(event);
     if (totalBrought === 0) return 0;
     return (totalSold / totalBrought) * 100;
-  };
-
-  const calculateVariance = (event: CPGEvent): number => {
-    if (!event.actual_total_profit || event.status !== 'completed') return 0;
-    // Variance is actual profit minus projected (total cost is investment, profit is return)
-    const projectedProfit = 0; // For planned events, we don't have a profit projection
-    return parseFloat(event.actual_total_profit) - projectedProfit;
   };
 
   const calculateTotalLabor = (event: CPGEvent): { actual: number; opportunity: number } => {

@@ -1,11 +1,10 @@
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getWorkshopBySlug, type Workshop } from '../../services/workshops.api';
 import { LoadingOverlay } from '../../components/feedback/Loading';
 import styles from './WorkshopThankYouPage.module.css';
 
 export default function WorkshopThankYouPage() {
-  const _navigate = useNavigate();
   const { slug } = useParams<{ slug: string }>();
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,7 +82,6 @@ export default function WorkshopThankYouPage() {
     // Parse the ISO string and interpret it in the workshop's timezone
     // The stored value like "2026-06-28T16:00:00.000Z" means "4:00 PM" in workshop timezone
     const parts = dateString.split('T');
-    const datePart = parts[0] ?? '';
     const timePart = parts[1];
     const timeComponents = timePart?.split(':') ?? ['0', '0'];
     const hours = timeComponents[0] ?? '0';

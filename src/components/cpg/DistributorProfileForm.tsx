@@ -407,20 +407,6 @@ export function DistributorProfileForm({
     onSubmit(formData);
   };
 
-  const _getUnitLabel = (unit: Fee['unit']): string => {
-    const labels = {
-      per_pallet: 'per pallet',
-      per_case: 'per case',
-      per_day_full: 'per day (full)',
-      per_day_half: 'per day (half)',
-      per_shipment: 'per shipment',
-      per_zone: 'per zone',
-      flat_fee: 'flat fee',
-      percentage: '%',
-    };
-    return labels[unit];
-  };
-
   return (
     <>
       <form onSubmit={handleSubmit} className={modalStyles.form} style={{ padding: '1.5rem' }}>
@@ -841,7 +827,6 @@ export function DistributorProfileForm({
                 <h4 style={{ marginBottom: '0.75rem', fontWeight: 600, color: '#92400e' }}>Removed Defaults:</h4>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                   {removedDefaultLabels.map((label, index) => {
-                    const _defaultItem = COMMON_FEE_SUGGESTIONS.find(s => s.label === label);
                     return (
                       <button
                         key={index}

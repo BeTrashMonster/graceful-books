@@ -20,7 +20,6 @@ import {
   normalizeUnicode,
   removeInvisibleChars,
   removeControlChars,
-  computeHash,
   ThreatType,
   ThreatSeverity,
   type SanitizationResult,
@@ -164,11 +163,6 @@ export interface SanitizedDocument<T extends Record<string, unknown>> {
  * URL patterns that should be stripped (not just sanitized)
  */
 const DANGEROUS_URL_PATTERN = /(javascript|data|vbscript):/gi;
-
-/**
- * Email-like patterns (potential exfiltration targets)
- */
-const EMAIL_PATTERN = /\S+@\S+\.\S+/g;
 
 /**
  * URL pattern for detection

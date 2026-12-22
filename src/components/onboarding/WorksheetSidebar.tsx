@@ -46,7 +46,7 @@ export function WorksheetSidebar({
   const currentStepIndex = STEPS.findIndex(s => s.id === currentStep);
   const progress = ((currentStepIndex + 1) / STEPS.length) * 100;
 
-  const getStepStatus = (step: StepConfig, index: number): 'completed' | 'current' | 'pending' => {
+  const getStepStatus = (_step: StepConfig, index: number): 'completed' | 'current' | 'pending' => {
     if (index < currentStepIndex) return 'completed';
     if (index === currentStepIndex) return 'current';
     return 'pending';

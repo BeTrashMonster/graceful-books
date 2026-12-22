@@ -279,7 +279,6 @@ function ProductImpactContent({
     lines.push('=== SUMMARY ===');
     lines.push('Product,Units,Metric,Per Unit,Total');
 
-    const _testResults = calculateTestResults();
     let summaryRevenue = new Decimal(0);
     let summaryMaterials = new Decimal(0);
     let summaryLabor = new Decimal(0);

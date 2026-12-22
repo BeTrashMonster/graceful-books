@@ -269,12 +269,6 @@ export async function cleanupExpiredEvents(): Promise<{
   try {
     const sevenYearsAgo = Date.now() - 7 * 365 * 24 * 60 * 60 * 1000;
 
-    // Find expired events
-    const expiredEvents = await db.backupAuditLogs
-      .where('timestamp')
-      .below(sevenYearsAgo)
-      .toArray();
-
     // Delete expired events
     const deletedCount = await db.backupAuditLogs
       .where('timestamp')

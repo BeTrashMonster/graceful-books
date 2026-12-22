@@ -29,11 +29,6 @@ const VENDOR_TYPES: TransactionType[] = ['expense', 'check', 'bill', 'bill-payme
  */
 const CUSTOMER_TYPES: TransactionType[] = ['income', 'deposit', 'invoice', 'invoice-payment']
 
-/**
- * Balance sheet account types
- */
-const BALANCE_SHEET_TYPES: Account['type'][] = ['asset', 'liability', 'equity']
-
 export interface TransactionDetailViewProps {
   /**
    * Transaction to display

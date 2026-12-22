@@ -12,7 +12,6 @@ import {
   validateAttenuation,
   getScopeForActor,
   isActionAllowedForActor,
-  type AttenuationResult,
 } from './attenuation';
 
 /**
@@ -273,7 +272,7 @@ export async function createDelegationToken(
 
   for (const scope of params.requested_scope) {
     // Check if delegator can perform this action
-    const [resource, action] = scope.split(':');
+    const [, action] = scope.split(':');
     const fullAction = action ? scope : `${scope}:read`;
 
     if (!isActionAllowedForActor(params.delegator, scope) &&

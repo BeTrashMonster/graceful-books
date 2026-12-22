@@ -17,7 +17,6 @@
  */
 
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { nanoid } from 'nanoid';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTabPinning } from '../../hooks/useTabPinning';
@@ -53,7 +52,6 @@ const fromSchemaTab = (tab: SchemaTabType | string): InternalTabType => {
 
 export default function FinancialStatementEntry() {
   const { companyId } = useAuth();
-  const navigate = useNavigate();
 
   // Tab pinning
   const { defaultTab, pinTab, unpinTab, isTabPinned, isLoading: isPinningLoading } = useTabPinning({

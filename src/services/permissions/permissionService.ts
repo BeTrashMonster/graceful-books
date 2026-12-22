@@ -185,7 +185,7 @@ export class PermissionService {
    */
   canAssignRole(
     assigner: RequestContext,
-    targetRole: UserRole
+    _targetRole: UserRole
   ): boolean {
     const assignerRole = assigner.companyUser.role;
 

@@ -286,9 +286,10 @@ export class EventAnalyzerService {
       };
     }
     // Calculate average margin to determine recommendation
-    const _avgMarginDifference = variantCount > 0
-      ? totalMarginDifference.div(variantCount)
-      : new Decimal(0);
+    // Note: avgMarginDifference calculated but not used - keeping for potential future use
+    // const avgMarginDifference = variantCount > 0
+    //   ? totalMarginDifference.div(variantCount)
+    //   : new Decimal(0);
     // Get average margin with event
     let totalMarginWithEvent = new Decimal(0);
     Object.values(variantResults).forEach(result => {

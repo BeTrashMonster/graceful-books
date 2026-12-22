@@ -709,7 +709,6 @@ export function isCustomIntervalDue(
  */
 export function getDatesInMonth(year: number, month: number): Date[] {
   const dates: Date[] = [];
-  const _firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
 
   for (let day = 1; day <= lastDay.getDate(); day++) {

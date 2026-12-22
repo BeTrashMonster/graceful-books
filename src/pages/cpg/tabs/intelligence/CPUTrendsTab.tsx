@@ -177,9 +177,6 @@ export default function CPUTrendsTab({
         let product: CPGFinishedProduct | undefined;
         let cpuData: ProductCPUData | undefined;
         let productName = 'All Components';
-        let aggregateCPU: string | null = null;
-        let aggregateMargin: number | null = null;
-        let aggregateSellingPrice: string | null = null;
 
         if (productId !== 'all-components') {
           product = products.find(p => p.id === productId);
@@ -205,32 +202,6 @@ export default function CPUTrendsTab({
           }
         }
 
-        // Calculate aggregate values for all-components view (not used for display, just legacy)
-        if (productId === 'all-components') {
-          const allProductData = Array.from(productCPUData.values()).filter(data => data.isComplete);
-          if (allProductData.length > 0) {
-            // Average CPU (legacy - not displayed)
-            const cpuValues = allProductData.map(data => data.cpu).filter(cpu => cpu !== null) as string[];
-            if (cpuValues.length > 0) {
-              const avgCPU = cpuValues.reduce((sum, cpu) => sum + parseFloat(cpu), 0) / cpuValues.length;
-              aggregateCPU = avgCPU.toFixed(2);
-            }
-
-            // Average Margin
-            const marginValues = allProductData.map(data => data.margin).filter(m => m !== null) as number[];
-            if (marginValues.length > 0) {
-              aggregateMargin = marginValues.reduce((sum, m) => sum + m, 0) / marginValues.length;
-            }
-
-            // Average Selling Price
-            const msrpValues = allProductData.map(data => data.msrp).filter(msrp => msrp !== null) as string[];
-            if (msrpValues.length > 0) {
-              const avgSellingPrice = msrpValues.reduce((sum, msrp) => sum + parseFloat(msrp), 0) / msrpValues.length;
-              aggregateSellingPrice = avgSellingPrice.toFixed(2);
-            }
-          }
-        }
-
         // Collect all unique components from invoices that match our filters
         const componentDataMap = new Map<string, {
           categoryId: string;
@@ -241,7 +212,7 @@ export default function CPUTrendsTab({
 
         // Collect price data for all components that match our filters
         filteredInvoices.forEach(inv => {
-          Object.entries(inv.cost_attribution || {}).forEach(([key, attr]) => {
+          Object.entries(inv.cost_attribution || {}).forEach(([_key, attr]) => {
             const category = categories.find(c => c.id === attr.category_id);
             const isSHCategory = category?.is_distribution_category === true;
 
@@ -306,7 +277,7 @@ export default function CPUTrendsTab({
           filteredInvoices.forEach(inv => {
             // Find S+H items on this invoice
             const shItems = Object.entries(inv.cost_attribution || {})
-              .filter(([key, attr]) => {
+              .filter(([_key, attr]) => {
                 const category = categories.find(c => c.id === attr.category_id);
                 return category?.is_distribution_category === true;
               });
@@ -315,11 +286,11 @@ export default function CPUTrendsTab({
 
             // Find material items on this invoice
             const materialItems = Object.entries(inv.cost_attribution || {})
-              .filter(([key, attr]) => {
+              .filter(([_key, attr]) => {
                 const category = categories.find(c => c.id === attr.category_id);
                 return category?.is_distribution_category !== true;
               })
-              .map(([key, attr]) => ({
+              .map(([_key, attr]) => ({
                 categoryId: attr.category_id,
                 categoryName: categories.find(c => c.id === attr.category_id)?.name || 'Unknown',
                 variant: attr.variant,
@@ -335,7 +306,7 @@ export default function CPUTrendsTab({
             const totalMaterialValue = materialItems.reduce((sum, item) => sum + item.total, 0);
 
             // For each S+H item, distribute to materials
-            shItems.forEach(([key, shAttr]) => {
+            shItems.forEach(([_key, shAttr]) => {
               const shTotal = parseFloat(shAttr.unit_price); // S+H is stored as total in unit_price
               if (isNaN(shTotal) || shTotal <= 0) return;
 
@@ -438,16 +409,16 @@ export default function CPUTrendsTab({
           componentTrends.sort((a, b) => a.componentName.localeCompare(b.componentName));
 
           // Calculate CPU - use cpuData if available (which includes quantities)
-          let calculatedCPU = 0;
+          // Note: calculatedCPU is computed here but displayCPU below uses cpuData directly when available
           if (productId !== 'all-components' && cpuData) {
             // For individual products, use the subtotals from breakdown (already includes quantities)
-            calculatedCPU = cpuData.breakdown?.reduce((sum, comp) => {
+            cpuData.breakdown?.reduce((sum, comp) => {
               const subtotal = comp.subtotal ? parseFloat(comp.subtotal) : 0;
               return sum + subtotal;
             }, 0) || 0;
           } else {
             // For "all components", just sum unit prices
-            calculatedCPU = componentTrends.reduce((sum, comp) => sum + comp.current, 0);
+            componentTrends.reduce((sum, comp) => sum + comp.current, 0);
           }
 
           // Determine which values to use

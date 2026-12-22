@@ -14,7 +14,6 @@ import { nanoid } from 'nanoid';
 import { db } from '../../../db/database';
 import type { DatabaseResult } from '../../../store/types';
 import type { AdminTaskCompletion } from '../../../db/schema/checklistCalendar.schema';
-import { getDeviceId } from '../../../utils/device';
 import { logger } from '../../../utils/logger';
 import {
   getPeriodValue,
@@ -70,7 +69,7 @@ async function syncToProcedureInstance(
     const instance = activeInstances[0]!;
     const { getDeviceId } = await import('../../../utils/device');
     const { incrementVersionVector } = await import('../../../db/crdt');
-    const _deviceId = await getDeviceId();
+    const deviceId = await getDeviceId();
     const now = Date.now();
 
     const instanceId = instance.id;
@@ -242,7 +241,6 @@ export async function markTaskComplete(
       };
     }
 
-    const _deviceId = await getDeviceId();
     const id = nanoid();
     const now = Date.now();
 

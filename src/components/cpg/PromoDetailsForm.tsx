@@ -666,16 +666,6 @@ export function PromoDetailsForm({
     }
   };
 
-  const _handleAddVariant = () => {
-    const unselectedVariants = availableVariants.filter(
-      (v) => !formData.selectedVariants.includes(v)
-    );
-    const firstUnselected = unselectedVariants[0];
-    if (firstUnselected) {
-      handleVariantSelection(firstUnselected, true);
-    }
-  };
-
   const handleRemoveVariant = (variant: string) => {
     handleVariantSelection(variant, false);
   };

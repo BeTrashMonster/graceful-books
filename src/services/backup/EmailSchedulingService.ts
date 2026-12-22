@@ -105,14 +105,12 @@ const EMAIL_RATE_LIMITS = {
 export class EmailSchedulingService {
   private scheduleIntervalId?: number
   private config: EmailScheduleConfig
-  private backupScheduler?: BackupScheduler
 
   constructor(
     config: EmailScheduleConfig = DEFAULT_EMAIL_SCHEDULE,
-    backupScheduler?: BackupScheduler
+    _backupScheduler?: BackupScheduler
   ) {
     this.config = config
-    this.backupScheduler = backupScheduler
   }
 
   /**

@@ -105,8 +105,6 @@ export function PromoComparison({ variants, className }: PromoComparisonProps) {
     return labelMap[quality];
   };
 
-  const _hasDemoCosts = variants.some(v => v.withPromo.demoHoursCost);
-
   return (
     <div className={clsx(styles.container, className)}>
       <div className={styles.header}>

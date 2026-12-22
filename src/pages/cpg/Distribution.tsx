@@ -620,15 +620,6 @@ export default function Distribution() {
     }
   };
 
-  const _handleClearData = () => {
-    if (hasUnsavedResults || calculationResults) {
-      setShowClearDataModal(true);
-    } else {
-      // Nothing to clear
-      return;
-    }
-  };
-
   const confirmClearData = () => {
     setCalculationResults(null);
     setLastCalculationParams(null);

@@ -102,7 +102,7 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
   const [backupHistory, setBackupHistory] = useState<BackupHistoryEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [creatingBackup, setCreatingBackup] = useState(false)
+  const [creatingBackup, _setCreatingBackup] = useState(false)
   const [backupSuccess, setBackupSuccess] = useState(false)
   const [backupSavedToFolder, setBackupSavedToFolder] = useState(false)
   const [showRestoreModal, setShowRestoreModal] = useState(false)
@@ -131,7 +131,7 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
       console.log('🔐 Passphrase configured:', hasConfiguredPassphrase)
 
       // Get stored directory handle and check status
-      const dirHandle = await retrieveDirectoryHandle()
+      await retrieveDirectoryHandle()
       const directoryStatus = await getBackupDirectoryStatus()
 
       console.log('📊 Directory status:', directoryStatus)

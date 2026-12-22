@@ -67,24 +67,6 @@ export interface AccountCardProps {
    */
   variant?: 'default' | 'compact'
 }
-
-/**
- * Get account type display label
- */
-function _getAccountTypeLabel(type: Account['type']): string {
-  const labels: Record<Account['type'], string> = {
-    'asset': 'Asset',
-    'liability': 'Liability',
-    'equity': 'Equity',
-    'income': 'Income',
-    'expense': 'Expense',
-    'cost-of-goods-sold': 'COGS',
-    'other-income': 'Other Income',
-    'other-expense': 'Other Expense',
-  }
-  return labels[type] || type
-}
-
 /**
  * Format balance with currency
  */

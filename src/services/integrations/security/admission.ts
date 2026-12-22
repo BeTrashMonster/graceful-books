@@ -12,7 +12,6 @@ import {
   validateToolDescription,
   hashToolDescription,
   type ToolDescription,
-  type ValidationResult,
 } from './toolValidator';
 
 import { INTEGRATION_POLICIES } from './mcpPolicy';

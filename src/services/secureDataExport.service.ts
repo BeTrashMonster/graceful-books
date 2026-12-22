@@ -290,7 +290,6 @@ export async function secureDataExport(
   const rateLimitCheck = await checkExportRateLimit(userId, db)
   if (!rateLimitCheck.allowed) {
     const waitTimeMs = rateLimitCheck.waitTimeMs || 0
-    const minutes = Math.ceil(waitTimeMs / (60 * 1000))
     throw new RateLimitError(
       'dataExport',
       waitTimeMs

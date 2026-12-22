@@ -88,7 +88,7 @@ export function EventImpactSummary({
   totalActualLaborCost,
   totalOpportunityCost,
   totalUnits,
-  breakEvenUnits,
+  breakEvenUnits: _breakEvenUnits,
   averageRetailPrice,
   averageCPU,
   averageEventCostPerUnit,
@@ -156,8 +156,6 @@ export function EventImpactSummary({
 
   if (hasFinancialData) {
     const retailPrice = parseFloat(averageRetailPrice);
-    const _cpu = parseFloat(averageCPU);
-    const _eventCost = parseFloat(averageEventCostPerUnit);
 
     // Expected scenario uses the expected labor cost per unit
     const expectedGrossProfit = parseFloat(averageGrossProfitWithEvent || '0');
@@ -184,10 +182,6 @@ export function EventImpactSummary({
       marginPointsDifference = 0;
     }
   }
-
-  // Calculate break-even percentage
-  const breakEvenUnitsNum = parseFloat(breakEvenUnits);
-  const _breakEvenPercentage = totalUnitsNum > 0 ? (breakEvenUnitsNum / totalUnitsNum) * 100 : 0;
 
   return (
     <div className={clsx(styles.container, className)}>

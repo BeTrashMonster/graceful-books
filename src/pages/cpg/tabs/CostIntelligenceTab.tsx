@@ -544,16 +544,17 @@ export default function CostIntelligenceTab({
     setSelectedProductsForComparison(new Set(productsWithMargin));
   }, [finishedProducts, productCPUData]);
 
-  const selectMissingCostData = useCallback(() => {
-    const productsWithMissingData = finishedProducts
-      .filter(p => {
-        const data = productCPUData.get(p.id);
-        return !data?.isComplete;
-      })
-      .map(p => p.id);
-
-    setSelectedProductsForComparison(new Set(productsWithMissingData));
-  }, [finishedProducts, productCPUData]);
+  // TODO: Phase 3A - Uncomment when "Select Missing Cost Data" button is added to UI
+  // const selectMissingCostData = useCallback(() => {
+  //   const productsWithMissingData = finishedProducts
+  //     .filter(p => {
+  //       const data = productCPUData.get(p.id);
+  //       return !data?.isComplete;
+  //     })
+  //     .map(p => p.id);
+  //
+  //   setSelectedProductsForComparison(new Set(productsWithMissingData));
+  // }, [finishedProducts, productCPUData]);
 
   // TODO: Phase 3A - Uncomment when Scenario Builder component is created
   // const calculateScenarioCPU = useCallback((productId: string): { cpu: number; components: any[] } | null => {

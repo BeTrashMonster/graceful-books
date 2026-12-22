@@ -17,7 +17,6 @@ import {
   createSyncCRDT,
   createSyncRateLimiter,
   createSyncBackupCoordinator,
-  createSyncSignature,
 } from './index'
 
 describe('Sync Performance Benchmarks', () => {

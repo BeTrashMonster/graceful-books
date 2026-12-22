@@ -517,7 +517,7 @@ export async function requestPermissionReauthorization(
 
     if (permissionState === 'granted') {
       // Update last verified timestamp
-      const _updateResult = await updateDirectoryHandleVerification(handle);
+      await updateDirectoryHandleVerification(handle);
 
       fileSystemLogger.info('Permission reauthorization granted');
       return { success: true };

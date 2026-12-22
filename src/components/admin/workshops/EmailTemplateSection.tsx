@@ -95,21 +95,6 @@ export default function EmailTemplateSection(props: EmailTemplateSectionProps) {
     });
   };
 
-  // Get timing description for UI (kept for future use)
-  const _getTimingDescription = (_emailType: EmailType, when: EmailScheduleConfig['when']): string => {
-    if (when === 'immediate') return 'Sent immediately on enrollment';
-    if (typeof when === 'object' && 'hours_before' in when) {
-      return `Sent ${when.hours_before} hours before workshop`;
-    }
-    if (typeof when === 'object' && 'days_after_workshop' in when) {
-      return `Sent ${when.days_after_workshop} days after workshop`;
-    }
-    if (typeof when === 'object' && 'days_before_trial_expires' in when) {
-      return `Sent ${when.days_before_trial_expires} days before trial expires`;
-    }
-    return 'Custom timing';
-  };
-
   return (
     <div className={styles.emailTemplateContainer}>
       {/* Tab navigation for email types */}

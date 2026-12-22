@@ -62,7 +62,7 @@ const DEFAULT_EXPENSES: Omit<Expense, 'id'>[] = [
 export function OwnerPayCalculatorTab() {
   const { companyId, deviceId } = useAuth();
   const [service] = useState(() => new LaborRoleService(db));
-  const { formatCurrency, formatNumber } = useCPGSettings();
+  const { formatCurrency } = useCPGSettings();
 
   const [owners, setOwners] = useState<Owner[]>(() => {
     // Load saved owners from localStorage
@@ -82,7 +82,7 @@ export function OwnerPayCalculatorTab() {
       return [];
     }
   });
-  const [products, setProducts] = useState<CPGFinishedProduct[]>([]);
+  const [_products, setProducts] = useState<CPGFinishedProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Labor Role Management
