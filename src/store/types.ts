@@ -73,6 +73,8 @@ export interface TransactionEntity extends Omit<JournalEntry, 'deletedAt'>, CRDT
   linesHash?: string
   /** Indicates if debits equal credits */
   isBalanced: boolean
+  /** Line items alias (for compatibility with legacy code) */
+  lineItems?: JournalEntryLine[]
   /** Original unencrypted fields marker */
   _encrypted: {
     memo: boolean

@@ -1,3 +1,5 @@
+/// <reference path="../../types/fileSystemAccess.d.ts" />
+
 /**
  * File System Backup Service
  *

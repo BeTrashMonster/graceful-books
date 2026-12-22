@@ -332,6 +332,7 @@ export async function enrollInWorkshop(
       email: string;
     };
     token: string;
+    products?: string[];
   };
 }> {
   return api.post(`/api/workshops/${workshopId}/signup`, enrollmentData);

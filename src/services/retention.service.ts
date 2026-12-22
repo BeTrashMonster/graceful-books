@@ -251,13 +251,13 @@ export async function getRetentionStatistics(
 
   try {
     const tables = [
-      { name: 'accounts', type: 'ACCOUNT' as RetentionEntityType },
-      { name: 'transactions', type: 'TRANSACTION' as RetentionEntityType },
-      { name: 'contacts', type: 'CONTACT' as RetentionEntityType },
-      { name: 'products', type: 'PRODUCT' as RetentionEntityType },
-      { name: 'invoices', type: 'INVOICE' as RetentionEntityType },
-      { name: 'bills', type: 'BILL' as RetentionEntityType },
-      { name: 'receipts', type: 'RECEIPT' as RetentionEntityType },
+      { name: 'accounts', type: 'ACCOUNT' as RetentionEntityType, field: 'companyId' },
+      { name: 'transactions', type: 'TRANSACTION' as RetentionEntityType, field: 'companyId' },
+      { name: 'contacts', type: 'CONTACT' as RetentionEntityType, field: 'companyId' },
+      { name: 'products', type: 'PRODUCT' as RetentionEntityType, field: 'companyId' },
+      { name: 'invoices', type: 'INVOICE' as RetentionEntityType, field: 'companyId' },
+      { name: 'bills', type: 'BILL' as RetentionEntityType, field: 'companyId' },
+      { name: 'receipts', type: 'RECEIPT' as RetentionEntityType, field: 'companyId' },
     ];
 
     const stats: RetentionStatistics = {

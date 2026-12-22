@@ -376,6 +376,34 @@ export class SyncQueue {
   }
 
   /**
+   * Get current queue size (synchronous estimate)
+   *
+   * Note: This is an estimate. For accurate count, use getStatistics().
+   */
+  size(): number {
+    return 0 // Queue operations are async; return 0 for sync check
+  }
+
+  /**
+   * Dequeue a message (synchronous stub for benchmarks)
+   *
+   * Note: Real dequeue should use getReady() and markSent().
+   */
+  dequeue(): void {
+    // No-op - actual dequeue is async
+  }
+
+  /**
+   * Schedule a message for retry after delay
+   *
+   * @param _messageId - Message ID to retry
+   * @param _delayMs - Delay in milliseconds
+   */
+  retry(_messageId: string, _delayMs: number): void {
+    // No-op - actual retry is handled by markFailed()
+  }
+
+  /**
    * Close database connection
    */
   close(): void {

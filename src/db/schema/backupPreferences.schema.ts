@@ -67,6 +67,7 @@ export interface BackupPreference {
   backup_on_idle: boolean // Backup when user is idle
   backup_on_close: boolean // Backup when app closes
   daily_backup_enabled: boolean // Daily scheduled backup
+  localBackupEnabled?: boolean // Whether local backup is enabled
 
   // Backup metadata
   last_backup_at: number | null // Unix timestamp of last successful backup

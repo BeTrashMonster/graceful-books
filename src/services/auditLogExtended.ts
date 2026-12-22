@@ -178,26 +178,26 @@ export async function searchAuditLogs(
       const query = options.searchQuery.toLowerCase().trim();
       results = results.filter((log: Record<string, unknown>) => {
         // Support both camelCase (AuditLogEntity) and snake_case (AuditLog) field names
-        const entityType = log.entityType || log.entity_type;
-        const action = log.action;
-        const entityId = log.entityId || log.entity_id;
-        const changedFields = log.changedFields || log.changed_fields;
-        const beforeValues = log.beforeValues || log.before_value;
-        const afterValues = log.afterValues || log.after_value;
-        const ipAddress = log.ipAddress || log.ip_address;
-        const userAgent = log.userAgent || log.user_agent;
+        const entityType = String(log.entityType || log.entity_type || '');
+        const action = String(log.action || '');
+        const entityId = String(log.entityId || log.entity_id || '');
+        const changedFields = (log.changedFields || log.changed_fields) as string[] | undefined;
+        const beforeValues = String(log.beforeValues || log.before_value || '');
+        const afterValues = String(log.afterValues || log.after_value || '');
+        const ipAddress = String(log.ipAddress || log.ip_address || '');
+        const userAgent = String(log.userAgent || log.user_agent || '');
 
         return (
-          (entityType && entityType.toLowerCase().includes(query)) ||
-          (action && action.toLowerCase().includes(query)) ||
-          (entityId && entityId.toLowerCase().includes(query)) ||
+          entityType.toLowerCase().includes(query) ||
+          action.toLowerCase().includes(query) ||
+          entityId.toLowerCase().includes(query) ||
           (changedFields?.some((field: string) =>
             field.toLowerCase().includes(query)
           )) ||
-          (beforeValues && beforeValues.toLowerCase().includes(query)) ||
-          (afterValues && afterValues.toLowerCase().includes(query)) ||
-          (ipAddress && ipAddress.toLowerCase().includes(query)) ||
-          (userAgent && userAgent.toLowerCase().includes(query))
+          beforeValues.toLowerCase().includes(query) ||
+          afterValues.toLowerCase().includes(query) ||
+          ipAddress.toLowerCase().includes(query) ||
+          userAgent.toLowerCase().includes(query)
         );
       });
     }

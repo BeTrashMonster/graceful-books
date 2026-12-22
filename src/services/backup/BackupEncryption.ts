@@ -97,6 +97,10 @@ export interface BackupData {
   accounts: unknown[];
   reports: unknown[];
   preferences: unknown;
+  contacts?: unknown[];
+  products?: unknown[];
+  invoices?: unknown[];
+  bills?: unknown[];
 }
 
 /**

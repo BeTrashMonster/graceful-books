@@ -1165,7 +1165,7 @@ export function EncryptedBackup({
                 const dbTotal = currentDbStats?.totalRecords ?? 0;
 
                 // Check if this is SecureBackupBundle (all stats are zeros)
-                const isSecureBundle = backupStats.appVersion === 'SecureBackupBundle' ||
+                const isSecureBundle = validationResult.backup.appVersion === 'SecureBackupBundle' ||
                   (backupTotal === 0 && !backupStats.tableCounts);
 
                 if (currentDbStats === null) {

@@ -522,7 +522,7 @@ export default function Signup() {
               </label>
               <select
                 id="product-select"
-                value={selectedProduct?.id || ''}
+                value=""
                 onChange={(e) => {
                   const product = products.find(p => p.id === parseInt(e.target.value));
                   setSelectedProduct(product || null);

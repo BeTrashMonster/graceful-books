@@ -64,6 +64,7 @@ export interface DemoHoursEntry {
   hours: string;
   hourlyRate: string;
   costType: 'actual' | 'opportunity';
+  description?: string;
 }
 
 export interface CreatePromoParams {

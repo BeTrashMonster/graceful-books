@@ -36,6 +36,8 @@ interface FileSystemDirectoryHandle extends FileSystemHandle {
   values(): AsyncIterableIterator<FileSystemHandle>;
   entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
   [Symbol.asyncIterator](): AsyncIterableIterator<[string, FileSystemHandle]>;
+  queryPermission(descriptor?: FileSystemHandlePermissionDescriptor): Promise<PermissionState>;
+  requestPermission(descriptor?: FileSystemHandlePermissionDescriptor): Promise<PermissionState>;
 }
 
 interface FileSystemHandlePermissionDescriptor {

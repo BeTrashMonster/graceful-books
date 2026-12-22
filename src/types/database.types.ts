@@ -120,6 +120,7 @@ export interface TransactionLineItem extends BaseEntity {
   debit: string; // ENCRYPTED - Debit amount as string (DECIMAL(15,2))
   credit: string; // ENCRYPTED - Credit amount as string (DECIMAL(15,2))
   description: string | null; // ENCRYPTED - Line item description
+  memo?: string | null; // ENCRYPTED - Memo/notes for the line item
   contact_id: string | null; // UUID - Optional link to Contact
   product_id: string | null; // UUID - Optional link to Product
   version_vector: VersionVector; // For CRDT conflict resolution

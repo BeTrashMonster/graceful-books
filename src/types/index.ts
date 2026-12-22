@@ -194,6 +194,7 @@ export interface JournalEntryLine {
   debit: number
   credit: number
   memo?: string
+  description?: string
   classId?: string
   categoryId?: string
   tags?: string[]

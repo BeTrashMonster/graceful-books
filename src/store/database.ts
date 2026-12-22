@@ -97,7 +97,7 @@ export class GracefulBooksDB extends Dexie {
   emailLogs!: Table<EmailLogEntity, string>
   emailNotificationPreferences!: Table<EmailNotificationPreferencesEntity, string>
   companyUsers!: Table<CompanyUser, string>
-  sessions!: Table<{ id: string; userId: string; token: string; expiresAt: number; createdAt: number }, string>
+  sessions!: Table<{ id: string; userId: string; user_id: string; token: string; expiresAt: number; expires_at: number; createdAt: number; created_at: number; updated_at: number; deleted_at: number | null; version_vector: Record<string, number> }, string>
   retention_policies!: Table<RetentionPolicy, string>
   deletion_logs!: Table<DeletionLog, string>
   backupPreferences!: Table<BackupPreference, string>
