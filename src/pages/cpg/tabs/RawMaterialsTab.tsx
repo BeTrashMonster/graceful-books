@@ -140,7 +140,7 @@ export default function RawMaterialsTab({
   };
 
   // Filter and sort invoices (Single source of truth)
-  const filteredRawMaterialInvoices = useMemo(() => {
+  const filteredRawMaterialInvoices = useMemo((): CPGInvoice[] => {
     console.log('📊 RawMaterialsTab - Filtering invoices:', {
       totalInvoices: invoices.length,
       dateRange: rawMaterialsDateRange,
@@ -212,13 +212,13 @@ export default function RawMaterialsTab({
         case 'vendor':
           return a.vendor_name.localeCompare(b.vendor_name);
         case 'total-asc': {
-          const aTotal = typeof a.total_paid === 'number' ? a.total_paid : parseFloat(a.total_paid || '0');
-          const bTotal = typeof b.total_paid === 'number' ? b.total_paid : parseFloat(b.total_paid || '0');
+          const aTotal = parseFloat(a.total_paid || '0');
+          const bTotal = parseFloat(b.total_paid || '0');
           return aTotal - bTotal;
         }
         case 'total-desc': {
-          const aTotal = typeof a.total_paid === 'number' ? a.total_paid : parseFloat(a.total_paid || '0');
-          const bTotal = typeof b.total_paid === 'number' ? b.total_paid : parseFloat(b.total_paid || '0');
+          const aTotal = parseFloat(a.total_paid || '0');
+          const bTotal = parseFloat(b.total_paid || '0');
           return bTotal - aTotal;
         }
         default:
@@ -230,10 +230,19 @@ export default function RawMaterialsTab({
   }, [invoices, rawMaterialsDateRange, rawMaterialsVendorFilter, rawMaterialsCategoryFilter, rawMaterialsVariantFilter, rawMaterialsSortBy]);
 
   // Calculate statistics
-  const rawMaterialStats = useMemo(() => {
+  interface RawMaterialStats {
+    totalSpent: number;
+    invoiceCount: number;
+    averageInvoiceAmount: number;
+    topVendor: { name: string; total: number } | null;
+    topCategory: { name: string; total: number } | null;
+    topVariant: { name: string; total: number } | null;
+    spendByCategory: Map<string, { name: string; total: number }>;
+  }
+  const rawMaterialStats = useMemo((): RawMaterialStats => {
     // Total spent in filtered invoices
     const totalSpent = filteredRawMaterialInvoices.reduce((sum, inv) => {
-      const amount = typeof inv.total_paid === 'number' ? inv.total_paid : parseFloat(inv.total_paid || '0');
+      const amount = parseFloat(inv.total_paid || '0');
       return sum + amount;
     }, 0);
 
@@ -279,9 +288,9 @@ export default function RawMaterialsTab({
 
     const allVendorsSpend = new Map<string, number>();
     dateFilteredInvoices.forEach(inv => {
-      const amount = typeof inv.total_paid === 'number' ? inv.total_paid : parseFloat(inv.total_paid || '0');
-      const existing = allVendorsSpend.get(inv.vendor_name);
-      allVendorsSpend.set(inv.vendor_name, (existing || 0) + amount);
+      const amount = parseFloat(inv.total_paid || '0');
+      const existing = allVendorsSpend.get(inv.vendor_name ?? '');
+      allVendorsSpend.set(inv.vendor_name ?? '', (existing || 0) + amount);
     });
 
     let topVendor: { name: string; total: number } | null = null;
@@ -387,7 +396,7 @@ export default function RawMaterialsTab({
             return category?.name || 'Unknown';
           }).join(', ')
         : '-',
-      `$${typeof inv.total_paid === 'number' ? inv.total_paid.toFixed(2) : parseFloat(inv.total_paid || '0').toFixed(2)}`,
+      `$${parseFloat(inv.total_paid || '0').toFixed(2)}`,
     ]);
 
     const csv = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
@@ -428,7 +437,7 @@ export default function RawMaterialsTab({
               return category?.name || 'Unknown';
             }).join(', ')
           : '-',
-        `$${typeof inv.total_paid === 'number' ? inv.total_paid.toFixed(2) : parseFloat(inv.total_paid || '0').toFixed(2)}`,
+        `$${parseFloat(inv.total_paid || '0').toFixed(2)}`,
       ]),
       theme: 'striped',
       headStyles: { fillColor: [75, 0, 110], textColor: 255 },
@@ -471,7 +480,7 @@ export default function RawMaterialsTab({
             `$${parseFloat(attr.unit_price).toFixed(2)}`,
             attr.units_received || attr.units_purchased,
             `$${lineTotal.toFixed(2)}`,
-            `$${typeof inv.total_paid === 'number' ? inv.total_paid.toFixed(2) : parseFloat(inv.total_paid || '0').toFixed(2)}`,
+            `$${parseFloat(inv.total_paid || '0').toFixed(2)}`,
           ]);
         });
       } else {
@@ -486,7 +495,7 @@ export default function RawMaterialsTab({
           '-',
           '-',
           '-',
-          `$${typeof inv.total_paid === 'number' ? inv.total_paid.toFixed(2) : parseFloat(inv.total_paid || '0').toFixed(2)}`,
+          `$${parseFloat(inv.total_paid || '0').toFixed(2)}`,
         ]);
       }
     });
@@ -1184,7 +1193,7 @@ export default function RawMaterialsTab({
                       ) : '-'}
                     </td>
                     <td style={{ fontWeight: 600, color: '#4b006e' }}>
-                      ${formatNumberWithCommas(typeof invoice.total_paid === 'number' ? invoice.total_paid : parseFloat(invoice.total_paid || '0'))}
+                      ${formatNumberWithCommas(parseFloat(invoice.total_paid || '0'))}
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: '0.5rem' }}>

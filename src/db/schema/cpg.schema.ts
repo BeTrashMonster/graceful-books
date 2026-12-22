@@ -652,7 +652,9 @@ export interface CPGEvent extends BaseEntity {
   // Labor costs (same structure as promos)
   labor_entries: Array<{
     id: string;
-    description: string;
+    role_id: string; // Role ID or 'custom'
+    role_name: string; // Role name for display
+    description?: string; // DEPRECATED - kept for backward compatibility with old data
     hours: string;
     hourly_rate: string;
     cost_type: 'actual' | 'opportunity'; // actual = paying someone, opportunity = owner's time

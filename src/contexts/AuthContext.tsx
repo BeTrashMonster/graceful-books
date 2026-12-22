@@ -19,6 +19,7 @@ interface AuthContextValue {
   deviceId: string | null
   role: string
   isLoading: boolean
+  products: any[] | null
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     deviceId: null,
     role: 'user',
     isLoading: true,
+    products: null,
   })
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             deviceId: userId, // Use user ID as device ID for now
             role: 'user',
             isLoading: false,
+            products: parsed.products || null,
           })
         } else {
           // No sessionStorage - check if we have a valid auth token to hydrate from
@@ -103,6 +106,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                   deviceId: userId,
                   role: 'user',
                   isLoading: false,
+                  products: response.user.products || null,
                 })
                 return
               } else {
@@ -130,6 +134,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
               deviceId: parsed.deviceId || parsed.userIdentifier || null,
               role: 'user',
               isLoading: false,
+              products: parsed.products || null,
             })
           } else {
             // No session found
@@ -141,6 +146,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
               deviceId: null,
               role: 'user',
               isLoading: false,
+              products: null,
             })
           }
         }
@@ -154,6 +160,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           deviceId: null,
           role: 'user',
           isLoading: false,
+          products: null,
         })
       }
     }

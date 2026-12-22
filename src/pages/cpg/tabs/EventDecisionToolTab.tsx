@@ -540,7 +540,8 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
         travelingFees: formData.travelingCosts || undefined,
         laborEntries: completeLaborEntries.length > 0 ? completeLaborEntries.map(e => ({
           id: e.id,
-          description: e.roleName,
+          roleId: e.roleId,
+          roleName: e.roleName,
           hours: e.hours,
           hourlyRate: e.hourlyRate,
           costType: e.costType,

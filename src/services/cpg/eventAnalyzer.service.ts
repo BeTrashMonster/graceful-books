@@ -45,7 +45,9 @@ const serviceLogger = logger.child('EventAnalyzerService');
 // ============================================================================
 export interface LaborEntry {
   id: string;
-  description: string;
+  roleId?: string; // Role ID or 'custom'
+  roleName?: string; // Role name for display
+  description?: string; // DEPRECATED - kept for backward compatibility
   hours: string;
   hourlyRate: string;
   costType: 'actual' | 'opportunity';
@@ -116,6 +118,19 @@ export class EventAnalyzerService {
     deviceId: string
   ): Promise<CPGEvent> {
     serviceLogger.info('Creating new event', { eventName: params.eventName });
+    // Convert labor entries to database format
+    const dbLaborEntries = params.laborEntries
+      ? params.laborEntries.map(entry => ({
+          id: entry.id,
+          role_id: entry.roleId || 'custom',
+          role_name: entry.roleName || entry.description || '',
+          description: entry.description, // Keep for backward compatibility
+          hours: entry.hours,
+          hourly_rate: entry.hourlyRate,
+          cost_type: entry.costType,
+        }))
+      : null;
+
     // Create event record
     const eventRecord: CPGEvent = {
       id: nanoid(),
@@ -126,7 +141,7 @@ export class EventAnalyzerService {
       event_end_date: params.eventEndDate,
       event_cost: params.eventCost,
       traveling_fees: params.travelingFees || null,
-      labor_entries: params.laborEntries || null,
+      labor_entries: dbLaborEntries,
       notes: params.notes || null,
     } as CPGEvent;
     // Validate
@@ -330,6 +345,8 @@ export class EventAnalyzerService {
     const laborEntries: LaborEntry[] = event.labor_entries
       ? event.labor_entries.map(entry => ({
           id: entry.id,
+          roleId: entry.role_id,
+          roleName: entry.role_name,
           description: entry.description,
           hours: entry.hours,
           hourlyRate: entry.hourly_rate,

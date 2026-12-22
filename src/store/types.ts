@@ -183,6 +183,8 @@ export interface AuditLogEntity {
   ipAddress?: string
   /** User agent */
   userAgent?: string
+  /** Additional audit metadata (e.g., HMAC, previousHash for chain verification) */
+  metadata?: Record<string, unknown>
   /** Encrypted with company key */
   _encrypted: {
     beforeValues: boolean

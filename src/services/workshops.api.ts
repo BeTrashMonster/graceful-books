@@ -37,6 +37,7 @@ export interface Workshop {
   sendReminder?: boolean;
   reminderHoursBefore?: number;
   status: 'draft' | 'open_registration' | 'registration_closed' | 'in_progress' | 'completed' | 'archived';
+  enrollmentCount?: number;
   createdBy?: string;
   createdAt?: string;
   updatedAt?: string;

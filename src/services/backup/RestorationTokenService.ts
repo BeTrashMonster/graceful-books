@@ -52,6 +52,9 @@ export interface ValidateTokenResult {
   reason?: 'expired' | 'used' | 'not_found' | 'invalid_hash' | 'rate_limited'
   remainingTime?: number
   error?: string
+  used?: boolean
+  expired?: boolean
+  metadata?: Record<string, unknown> | null
 }
 
 /**

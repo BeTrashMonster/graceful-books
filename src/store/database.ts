@@ -103,6 +103,8 @@ export class GracefulBooksDB extends Dexie {
   backupPreferences!: Table<BackupPreference, string>
   restorationTokens!: Table<RestorationToken, string>
   userFeaturePreferences!: Table<{ id: string; userId: string; feature: string; enabled: boolean; settings?: Record<string, unknown> }, string>
+  // Reports table for saved/generated reports (used by backup/restore)
+  reports!: Table<{ id: string; companyId: string; type: string; name: string; data: unknown; createdAt: number; updatedAt: number }, string>
 
   constructor() {
     super('GracefulBooksDB')
@@ -471,6 +473,17 @@ export class GracefulBooksDB extends Dexie {
       // Restoration Tokens table (Phase 3: Email Backup - Emergency Recovery)
       // Indexes for querying by user, company, backup, expiration, and usage status
       restorationTokens: restorationTokensSchema,
+
+      // Reports table (saved/generated reports for backup/restore)
+      // Indexes for querying by company, type, and creation date
+      reports: `
+        id,
+        companyId,
+        type,
+        [companyId+type],
+        createdAt,
+        updatedAt
+      `,
     })
   }
 
@@ -548,6 +561,23 @@ export class GracefulBooksDB extends Dexie {
       companies: companiesCount,
       totalSize,
     }
+  }
+
+  /**
+   * Get database statistics (alias for getStats)
+   * Used by useDataRecovery hook to check if database is empty
+   */
+  async getStatistics(): Promise<{
+    accounts: number
+    transactions: number
+    contacts: number
+    products: number
+    users: number
+    auditLogs: number
+    companies: number
+    totalSize?: number
+  }> {
+    return this.getStats()
   }
 
   /**
