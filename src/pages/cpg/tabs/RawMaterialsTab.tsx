@@ -62,8 +62,8 @@ export default function RawMaterialsTab({
   // Tab-specific state
   const [rawMaterialsDatePreset, setRawMaterialsDatePreset] = useState<DateRangePreset>('12mo');
   const [rawMaterialsDateRange, setRawMaterialsDateRange] = useState<{ start: string; end: string }>({
-    start: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    end: new Date().toISOString().split('T')[0],
+    start: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '',
+    end: new Date().toISOString().split('T')[0] || '',
   });
   const [rawMaterialsCategoryFilter, setRawMaterialsCategoryFilter] = useState<string | undefined>(undefined);
   const [rawMaterialsVariantFilter, setRawMaterialsVariantFilter] = useState<string>('');
@@ -210,7 +210,7 @@ export default function RawMaterialsTab({
         case 'date-desc':
           return b.invoice_date - a.invoice_date;
         case 'vendor':
-          return a.vendor_name.localeCompare(b.vendor_name);
+          return (a.vendor_name || '').localeCompare(b.vendor_name || '');
         case 'total-asc': {
           const aTotal = parseFloat(a.total_paid || '0');
           const bTotal = parseFloat(b.total_paid || '0');
@@ -472,7 +472,7 @@ export default function RawMaterialsTab({
 
           rows.push([
             formatDateFromTimestamp(inv.invoice_date),
-            inv.vendor_name,
+            inv.vendor_name || '-',
             inv.invoice_number || '-',
             (attr.is_personal || attr.category_id === 'personal') ? 'Personal' : (category?.name || 'Unknown'),
             attr.variant || '-',
@@ -487,7 +487,7 @@ export default function RawMaterialsTab({
         // Invoice with no cost attribution
         rows.push([
           formatDateFromTimestamp(inv.invoice_date),
-          inv.vendor_name,
+          inv.vendor_name || '-',
           inv.invoice_number || '-',
           '-',
           '-',
@@ -919,7 +919,7 @@ export default function RawMaterialsTab({
               list="vendor-suggestions"
             />
             <datalist id="vendor-suggestions">
-              {Array.from(new Set(invoices.map(inv => inv.vendor_name))).sort().map(vendor => (
+              {Array.from(new Set(invoices.map(inv => inv.vendor_name).filter((v): v is string => v !== null))).sort().map(vendor => (
                 <option key={vendor} value={vendor} />
               ))}
             </datalist>

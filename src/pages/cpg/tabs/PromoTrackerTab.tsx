@@ -184,10 +184,10 @@ export function PromoTrackerTab() {
 
     const quality = getMarginQuality(promo.recommendation);
     const badges: Record<MarginQuality, { text: string; className: string }> = {
-      best: { text: 'Best', className: styles.marginBest },
-      better: { text: 'Better', className: styles.marginBetter },
-      good: { text: 'Good', className: styles.marginGood },
-      gutCheck: { text: 'Gut Check', className: styles.marginGutCheck },
+      best: { text: 'Best', className: styles.marginBest || '' },
+      better: { text: 'Better', className: styles.marginBetter || '' },
+      good: { text: 'Good', className: styles.marginGood || '' },
+      gutCheck: { text: 'Gut Check', className: styles.marginGutCheck || '' },
       all: { text: '', className: '' },
     };
 
@@ -200,17 +200,17 @@ export function PromoTrackerTab() {
   const getStatusBadgeClass = (status: string): string => {
     switch (status) {
       case 'approved':
-        return styles.statusApproved;
+        return styles.statusApproved || '';
       case 'declined':
-        return styles.statusDeclined;
+        return styles.statusDeclined || '';
       case 'draft':
-        return styles.statusDraft;
+        return styles.statusDraft || '';
       case 'active':
-        return styles.statusActive;
+        return styles.statusActive || '';
       case 'completed':
-        return styles.statusCompleted;
+        return styles.statusCompleted || '';
       default:
-        return styles.statusDraft;
+        return styles.statusDraft || '';
     }
   };
 
@@ -308,10 +308,10 @@ export function PromoTrackerTab() {
   };
 
   const getSellThroughColor = (percentage: number): string => {
-    if (percentage >= 90) return styles.sellThroughExcellent;
-    if (percentage >= 70) return styles.sellThroughGood;
-    if (percentage >= 50) return styles.sellThroughModerate;
-    return styles.sellThroughLow;
+    if (percentage >= 90) return styles.sellThroughExcellent || '';
+    if (percentage >= 70) return styles.sellThroughGood || '';
+    if (percentage >= 50) return styles.sellThroughModerate || '';
+    return styles.sellThroughLow || '';
   };
 
   const toggleActionMenu = (promoId: string) => {

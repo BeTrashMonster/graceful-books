@@ -139,7 +139,7 @@ export function OwnerPayCalculatorTab() {
       const allRoles = await db.cpgLaborRoles
         .where('company_id')
         .equals(companyId)
-        .and((role) => role.active === true && role.deleted_at === null && role.description?.includes('[OWNERS_PAY]'))
+        .and((role) => (role.active ?? false) === true && role.deleted_at === null && role.description?.includes('[OWNERS_PAY]'))
         .toArray();
 
       // Index by role name for quick lookup

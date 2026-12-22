@@ -25,14 +25,18 @@ export interface OwnerExpense {
 export interface OwnerData {
   id: string;
   name: string;
+  active?: boolean;
   expenses: OwnerExpense[];
   breakEvenMonthly: number;
   goodPlayMoney: string;
   goodSavings: string;
+  goodPercentIncrease?: string;
   betterPlayMoney: string;
   betterSavings: string;
+  betterPercentIncrease?: string;
   bestPlayMoney: string;
   bestSavings: string;
+  bestPercentIncrease?: string;
 }
 
 interface ProductImpactAnalysisProps {
