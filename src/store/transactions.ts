@@ -230,9 +230,10 @@ export async function createTransaction(
     }
 
     // SECURITY: Verify all accounts belong to same company
-    const wrongCompanyAccounts = accountIds.filter(
-      (_id, index) => accounts[index] && accounts[index]!.companyId !== transaction.companyId
-    )
+    const wrongCompanyAccounts = accountIds.filter((_id, index) => {
+      const account = accounts[index];
+      return account && account.companyId !== transaction.companyId;
+    })
 
     if (wrongCompanyAccounts.length > 0) {
       return {

@@ -439,29 +439,32 @@ export function getTaskDaysDescription(
     return 'Inherits from checklist';
   }
 
-  if (task.days_of_week.length === 0) {
+  // Extract to const for type narrowing in callbacks
+  const daysOfWeek = task.days_of_week;
+
+  if (daysOfWeek.length === 0) {
     return 'No days selected';
   }
 
-  if (task.days_of_week.length === 7) {
+  if (daysOfWeek.length === 7) {
     return 'Every day';
   }
 
   if (
-    task.days_of_week.length === 5 &&
-    [1, 2, 3, 4, 5].every((d) => task.days_of_week!.includes(d))
+    daysOfWeek.length === 5 &&
+    [1, 2, 3, 4, 5].every((d) => daysOfWeek.includes(d))
   ) {
     return 'Weekdays';
   }
 
   if (
-    task.days_of_week.length === 2 &&
-    [0, 6].every((d) => task.days_of_week!.includes(d))
+    daysOfWeek.length === 2 &&
+    [0, 6].every((d) => daysOfWeek.includes(d))
   ) {
     return 'Weekends';
   }
 
-  const days = task.days_of_week.sort((a, b) => a - b).map((d) => dayNames[d]);
+  const days = daysOfWeek.sort((a, b) => a - b).map((d) => dayNames[d]);
   return days.join(', ');
 }
 

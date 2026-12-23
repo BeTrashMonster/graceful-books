@@ -68,13 +68,15 @@ export function DayDetailPanel({
 
     for (const task of day.tasks) {
       const checklistId = task.checklist.id;
-      if (!groups.has(checklistId)) {
+      const existing = groups.get(checklistId);
+      if (existing) {
+        existing.tasks.push(task);
+      } else {
         groups.set(checklistId, {
           checklist: task.checklist,
-          tasks: [],
+          tasks: [task],
         });
       }
-      groups.get(checklistId)!.tasks.push(task);
     }
 
     return Array.from(groups.values());

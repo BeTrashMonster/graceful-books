@@ -90,16 +90,16 @@ export async function parseCSVStatement(
     let openingBalance: number | undefined;
     let closingBalance: number | undefined;
 
-    if (transactions.length > 0 && transactions[0]!.balance !== undefined) {
-      // Calculate opening balance from first transaction
-      const firstTx = transactions[0]!;
-      if (firstTx.balance !== undefined) {
+    if (transactions.length > 0) {
+      const firstTx = transactions[0];
+      if (firstTx && firstTx.balance !== undefined) {
+        // Calculate opening balance from first transaction
         openingBalance = firstTx.balance - firstTx.amount;
-      }
 
-      // Closing balance is the last transaction's balance
-      const lastTx = transactions[transactions.length - 1];
-      closingBalance = lastTx?.balance;
+        // Closing balance is the last transaction's balance
+        const lastTx = transactions[transactions.length - 1];
+        closingBalance = lastTx?.balance;
+      }
     }
 
     const statement: ParsedStatement = {

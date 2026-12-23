@@ -386,15 +386,17 @@ export async function getProcedureInstances(
     const checklistIds = [...new Set(instances.map((i) => i.checklist_id))];
     const checklists = await db.adminChecklists.bulkGet(checklistIds);
     const checklistMap = new Map(
-      checklists.filter((c) => c).map((c) => [c!.id, c!])
+      checklists
+        .filter((c): c is AdminChecklist => c !== undefined)
+        .map((c) => [c.id, c])
     );
 
-    const instancesWithTemplates: ProcedureInstanceWithTemplate[] = instances
-      .map((instance) => ({
-        ...instance,
-        checklist: checklistMap.get(instance.checklist_id)!,
-      }))
-      .filter((i) => i.checklist); // Filter out any with missing templates
+    // Map instances to include checklist, filtering out any with missing templates
+    const instancesWithTemplates: ProcedureInstanceWithTemplate[] = instances.flatMap((instance) => {
+      const checklist = checklistMap.get(instance.checklist_id);
+      if (!checklist) return [];
+      return [{ ...instance, checklist }];
+    });
 
     return {
       success: true,

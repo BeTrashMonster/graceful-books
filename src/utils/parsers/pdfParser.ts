@@ -15,15 +15,13 @@ import { logger } from '../logger';
 import { AppError, ErrorCode } from '../errors';
 
 /**
- * Lazy-load pdf-parse to avoid build issues
+ * Lazy-load pdf-parse module
  * In future, this will be replaced with a browser-compatible PDF library like pdf.js
  */
-async function getPdfParse() {
+async function getPdfParseClass() {
   try {
-    // @ts-ignore - pdf-parse has inconsistent exports between CJS and ESM
     const module = await import('pdf-parse');
-    // @ts-ignore
-    return module.default || module;
+    return module.PDFParse;
   } catch (error) {
     throw new AppError(
       ErrorCode.VALIDATION_ERROR,
@@ -36,31 +34,42 @@ async function getPdfParse() {
  * Parse PDF bank statement file
  */
 export async function parsePDFStatement(file: File): Promise<ParsedStatement> {
+  let parser: InstanceType<Awaited<ReturnType<typeof getPdfParseClass>>> | null = null;
+
   try {
-    // Convert file to ArrayBuffer
+    // Convert file to ArrayBuffer then Uint8Array for pdf-parse
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const data = new Uint8Array(arrayBuffer);
 
-    // Lazy-load pdf-parse
-    const pdfParse = await getPdfParse();
+    // Lazy-load pdf-parse class
+    const PDFParse = await getPdfParseClass();
 
-    // Extract text from PDF
-    const pdfData = await pdfParse(buffer);
+    // Create parser instance with the PDF data
+    parser = new PDFParse({ data });
 
-    if (!pdfData.text || pdfData.text.trim().length === 0) {
+    // Extract text from PDF using the new class-based API
+    const textResult = await parser.getText();
+
+    // Combine text from all pages
+    const fullText = textResult.text;
+
+    if (!fullText || fullText.trim().length === 0) {
       throw new AppError(
         ErrorCode.VALIDATION_ERROR,
         'Could not extract text from this PDF. It might be an image-based PDF that requires OCR.'
       );
     }
 
+    // Get page count from text result
+    const pageCount = textResult.pages?.length ?? 1;
+
     logger.info('Extracted text from PDF', {
-      pages: pdfData.numpages,
-      textLength: pdfData.text.length,
+      pages: pageCount,
+      textLength: fullText.length,
     });
 
     // Parse the extracted text
-    const statement = parseStatementText(pdfData.text);
+    const statement = parseStatementText(fullText);
 
     logger.info('Successfully parsed PDF statement', {
       transactionCount: statement.transactions.length,
@@ -81,6 +90,13 @@ export async function parsePDFStatement(file: File): Promise<ParsedStatement> {
       ErrorCode.VALIDATION_ERROR,
       'We had trouble reading this PDF statement. Please make sure it\'s a valid bank statement or try uploading a CSV instead.'
     );
+  } finally {
+    // Clean up parser resources
+    if (parser) {
+      await parser.destroy().catch(() => {
+        // Ignore cleanup errors
+      });
+    }
   }
 }
 
@@ -367,17 +383,22 @@ function parseAmount(amountStr: string): number {
  * Extract PDF text (utility function for testing)
  */
 export async function extractPDFText(file: File): Promise<PDFParseResult> {
+  let parser: InstanceType<Awaited<ReturnType<typeof getPdfParseClass>>> | null = null;
+
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const data = new Uint8Array(arrayBuffer);
 
-    // Lazy-load pdf-parse
-    const pdfParse = await getPdfParse();
-    const pdfData = await pdfParse(buffer);
+    // Lazy-load pdf-parse class
+    const PDFParse = await getPdfParseClass();
+    parser = new PDFParse({ data });
+
+    // Extract text using new class-based API
+    const textResult = await parser.getText();
 
     return {
-      text: pdfData.text,
-      pages: pdfData.numpages,
+      text: textResult.text,
+      pages: textResult.pages?.length ?? 1,
       success: true,
     };
   } catch (error) {
@@ -388,5 +409,11 @@ export async function extractPDFText(file: File): Promise<PDFParseResult> {
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error',
     };
+  } finally {
+    if (parser) {
+      await parser.destroy().catch(() => {
+        // Ignore cleanup errors
+      });
+    }
   }
 }
