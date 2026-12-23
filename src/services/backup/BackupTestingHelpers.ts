@@ -7,6 +7,14 @@
 
 import { db } from '../../store/database';
 import type { BackupData } from './BackupEncryption';
+import type {
+  TransactionEntity,
+  AccountEntity,
+  ContactEntity,
+} from '../../store/types';
+// Use the same Invoice/Bill types that the database uses
+import type { Invoice } from '../../db/schema/invoices.schema';
+import type { Bill } from '../../db/schema/bills.schema';
 
 export interface BackupMetadata {
   companyId: string;
@@ -147,28 +155,29 @@ export async function restoreFromBackup(
         ]);
 
         // Restore from backup
+        // Type assertions are safe here as backup data has known structure
         if (backupData.transactions) {
-          await db.transactions.bulkPut(backupData.transactions);
+          await db.transactions.bulkPut(backupData.transactions as TransactionEntity[]);
           recordsRestored += backupData.transactions.length;
         }
 
         if (backupData.accounts) {
-          await db.accounts.bulkPut(backupData.accounts);
+          await db.accounts.bulkPut(backupData.accounts as AccountEntity[]);
           recordsRestored += backupData.accounts.length;
         }
 
         if (backupData.contacts) {
-          await db.contacts.bulkPut(backupData.contacts);
+          await db.contacts.bulkPut(backupData.contacts as ContactEntity[]);
           recordsRestored += backupData.contacts.length;
         }
 
         if (backupData.invoices) {
-          await db.invoices.bulkPut(backupData.invoices);
+          await db.invoices.bulkPut(backupData.invoices as Invoice[]);
           recordsRestored += backupData.invoices.length;
         }
 
         if (backupData.bills) {
-          await db.bills.bulkPut(backupData.bills);
+          await db.bills.bulkPut(backupData.bills as Bill[]);
           recordsRestored += backupData.bills.length;
         }
       }

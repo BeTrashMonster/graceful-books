@@ -38,7 +38,9 @@ export class PermissionDeniedError extends Error {
   public readonly action: string;
 
   constructor(role: UserRole, permission: string, reason?: string) {
-    const [resource, action] = permission.split(':');
+    const parts = permission.split(':');
+    const resource = parts[0] ?? permission;
+    const action = parts[1] ?? 'unknown';
     const message = reason || `Role '${role}' does not have permission '${permission}'`;
     super(message);
     this.name = 'PermissionDeniedError';

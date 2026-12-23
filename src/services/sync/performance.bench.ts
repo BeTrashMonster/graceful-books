@@ -18,31 +18,37 @@ import {
   createSyncRateLimiter,
   createSyncBackupCoordinator,
 } from './index'
+import { SyncPayloadType, type SyncPayload } from '../../config/syncConfig'
+
+// Helper to create test payload
+let messageCounter = 0
+function createTestPayload(overrides: Partial<SyncPayload> = {}): SyncPayload {
+  messageCounter++
+  return {
+    type: SyncPayloadType.CHANGE,
+    companyId: 'company-bench',
+    userId: 'user-bench',
+    epoch: 1,
+    encryptedData: JSON.stringify({ test: 'data' }),
+    signature: 'test-signature',
+    timestamp: Date.now(),
+    messageId: `msg-${messageCounter}`,
+    deviceId: 'device-bench',
+    ...overrides,
+  }
+}
 
 describe('Sync Performance Benchmarks', () => {
   describe('Queue Performance', () => {
     bench('enqueue single message', () => {
       const queue = createSyncQueue()
-      queue.enqueue({
-        id: 'msg-1',
-        type: 'sync',
-        payload: JSON.stringify({ test: 'data' }),
-        priority: 1,
-        timestamp: Date.now(),
-      })
+      queue.enqueue(createTestPayload())
     })
 
     bench('dequeue single message', () => {
       const queue = createSyncQueue()
       // Pre-fill
-      queue.enqueue({
-        id: 'msg-1',
-        type: 'sync',
-        payload: JSON.stringify({ test: 'data' }),
-        priority: 1,
-        timestamp: Date.now(),
-      })
-
+      queue.enqueue(createTestPayload())
       queue.dequeue()
     })
 
@@ -50,39 +56,30 @@ describe('Sync Performance Benchmarks', () => {
       const queue = createSyncQueue()
 
       for (let i = 0; i < 1000; i++) {
-        queue.enqueue({
-          id: `msg-${i}`,
-          type: 'sync',
-          payload: JSON.stringify({ index: i }),
-          priority: 1,
-          timestamp: Date.now(),
-        })
+        queue.enqueue(createTestPayload({
+          messageId: `msg-${i}`,
+          encryptedData: JSON.stringify({ index: i }),
+        }))
       }
     })
 
     bench('priority queue ordering (mixed priorities)', () => {
       const queue = createSyncQueue()
 
-      // Enqueue with mixed priorities
+      // Enqueue with mixed priorities (priority is automatic based on type)
       for (let i = 0; i < 100; i++) {
-        queue.enqueue({
-          id: `low-${i}`,
-          type: 'sync',
-          payload: '{}',
-          priority: 3,
-          timestamp: Date.now(),
-        })
+        queue.enqueue(createTestPayload({
+          messageId: `heartbeat-${i}`,
+          type: SyncPayloadType.HEARTBEAT,
+        }))
 
-        queue.enqueue({
-          id: `high-${i}`,
-          type: 'sync',
-          payload: '{}',
-          priority: 1,
-          timestamp: Date.now(),
-        })
+        queue.enqueue(createTestPayload({
+          messageId: `change-${i}`,
+          type: SyncPayloadType.CHANGE,
+        }))
       }
 
-      // Dequeue all (high priority should come first)
+      // Dequeue all (higher priority types should come first)
       while (queue.size() > 0) {
         queue.dequeue()
       }
@@ -90,18 +87,11 @@ describe('Sync Performance Benchmarks', () => {
 
     bench('queue with retries', () => {
       const queue = createSyncQueue()
+      const payload = createTestPayload({ messageId: 'msg-retry' })
 
-      const message = {
-        id: 'msg-retry',
-        type: 'sync' as const,
-        payload: '{}',
-        priority: 1,
-        timestamp: Date.now(),
-      }
-
-      queue.enqueue(message)
+      queue.enqueue(payload)
       queue.dequeue()
-      queue.retry(message.id, 1000)
+      queue.retry(payload.messageId, 1000)
     })
   })
 
@@ -428,13 +418,9 @@ describe('Sync Performance Benchmarks', () => {
       rateLimiter.checkRateLimit('user-1', 'device-1', 'sync')
 
       // Queue message
-      queue.enqueue({
-        id: 'msg-1',
-        type: 'sync',
-        payload: JSON.stringify(record),
-        priority: 1,
-        timestamp: Date.now(),
-      })
+      queue.enqueue(createTestPayload({
+        encryptedData: JSON.stringify(record),
+      }))
 
       // Dequeue
       queue.dequeue()
@@ -465,21 +451,17 @@ describe('Sync Performance Benchmarks', () => {
       )
 
       // Queue messages
-      queue1.enqueue({
-        id: 'msg-1',
-        type: 'sync',
-        payload: JSON.stringify(record1),
-        priority: 1,
-        timestamp: Date.now(),
-      })
+      queue1.enqueue(createTestPayload({
+        messageId: 'msg-1',
+        deviceId: 'device-1',
+        encryptedData: JSON.stringify(record1),
+      }))
 
-      queue2.enqueue({
-        id: 'msg-2',
-        type: 'sync',
-        payload: JSON.stringify(record2),
-        priority: 1,
-        timestamp: Date.now(),
-      })
+      queue2.enqueue(createTestPayload({
+        messageId: 'msg-2',
+        deviceId: 'device-2',
+        encryptedData: JSON.stringify(record2),
+      }))
 
       // Resolve conflict
       crdt1.resolve(record1, record2)
@@ -504,13 +486,9 @@ describe('Sync Performance Benchmarks', () => {
           'user-1'
         )
 
-        queue.enqueue({
-          id: 'msg-1',
-          type: 'sync',
-          payload: JSON.stringify(record),
-          priority: 1,
-          timestamp: Date.now(),
-        })
+        queue.enqueue(createTestPayload({
+          encryptedData: JSON.stringify(record),
+        }))
 
         queue.dequeue()
         coordinator.completeOperation(syncOp)
@@ -546,13 +524,10 @@ describe('Sync Performance Benchmarks', () => {
       const queue = createSyncQueue()
 
       for (let i = 0; i < 10000; i++) {
-        queue.enqueue({
-          id: `msg-${i}`,
-          type: 'sync',
-          payload: `{"index":${i}}`,
-          priority: i % 3 + 1,
-          timestamp: Date.now(),
-        })
+        queue.enqueue(createTestPayload({
+          messageId: `msg-${i}`,
+          encryptedData: `{"index":${i}}`,
+        }))
       }
     })
   })

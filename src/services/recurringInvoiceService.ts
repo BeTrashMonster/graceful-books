@@ -214,7 +214,7 @@ export async function generateInvoiceFromRecurring(
 
     // Generate invoice number
     const year = new Date(invoiceDate).getFullYear();
-    const invoicesResult = await getInvoices({ company_id: recurringInvoice.company_id });
+    const invoicesResult = await getInvoices(recurringInvoice.company_id);
     const sequence = invoicesResult.success ? invoicesResult.data.length + 1 : 1;
     const invoiceNumber = generateInvoiceNumber(year, sequence);
 

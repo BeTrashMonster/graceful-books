@@ -187,7 +187,10 @@ export function useDataRecovery(options: UseDataRecoveryOptions = {}) {
           await db.accounts?.bulkAdd(restoredData.accounts as AccountEntity[]);
         }
         if (restoredData.reports && Array.isArray(restoredData.reports)) {
-          await db.reports?.bulkAdd(restoredData.reports);
+          // Type assertion for encrypted backup data - reports have known structure
+          await db.reports?.bulkAdd(
+            restoredData.reports as { id: string; companyId: string; type: string; name: string; data: unknown; createdAt: number; updatedAt: number }[]
+          );
         }
       });
 

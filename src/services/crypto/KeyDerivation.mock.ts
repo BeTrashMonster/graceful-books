@@ -35,10 +35,12 @@ export const mockArgon2 = {
     );
 
     // Use higher iterations to simulate Argon2's computational cost
+    // Create a new Uint8Array to ensure proper BufferSource type
+    const saltBuffer = new Uint8Array(options.salt);
     const derivedBits = await crypto.subtle.deriveBits(
       {
         name: 'PBKDF2',
-        salt: options.salt,
+        salt: saltBuffer,
         iterations: options.time * 100000, // Scale up for security
         hash: 'SHA-256',
       },

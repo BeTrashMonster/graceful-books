@@ -104,9 +104,9 @@ Loading.displayName = 'Loading'
 /* Loading Overlay for full-screen loading states */
 export interface LoadingOverlayProps extends LoadingProps {
   /**
-   * Whether the overlay is visible
+   * Whether the overlay is visible (defaults to true)
    */
-  isVisible: boolean
+  isVisible?: boolean
   /**
    * Whether to show the logo (PageLoader style)
    */
@@ -126,7 +126,7 @@ export interface LoadingOverlayProps extends LoadingProps {
  * ```
  */
 export const LoadingOverlay = ({
-  isVisible,
+  isVisible = true,
   message,
   size = 'lg',
   variant = 'spinner',

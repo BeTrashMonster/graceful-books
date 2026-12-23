@@ -138,7 +138,7 @@ export interface TradeSpendROIData {
   revenue_before: string | null; // Optional - user provides
   revenue_after: string | null; // Optional - user provides
   roi_percentage: string | null; // Calculated if revenue data provided
-  participation_status: 'approved' | 'declined' | 'draft' | 'submitted';
+  participation_status: 'approved' | 'declined' | 'draft' | 'submitted' | 'active' | 'completed';
   average_margin_with_promo: string;
   average_margin_without_promo: string;
   margin_impact: string; // Difference in margin %
@@ -183,7 +183,7 @@ export class HistoricalAnalyticsService {
     companyId: string,
     variant: string | null,
     categoryId?: string,
-    dateRange: DateRangePreset | { start: number; end: number } = '1yr'
+    dateRange: DateRangePreset | { start: number; end: number } = '12mo'
   ): Promise<CPUTrendAnalysis> {
     try {
       serviceLogger.info('Getting CPU trend', { companyId, variant, categoryId, dateRange });
@@ -423,7 +423,7 @@ export class HistoricalAnalyticsService {
   async getDistributorCostTrend(
     companyId: string,
     distributorId: string,
-    dateRange: DateRangePreset | { start: number; end: number } = '1yr',
+    dateRange: DateRangePreset | { start: number; end: number } = '12mo',
     includeDrafts: boolean = false
   ): Promise<DistributorCostTrend> {
     try {
@@ -565,7 +565,7 @@ export class HistoricalAnalyticsService {
    */
   async analyzeTradeSpendROI(
     companyId: string,
-    dateRange: DateRangePreset | { start: number; end: number } = '1yr'
+    dateRange: DateRangePreset | { start: number; end: number } = '12mo'
   ): Promise<TradeSpendROISummary> {
     try {
       serviceLogger.info('Analyzing trade spend ROI', { companyId });

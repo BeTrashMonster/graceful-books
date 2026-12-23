@@ -31,7 +31,7 @@ const reportLogger = logger.child('CPGReporting');
 /**
  * Margin quality filters
  */
-export type MarginQuality = 'poor' | 'good' | 'better' | 'best';
+export type MarginQuality = 'gutCheck' | 'poor' | 'good' | 'better' | 'best';
 
 /**
  * Margin filters for gross margin report
@@ -97,7 +97,7 @@ export interface TradeSpendSummary {
     endDate: number | null;
     totalCost: number;
     recommendation: 'participate' | 'decline' | 'neutral' | null;
-    status: 'draft' | 'submitted' | 'approved' | 'declined';
+    status: 'draft' | 'submitted' | 'approved' | 'declined' | 'active' | 'completed';
     marginImpact: number;
   }[];
 }

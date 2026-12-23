@@ -6,9 +6,8 @@
  */
 
 import { useState, useEffect } from 'react';
-import type { Charity } from '../../types/database.types';
 import { CharitySelector } from '../charity';
-import { getMyCharitySelection, selectCharity, type CharitySelection } from '../../services/charities.api';
+import { getMyCharitySelection, selectCharity, type CharitySelection, type Charity } from '../../services/charities.api';
 import styles from './CharitySettingsPanel.module.css';
 
 export function CharitySettingsPanel() {

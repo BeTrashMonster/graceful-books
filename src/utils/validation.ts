@@ -991,7 +991,7 @@ export function wrapValidationResult<T>(
   if (!result.error) {
     return {
       success: false,
-      error: { message: 'Validation failed', fields: {} },
+      error: 'Validation failed',
     };
   }
 

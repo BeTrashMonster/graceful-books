@@ -564,8 +564,8 @@ export function getBackupStatistics(
     totalCount: backups.length,
     totalSize,
     totalSizeFormatted: formatBytes(totalSize),
-    oldestBackup: oldest?.createdAt ?? Date.now(),
-    newestBackup: newest?.createdAt ?? Date.now(),
+    oldestBackup: oldest?.createdAt ?? null,
+    newestBackup: newest?.createdAt ?? null,
     retentionSummary,
   };
 }

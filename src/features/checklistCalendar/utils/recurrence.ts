@@ -135,6 +135,8 @@ export function getPeriodTypeForRecurrence(
       return 'day'; // Custom intervals track by day
     case 'one-time':
       return 'day';
+    case 'none':
+      return 'day'; // No recurrence - track by day for single instances
   }
 }
 
@@ -767,7 +769,7 @@ export function getRecurrenceDescription(checklist: AdminChecklist): string {
         .sort((a, b) => a - b)
         .map((d) => dayNames[d]);
       if (days.length === 1) {
-        return `Every ${dayNames[checklist.weekly_days[0]]}`;
+        return `Every ${days[0]}`;
       }
       return `Every ${days.join(', ')}`;
 

@@ -107,7 +107,9 @@ export async function analyzeBurnRate(
     .where('companyId')
     .equals(companyId)
     .and((tx) => {
-      const txDate = new Date(tx.date)
+      const dateValue = tx.date ?? tx.transaction_date
+      if (dateValue === undefined) return false
+      const txDate = new Date(dateValue)
       return (
         txDate >= dateRange.startDate &&
         txDate <= dateRange.endDate &&
@@ -123,7 +125,8 @@ export async function analyzeBurnRate(
   >()
 
   for (const transaction of transactions) {
-    const txDate = new Date(transaction.date)
+    const dateValue = transaction.date ?? transaction.transaction_date ?? Date.now()
+    const txDate = new Date(dateValue)
     const monthKey = `${txDate.getFullYear()}-${String(txDate.getMonth() + 1).padStart(2, '0')}`
 
     // Get account details for each line
@@ -266,7 +269,9 @@ export async function analyzeRevenueBreakdown(
     .where('companyId')
     .equals(companyId)
     .and((tx) => {
-      const txDate = new Date(tx.date)
+      const dateValue = tx.date ?? tx.transaction_date
+      if (dateValue === undefined) return false
+      const txDate = new Date(dateValue)
       return (
         txDate >= dateRange.startDate &&
         txDate <= dateRange.endDate &&
@@ -286,7 +291,8 @@ export async function analyzeRevenueBreakdown(
   >()
 
   for (const transaction of transactions) {
-    const txDate = new Date(transaction.date)
+    const dateValue = transaction.date ?? transaction.transaction_date ?? Date.now()
+    const txDate = new Date(dateValue)
     const monthKey = `${txDate.getFullYear()}-${String(txDate.getMonth() + 1).padStart(2, '0')}`
 
     // Get account details

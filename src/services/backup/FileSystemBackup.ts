@@ -133,11 +133,11 @@ export function detectBrowserSupport(): BrowserSupportResult {
     if (userAgent.includes('Edg/')) {
       browser = 'Edge';
       const match = userAgent.match(/Edg\/(\d+)/);
-      version = match ? match[1] : 'Unknown';
+      version = match?.[1] ?? 'Unknown';
     } else if (userAgent.includes('Chrome/')) {
       browser = 'Chrome';
       const match = userAgent.match(/Chrome\/(\d+)/);
-      version = match ? match[1] : 'Unknown';
+      version = match?.[1] ?? 'Unknown';
     }
 
     fileSystemLogger.info('File System Access API supported', {

@@ -53,16 +53,11 @@ export default function WorkshopThankYouPage() {
     if (confettiContainer) {
       for (let i = 0; i < 50; i++) {
         const confetti = document.createElement('div');
-        confetti.className = styles.confetti;
+        confetti.className = styles.confetti ?? '';
         confetti.style.left = Math.random() * 100 + '%';
         confetti.style.animationDelay = Math.random() * 3 + 's';
-        confetti.style.backgroundColor = [
-          '#4b006e',
-          '#D4AF37',
-          '#5a0082',
-          '#ff6b9d',
-          '#c084fc',
-        ][Math.floor(Math.random() * 5)];
+        const colors = ['#4b006e', '#D4AF37', '#5a0082', '#ff6b9d', '#c084fc'];
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)] ?? '#4b006e';
         confettiContainer.appendChild(confetti);
       }
     }
@@ -126,11 +121,11 @@ export default function WorkshopThankYouPage() {
 
       // Create date object with literal values
       const date = new Date(
-        parseInt(year),
-        parseInt(month) - 1,
-        parseInt(day),
-        parseInt(hours),
-        parseInt(minutes)
+        parseInt(year ?? '0'),
+        parseInt(month ?? '1') - 1,
+        parseInt(day ?? '1'),
+        parseInt(hours ?? '0'),
+        parseInt(minutes ?? '0')
       );
 
       if (isNaN(date.getTime())) {

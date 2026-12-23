@@ -481,7 +481,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
 
       // Parse the invoice date to check against conversion effective_from dates
       const parsedInvoiceDate = processDateInput(invoiceDate);
-      const invoiceDateTimestamp = parsedInvoiceDate ? new Date(parsedInvoiceDate).getTime() : Date.now();
+      const invoiceDateTimestamp = parsedInvoiceDate?.iso ? new Date(parsedInvoiceDate.iso).getTime() : Date.now();
 
       // Check if we have a weight↔volume conversion that APPLIES to this invoice date
       const hasWeightVolumeConversion = savedConversions.some(c => {

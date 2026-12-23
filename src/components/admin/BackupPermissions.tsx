@@ -15,7 +15,8 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
-import type { User } from '../../types/database.types'
+import type { UserEntity } from '../../store/types'
+import { UserRole } from '../../types'
 import { db } from '../../store/database'
 import { Button } from '../core/Button'
 import { Loading } from '../feedback/Loading'
@@ -114,7 +115,7 @@ export function BackupPermissions({
         .toArray()
 
       // Build permission list
-      const permissionsList: BackupPermission[] = users.map((user: User) => {
+      const permissionsList: BackupPermission[] = users.map((user: UserEntity) => {
         // Define metadata type for type-safe access
         interface UserMetadataWithBackup {
           hasEmailBackupPermission?: boolean;
@@ -127,7 +128,7 @@ export function BackupPermissions({
         const hasPermission = Boolean(metadata.hasEmailBackupPermission)
 
         // Non-admin users get role-filtered backups
-        const isRoleFiltered = user.role !== 'admin'
+        const isRoleFiltered = user.role !== UserRole.ADMIN
 
         // Last modified timestamp
         const lastModified = metadata.emailBackupPermissionModified

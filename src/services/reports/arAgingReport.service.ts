@@ -263,7 +263,6 @@ export async function generateARAgingReport(
     bucketSummary[bucketKey].invoices.push({
       id: invoice.id,
       invoiceNumber: invoice.invoice_number,
-      invoiceDate,
       dueDate,
       amount: amountDue,
       daysOverdue: Math.max(0, daysOverdue),

@@ -35,13 +35,14 @@ export interface InvoiceNotificationEmail {
  */
 export async function generateInvoiceNotificationEmail(
   invoiceId: string,
+  companyId: string,
   customerEmail: string,
   customerName: string,
   context?: EncryptionContext
 ): Promise<InvoiceNotificationEmail | null> {
   try {
     // Get invoice
-    const invoiceResult = await getInvoice(invoiceId, context);
+    const invoiceResult = await getInvoice(invoiceId, companyId, context);
     if (!invoiceResult.success) {
       notificationLogger.error('Failed to get invoice for notification', {
         invoiceId,
@@ -289,6 +290,7 @@ Questions? Contact us and we'll be happy to help.
  */
 export async function sendInvoiceNotification(
   invoiceId: string,
+  companyId: string,
   customerEmail: string,
   customerName: string,
   context?: EncryptionContext
@@ -297,6 +299,7 @@ export async function sendInvoiceNotification(
     // Generate email
     const email = await generateInvoiceNotificationEmail(
       invoiceId,
+      companyId,
       customerEmail,
       customerName,
       context
@@ -351,6 +354,7 @@ export async function sendInvoiceNotification(
  */
 export async function sendInvoiceReminder(
   invoiceId: string,
+  companyId: string,
   customerEmail: string,
   _customerName: string,
   daysUntilDue: number,
@@ -358,7 +362,7 @@ export async function sendInvoiceReminder(
 ): Promise<{ success: boolean; message: string }> {
   try {
     // Get invoice
-    const invoiceResult = await getInvoice(invoiceId, context);
+    const invoiceResult = await getInvoice(invoiceId, companyId, context);
     if (!invoiceResult.success) {
       return {
         success: false,

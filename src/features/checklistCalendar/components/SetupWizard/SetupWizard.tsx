@@ -33,7 +33,7 @@ export interface WizardTask {
   priority: TaskPriority;
   recurrence: ChecklistRecurrenceType;
   enabled: boolean;
-  daysOfWeek: number[] | null; // null = inherit from checklist
+  daysOfWeek?: number[] | null; // null = inherit from checklist
 }
 
 export interface WizardChecklist {
@@ -895,7 +895,7 @@ function TaskCustomizationStep({
     setEditTitle(task.title);
     setEditDescription(task.description || '');
     setEditPriority(task.priority);
-    setEditDaysOfWeek(task.daysOfWeek);
+    setEditDaysOfWeek(task.daysOfWeek ?? null);
   };
 
   const handleSaveEdit = () => {

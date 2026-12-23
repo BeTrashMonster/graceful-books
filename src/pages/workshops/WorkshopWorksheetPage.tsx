@@ -1,17 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getMyWorkshopEnrollment, completeWorksheet, logWorksheetError, type WorkshopEnrollment } from '../../services/workshops.api';
-import { ComprehensiveWorksheet, type ImportResultCallback } from '../../components/onboarding/ComprehensiveWorksheet';
+import { ComprehensiveWorksheet, type ImportResultCallback, type WorksheetData } from '../../components/onboarding/ComprehensiveWorksheet';
 import { importWorksheetData, type ImportResult } from '../../services/cpg/worksheetImporter.service';
 import { ImportWarningsModal } from '../../components/cpg/modals/ImportWarningsModal';
 import { LoadingOverlay } from '../../components/feedback/Loading';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDeviceId } from '../../utils/device';
-import type { WorksheetData } from '../../types/cpg-quickstart.types';
 import styles from './WorkshopWorksheetPage.module.css';
 import signupStyles from '../auth/Signup.module.css';
 
-// Local interface for diagnostics
+// Local interface for diagnostics - compatible with WorksheetData
 interface DiagnosticCategory { name?: string }
 interface DiagnosticProduct { name?: string; msrp?: string; categoryId?: string }
 interface DiagnosticRecipe { name?: string; recipeItems?: unknown[] }
@@ -24,11 +23,25 @@ interface DiagnosticWorksheetData {
 }
 
 // Compute detailed diagnostics for worksheet data to help debug failures
-function getPayloadDiagnostics(worksheetData: DiagnosticWorksheetData) {
-  const categories = worksheetData.categories || [];
-  const products = worksheetData.finished_products || [];
-  const recipes = worksheetData.recipes || [];
-  const invoices = worksheetData.invoices || [];
+// Uses type assertion since WorksheetData is structurally compatible
+function getPayloadDiagnostics(worksheetData: DiagnosticWorksheetData | WorksheetData) {
+  // Extract arrays with diagnostic types for property access
+  // The diagnostic types allow optional properties for safe access
+  const categories: DiagnosticCategory[] = (worksheetData.categories || []).map(c => ({ name: 'name' in c ? c.name : undefined }));
+  const products: DiagnosticProduct[] = (worksheetData.finished_products || []).map(p => ({
+    name: 'name' in p ? p.name : undefined,
+    msrp: 'msrp' in p ? p.msrp : undefined,
+    categoryId: undefined // Not in WorksheetFinishedProduct
+  }));
+  const recipes: DiagnosticRecipe[] = (worksheetData.recipes || []).map(r => ({
+    name: undefined, // Not in WorksheetRecipe
+    recipeItems: 'items' in r ? r.items : undefined
+  }));
+  const invoices: DiagnosticInvoice[] = (worksheetData.invoices || []).map(i => ({
+    vendorName: 'vendor_name' in i ? i.vendor_name : undefined,
+    date: 'invoice_date' in i ? i.invoice_date : undefined,
+    items: 'items' in i ? i.items : undefined
+  }));
 
   return {
     categoriesCount: categories.length,

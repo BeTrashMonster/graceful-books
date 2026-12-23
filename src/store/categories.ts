@@ -501,8 +501,17 @@ export async function batchCreateCategories(
     if (result.success) {
       successful.push(result.data);
     } else {
+      // Create placeholder Category with required fields for failed item
+      const failedItem: Category = {
+        ...category,
+        id: '',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+        version_vector: {},
+      };
       failed.push({
-        item: category,
+        item: failedItem,
         error: result.error,
       });
     }

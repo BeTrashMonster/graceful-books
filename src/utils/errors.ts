@@ -37,12 +37,14 @@ export enum ErrorCode {
   SESSION_INVALID = 'SESSION_INVALID',
   RATE_LIMITED = 'RATE_LIMITED',
   ACCOUNT_LOCKED = 'ACCOUNT_LOCKED',
+  AUTHENTICATION_REQUIRED = 'AUTHENTICATION_REQUIRED',
 
   // Authorization errors
   PERMISSION_DENIED = 'PERMISSION_DENIED',
   INSUFFICIENT_ROLE = 'INSUFFICIENT_ROLE',
   RESOURCE_ACCESS_DENIED = 'RESOURCE_ACCESS_DENIED',
   AUTHORIZATION_FAILED = 'AUTHORIZATION_FAILED',
+  SECURITY_WARNING_NOT_ACKNOWLEDGED = 'SECURITY_WARNING_NOT_ACKNOWLEDGED',
 
   // Database errors
   NOT_FOUND = 'NOT_FOUND',
@@ -192,11 +194,14 @@ export function getUserFriendlyMessage(code: ErrorCode): string {
     [ErrorCode.SESSION_INVALID]: "Something went wrong with your session. Please sign in again.",
     [ErrorCode.RATE_LIMITED]: "We've noticed a few attempts. For your security, please wait a moment.",
     [ErrorCode.ACCOUNT_LOCKED]: "Your account is temporarily locked for security. Please wait or contact support.",
+    [ErrorCode.AUTHENTICATION_REQUIRED]: "Please sign in to continue.",
+    [ErrorCode.SECURITY_WARNING_NOT_ACKNOWLEDGED]: "Please acknowledge the security warning before proceeding.",
 
     // Authorization
     [ErrorCode.PERMISSION_DENIED]: "You don't have permission for this action. Contact your admin if needed.",
     [ErrorCode.INSUFFICIENT_ROLE]: "This feature requires a different role. Contact your admin if needed.",
     [ErrorCode.RESOURCE_ACCESS_DENIED]: "You don't have access to this item. Contact your admin if needed.",
+    [ErrorCode.AUTHORIZATION_FAILED]: "We couldn't verify your authorization. Please try signing in again.",
 
     // Database
     [ErrorCode.NOT_FOUND]: "We couldn't find what you're looking for. It may have been moved or deleted.",

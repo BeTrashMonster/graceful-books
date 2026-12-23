@@ -561,7 +561,6 @@ export default function CPUTracker() {
                   if (!invoice) return;
                   await db.cpgInvoices.update(invoice.id, {
                     deleted_at: Date.now(),
-                    deleted_by: companyId,
                   });
                   await loadData();
                 }}

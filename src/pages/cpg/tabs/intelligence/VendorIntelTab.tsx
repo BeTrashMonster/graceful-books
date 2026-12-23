@@ -8,6 +8,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import type { CPGCategory, CPGInvoice, CPGVendor } from '../../../../db/schema/cpg.schema';
 import { db } from '../../../../db/database';
 import { useCPGSettingsContext } from '../../../../contexts/CPGSettingsContext';
+import type { ProductCPUData } from '../CostIntelligenceTab';
 import styles from './VendorIntelTab.module.css';
 import lockAndKeyImage from '../../../../assets/images/lock-and-key.png';
 import pointingFingerImage from '../../../../assets/images/pointing-finger.png';
@@ -27,24 +28,6 @@ export interface VendorIntelTabProps {
   onViewInvoice?: (invoiceId: string) => void;
   onEditInvoice?: (invoiceId: string) => void;
   onDuplicateInvoice?: (invoiceId: string) => void;
-}
-
-interface ProductCPUData {
-  cpu: string | null;
-  margin: number | null;
-  trend: 'up' | 'down' | 'stable';
-  trendValue: string | null;
-  topDriver: string | null;
-  isComplete: boolean;
-  breakdown: ComponentBreakdown[];
-}
-
-interface ComponentBreakdown {
-  categoryId: string;
-  categoryName: string;
-  variant?: string;
-  subtotal: string | null;
-  isComplete: boolean;
 }
 
 interface VendorOverview {

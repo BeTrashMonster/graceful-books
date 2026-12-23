@@ -102,7 +102,7 @@ const createMockWorksheetData = (): WorksheetData => {
         id: invoiceId,
         vendor_id: vendorId,
         vendor_name: 'Test Supplier Co',
-        invoice_date: new Date().toISOString().split('T')[0],
+        invoice_date: new Date().toISOString().split('T')[0] ?? '',
         invoice_number: 'INV-TEST-001',
         invoice_total: '45.00',
         items: [

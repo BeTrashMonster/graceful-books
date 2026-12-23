@@ -66,7 +66,6 @@ export class TabPreferencesService {
           created_at: now,
           updated_at: now,
           deleted_at: null,
-          version_vector: {},
         };
 
         await db.tabPreferences.add(newPreference);

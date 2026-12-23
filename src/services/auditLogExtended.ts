@@ -176,16 +176,15 @@ export async function searchAuditLogs(
     // Apply full-text search
     if (options.searchQuery && options.searchQuery.trim().length > 0) {
       const query = options.searchQuery.toLowerCase().trim();
-      results = results.filter((log: Record<string, unknown>) => {
-        // Support both camelCase (AuditLogEntity) and snake_case (AuditLog) field names
-        const entityType = String(log.entityType || log.entity_type || '');
-        const action = String(log.action || '');
-        const entityId = String(log.entityId || log.entity_id || '');
-        const changedFields = (log.changedFields || log.changed_fields) as string[] | undefined;
-        const beforeValues = String(log.beforeValues || log.before_value || '');
-        const afterValues = String(log.afterValues || log.after_value || '');
-        const ipAddress = String(log.ipAddress || log.ip_address || '');
-        const userAgent = String(log.userAgent || log.user_agent || '');
+      results = results.filter((log) => {
+        const entityType = String(log.entityType ?? '');
+        const action = String(log.action ?? '');
+        const entityId = String(log.entityId ?? '');
+        const changedFields = log.changedFields;
+        const beforeValues = String(log.beforeValues ?? '');
+        const afterValues = String(log.afterValues ?? '');
+        const ipAddress = String(log.ipAddress ?? '');
+        const userAgent = String(log.userAgent ?? '');
 
         return (
           entityType.toLowerCase().includes(query) ||
@@ -210,8 +209,8 @@ export async function searchAuditLogs(
     const sortOrder = options.sortOrder || 'desc';
 
     results.sort((a, b) => {
-      let aVal: unknown;
-      let bVal: unknown;
+      let aVal: string | number | Date;
+      let bVal: string | number | Date;
 
       switch (sortBy) {
         case 'timestamp':
@@ -235,8 +234,12 @@ export async function searchAuditLogs(
           bVal = b.timestamp;
       }
 
-      if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
-      if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
+      // Convert dates to numbers for comparison
+      const aComp = aVal instanceof Date ? aVal.getTime() : aVal;
+      const bComp = bVal instanceof Date ? bVal.getTime() : bVal;
+
+      if (aComp < bComp) return sortOrder === 'asc' ? -1 : 1;
+      if (aComp > bComp) return sortOrder === 'asc' ? 1 : -1;
       return 0;
     });
 
@@ -501,17 +504,16 @@ export async function exportAuditLogsToCSV(
         return value;
       };
 
-      const logRecord = log as Record<string, unknown>;
       const row = [
         new Date(log.timestamp).toISOString(),
-        escapeCSV(log.userId || (logRecord.user_id as string)),
-        escapeCSV(log.action || (logRecord.action as string)),
-        escapeCSV(log.entityType || (logRecord.entity_type as string)),
-        escapeCSV(log.entityId || (logRecord.entity_id as string)),
-        `"${(log.changedFields || (logRecord.changed_fields as string[]) || []).join(', ')}"`,
-        escapeCSV(log.ipAddress || (logRecord.ip_address as string)),
-        escapeCSV(log.deviceId || (logRecord.device_id as string)),
-        escapeCSV(log.userAgent || (logRecord.user_agent as string)),
+        escapeCSV(log.userId),
+        escapeCSV(log.action),
+        escapeCSV(log.entityType),
+        escapeCSV(log.entityId),
+        `"${(log.changedFields ?? []).join(', ')}"`,
+        escapeCSV(log.ipAddress),
+        escapeCSV(log.deviceId),
+        escapeCSV(log.userAgent),
       ];
       csvLines.push(row.join(','));
     }

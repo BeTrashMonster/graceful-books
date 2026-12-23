@@ -20,7 +20,7 @@ import { db } from '../../../../db/database';
 import { LaborRoleService } from '../../../../services/cpg/laborRole.service';
 import type { CPGFinishedProduct, CPGLaborRole } from '../../../../db/schema/cpg.schema';
 import { useCPGSettings } from '../../../../hooks/useCPGSettings';
-import { ProductImpactAnalysis } from '../../../../components/cpg/ProductImpactAnalysis';
+import { ProductImpactAnalysis, type OwnerData, type OwnerExpense } from '../../../../components/cpg/ProductImpactAnalysis';
 import styles from './OwnerPayCalculatorTab.module.css';
 
 interface Expense {
@@ -139,7 +139,7 @@ export function OwnerPayCalculatorTab() {
       const allRoles = await db.cpgLaborRoles
         .where('company_id')
         .equals(companyId)
-        .and((role) => (role.active ?? false) === true && role.deleted_at === null && role.description?.includes('[OWNERS_PAY]'))
+        .and((role) => role.active === true && role.deleted_at === null && (role.description?.includes('[OWNERS_PAY]') ?? false))
         .toArray();
 
       // Index by role name for quick lookup
@@ -249,7 +249,7 @@ export function OwnerPayCalculatorTab() {
     );
   };
 
-  const calculateBreakEven = (expenses: Expense[]): { monthly: number; yearly: number } => {
+  const calculateBreakEven = (expenses: OwnerExpense[]): { monthly: number; yearly: number } => {
     const monthlyTotal = expenses.reduce((sum, exp) => {
       const amount = parseFloat(exp.amount) || 0;
       if (exp.period === 'yearly') {
@@ -264,7 +264,7 @@ export function OwnerPayCalculatorTab() {
     };
   };
 
-  const calculateScenario = (owner: Owner, scenario: 'good' | 'better' | 'best'): number => {
+  const calculateScenario = (owner: OwnerData, scenario: 'good' | 'better' | 'best'): number => {
     const breakEven = calculateBreakEven(owner.expenses).monthly;
     let playMoney = 0;
     let savings = 0;

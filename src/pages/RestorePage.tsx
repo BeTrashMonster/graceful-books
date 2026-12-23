@@ -407,7 +407,9 @@ export function RestorePage() {
               <div className={styles.infoRow}>
                 <span className={styles.infoLabel}>Backup Date:</span>
                 <span className={styles.infoValue}>
-                  {validation.metadata?.backupDate
+                  {validation.metadata?.backupDate &&
+                  (typeof validation.metadata.backupDate === 'string' ||
+                   typeof validation.metadata.backupDate === 'number')
                     ? new Date(validation.metadata.backupDate).toLocaleDateString('en-US', {
                         year: 'numeric',
                         month: 'long',
@@ -419,7 +421,9 @@ export function RestorePage() {
               <div className={styles.infoRow}>
                 <span className={styles.infoLabel}>Company:</span>
                 <span className={styles.infoValue}>
-                  {validation.metadata?.companyName || 'Unknown'}
+                  {typeof validation.metadata?.companyName === 'string'
+                    ? validation.metadata.companyName
+                    : 'Unknown'}
                 </span>
               </div>
             </div>

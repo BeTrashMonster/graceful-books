@@ -498,8 +498,9 @@ export function FrozenStateProvider({ children }: FrozenStateProviderProps) {
 
   // Update debug state for console access
   useEffect(() => {
-    if (typeof window !== 'undefined' && (window as Window & { __setFrozenDebugState?: (state: unknown) => void }).__setFrozenDebugState) {
-      (window as Window & { __setFrozenDebugState?: (state: unknown) => void }).__setFrozenDebugState({
+    const setDebugState = typeof window !== 'undefined' ? (window as Window & { __setFrozenDebugState?: (state: unknown) => void }).__setFrozenDebugState : undefined;
+    if (setDebugState) {
+      setDebugState({
         workshopEnrollment: workshopEnrollment ? {
           id: workshopEnrollment.id,
           convertedToPaidAt: workshopEnrollment.convertedToPaidAt,

@@ -2534,7 +2534,7 @@ export class TreasureChestDB extends Dexie {
                 `  Session company_id: "${sessionCompanyId || 'none'}"\n` +
                 `  See HANDOFF.md "Known Architectural Constraints" for details.`;
               console.error(errorMsg);
-              this.showCompanyIdWarning(tableName, 'NULL/UNDEFINED');
+              this.showCompanyIdWarning?.(tableName, 'NULL/UNDEFINED');
               return;
             }
 
@@ -2549,7 +2549,7 @@ export class TreasureChestDB extends Dexie {
                 `  This will cause data to become invisible to the current session.\n` +
                 `  See HANDOFF.md "Known Architectural Constraints" for details.`;
               console.error(errorMsg);
-              this.showCompanyIdWarning(tableName, 'MISMATCH');
+              this.showCompanyIdWarning?.(tableName, 'MISMATCH');
             }
           } catch (err) {
             // Never let the guard crash a write operation
@@ -2681,9 +2681,10 @@ export class TreasureChestDB extends Dexie {
     table: Table<T, string>,
     id: string
   ): Promise<void> {
-    await table.update(id, {
-      deleted_at: Date.now(),
-    } as UpdateSpec<T>);
+    // Use Dexie's modify function form for type safety
+    await table.where('id').equals(id).modify((item: T) => {
+      item.deleted_at = Date.now();
+    });
   }
 
   /**
@@ -2693,9 +2694,10 @@ export class TreasureChestDB extends Dexie {
     table: Table<T, string>,
     id: string
   ): Promise<void> {
-    await table.update(id, {
-      deleted_at: null,
-    } as UpdateSpec<T>);
+    // Use Dexie's modify function form for type safety
+    await table.where('id').equals(id).modify((item: T) => {
+      item.deleted_at = null;
+    });
   }
 
   /**

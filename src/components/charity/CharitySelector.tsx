@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
-import type { Charity, CharityCategory } from '../../types/database.types';
+import type { CharityCategory } from '../../types/database.types';
 import { getAllCharities } from '../../store/charities';
+import type { Charity } from '../../services/charities.api';
 import { getCategoryDisplay } from '../../db/schema/charity.schema';
 import { CharityCard } from './CharityCard';
 import styles from './CharitySelector.module.css';
@@ -13,7 +14,7 @@ export interface CharitySelectorProps {
   /**
    * Callback when a charity is selected
    */
-  onSelect: (charity: Charity) => void;
+  onSelect: (charity: Charity) => void | Promise<void>;
   /**
    * Whether to show the search input
    */

@@ -178,10 +178,9 @@ function signToken(token: Omit<DelegationToken, 'signature'>): string {
  * Verify a token's signature
  */
 function verifySignature(token: DelegationToken): boolean {
-  const expectedSignature = signToken({
-    ...token,
-    signature: undefined as unknown as string,
-  });
+  // Extract the signature and pass remaining properties
+  const { signature: _sig, ...tokenWithoutSignature } = token;
+  const expectedSignature = signToken(tokenWithoutSignature);
   return token.signature === expectedSignature;
 }
 

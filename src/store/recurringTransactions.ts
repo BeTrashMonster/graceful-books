@@ -145,9 +145,9 @@ export async function getActiveRecurringTransactions(
   context?: EncryptionContext
 ): Promise<RecurringTransactionSummary[]> {
   const entities = await db.recurringTransactions
-    .where('[company_id+active]')
-    .equals([companyId, true] as [string, boolean])
-    .and((rt) => rt.deleted_at === null)
+    .where('company_id')
+    .equals(companyId)
+    .filter((rt) => rt.active && rt.deleted_at === null)
     .toArray();
 
   return Promise.all(entities.map((e) => decryptRecurringTransaction(e, context)));
@@ -298,9 +298,9 @@ export async function getDueRecurringTransactions(
   context?: EncryptionContext
 ): Promise<RecurringTransactionSummary[]> {
   const entities = await db.recurringTransactions
-    .where('[company_id+active]')
-    .equals([companyId, true] as [string, boolean])
-    .and((rt) => rt.deleted_at === null && rt.next_occurrence !== null && rt.next_occurrence <= currentTime)
+    .where('company_id')
+    .equals(companyId)
+    .filter((rt) => rt.active && rt.deleted_at === null && rt.next_occurrence !== null && rt.next_occurrence <= currentTime)
     .toArray();
 
   return Promise.all(entities.map((e) => decryptRecurringTransaction(e, context)));

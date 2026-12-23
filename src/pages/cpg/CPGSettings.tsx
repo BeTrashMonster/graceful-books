@@ -10,8 +10,7 @@ import { TimezoneSettingsPanel } from '../../components/settings/TimezoneSetting
 import { CharitySelector } from '../../components/charity';
 import type { FeatureName } from '../../services/userFeaturePreferences.service';
 import type { CPGSettings } from '../../db/schema/cpg.schema';
-import type { Charity } from '../../types/database.types';
-import { getMyCharitySelection, selectCharity as selectCharityAPI, type CharitySelection } from '../../services/charities.api';
+import { getMyCharitySelection, selectCharity as selectCharityAPI, type Charity, type CharitySelection } from '../../services/charities.api';
 import styles from './CPGSettings.module.css';
 
 /**
@@ -510,7 +509,9 @@ export function CPGSettings() {
 
           // Check if single-item invoice (can use total_paid directly)
           if (costAttrEntries.length === 1) {
-            const [key, item] = costAttrEntries[0];
+            const firstEntry = costAttrEntries[0];
+            if (!firstEntry) continue;
+            const [key, item] = firstEntry;
             const units = parseFloat(item.units_purchased || '0');
             const invoiceTotal = typeof invoice.total_paid === 'number'
               ? invoice.total_paid

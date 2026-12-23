@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ComprehensiveWorksheet } from '../components/onboarding/ComprehensiveWorksheet';
-import { importWorksheetData, type WorksheetData } from '../services/cpg/worksheetImporter.service';
+import { ComprehensiveWorksheet, type ImportResultCallback, type WorksheetData } from '../components/onboarding/ComprehensiveWorksheet';
+import { importWorksheetData } from '../services/cpg/worksheetImporter.service';
 import { getDeviceId } from '../utils/device';
 import styles from './auth/Signup.module.css';
 
@@ -54,7 +54,7 @@ const createMockWorksheetData = (): WorksheetData => {
       id: invoiceId,
       vendor_id: vendorId,
       vendor_name: 'Test Supplier Co',
-      invoice_date: new Date().toISOString().split('T')[0],
+      invoice_date: new Date().toISOString().split('T')[0] ?? '',
       invoice_number: 'INV-TEST-001',
       invoice_total: '45.00',
       items: [
@@ -100,10 +100,10 @@ export default function WorksheetFlowTest() {
     };
   }, []);
 
-  const handleWorksheetComplete = async (worksheetData: any) => {
+  const handleWorksheetComplete = async (worksheetData: WorksheetData): Promise<ImportResultCallback> => {
     if (!testCompanyId) {
       setError('No test company ID');
-      return;
+      return { success: false, errors: ['No test company ID'] };
     }
 
     setIsSubmitting(true);
@@ -127,9 +127,9 @@ export default function WorksheetFlowTest() {
       console.log('  Invoices:', worksheetData.invoices?.length);
 
       if (worksheetData.invoices?.length > 0) {
-        worksheetData.invoices.forEach((inv: any, i: number) => {
+        worksheetData.invoices.forEach((inv, i: number) => {
           console.log(`  Invoice ${i + 1} (${inv.vendor_name}):`);
-          inv.items?.forEach((item: any, j: number) => {
+          inv.items?.forEach((item, j: number) => {
             console.log(`    Item ${j + 1}: category=${item.category_id}, variant=${item.variant}, qty=${item.quantity}, unit_cost="${item.unit_cost}", line_total=${item.line_total}`);
           });
         });
@@ -146,16 +146,19 @@ export default function WorksheetFlowTest() {
 
       if (!result.success) {
         setError(`Import failed: ${result.errors.join(', ')}`);
-        return;
+        return { success: false, errors: result.errors };
       }
 
       // Success! Navigate to CPG dashboard to see the imported data
       alert(`Success! Imported:\n- ${result.counts.categories} categories\n- ${result.counts.vendors} vendors\n- ${result.counts.products} products\n- ${result.counts.recipes} recipe items\n- ${result.counts.invoices} invoices\n\nClick OK to view in software.`);
 
       navigate('/cpg');
+      return { success: true };
     } catch (err) {
       console.error('🧪 Import error:', err);
-      setError(err instanceof Error ? err.message : 'Unknown error');
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      setError(errorMessage);
+      return { success: false, errors: [errorMessage] };
     } finally {
       setIsSubmitting(false);
     }

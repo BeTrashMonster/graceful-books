@@ -317,6 +317,7 @@ export function CompareScenariosTab() {
                                     ? 'good'
                                     : 'gutCheck'
                                 }
+                                marginPercentage={scenarioData.marginPercent}
                               />
                             </div>
                           </div>

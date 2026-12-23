@@ -7,12 +7,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import type { GraphNode, GraphConnection } from '../../services/cpg/financialWebData.service';
+import type { BaseGraphNode, GraphConnection } from '../../services/cpg/financialWebData.service';
 import type { FeatureName } from '../../services/userFeaturePreferences.service';
 import styles from './FinancialWebGraph.module.css';
 
 interface FinancialWebGraphProps {
-  nodes: GraphNode[];
+  nodes: BaseGraphNode[];
   connections: GraphConnection[];
   onNodeClick: (nodeId: string, nodeType: string, groupedCategoryIds?: string[]) => void;
   onConnectionClick?: (sourceId: string, targetId: string, productIds: string[]) => void;
@@ -22,7 +22,7 @@ interface FinancialWebGraphProps {
   height?: number;
 }
 
-type D3Node = (GraphNode & d3.SimulationNodeDatum);
+type D3Node = (BaseGraphNode & d3.SimulationNodeDatum);
 
 interface D3Link extends d3.SimulationLinkDatum<D3Node> {
   source: D3Node | string;
@@ -151,7 +151,7 @@ export function FinancialWebGraph({
       .call(d3.drag<SVGGElement, D3Node>()
         .on('start', dragstarted)
         .on('drag', dragged)
-        .on('end', dragended) as unknown as (selection: d3.Selection<SVGGElement, D3Node, SVGGElement, unknown>) => void);
+        .on('end', dragended) as unknown as (selection: d3.Selection<SVGGElement | d3.BaseType, D3Node, SVGGElement, unknown>) => void);
 
     // Node circles
     node.append('circle')

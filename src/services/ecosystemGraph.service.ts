@@ -5,7 +5,7 @@
  * Shows different product areas (Bookkeeping, CPG Tool, etc.) with active/inactive states.
  */
 
-import type { GraphNode, GraphConnection } from './cpg/financialWebData.service';
+import type { BaseGraphNode, GraphConnection } from './cpg/financialWebData.service';
 
 export type EcosystemNodeType =
   | 'bookkeeping'      // Core bookkeeping features
@@ -13,10 +13,8 @@ export type EcosystemNodeType =
   | 'future'           // Future products (inactive)
   | 'central';         // Central hub node
 
-export interface EcosystemNode extends Omit<GraphNode, 'type'> {
+export interface EcosystemNode extends BaseGraphNode {
   type: EcosystemNodeType;
-  route?: string;      // Navigation route when clicked
-  description?: string; // Tooltip description
 }
 
 export interface EcosystemData {

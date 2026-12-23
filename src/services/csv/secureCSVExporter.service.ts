@@ -130,7 +130,7 @@ export class SecureCSVExporterService {
    */
   getQuotaStatus(userId: string): {
     remaining: number
-    maxExports: number
+    maxOperations: number
     resetsAt: number | null
   } {
     return getExportQuotaStatus(userId)

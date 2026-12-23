@@ -26,38 +26,12 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useCPGSettings } from '../../../../hooks/useCPGSettings';
+import type { ProductCPUData, ComponentBreakdown, LaborBreakdown } from '../CostIntelligenceTab';
 import styles from './ScenarioBuilderTab.module.css';
 import growthCoinsImage from '../../../../assets/images/growth-coins.png';
 
-// Product CPU data structure
-export interface ProductCPUData {
-  cpu: string | null;
-  materialCPU: string | null;
-  laborCost: string | null;
-  margin: number | null;
-  trend: 'up' | 'down' | 'stable';
-  trendValue: string | null;
-  topDriver: string | null;
-  isComplete: boolean;
-  breakdown: ComponentBreakdown[];
-  laborBreakdown?: LaborBreakdown[];
-}
-
-interface ComponentBreakdown {
-  categoryId: string;
-  categoryName: string;
-  variant?: string | null;
-  subtotal: string | null;
-  itemCount: number;
-}
-
-interface LaborBreakdown {
-  roleId: string;
-  roleName: string;
-  hoursPerUnit: string;
-  hourlyRate: string;
-  costPerUnit: string;
-}
+// Re-export for backward compatibility
+export type { ProductCPUData, ComponentBreakdown, LaborBreakdown };
 
 export interface ScenarioBuilderTabProps {
   companyId: string;

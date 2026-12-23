@@ -110,7 +110,7 @@ export interface PromoAnalysisResult {
       netProfitMarginWithPromo: string;
       netProfitMarginWithoutPromo: string;
       netProfitMarginWithLabor: string | null;
-      marginQualityWithPromo: 'poor' | 'good' | 'better' | 'best';
+      marginQualityWithPromo: 'gutCheck' | 'good' | 'better' | 'best';
       marginDifference: string;
     }
   >;
@@ -530,7 +530,15 @@ export class SalesPromoAnalyzerService {
       retailerName: promo.retailer_name,
       storeSalePercentage: promo.store_sale_percentage,
       producerPaybackPercentage: promo.producer_payback_percentage,
-      demoHoursEntries: promo.demo_hours_entries || [],
+      demoHoursEntries: (promo.demo_hours_entries || []).map(entry => ({
+        id: entry.id,
+        roleId: entry.role_id,
+        roleName: entry.role_name,
+        hours: entry.hours,
+        hourlyRate: entry.hourly_rate,
+        costType: entry.cost_type,
+        description: entry.description,
+      })),
       variantResults,
       totalPromoCost: totalPromoCost.toFixed(6),
       totalActualLaborCost: totalActualLaborCost.greaterThan(0) ? totalActualLaborCost.toFixed(6) : null,

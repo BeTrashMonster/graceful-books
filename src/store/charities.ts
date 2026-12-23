@@ -5,8 +5,8 @@
  * Charities are managed through the admin dashboard.
  */
 
-import type { Charity, CharityCategory } from '../types/database.types';
-import { getCharities } from '../services/charities.api';
+import type { CharityCategory } from '../types/database.types';
+import { getCharities, type Charity } from '../services/charities.api';
 
 /**
  * Get all active charities from the API

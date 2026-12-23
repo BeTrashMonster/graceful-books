@@ -275,7 +275,7 @@ export class ImpactShareService {
       productId,
       product.company_id
     );
-    const baseCPU = new Decimal(cpuBreakdown.cpu);
+    const baseCPU = new Decimal(cpuBreakdown.cpu ?? '0');
     const retailPrice = new Decimal(product.msrp || '0');
 
     let impactAmount: Decimal;
@@ -414,7 +414,7 @@ export class ImpactShareService {
         productId,
         product.company_id
       );
-      const baseCPU = new Decimal(cpuBreakdown.cpu);
+      const baseCPU = new Decimal(cpuBreakdown.cpu ?? '0');
       const retailPrice = new Decimal(product.msrp || '0');
 
       const scenarioResults: ComparisonProductResult['scenarios'] = {};

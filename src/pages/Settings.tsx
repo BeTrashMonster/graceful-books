@@ -31,8 +31,7 @@ import { TimezoneSettingsPanel } from '../components/settings/TimezoneSettingsPa
 import { CharitySelector } from '../components/charity';
 import type { FeatureName } from '../services/userFeaturePreferences.service';
 import type { CPGSettings } from '../db/schema/cpg.schema';
-import type { Charity } from '../types/database.types';
-import { getMyCharitySelection, selectCharity as selectCharityAPI, type CharitySelection } from '../services/charities.api';
+import { getMyCharitySelection, selectCharity as selectCharityAPI, type Charity, type CharitySelection } from '../services/charities.api';
 import { API_URL } from '../config/api';
 import styles from './cpg/CPGSettings.module.css';
 
@@ -536,7 +535,9 @@ export default function Settings() {
           const costAttrEntries = Object.entries(updatedCostAttribution);
 
           if (costAttrEntries.length === 1) {
-            const [key, item] = costAttrEntries[0];
+            const firstEntry = costAttrEntries[0];
+            if (!firstEntry) continue;
+            const [key, item] = firstEntry;
             const units = parseFloat(item.units_purchased || '0');
             const invoiceTotal = typeof invoice.total_paid === 'number'
               ? invoice.total_paid

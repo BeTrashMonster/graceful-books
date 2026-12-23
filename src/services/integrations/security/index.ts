@@ -55,7 +55,6 @@ export {
 // Authority Attenuation (5.2)
 export {
   ATTENUATION_CHAIN,
-  PERMISSION_LEVELS,
   validateAttenuation,
   validateDelegationChain,
   getScopeForActor,

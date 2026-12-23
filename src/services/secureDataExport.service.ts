@@ -16,10 +16,10 @@ import type { CSVExportConfig, CSVExportResult } from '../types/csv.types'
 import type { DataExportDetails, SecurityLogDatabase } from '../utils/securityLogger'
 import { logDataExport, logRateLimitExceeded } from '../utils/securityLogger'
 import { rateLimiter, SECURITY_RATE_LIMITS, RateLimitError } from '../utils/rateLimiter'
-import { getDatabase } from '../db/database'
+import db from '../db/database'
 import { getActiveSession } from '../auth/session'
 import { logger } from '../utils/logger'
-import { AppError } from '../utils/errors'
+import { AppError, ErrorCode } from '../utils/errors'
 
 const exportLogger = logger.child('SecureExport')
 
@@ -267,7 +267,7 @@ export async function secureDataExport(
   const authCheck = validateAuthentication()
   if (!authCheck.isValid) {
     throw new AppError(
-      'AUTHENTICATION_REQUIRED',
+      ErrorCode.AUTHENTICATION_REQUIRED,
       authCheck.error || 'Authentication required for data export'
     )
   }
@@ -278,16 +278,16 @@ export async function secureDataExport(
   // Step 2: Check if security warning was acknowledged
   if (!request.warningAcknowledged) {
     throw new AppError(
-      'SECURITY_WARNING_NOT_ACKNOWLEDGED',
+      ErrorCode.SECURITY_WARNING_NOT_ACKNOWLEDGED,
       'You must acknowledge the security warning before exporting data. Please review the security notice and confirm to proceed.'
     )
   }
 
   // Step 3: Get database for logging
-  const db = getDatabase() as unknown as SecurityLogDatabase
+  const securityDb = db as unknown as SecurityLogDatabase
 
   // Step 4: Check rate limit
-  const rateLimitCheck = await checkExportRateLimit(userId, db)
+  const rateLimitCheck = await checkExportRateLimit(userId, securityDb)
   if (!rateLimitCheck.allowed) {
     const waitTimeMs = rateLimitCheck.waitTimeMs || 0
     throw new RateLimitError(
@@ -331,7 +331,7 @@ export async function secureDataExport(
     companyId,
     request,
     exportResult,
-    db
+    securityDb
   )
 
   exportLogger.info('Secure export completed', {
@@ -371,7 +371,7 @@ export async function secureDataExport(
  */
 export function getExportQuotaStatus(userId: string): {
   remaining: number
-  maxExports: number
+  maxOperations: number
   resetsAt: number | null
 } {
   return rateLimiter.getQuotaStatus(

@@ -13,8 +13,9 @@
  */
 
 import { db } from '../../store/database'
-import type { User } from '../../store/types'
-import { createRevocationAuditLog } from './UserRevocationService'
+import type { UserEntity } from '../../store/types'
+import { createAuditLog } from '../../store/auditLogs'
+import { UserRole } from '../../types'
 
 /**
  * Notification types
@@ -135,14 +136,14 @@ export interface AuditChainTamperingNotificationData {
  * @param companyId - Company ID
  * @returns Array of admin users
  */
-async function getCompanyAdmins(companyId: string): Promise<User[]> {
+async function getCompanyAdmins(companyId: string): Promise<UserEntity[]> {
   try {
     const users = await db.users
       .where('companyId')
       .equals(companyId)
       .toArray()
 
-    return users.filter((user: User) => user.role === 'admin' && user.email)
+    return users.filter((user: UserEntity) => user.role === UserRole.ADMIN && user.email)
   } catch (error) {
     console.error('Failed to get company admins:', error)
     return []
@@ -356,17 +357,18 @@ export async function notifyKeyRotation(
     }
 
     // Record notification in audit log
-    await createRevocationAuditLog({
+    await createAuditLog({
       companyId: data.companyId,
+      userId: data.performedBy,
+      entityType: 'notification',
+      entityId: data.revokedUserId,
       action: 'ADMIN_NOTIFIED_KEY_ROTATION',
-      userId: data.revokedUserId,
       deviceId: 'system',
-      performedBy: data.performedBy,
-      metadata: {
+      afterValues: JSON.stringify({
         notifiedEmails,
         newEpoch: data.newEpoch,
         reason: data.reason,
-      },
+      }),
     })
 
     return {
@@ -507,18 +509,19 @@ export async function notifyFailedRestoration(
     }
 
     // Record notification in audit log
-    await createRevocationAuditLog({
+    await createAuditLog({
       companyId: data.companyId,
-      action: 'ADMIN_NOTIFIED_FAILED_RESTORATION',
       userId: data.userId || 'unknown',
+      entityType: 'notification',
+      entityId: data.companyId,
+      action: 'ADMIN_NOTIFIED_FAILED_RESTORATION',
       deviceId: 'system',
-      performedBy: 'system',
-      metadata: {
+      afterValues: JSON.stringify({
         notifiedEmails,
         ipAddress: data.ipAddress,
         attemptCount: data.attemptCount,
         errorMessage: data.errorMessage,
-      },
+      }),
     })
 
     return {
@@ -653,17 +656,18 @@ export async function notifyAuditChainTampering(
 
     // Record notification in audit log (if chain is still functional)
     try {
-      await createRevocationAuditLog({
+      await createAuditLog({
         companyId: data.companyId,
-        action: 'ADMIN_NOTIFIED_AUDIT_TAMPERING',
         userId: 'system',
+        entityType: 'notification',
+        entityId: data.companyId,
+        action: 'ADMIN_NOTIFIED_AUDIT_TAMPERING',
         deviceId: 'system',
-        performedBy: 'system',
-        metadata: {
+        afterValues: JSON.stringify({
           notifiedEmails,
           brokenLinks: data.brokenLinks,
           issueSummary: data.issueSummary,
-        },
+        }),
       })
     } catch (err) {
       // Don't fail notification if audit log write fails

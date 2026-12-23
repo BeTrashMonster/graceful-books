@@ -51,23 +51,35 @@ export interface CostIntelligenceTabProps {
 
 type IntelligenceSubTab = 'scenario' | 'trends' | 'vendors' | 'alerts';
 
-interface ProductCPUData {
+export interface ComponentBreakdown {
+  categoryId: string;
+  categoryName: string;
+  variant?: string | null;
+  subtotal: string | null;
+  isComplete?: boolean;
+  itemCount?: number; // Used by ScenarioBuilderTab
+}
+
+export interface LaborBreakdown {
+  roleId: string;
+  roleName: string;
+  hoursPerUnit: string;
+  hourlyRate: string;
+  costPerUnit: string;
+}
+
+export interface ProductCPUData {
   cpu: string | null;
   materialCPU: string | null;
   laborCost: string | null;
   margin: number | null;
+  msrp?: string | null; // Optional MSRP field
   trend: 'up' | 'down' | 'stable';
   trendValue: string | null;
   topDriver: string | null;
   isComplete: boolean;
-  breakdown: any[];
-  laborBreakdown?: Array<{
-    roleId: string;
-    roleName: string;
-    hoursPerUnit: string;
-    hourlyRate: string;
-    costPerUnit: string;
-  }>;
+  breakdown: ComponentBreakdown[];
+  laborBreakdown?: LaborBreakdown[];
 }
 
 export default function CostIntelligenceTab({

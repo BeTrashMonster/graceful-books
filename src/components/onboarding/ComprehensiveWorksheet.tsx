@@ -11,6 +11,10 @@ import { processDateInput } from '../../utils/dateUtils';
 import { LoadingOverlay } from '../feedback/Loading';
 import { areUnitsCompatible, getUnitType, canHaveCustomConversion, type Unit } from '../../utils/unitConversion';
 import { calculateSHDistribution, type Invoice as SHInvoice } from '../../utils/shDistribution';
+// Import WorksheetData from canonical source for type consistency
+import type { WorksheetData } from '../../services/cpg/worksheetImporter.service';
+// Re-export for external consumers
+export type { WorksheetData } from '../../services/cpg/worksheetImporter.service';
 
 import { WorksheetSidebar, type WorksheetStep } from './WorksheetSidebar';
 // Autosave configuration
@@ -48,10 +52,8 @@ interface RecipeItem {
   unit_of_measurement?: string;  // oz, lb, ml, L, each, etc.
 }
 
-interface Recipe {
-  product_id: string;
-  items: RecipeItem[];
-}
+// Recipe items are transformed inline to WorksheetRecipe format
+// RecipeItem is used as part of the Product interface
 
 interface InvoiceItem {
   category_id: string;
@@ -102,16 +104,9 @@ interface UnitConversion {
   conversion_factor: string; // Calculated: rightQty / leftQty (normalized)
 }
 
-export interface WorksheetData {
-  version: string;
-  created_at: string;
-  categories: Category[];
-  vendors: Vendor[];
-  finished_products: Product[];
-  recipes: Recipe[];
-  invoices: Invoice[];
-  unit_conversions: UnitConversion[];
-}
+// WorksheetData is re-exported from worksheetImporter.service above
+// Local types (Category, Vendor, Product, etc.) are used for internal UI state
+// and transformed to WorksheetData format when passing to onComplete
 
 export interface ImportResultCallback {
   success: boolean;
@@ -373,7 +368,10 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
       if (existingIndex >= 0) {
         // Update existing - dropdowns are now restricted to valid unit types
         const updated = [...prev];
-        updated[existingIndex] = { ...updated[existingIndex], [field]: value };
+        const existingForm = updated[existingIndex];
+        if (existingForm) {
+          updated[existingIndex] = { ...existingForm, [field]: value };
+        }
         return updated;
       } else {
         // Create new (shouldn't normally happen, but handle it)
@@ -1013,24 +1011,25 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
   const updateInvoice = (index: number, field: keyof Omit<Invoice, 'id' | 'items'>, value: string) => {
     const updated = [...invoices];
-    updated[index] = { ...updated[index], [field]: value };
+    const existingInvoice = updated[index];
+    if (existingInvoice) {
+      updated[index] = { ...existingInvoice, [field]: value };
+    }
     setInvoices(updated);
   };
 
   const addInvoiceItem = (invoiceId: string) => {
+    const newItem: InvoiceItem = {
+      category_id: '',
+      quantity: '',
+      unit_of_measurement: 'oz',
+      unit_cost: '',
+      line_total: '0.00',
+      item_type: 'regular'
+    };
     const updated = invoices.map(inv =>
       inv.id === invoiceId
-        ? {
-            ...inv,
-            items: [...inv.items, {
-              category_id: '',
-              quantity: '',
-              unit_of_measurement: 'oz',
-              unit_cost: '',
-              line_total: '0.00',
-              item_type: 'regular' as const
-            }]
-          }
+        ? { ...inv, items: [...inv.items, newItem] }
         : inv
     );
     setInvoices(updated);
@@ -1250,7 +1249,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
             category_id: item.category_id,
             ...(item.variant && { variant: item.variant }), // Only include if present
             quantity: item.quantity,
-            unit: item.unit_of_measurement
+            unit: item.unit_of_measurement || ''
           }))
       }))
       .filter(r => r.items.length > 0);
@@ -1278,16 +1277,11 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
             category_id: item.category_id,
             ...(item.variant && { variant: item.variant }), // Only include if present
             quantity: item.quantity,
-            unit: item.unit_of_measurement,
+            unit: item.unit_of_measurement || '',
             unit_cost: item.unit_cost,
             line_total: item.line_total || (parseFloat(item.quantity || '0') * parseFloat(item.unit_cost || '0')).toFixed(2),
             ...(item.is_personal && { is_personal: true }), // Include if personal item
-            ...(item.item_type && { item_type: item.item_type }), // Include item type
             ...(item.distribution_method && { distribution_method: item.distribution_method }), // Include S+H distribution method
-            // S+H targeting fields
-            ...(item.target_invoices && item.target_invoices.length > 0 && { target_invoices: item.target_invoices }), // Invoice IDs to distribute to
-            ...(item.items_filter && { items_filter: item.items_filter }), // 'all' or 'categories'
-            ...(item.selected_categories && item.selected_categories.length > 0 && { selected_categories: item.selected_categories }) // Categories when items_filter is 'categories'
           })),
         ...(inv.notes && { notes: inv.notes }) // Only include if present
       }))
@@ -1302,7 +1296,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
       inv.items.forEach((item, itemIdx) => {
         // Skip personal items and S+H items that use special IDs
         if (item.category_id === '__personal__' || item.category_id === 'personal') return;
-        if (item.is_personal || item.item_type === 'personal' || item.item_type === 'shipping') return;
+        if (item.is_personal || item.distribution_method) return; // Personal or S+H items
 
         if (item.category_id && !categoryIds.has(item.category_id)) {
           orphanCategoryIds.push(item.category_id);
@@ -1318,12 +1312,15 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
       validInvoices.forEach(inv => {
         inv.items = inv.items.filter(item => {
           if (item.category_id === '__personal__' || item.category_id === 'personal') return true;
-          if (item.is_personal || item.item_type === 'personal' || item.item_type === 'shipping') return true;
+          if (item.is_personal || item.distribution_method) return true; // Personal or S+H items
           return categoryIds.has(item.category_id);
         });
       });
     }
 
+    // Data is already transformed to WorksheetData format above (lines 1244-1295)
+    // categories, vendors, validProducts use same structure as WorksheetCategory/Vendor/Product
+    // validRecipes and validInvoices are already transformed with 'unit' instead of 'unit_of_measurement'
     const worksheetData: WorksheetData = {
       version: '1.0.0',
       created_at: new Date().toISOString(),
@@ -2781,13 +2778,14 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
                                     value={item.unit_cost}
                                     onChange={(e) => {
                                       const value = e.target.value;
+                                      const eachUnit: Unit = 'each';
                                       const updated = invoices.map(inv =>
                                         inv.id === invoice.id
                                           ? {
                                               ...inv,
                                               items: inv.items.map((itm, i) =>
                                                 i === itemIndex
-                                                  ? { ...itm, unit_cost: value, quantity: '1', unit_of_measurement: 'each', line_total: value }
+                                                  ? { ...itm, unit_cost: value, quantity: '1', unit_of_measurement: eachUnit, line_total: value }
                                                   : itm
                                               )
                                             }
@@ -2943,13 +2941,14 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
                                     value={item.unit_cost}
                                     onChange={(e) => {
                                       const value = e.target.value;
+                                      const eachUnit: Unit = 'each';
                                       const updated = invoices.map(inv =>
                                         inv.id === invoice.id
                                           ? {
                                               ...inv,
                                               items: inv.items.map((itm, i) =>
                                                 i === itemIndex
-                                                  ? { ...itm, unit_cost: value, quantity: '1', unit_of_measurement: 'each', line_total: value }
+                                                  ? { ...itm, unit_cost: value, quantity: '1', unit_of_measurement: eachUnit, line_total: value }
                                                   : itm
                                               )
                                             }

@@ -21,6 +21,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import type { CPGCategory, CPGInvoice } from '../../../../db/schema/cpg.schema';
+import type { ProductCPUData } from '../CostIntelligenceTab';
 import bullseyeImage from '../../../../assets/images/bullseye.png';
 
 export interface SmartAlertsTabProps {
@@ -35,16 +36,6 @@ export interface SmartAlertsTabProps {
     variant?: string;
     vendorName?: string;
   }) => void;
-}
-
-interface ProductCPUData {
-  cpu: string | null;
-  margin: number | null;
-  trend: 'up' | 'down' | 'stable';
-  trendValue: string | null;
-  topDriver: string | null;
-  isComplete: boolean;
-  breakdown: any[];
 }
 
 interface TrendData {

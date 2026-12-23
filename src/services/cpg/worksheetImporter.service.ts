@@ -33,12 +33,12 @@ import type {
 // Types matching the worksheet export format
 // ============================================================================
 
-interface WorksheetVendor {
+export interface WorksheetVendor {
   id: string;
   name: string;
 }
 
-interface WorksheetCategory {
+export interface WorksheetCategory {
   id: string;
   name: string;
   variants: string[];
@@ -46,26 +46,26 @@ interface WorksheetCategory {
   is_distribution_category?: boolean; // For Shipping & Handling
 }
 
-interface WorksheetFinishedProduct {
+export interface WorksheetFinishedProduct {
   id: string;
   name: string;
   msrp: string;
   sku: string;
 }
 
-interface WorksheetRecipeItem {
+export interface WorksheetRecipeItem {
   category_id: string;
   variant?: string;
   quantity: string;
   unit: string; // unit_of_measurement
 }
 
-interface WorksheetRecipe {
+export interface WorksheetRecipe {
   product_id: string;
   items: WorksheetRecipeItem[];
 }
 
-interface WorksheetInvoiceItem {
+export interface WorksheetInvoiceItem {
   category_id: string;
   variant?: string;
   quantity: string;
@@ -76,7 +76,7 @@ interface WorksheetInvoiceItem {
   distribution_method?: 'equal' | 'weighted'; // For S+H categories
 }
 
-interface WorksheetInvoice {
+export interface WorksheetInvoice {
   id: string;
   vendor_id?: string;
   vendor_name: string;
@@ -87,7 +87,7 @@ interface WorksheetInvoice {
   notes?: string;
 }
 
-interface WorksheetUnitConversion {
+export interface WorksheetUnitConversion {
   category_id: string;
   variant: string | null;
   from_unit: string;  // e.g., 'lb' (invoice unit)
@@ -470,6 +470,7 @@ export async function importWorksheetData(
         description: null,
         variants: cat.variants.length > 0 ? cat.variants : null,
         unit_of_measure: 'each', // Default - user can change later
+        grams_per_cup: null, // Can be set later for weight/volume conversions
         sort_order: cat.sort_order,
         is_distribution_category: cat.is_distribution_category || false, // Mark S+H categories
         active: true,

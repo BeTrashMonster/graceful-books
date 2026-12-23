@@ -67,7 +67,7 @@ export interface UseCalendarReturn {
   // State
   currentDate: Date;
   selectedDate: Date | null;
-  calendarData: CalendarMonthData | null;
+  calendarData: CalendarMonth | null;
   checklists: AdminChecklist[];
   selectedTask: SelectedTaskData | null;
   selectedTaskChecklist: AdminChecklist | null;
@@ -126,7 +126,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     today.setHours(0, 0, 0, 0);
     return today;
   });
-  const [calendarData, setCalendarData] = useState<CalendarMonthData | null>(null);
+  const [calendarData, setCalendarData] = useState<CalendarMonth | null>(null);
   const [checklists, setChecklists] = useState<AdminChecklist[]>([]);
   const [selectedTask, setSelectedTask] = useState<SelectedTaskData | null>(null);
   const [selectedTaskChecklist, setSelectedTaskChecklist] = useState<AdminChecklist | null>(null);

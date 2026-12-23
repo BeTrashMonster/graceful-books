@@ -25,6 +25,10 @@ type OverdueFilter = 'all' | 'current' | 'overdue'
 
 export interface CustomerInsightsProps {
   /**
+   * Company ID for filtering
+   */
+  companyId: string
+  /**
    * List of customers
    */
   customers: Contact[]
@@ -36,6 +40,10 @@ export interface CustomerInsightsProps {
    * Callback to create a new customer
    */
   onCreateCustomer?: () => void
+  /**
+   * Loading state indicator
+   */
+  isLoading?: boolean
 }
 
 // Types for customer insights data

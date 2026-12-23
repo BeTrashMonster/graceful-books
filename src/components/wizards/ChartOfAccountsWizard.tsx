@@ -41,6 +41,22 @@ import { ReviewStep } from './steps/ReviewStep'
 import { CompletionStep } from './steps/CompletionStep'
 import styles from './ChartOfAccountsWizard.module.css'
 
+/**
+ * Extract typed CoaWizardData from generic wizard state data
+ * Provides defaults for required fields to ensure type safety
+ */
+function getCoaWizardData(data: Record<string, unknown>): CoaWizardData {
+  return {
+    selectedTemplateId: typeof data.selectedTemplateId === 'string' ? data.selectedTemplateId : undefined,
+    customizations: Array.isArray(data.customizations) ? data.customizations : [],
+    customAccounts: Array.isArray(data.customAccounts) ? data.customAccounts : [],
+    customizationFormData: data.customizationFormData && typeof data.customizationFormData === 'object'
+      ? data.customizationFormData as CoaWizardData['customizationFormData']
+      : undefined,
+    openingBalances: Array.isArray(data.openingBalances) ? data.openingBalances : undefined,
+  }
+}
+
 export interface ChartOfAccountsWizardProps {
   /**
    * Company ID for the wizard
@@ -207,7 +223,7 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
     setIsSubmitting(true)
 
     try {
-      const data = wizardState.data as CoaWizardData
+      const data = getCoaWizardData(wizardState.data)
 
       console.log('=== WIZARD handleCreateAccounts CALLED ===')
       console.log('Wizard data:', data)
@@ -458,7 +474,7 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
   }, [onCancel])
 
   const renderStep = () => {
-    const data = wizardState.data as CoaWizardData
+    const data = getCoaWizardData(wizardState.data)
 
     switch (currentStep.id) {
       case 'welcome':

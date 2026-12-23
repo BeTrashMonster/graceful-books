@@ -57,7 +57,7 @@ class PromoExportService {
   /**
    * Get margin quality text from recommendation
    */
-  private getMarginQualityText(recommendation: string | undefined): string {
+  private getMarginQualityText(recommendation: string | null | undefined): string {
     if (!recommendation) return 'N/A';
     switch (recommendation) {
       case 'approve':

@@ -19,7 +19,7 @@ import type {
   VersionVector,
   BatchResult,
 } from './types'
-import type { Contact, ContactType } from '../types'
+import type { Contact, ContactType, Address } from '../types'
 import { requireCompanyOwnership, validateCompanyId } from '../utils/authorization'
 
 /**
@@ -99,6 +99,22 @@ function toContactEntity(
  * Convert ContactEntity to Contact (removes CRDT fields)
  */
 function fromContactEntity(entity: ContactEntity): Contact {
+  // Handle address which can be Address object, JSON string, or undefined
+  let address: Address | undefined
+  if (entity.address !== undefined) {
+    if (typeof entity.address === 'string') {
+      // Parse JSON string back to Address object
+      try {
+        address = JSON.parse(entity.address) as Address
+      } catch {
+        // If parsing fails, address remains undefined
+        address = undefined
+      }
+    } else {
+      address = entity.address
+    }
+  }
+
   return {
     id: entity.id,
     companyId: entity.companyId,
@@ -106,7 +122,7 @@ function fromContactEntity(entity: ContactEntity): Contact {
     name: entity.name,
     email: entity.email,
     phone: entity.phone,
-    address: entity.address,
+    address,
     taxId: entity.taxId,
     is1099Eligible: entity.is1099Eligible,
     notes: entity.notes,
@@ -512,8 +528,9 @@ export async function queryContacts(
         .equals([companyId, filter.type])
     } else if (filter?.isActive !== undefined) {
       query = db.contacts
-        .where('[companyId+isActive]')
-        .equals([companyId, filter.isActive] as [string, boolean])
+        .where('companyId')
+        .equals(companyId)
+        .filter((contact) => contact.isActive === filter.isActive)
     } else {
       query = db.contacts.where('companyId').equals(companyId)
     }

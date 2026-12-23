@@ -183,15 +183,16 @@ export class RoleFilterService {
       const filteredData: Partial<DatabaseExport['data']> = {};
 
       // Get all available data types from the full export
-      const availableDataTypes = Object.keys(fullData.data) as DataType[];
+      const availableDataTypes = Object.keys(fullData.data ?? {}) as DataType[];
+      const sourceData = fullData.data as Record<DataType, unknown> | undefined;
 
       // Filter data based on role permissions
       for (const dataType of availableDataTypes) {
         if (this.validateRoleAccess(userRole, dataType)) {
           // User has access to this data type
-          const dataValue = fullData.data?.[dataType];
+          const dataValue = sourceData?.[dataType];
           if (dataValue !== undefined) {
-            filteredData[dataType] = dataValue;
+            (filteredData as Record<DataType, unknown>)[dataType] = dataValue;
           }
         }
       }
@@ -423,7 +424,7 @@ export class RoleFilterService {
       }
 
       // Check that data object matches metadata
-      const actualDataTypes = Object.keys(filteredData.data) as DataType[];
+      const actualDataTypes = Object.keys(filteredData.data ?? {}) as DataType[];
       const metadataMatch =
         actualDataTypes.length === includedDataTypes.length &&
         actualDataTypes.every((dt) => includedDataTypes.includes(dt));

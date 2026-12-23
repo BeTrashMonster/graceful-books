@@ -109,7 +109,7 @@ export function AdminCalendarPage({
   const selectedDay = useMemo(() => {
     if (!selectedDate || !calendarData?.days) return null;
     return calendarData.days.find(
-      (d) => d.date.toDateString() === selectedDate.toDateString()
+      (d: { date: Date }) => d.date.toDateString() === selectedDate.toDateString()
     ) || null;
   }, [selectedDate, calendarData]);
 
@@ -118,7 +118,7 @@ export function AdminCalendarPage({
     if (!selectedTask || !selectedDay) return false;
 
     const calendarTask = selectedDay.tasks.find(
-      (t) => t.task.id === selectedTask.task.id
+      (t: { task: { id: string }; isComplete: boolean }) => t.task.id === selectedTask.task.id
     );
     return calendarTask?.isComplete || false;
   }, [selectedTask, selectedDay]);
@@ -166,7 +166,7 @@ export function AdminCalendarPage({
         </div>
         <div className={styles.calendarSection}>
           <CalendarMonth
-            data={calendarData}
+            data={calendarData ?? undefined}
             isLoading={isLoading}
             selectedDate={selectedDate || undefined}
             onDateSelect={selectDate}
@@ -183,7 +183,7 @@ export function AdminCalendarPage({
       {/* Task Detail Modal */}
       {selectedTask && selectedTaskChecklist && (
         <TaskDetailModal
-          task={selectedTask}
+          task={{ ...selectedTask.task, subTasks: selectedTask.subTasks }}
           checklist={selectedTaskChecklist}
           isComplete={isSelectedTaskComplete}
           comments={taskComments}

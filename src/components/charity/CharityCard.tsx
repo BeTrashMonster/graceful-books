@@ -1,5 +1,5 @@
 import { HTMLAttributes, forwardRef } from 'react';
-import type { Charity } from '../../types/database.types';
+import type { Charity } from '../../services/charities.api';
 import styles from './CharityCard.module.css';
 import clsx from 'clsx';
 
@@ -15,7 +15,7 @@ export interface CharityCardProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /**
    * Callback when the card is clicked
    */
-  onClick?: (charity: Charity) => void;
+  onClick?: (charity: Charity) => void | Promise<void>;
   /**
    * Whether to show the full description
    */

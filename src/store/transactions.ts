@@ -388,7 +388,7 @@ export async function updateTransaction(
     }
 
     // Only prevent updates to voided transactions (they've been reversed)
-    if (authorizedEntity.status === 'VOID') {
+    if (authorizedEntity.status === 'void') {
       return {
         success: false,
         error: {

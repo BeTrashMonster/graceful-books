@@ -223,7 +223,7 @@ export async function syncAccounts(
   updated: number
 }>> {
   try {
-    const result = await queryAccounts({ companyId, includeDeleted: true }, context)
+    const result = await queryAccounts(companyId, { includeDeleted: true }, context)
 
     if (!result.success) {
       return result as { success: false; error: DatabaseError }
@@ -300,7 +300,8 @@ export async function syncTransactions(
 }>> {
   try {
     const result = await queryTransactions(
-      { companyId, includeDeleted: true },
+      companyId,
+      { includeDeleted: true },
       context
     )
 
@@ -378,7 +379,7 @@ export async function syncContacts(
   updated: number
 }>> {
   try {
-    const result = await queryContacts({ companyId, includeDeleted: true }, context)
+    const result = await queryContacts(companyId, { includeDeleted: true }, context)
 
     if (!result.success) {
       return result as { success: false; error: DatabaseError }
@@ -521,10 +522,15 @@ export async function bulkUpdate<T>(
           continue
         }
 
-        await db[table].update(id, {
+        const updateData: Partial<T> & { updatedAt: Date } = {
           ...changes,
           updatedAt: new Date(),
-        } as Record<string, unknown>)
+        }
+        // Type inference is limited for dynamic table access; using explicit any for Dexie's update
+        const tableRef = db[table]
+        if (tableRef) {
+          await (tableRef as { update: (id: string, changes: typeof updateData) => Promise<number> }).update(id, updateData)
+        }
 
         updated++
       }

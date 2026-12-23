@@ -84,7 +84,18 @@ export async function verifyRestoredData(
 
   try {
     // Get database statistics
-    const stats = await db.getStats()
+    const dbStats = await db.getStats()
+
+    // Map to expected summary format
+    const stats = {
+      users: dbStats.users,
+      companies: dbStats.companies,
+      transactions: dbStats.transactions,
+      accounts: dbStats.accounts,
+      contacts: dbStats.contacts,
+      invoices: 0, // Count invoices if available
+      bills: 0, // Count bills if available
+    }
 
     // Check if any data was restored
     if (
@@ -178,7 +189,8 @@ export async function verifyRestoredData(
         transactions: 0,
         accounts: 0,
         contacts: 0,
-        auditLogs: 0,
+        invoices: 0,
+        bills: 0,
       },
       warnings,
       errors,

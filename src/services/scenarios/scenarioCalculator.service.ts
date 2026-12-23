@@ -51,11 +51,11 @@ export async function pullBaselineSnapshot(
   companyId: string,
   asOfDate: number = Date.now()
 ): Promise<Omit<ScenarioBaseline, 'id' | 'scenario_id'>> {
-  const accountsResult = await queryAccounts({ companyId: companyId, includeDeleted: false });
+  const accountsResult = await queryAccounts(companyId);
   if (!accountsResult.success) throw new Error('Failed to fetch accounts');
   const accounts = accountsResult.data;
 
-  const transactionsResult = await queryTransactions({ companyId: companyId, includeDeleted: false });
+  const transactionsResult = await queryTransactions(companyId);
   if (!transactionsResult.success) throw new Error('Failed to fetch transactions');
   // TODO: Use transactions data for detailed scenario calculations
 

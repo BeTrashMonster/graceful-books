@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CharitySelector } from '../components/charity/CharitySelector';
-import type { Charity } from '../types/database.types';
+import type { Charity } from '../services/charities.api';
 import styles from './auth/Signup.module.css';
 
 /**

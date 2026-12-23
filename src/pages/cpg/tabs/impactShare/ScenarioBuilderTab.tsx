@@ -174,7 +174,7 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
             productId,
             companyId
           );
-          const baseCPU = new Decimal(cpuBreakdown.cpu);
+          const baseCPU = new Decimal(cpuBreakdown.cpu ?? '0');
           const retailPrice = new Decimal(product.msrp || '0');
 
           let impactAmount: Decimal;
@@ -638,7 +638,7 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
                     <div className={styles.marginCalc}>
                       ${calc.retailPrice} - ${calc.totalCPUWithImpact} = ${calc.margin} ({calc.marginPercent}%)
                     </div>
-                    <MarginQualityBadge quality={calc.marginQuality} />
+                    <MarginQualityBadge quality={calc.marginQuality} marginPercentage={calc.marginPercent} />
                   </div>
                 </div>
               ))}

@@ -442,10 +442,11 @@ export async function handleWebhook(
     }
 
     // Store webhook event
+    // Serialize Stripe event data as JSON for storage
     const webhookEvent: StripeWebhookEvent = {
       id: event.id,
       type: event.type,
-      data: event.data,
+      data: JSON.parse(JSON.stringify(event.data)),
       created_at: event.created * 1000,
       processed_at: null,
       error: null,

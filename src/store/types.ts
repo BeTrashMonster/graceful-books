@@ -9,6 +9,7 @@ import type {
   Account,
   Contact,
   JournalEntry,
+  JournalEntryLine,
   UserProfile,
   AccountType,
   ContactType,
@@ -84,8 +85,11 @@ export interface TransactionEntity extends Omit<JournalEntry, 'deletedAt'>, CRDT
 
 /**
  * Contact entity with CRDT support
+ * Note: address can be string when encrypted (JSON serialized) or Address when decrypted
  */
-export interface ContactEntity extends Omit<Contact, 'deletedAt'>, CRDTEntity {
+export interface ContactEntity extends Omit<Contact, 'deletedAt' | 'address'>, CRDTEntity {
+  /** Address - string when encrypted, Address object when decrypted */
+  address?: import('../types').Address | string
   /** Original unencrypted fields marker */
   _encrypted: {
     name: boolean

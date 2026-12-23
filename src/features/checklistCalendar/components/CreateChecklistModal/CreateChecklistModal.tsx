@@ -167,7 +167,7 @@ export function CreateChecklistModal({
             scheduleFields.customIntervalValue = 2;
             scheduleFields.customIntervalUnit = 'weeks';
             // Use the selected start date
-            const startDate = new Date(scheduleConfig.biweeklyStartDate);
+            const startDate = scheduleConfig.biweeklyStartDate ? new Date(scheduleConfig.biweeklyStartDate) : new Date();
             scheduleFields.customStartDate = startDate.getTime();
             scheduleFields.weeklyDays = scheduleConfig.weeklyDays;
           } else {

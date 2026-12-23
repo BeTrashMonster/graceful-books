@@ -562,7 +562,7 @@ export function CompareDistributorsTab({ distributors, companyId, service }: Com
                     <td>${dist.distributionCostPerUnit}</td>
                     <td>
                       <MarginQualityBadge
-                        quality={parseFloat(dist.averageMargin) >= 70 ? 'best' : parseFloat(dist.averageMargin) >= 60 ? 'better' : parseFloat(dist.averageMargin) >= 50 ? 'good' : 'poor'}
+                        quality={parseFloat(dist.averageMargin) >= 70 ? 'best' : parseFloat(dist.averageMargin) >= 60 ? 'better' : parseFloat(dist.averageMargin) >= 50 ? 'good' : 'gutCheck'}
                         marginPercentage={dist.averageMargin}
                       />
                     </td>

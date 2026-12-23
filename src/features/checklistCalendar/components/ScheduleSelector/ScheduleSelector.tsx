@@ -16,12 +16,12 @@ import styles from './ScheduleSelector.module.css';
 
 export interface ScheduleConfig {
   // Daily
-  dailyDays: number[]; // Which days of week (0-6), empty = all days
+  dailyDays?: number[]; // Which days of week (0-6), empty = all days
 
   // Weekly
   weeklyDays: number[];
   isEveryOtherWeek: boolean;
-  biweeklyStartDate: string; // ISO date string for when biweekly starts
+  biweeklyStartDate?: string; // ISO date string for when biweekly starts
 
   // Monthly
   monthlyScheduleType: 'day' | 'weekday';

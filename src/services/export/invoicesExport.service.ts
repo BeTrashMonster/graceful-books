@@ -458,7 +458,7 @@ class InvoicesExportService {
       autoTable(doc, {
         startY: currentY,
         head: [['Date', 'Due', 'Customer', 'Ref', 'Amount', 'Paid', 'Balance', 'Status']],
-        body: invoiceRows.map(row => [row[0], row[1], row[2], row[3], row[5], row[6], row[7], row[8]]), // Skip memo for portrait
+        body: invoiceRows.map(row => [row[0] ?? '', row[1] ?? '', row[2] ?? '', row[3] ?? '', row[5] ?? '', row[6] ?? '', row[7] ?? '', row[8] ?? '']), // Skip memo for portrait
         styles: {
           fontSize: 7,
           cellPadding: 1.5,

@@ -40,6 +40,11 @@ import type {
   CPGDistributionCalculation,
 } from '../../db/schema/cpg.schema';
 import {
+  TransactionType,
+  TransactionStatus,
+  AccountType,
+} from '../../types/database.types';
+import {
   validateDistributionCalcParams,
   detectSuspiciousCalculation,
   formatValidationError,
@@ -57,7 +62,8 @@ export interface DistributionCalcParams {
   unitsPerPallet: string; // DEPRECATED: Use pallet_data instead
 
   // Actual pallet structure - stores exact configuration of each pallet
-  pallet_data: Array<{
+  // Optional for backwards compatibility and "what-if" scenarios
+  pallet_data?: Array<{
     pallet_number: number;
     units_per_pallet: number;
     products: Array<{
@@ -78,7 +84,7 @@ export interface DistributionCalcParams {
       price_per_unit: string;
       base_cpu: string; // Material cost from CPG Invoice calculations
       production_cpu?: string; // Production labor cost per unit
-      quantity: number; // Total quantity of this product across all pallets
+      quantity?: number; // Total quantity of this product across all pallets (optional for "what-if" scenarios)
     }
   >;
 
@@ -961,8 +967,8 @@ export class DistributionCostCalculatorService {
         company_id: companyId,
         transaction_number: transactionNumber,
         transaction_date: calculation.calculation_date,
-        type: 'JOURNAL_ENTRY' as const,
-        status: 'POSTED' as const,
+        type: TransactionType.JOURNAL_ENTRY,
+        status: TransactionStatus.POSTED,
         description: `Distribution costs - ${calculation.calculation_name || 'Invoice'}`,
         reference: calculation.invoice_number || null,
         memo: `Distributor invoice for ${calculation.num_pallets} pallets`,
@@ -1051,8 +1057,8 @@ export class DistributionCostCalculatorService {
       company_id: companyId,
       transaction_number: transactionNumber,
       transaction_date: calculation.payment_date || calculation.calculation_date,
-      type: 'PAYMENT' as const,
-      status: 'POSTED' as const,
+      type: TransactionType.PAYMENT,
+      status: TransactionStatus.POSTED,
       description: `Payment for distribution invoice${calculation.check_number ? ` - Check #${calculation.check_number}` : ''}`,
       reference: calculation.invoice_number || null,
       memo: calculation.check_number ? `Check #${calculation.check_number}` : null,
@@ -1111,7 +1117,7 @@ export class DistributionCostCalculatorService {
     // Try to find existing Distribution Costs account
     const existing = await this.db.accounts
       .where('[company_id+type]')
-      .equals([companyId, 'COGS'])
+      .equals([companyId, AccountType.COGS])
       .and((acc) => acc.active && !acc.deleted_at && acc.name.toLowerCase().includes('distribution'))
       .first();
 
@@ -1126,7 +1132,7 @@ export class DistributionCostCalculatorService {
       company_id: companyId,
       account_number: '5100',
       name: 'COGS - Distribution Costs',
-      type: 'COGS' as const,
+      type: AccountType.COGS,
       subType: null,
       parent_id: null, // Standalone account, not a sub-account
       description: 'Costs associated with product distribution',

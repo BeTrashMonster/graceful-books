@@ -544,7 +544,7 @@ export class BackupService {
         const data = restoreResult.data;
         const dbExport: DatabaseExport = {
           version: 3,
-          exportedAt: Date.now(),
+          exported_at: Date.now(),
           totalRecords: 0,
           tables: {},
         };

@@ -12,38 +12,44 @@ import type { CPGCategory, CPGInvoice, CPGFinishedProduct } from '../../db/schem
 // Configure Decimal.js for currency precision
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
-export interface CategoryNode {
+/**
+ * Base interface for all graph nodes used in financial visualizations.
+ * Extended by CategoryNode, OperationalNode, and EcosystemNode.
+ */
+export interface BaseGraphNode {
   id: string;
   name: string;
-  totalSpent: string; // Total $ spent on this category
-  invoiceCount: number;
-  type: 'category';
-  isActive: boolean; // Always true for categories
-  // For "Other Materials" node, contains breakdown of grouped categories
+  totalSpent: string;
+  type: string; // Allow any node type for extensibility
+  isActive: boolean;
+  // Optional properties from CategoryNode - available on category nodes
+  invoiceCount?: number;
   groupedCategories?: Array<{
     id: string;
     name: string;
     totalSpent: string;
     invoiceCount: number;
   }>;
-}
-
-export interface OperationalNode {
-  id: string;
-  name: string;
-  totalSpent: string;
-  type: 'distribution' | 'promo' | 'events';
-  isActive: boolean; // Based on whether feature is activated
+  // Optional properties from OperationalNode - available on operational nodes
   details?: {
-    // Events breakdown
     eventCosts?: string;
     travelingCosts?: string;
-    // Promos breakdown
     actualPayback?: string;
-    // Shared fields
     paidLabor?: string;
     sweatEquity?: string;
   };
+  // Optional properties from EcosystemNode - available on ecosystem nodes
+  route?: string;
+  description?: string;
+}
+
+export interface CategoryNode extends BaseGraphNode {
+  invoiceCount: number;
+  type: 'category';
+}
+
+export interface OperationalNode extends BaseGraphNode {
+  type: 'distribution' | 'promo' | 'events';
 }
 
 export type GraphNode = CategoryNode | OperationalNode;
@@ -328,6 +334,7 @@ export class FinancialWebDataService {
         description: 'Accumulated smaller categories',
         variants: null,
         unit_of_measure: 'various',
+        grams_per_cup: null,
         sort_order: 999,
         is_distribution_category: false,
         active: true,
@@ -400,9 +407,9 @@ export class FinancialWebDataService {
       .where('company_id')
       .equals(companyId)
       .and((promo) =>
-        !promo.deleted_at &&
+        promo.deleted_at === null &&
         promo.status === 'completed' &&  // Only completed promos
-        promo.promo_end_date &&  // Must have end date
+        promo.promo_end_date !== null &&  // Must have end date
         promo.promo_end_date <= now &&  // End date must have passed
         promo.promo_end_date >= startDate &&  // End date in range
         promo.promo_end_date <= endDate

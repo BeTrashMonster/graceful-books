@@ -20,6 +20,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import type { CPGCategory, CPGInvoice, CPGFinishedProduct } from '../../../../db/schema/cpg.schema';
 import { formatCurrency as $ } from '../../../../utils/cpgFormatting';
+import type { ProductCPUData } from '../CostIntelligenceTab';
 import styles from './CPUTrendsTab.module.css';
 import lockAndKeyImage from '../../../../assets/images/lock-and-key.png';
 
@@ -35,36 +36,6 @@ export interface CPUTrendsTabProps {
   variantFilter?: Set<string>;
   vendorFilter?: Set<string>;
   laborFilter?: Set<string>;
-}
-
-interface ProductCPUData {
-  cpu: string | null;
-  materialCPU: string | null;
-  laborCost: string | null;
-  margin: number | null;
-  msrp: string | null;
-  trend: 'up' | 'down' | 'stable';
-  trendValue: string | null;
-  topDriver: string | null;
-  isComplete: boolean;
-  breakdown: ComponentBreakdown[];
-  laborBreakdown?: LaborBreakdown[];
-}
-
-interface LaborBreakdown {
-  roleId: string;
-  roleName: string;
-  hoursPerUnit: string;
-  hourlyRate: string;
-  costPerUnit: string;
-}
-
-interface ComponentBreakdown {
-  categoryId: string;
-  categoryName: string;
-  variant?: string;
-  subtotal: string | null;
-  isComplete: boolean;
 }
 
 interface ComponentTrendData {

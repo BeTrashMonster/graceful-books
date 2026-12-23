@@ -18,15 +18,15 @@
  */
 
 import { nanoid } from 'nanoid';
-import type {
-  RetentionPolicy,
-  DeletionLog,
-  RetentionEntityType,
+import {
   DeletionMethod,
-  RetentionStatistics,
-  PurgeResult,
-  BatchPurgeResult,
-  AutoPurgeConfig,
+  type RetentionPolicy,
+  type DeletionLog,
+  type RetentionEntityType,
+  type RetentionStatistics,
+  type PurgeResult,
+  type BatchPurgeResult,
+  type AutoPurgeConfig,
 } from '../types/retention.types';
 import {
   DEFAULT_RETENTION_DAYS,
@@ -57,9 +57,9 @@ export async function getRetentionPolicies(
 
   try {
     const policies = await db.retention_policies
-      .where('[company_id+is_active]')
-      .equals([companyId, true])
-      .and((policy) => !policy.deleted_at)
+      .where('company_id')
+      .equals(companyId)
+      .filter((policy) => policy.is_active && !policy.deleted_at)
       .toArray();
 
     retentionLogger.debug('Retrieved retention policies', {

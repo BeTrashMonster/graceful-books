@@ -10,7 +10,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CharitySelector } from '../../components/charity';
 import { BackupLocationSetup } from '../../components/onboarding/BackupLocationSetup';
 import { ComprehensiveWorksheet, type ImportResultCallback, type WorksheetData } from '../../components/onboarding/ComprehensiveWorksheet';
-import type { Charity } from '../../types/database.types';
+import type { Charity } from '../../services/charities.api';
 import { selectCharity } from '../../services/charities.api';
 import { importWorksheetData } from '../../services/cpg/worksheetImporter.service';
 import { useAuth } from '../../contexts/AuthContext';

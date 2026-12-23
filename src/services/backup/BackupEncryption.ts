@@ -91,16 +91,18 @@ export interface SecureBackupBundle {
 
 /**
  * Data to be included in a backup bundle
+ * Note: Uses unknown[] for decrypted data that needs runtime validation
  */
 export interface BackupData {
   transactions: unknown[];
   accounts: unknown[];
-  reports: unknown[];
-  preferences: unknown;
+  reports?: unknown[];
+  preferences?: unknown;
   contacts?: unknown[];
   products?: unknown[];
   invoices?: unknown[];
   bills?: unknown[];
+  company?: unknown;
 }
 
 /**
@@ -244,9 +246,11 @@ async function generateHMAC(
 ): Promise<string> {
   try {
     // Import key for HMAC
+    // Use slice() to create a Uint8Array with explicit ArrayBuffer backing
+    // This satisfies TypeScript's strict BufferSource typing requirements
     const key = await crypto.subtle.importKey(
       'raw',
-      keyMaterial,
+      keyMaterial.slice(),
       { name: 'HMAC', hash: 'SHA-256' },
       false,
       ['sign']

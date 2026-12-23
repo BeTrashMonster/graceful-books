@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ComprehensiveWorksheet } from '../components/onboarding/ComprehensiveWorksheet';
+import { ComprehensiveWorksheet, type WorksheetData, type ImportResultCallback } from '../components/onboarding/ComprehensiveWorksheet';
 import styles from './auth/Signup.module.css';
 
 /**
@@ -9,11 +9,12 @@ import styles from './auth/Signup.module.css';
 export default function ProductSetupTest() {
   const navigate = useNavigate();
 
-  const handleComplete = (data: any) => {
+  const handleComplete = async (data: WorksheetData): Promise<ImportResultCallback> => {
     console.log('Worksheet submitted:', data);
     // TODO: Save data to database here
     // Redirect to CPG dashboard
     navigate('/cpg');
+    return { success: true };
   };
 
   const handleSkip = () => {

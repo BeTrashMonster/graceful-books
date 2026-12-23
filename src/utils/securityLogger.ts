@@ -174,6 +174,8 @@ export async function logSecurityEvent(
 
     // Sanitize details to ensure no sensitive data is logged
     const sanitizedDetails = sanitizeSecurityEventDetails(event.details)
+    // Convert to Record<string, unknown> for audit log compatibility
+    const detailsRecord: Record<string, unknown> = { ...sanitizedDetails }
 
     // Create audit log entry
     const entry = createAuditLog(
@@ -183,7 +185,7 @@ export async function logSecurityEvent(
       nanoid(), // Generate a unique entity ID for this security event
       event.type as unknown as AuditAction,
       null, // Security events don't have before values
-      sanitizedDetails, // Store event details in after_value
+      detailsRecord, // Store event details in after_value
       [] // No changed fields for security events
     )
 

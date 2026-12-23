@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { CharitySelector } from '../../components/charity';
-import type { Charity } from '../../types/database.types';
+import type { Charity } from '../../services/charities.api';
 import { signup } from '../../services/auth.api';
 import { getProducts, type Product } from '../../services/products.api';
 import { LoadingOverlay } from '../../components/feedback/Loading';

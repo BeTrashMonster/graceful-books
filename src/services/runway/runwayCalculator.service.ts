@@ -139,7 +139,9 @@ async function getMonthlyData(
     .where('companyId')
     .equals(companyId)
     .and((tx) => {
-      const txDate = new Date(tx.date)
+      const dateValue = tx.date ?? tx.transaction_date
+      if (dateValue === undefined) return false
+      const txDate = new Date(dateValue)
       return txDate >= startDate && txDate <= endDate && tx.status !== 'VOID'
     })
     .toArray()
@@ -148,7 +150,8 @@ async function getMonthlyData(
   const monthlyData = new Map<string, { revenue: Decimal; expenses: Decimal }>()
 
   for (const transaction of transactions) {
-    const txDate = new Date(transaction.date)
+    const dateValue = transaction.date ?? transaction.transaction_date ?? Date.now()
+    const txDate = new Date(dateValue)
     const monthKey = `${txDate.getFullYear()}-${String(txDate.getMonth() + 1).padStart(2, '0')}`
 
     if (!monthlyData.has(monthKey)) {

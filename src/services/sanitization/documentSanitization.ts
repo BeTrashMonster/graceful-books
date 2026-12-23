@@ -449,7 +449,7 @@ export function sanitizeProductData(product: {
  * Get sanitization summary for audit logging
  */
 export function getSanitizationSummary(
-  result: DocumentSanitizationResult | SanitizedDocument<unknown>
+  result: DocumentSanitizationResult | SanitizedDocument<Record<string, unknown>>
 ): {
   threats_count: number;
   critical_count: number;

@@ -212,6 +212,7 @@ export default function Invoices() {
       notes: cpgInv.notes,
       internal_memo: null,
       template_id: 'classic',
+      sent_at: cpgInv.invoice_date, // CPG invoices don't have sent_at, use invoice_date
       paid_at: cpgInv.invoice_date, // Mark as paid on invoice date
       transaction_id: null,
       created_at: cpgInv.created_at,
