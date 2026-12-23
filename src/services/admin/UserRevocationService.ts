@@ -20,9 +20,11 @@
  * Joy Engineering: "Security that respects everyone involved 🔐"
  */
 
-import { db } from '../../store/database'
+import { db } from '../../db/database'
 import { incrementKeyRotationEpoch } from '../backup/KeyRotationService'
-import type { UserEntity, AuditLogEntity } from '../../store/types'
+import { createAuditLog } from '../../db/schema/audit.schema'
+import { AuditEntityType } from '../../types/database.types'
+import type { User, AuditLog, CompanyUser, AuditAction } from '../../types/database.types'
 
 /**
  * Revocation result
@@ -147,8 +149,8 @@ export async function revokeUserAccess(
       }
     }
 
-    // Step 3: Check if user is already revoked
-    if (userToRevoke.deletedAt) {
+    // Step 3: Check if user is already revoked (TreasureChestDB uses snake_case)
+    if (userToRevoke.deleted_at) {
       warnings.push('User is already revoked')
       return {
         success: false,
@@ -160,10 +162,11 @@ export async function revokeUserAccess(
       }
     }
 
-    // Step 4: Mark user as revoked (soft delete)
+    // Step 4: Mark user as revoked (soft delete) - TreasureChestDB pattern
+    const now = Date.now()
     await db.users.update(userId, {
-      deletedAt: new Date(),
-      updatedAt: new Date(),
+      deleted_at: now,
+      updated_at: now,
     })
 
     // Step 5: Increment key rotation epoch
@@ -190,17 +193,29 @@ export async function revokeUserAccess(
     // For now, we simulate this process
     const reencryptedRecords = await simulateDataReencryption(companyId)
 
-    // Step 7: Generate new derived keys for remaining users
-    const remainingUsers = await db.users
-      .where('companyId')
+    // Step 7: Generate new derived keys for remaining users (TreasureChestDB pattern)
+    // Get company users from companyUsers table, excluding revoked user
+    const companyUserMemberships = await db.companyUsers
+      .where('company_id')
       .equals(companyId)
-      .and((user) => !user.deletedAt && user.id !== userId)
+      .and((cu: CompanyUser) => cu.user_id !== userId && cu.active)
       .toArray()
 
+    const remainingUserIds = companyUserMemberships.map((cu: CompanyUser) => cu.user_id)
+    const remainingUsers: User[] = []
+
+    for (const uid of remainingUserIds) {
+      const user = await db.users.get(uid)
+      if (user && !user.deleted_at) {
+        remainingUsers.push(user)
+      }
+    }
+
     // Simulate key derivation update
+    const updateTime = Date.now()
     for (const user of remainingUsers) {
       await db.users.update(user.id, {
-        updatedAt: new Date(),
+        updated_at: updateTime,
         // In production: Update encryptedMasterKey with new derived key
       })
     }
@@ -267,28 +282,27 @@ export async function revokeUserAccess(
 async function simulateDataReencryption(companyId: string): Promise<number> {
   let count = 0
 
-  // Count transactions
+  // Count transactions (TreasureChestDB uses snake_case)
   const transactions = await db.transactions
-    .where('companyId')
+    .where('company_id')
     .equals(companyId)
     .count()
   count += transactions
 
   // Count accounts
-  const accounts = await db.accounts.where('companyId').equals(companyId).count()
+  const accounts = await db.accounts.where('company_id').equals(companyId).count()
   count += accounts
 
   // Count contacts
-  const contacts = await db.contacts.where('companyId').equals(companyId).count()
+  const contacts = await db.contacts.where('company_id').equals(companyId).count()
   count += contacts
 
   // Count invoices
-  const invoices = await db.invoices.where('companyId').equals(companyId).count()
+  const invoices = await db.invoices.where('company_id').equals(companyId).count()
   count += invoices
 
-  // Count bills
-  const bills = await db.bills.where('companyId').equals(companyId).count()
-  count += bills
+  // Note: TreasureChestDB (Product Costing Tool) doesn't have a bills table
+  // Bills are part of GracefulBooksDB (Bookkeeping Suite)
 
   // In production: Actually re-encrypt all these records
   // For now, we just return the count
@@ -309,37 +323,27 @@ async function createRevocationAuditLog(options: {
 }): Promise<void> {
   const { userId, companyId, adminUserId, newEpoch, reason, generateExport } = options
 
-  const beforeValuesStr = JSON.stringify({
-    revoked: false,
-    epoch: newEpoch - 1,
-  })
-
-  const afterValuesStr = JSON.stringify({
-    revoked: true,
-    epoch: newEpoch,
-    reason: reason || 'Not specified',
-    exportGenerated: generateExport || false,
-  })
-
-  const auditEntry: AuditLogEntity = {
-    id: `audit-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+  // TreasureChestDB audit log pattern
+  const auditEntry = createAuditLog(
     companyId,
-    timestamp: new Date(),
-    userId: adminUserId,
-    deviceId: 'admin-device', // TODO: Get actual device ID
-    entityType: 'user',
-    entityId: userId,
-    action: 'USER_REVOKED',
-    changedFields: ['deletedAt', 'keyRotationEpoch'],
-    beforeValues: beforeValuesStr,
-    afterValues: afterValuesStr,
-    _encrypted: {
-      beforeValues: false,
-      afterValues: false,
+    adminUserId,
+    AuditEntityType.USER,
+    userId,
+    'USER_REVOKED' as AuditAction,
+    {
+      revoked: false,
+      epoch: newEpoch - 1,
     },
-  }
+    {
+      revoked: true,
+      epoch: newEpoch,
+      reason: reason || 'Not specified',
+      exportGenerated: generateExport || false,
+    },
+    ['deleted_at', 'key_rotation_epoch']
+  )
 
-  await db.auditLogs.add(auditEntry)
+  await db.auditLogs.add({ id: crypto.randomUUID(), ...auditEntry } as AuditLog)
 }
 
 /**
@@ -357,7 +361,7 @@ async function notifyRemainingUsers(options: {
   revokedUserId: string
   revokedUserName: string
   newEpoch: number
-  remainingUsers: UserEntity[]
+  remainingUsers: User[]
 }): Promise<number> {
   const { companyId: _companyId, revokedUserId, revokedUserName, newEpoch, remainingUsers } = options
 
@@ -404,7 +408,7 @@ export async function verifyRevocationSecurity(
     }
   }
 
-  if (user.deletedAt) {
+  if (user.deleted_at) {
     return {
       canAccessData: false,
       reason: 'User is revoked (soft deleted)',
@@ -421,11 +425,11 @@ export async function verifyRevocationSecurity(
   }
 
   // In production: Check if user's derived key matches current epoch
-  // For now, we just check the deletedAt flag
+  // For now, we just check the deleted_at flag
 
   return {
-    canAccessData: !user.deletedAt,
-    reason: user.deletedAt ? 'Access revoked' : 'Access granted',
+    canAccessData: !user.deleted_at,
+    reason: user.deleted_at ? 'Access revoked' : 'Access granted',
   }
 }
 
@@ -435,13 +439,14 @@ export async function verifyRevocationSecurity(
  * @param companyId - Company ID
  * @returns List of revocation events
  */
-export async function getRevocationHistory(companyId: string): Promise<AuditLogEntity[]> {
-  // Get all audit logs for this company and filter for USER_REVOKED
-  const allLogs = await db.auditLogs.toArray()
+export async function getRevocationHistory(companyId: string): Promise<AuditLog[]> {
+  // Get all audit logs for this company and filter for USER_REVOKED (TreasureChestDB pattern)
+  const revocations = await db.auditLogs
+    .where('company_id')
+    .equals(companyId)
+    .and((log: AuditLog) => (log.action as string) === 'USER_REVOKED')
+    .toArray()
 
-  const revocations = allLogs
-    .filter((log) => log.companyId === companyId && log.action === 'USER_REVOKED')
-    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()) // Reverse chronological
-
-  return revocations
+  // Sort by timestamp (number) in reverse chronological order
+  return revocations.sort((a, b) => b.timestamp - a.timestamp)
 }

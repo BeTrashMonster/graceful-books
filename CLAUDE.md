@@ -218,3 +218,25 @@ The brand uses sophisticated, muted autumn colors - NOT bright spring colors. Al
 8. **Accessibility first** - WCAG 2.1 AA compliance is not optional
 9. **SECURITY: Before running `npm install`, ALWAYS run `npm audit` first** - See `NPM_INSTALL_CHECKLIST.md` for detailed security protocol.
 10. **Brand colors only** - Use the autumn/professional color palette. No bright spring colors or emojis.
+
+## TypeScript Conventions
+
+### Truthy vs Existence Checks
+
+When checking array elements or optional values, understand the difference:
+
+| Check | Skips | Use when |
+|-------|-------|----------|
+| `if (value)` | `undefined`, `null`, `""`, `0`, `false` | Empty string/zero are invalid in this context |
+| `if (value !== undefined)` | Only `undefined` | Empty string/zero are valid values |
+| `value ?? fallback` | Only `undefined`/`null` | Need nullish coalescing |
+| `value \|\| fallback` | All falsy values | Intentionally replacing falsy with default |
+
+**Domain-specific conventions in this codebase:**
+
+- **Variant/category names:** Truthy checks (`if (variant)`) are intentional. Empty strings are not valid identifiers for product variants, categories, or account names. These are user-entered business identifiers where "" is meaningless.
+- **Form validation:** Empty strings after `.trim()` are invalid input, so truthy checks are correct.
+- **Numeric calculations:** `|| 0` patterns are intentional for converting `undefined`/`NaN` to zero.
+- **Display strings:** `|| ''` patterns are intentional for showing empty string instead of "undefined".
+
+**Do NOT "fix" these patterns** unless you have confirmed the domain allows falsy values as valid data.

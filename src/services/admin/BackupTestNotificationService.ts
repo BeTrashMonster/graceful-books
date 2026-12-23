@@ -5,8 +5,10 @@
  * Critical alerts when backups fail testing - you need to know immediately!
  */
 
-import { db } from '../../store/database'
-import type { UserEntity, AuditLogEntity } from '../../store/types'
+import { db } from '../../db/database'
+import { createAuditLog } from '../../db/schema/audit.schema'
+import { AuditEntityType } from '../../types/database.types'
+import type { User, CompanyUser, AuditAction, AuditLog } from '../../types/database.types'
 import { UserRole } from '../../types/database.types'
 
 /**
@@ -52,16 +54,26 @@ export interface NotificationResult {
 }
 
 /**
- * Get admin users for a company
+ * Get admin users for a company (TreasureChestDB pattern)
  */
-async function getCompanyAdmins(companyId: string): Promise<UserEntity[]> {
+async function getCompanyAdmins(companyId: string): Promise<User[]> {
   try {
-    const users = await db.users
-      .where('companyId')
+    // TreasureChestDB: roles are on companyUsers table
+    const adminMemberships = await db.companyUsers
+      .where('company_id')
       .equals(companyId)
+      .and((cu: CompanyUser) => cu.role === UserRole.ADMIN && cu.active)
       .toArray()
 
-    return users.filter((user: UserEntity) => user.role === UserRole.ADMIN && user.email)
+    const adminUsers: User[] = []
+    for (const membership of adminMemberships) {
+      const user = await db.users.get(membership.user_id)
+      if (user && user.email && !user.deleted_at) {
+        adminUsers.push(user)
+      }
+    }
+
+    return adminUsers
   } catch (error) {
     console.error('Failed to get company admins:', error)
     return []
@@ -157,34 +169,29 @@ export async function notifyBackupTestResult(
       }
     }
 
-    // Record notification in audit log
-    const auditEntry: AuditLogEntity = {
-      id: `audit-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      companyId: data.companyId,
-      timestamp: new Date(),
-      userId: 'SYSTEM',
-      deviceId: 'system',
-      entityType: 'backup',
-      entityId: data.testId,
-      action: data.success
-        ? 'ADMIN_NOTIFIED_BACKUP_TEST_SUCCESS'
-        : 'ADMIN_NOTIFIED_BACKUP_TEST_FAILURE',
-      changedFields: [],
-      beforeValues: JSON.stringify({}),
-      afterValues: JSON.stringify({
+    // Record notification in audit log (TreasureChestDB pattern)
+    const action = data.success
+      ? 'ADMIN_NOTIFIED_BACKUP_TEST_SUCCESS'
+      : 'ADMIN_NOTIFIED_BACKUP_TEST_FAILURE'
+
+    const auditEntry = createAuditLog(
+      data.companyId,
+      'SYSTEM',
+      AuditEntityType.SETTINGS, // Using SETTINGS for backup operations
+      data.testId,
+      action as AuditAction,
+      {},
+      {
         testId: data.testId,
         success: data.success,
         notifiedEmails,
         recordsTested: data.recordsTested,
         durationMs: data.durationMs,
-      }),
-      _encrypted: {
-        beforeValues: false,
-        afterValues: false,
       },
-    }
+      []
+    )
 
-    await db.auditLogs.add(auditEntry)
+    await db.auditLogs.add({ id: crypto.randomUUID(), ...auditEntry } as AuditLog)
 
     return {
       success: true,

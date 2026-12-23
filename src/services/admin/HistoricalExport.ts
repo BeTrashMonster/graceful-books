@@ -24,15 +24,15 @@
  * Joy Engineering: "Respect and dignity, even in departure 🤝"
  */
 
-import { db } from '../../store/database'
+import { db } from '../../db/database'
 import type {
-  UserEntity,
-  CompanyEntity,
-  TransactionEntity,
-  AccountEntity,
-  ContactEntity,
-  AuditLogEntity,
-} from '../../store/types'
+  User,
+  Company,
+  Transaction,
+  Account,
+  Contact,
+  AuditLog,
+} from '../../types/database.types'
 import type { Invoice } from '../../db/schema/invoices.schema'
 import type { Bill } from '../../db/schema/bills.schema'
 
@@ -86,19 +86,19 @@ export interface HistoricalExportData {
   metadata: HistoricalExportMetadata
 
   /** Company information */
-  company: CompanyEntity
+  company: Company
 
   /** User profile */
-  user: UserEntity
+  user: User
 
   /** Transactions (created or modified by user) */
-  transactions: TransactionEntity[]
+  transactions: Transaction[]
 
   /** Accounts (all company accounts for context) */
-  accounts: AccountEntity[]
+  accounts: Account[]
 
   /** Contacts (created or modified by user) */
-  contacts: ContactEntity[]
+  contacts: Contact[]
 
   /** Invoices (created by user) */
   invoices: Invoice[]
@@ -107,7 +107,7 @@ export interface HistoricalExportData {
   bills: Bill[]
 
   /** Audit logs (user's actions) */
-  auditLogs: AuditLogEntity[]
+  auditLogs: AuditLog[]
 }
 
 /**
@@ -239,86 +239,77 @@ export async function generateHistoricalExport(
     // Step 4: Gather data
     const snapshotAt = new Date()
 
-    // Get transactions
-    let transactions: TransactionEntity[]
+    // Get transactions (TreasureChestDB uses snake_case)
+    let transactions: Transaction[]
     if (includeAllData) {
       transactions = await db.transactions
-        .where('companyId')
+        .where('company_id')
         .equals(companyId)
         .toArray()
     } else {
-      // Only transactions created or modified by this user
-      const allTransactions = await db.transactions
-        .where('companyId')
+      // Note: Transaction doesn't have created_by field in TreasureChestDB - include all for now
+      // TODO: Add created_by tracking to Transaction when multi-user is implemented
+      transactions = await db.transactions
+        .where('company_id')
         .equals(companyId)
         .toArray()
-
-      transactions = allTransactions.filter(
-        (txn) =>
-          txn.createdBy === userId ||
-          (txn.lastModifiedBy && txn.lastModifiedBy === userId)
-      )
     }
 
     // Apply date range filter if specified
     if (dateRange) {
       transactions = transactions.filter((txn) => {
-        const txnDate = txn.date instanceof Date ? txn.date : new Date(txn.date)
+        // TreasureChestDB stores dates as Unix timestamps (numbers)
+        const dateValue = txn.transaction_date ?? txn.date
+        const txnDate = typeof dateValue === 'number' ? new Date(dateValue) : new Date(dateValue ?? 0)
         return txnDate >= dateRange.start && txnDate <= dateRange.end
       })
     }
 
     // Get all accounts (for context)
-    const accounts = await db.accounts.where('companyId').equals(companyId).toArray()
+    const accounts = await db.accounts.where('company_id').equals(companyId).toArray()
 
     // Get contacts
-    let contacts: ContactEntity[]
+    let contacts: Contact[]
     if (includeAllData) {
-      contacts = await db.contacts.where('companyId').equals(companyId).toArray()
+      contacts = await db.contacts.where('company_id').equals(companyId).toArray()
     } else {
       // Only contacts created or modified by this user
       const allContacts = await db.contacts
-        .where('companyId')
+        .where('company_id')
         .equals(companyId)
         .toArray()
 
-      // Note: Contacts don't have createdBy field - include all for now
-    // TODO: Add createdBy tracking to ContactEntity when multi-user is implemented
-    contacts = allContacts
+      // Note: Contacts don't have created_by field - include all for now
+      // TODO: Add created_by tracking to Contact when multi-user is implemented
+      contacts = allContacts
     }
 
     // Get invoices
     let invoices: Invoice[]
     if (includeAllData) {
-      invoices = await db.invoices.where('companyId').equals(companyId).toArray()
+      invoices = await db.invoices.where('company_id').equals(companyId).toArray()
     } else {
       const allInvoices = await db.invoices
-        .where('companyId')
+        .where('company_id')
         .equals(companyId)
         .toArray()
 
-      // Note: Invoices don't have createdBy field - include all for now
-      // TODO: Add createdBy tracking to Invoice schema when multi-user is implemented
+      // Note: Invoices don't have created_by field - include all for now
+      // TODO: Add created_by tracking to Invoice schema when multi-user is implemented
       invoices = allInvoices
     }
 
-    // Get bills
-    let bills: Bill[]
-    if (includeAllData) {
-      bills = await db.bills.where('companyId').equals(companyId).toArray()
-    } else {
-      const allBills = await db.bills.where('companyId').equals(companyId).toArray()
+    // Get bills - Note: TreasureChestDB (Product Costing Tool) doesn't have a bills table
+    // Bills are part of GracefulBooksDB (Bookkeeping Suite)
+    // TODO: Add bills export when bookkeeping product is integrated
+    const bills: Bill[] = []
 
-      // Note: Bills don't have createdBy field - include all for now
-      // TODO: Add createdBy tracking to Bill schema when multi-user is implemented
-      bills = allBills
-    }
-
-    // Get audit logs (user's actions only)
-    const allAuditLogs = await db.auditLogs.toArray()
-    const auditLogs = allAuditLogs.filter(
-      (log) => log.companyId === companyId && log.userId === userId
-    )
+    // Get audit logs (user's actions only) - TreasureChestDB uses snake_case
+    const auditLogs = await db.auditLogs
+      .where('company_id')
+      .equals(companyId)
+      .and((log: AuditLog) => log.user_id === userId)
+      .toArray()
 
     // Step 5: Build metadata
     const metadata: HistoricalExportMetadata = {

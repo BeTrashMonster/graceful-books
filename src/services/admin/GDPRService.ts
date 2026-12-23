@@ -14,9 +14,10 @@
  * Personal data can be anonymized while preserving financial records for compliance.
  */
 
-import { db } from '../../store/database'
-import type { AuditLogEntity } from '../../store/types'
-import { UserRole } from '../../types/database.types'
+import { db } from '../../db/database'
+import { createAuditLog } from '../../db/schema/audit.schema'
+import { UserRole, AuditEntityType } from '../../types/database.types'
+import type { AuditAction, AuditLog } from '../../types/database.types'
 import { purgeRecord, getRetentionPolicy } from '../retention.service'
 import type { RetentionEntityType, DeletionMethod } from '../../types/retention.types'
 import { LEGAL_MINIMUM_RETENTION_DAYS, isEligibleForPurge } from '../../types/retention.types'
@@ -182,14 +183,20 @@ export async function processGDPRErasureRequest(
       return result
     }
 
-    if (user.companyId !== companyId) {
+    // Check user belongs to company via companyUsers table (TreasureChestDB pattern)
+    const userMembership = await db.companyUsers
+      .where({ user_id: userId, company_id: companyId })
+      .first()
+    if (!userMembership) {
       result.error = 'User does not belong to this company'
       return result
     }
 
-    // Step 2: Verify requester is admin
-    const requester = await db.users.get(requestedBy)
-    if (!requester || requester.role !== UserRole.ADMIN) {
+    // Step 2: Verify requester is admin via companyUsers table
+    const requesterMembership = await db.companyUsers
+      .where({ user_id: requestedBy, company_id: companyId })
+      .first()
+    if (!requesterMembership || requesterMembership.role !== UserRole.ADMIN) {
       result.error = 'Only admins can process erasure requests'
       return result
     }
@@ -355,32 +362,25 @@ export async function processGDPRErasureRequest(
       }
     }
 
-    // Step 5: Create audit log
-    const auditEntry: AuditLogEntity = {
-      id: `audit-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    // Step 5: Create audit log (TreasureChestDB pattern)
+    const auditEntry = createAuditLog(
       companyId,
-      timestamp: new Date(),
-      userId: requestedBy,
-      deviceId: 'system',
-      entityType: 'user',
-      entityId: userId,
-      action: 'GDPR_ERASURE_REQUEST_PROCESSED',
-      changedFields: ['deletedAt'],
-      beforeValues: JSON.stringify({ deleted: false }),
-      afterValues: JSON.stringify({
+      requestedBy,
+      AuditEntityType.USER,
+      userId,
+      'GDPR_ERASURE_REQUEST_PROCESSED' as AuditAction,
+      { deleted: false },
+      {
         deleted: true,
         recordsDeleted: result.recordsDeleted,
         recordsAnonymized: result.recordsAnonymized,
         recordsProtected: result.recordsProtected,
         reason: reason || 'User request',
-      }),
-      _encrypted: {
-        beforeValues: false,
-        afterValues: false,
       },
-    }
+      ['deleted_at']
+    )
 
-    await db.auditLogs.add(auditEntry)
+    await db.auditLogs.add({ id: crypto.randomUUID(), ...auditEntry } as AuditLog)
 
     result.success = true
     return result

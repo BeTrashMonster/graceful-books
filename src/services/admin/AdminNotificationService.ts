@@ -12,9 +12,10 @@
  * Joy Engineering: "Always informed, never surprised - security through transparency 🔔"
  */
 
-import { db } from '../../store/database'
-import type { UserEntity } from '../../store/types'
-import { createAuditLog } from '../../store/auditLogs'
+import { db } from '../../db/database'
+import { AuditEntityType } from '../../types/database.types'
+import type { User, CompanyUser, AuditAction, AuditLog } from '../../types/database.types'
+import { createAuditLog } from '../../db/schema/audit.schema'
 import { UserRole } from '../../types'
 
 /**
@@ -136,14 +137,24 @@ export interface AuditChainTamperingNotificationData {
  * @param companyId - Company ID
  * @returns Array of admin users
  */
-async function getCompanyAdmins(companyId: string): Promise<UserEntity[]> {
+async function getCompanyAdmins(companyId: string): Promise<User[]> {
   try {
-    const users = await db.users
-      .where('companyId')
+    // TreasureChestDB pattern: roles are on companyUsers table
+    const adminMemberships = await db.companyUsers
+      .where('company_id')
       .equals(companyId)
+      .and((cu: CompanyUser) => cu.role === UserRole.ADMIN && cu.active)
       .toArray()
 
-    return users.filter((user: UserEntity) => user.role === UserRole.ADMIN && user.email)
+    const adminUsers: User[] = []
+    for (const membership of adminMemberships) {
+      const user = await db.users.get(membership.user_id)
+      if (user && user.email && !user.deleted_at) {
+        adminUsers.push(user)
+      }
+    }
+
+    return adminUsers
   } catch (error) {
     console.error('Failed to get company admins:', error)
     return []
@@ -356,20 +367,22 @@ export async function notifyKeyRotation(
       }
     }
 
-    // Record notification in audit log
-    await createAuditLog({
-      companyId: data.companyId,
-      userId: data.performedBy,
-      entityType: 'notification',
-      entityId: data.revokedUserId,
-      action: 'ADMIN_NOTIFIED_KEY_ROTATION',
-      deviceId: 'system',
-      afterValues: JSON.stringify({
+    // Record notification in audit log (TreasureChestDB pattern)
+    const auditEntry = createAuditLog(
+      data.companyId,
+      data.performedBy,
+      AuditEntityType.SECURITY,
+      data.revokedUserId,
+      'ADMIN_NOTIFIED_KEY_ROTATION' as AuditAction,
+      null,
+      {
         notifiedEmails,
         newEpoch: data.newEpoch,
         reason: data.reason,
-      }),
-    })
+      },
+      []
+    )
+    await db.auditLogs.add({ id: crypto.randomUUID(), ...auditEntry } as AuditLog)
 
     return {
       success: true,
@@ -508,21 +521,23 @@ export async function notifyFailedRestoration(
       }
     }
 
-    // Record notification in audit log
-    await createAuditLog({
-      companyId: data.companyId,
-      userId: data.userId || 'unknown',
-      entityType: 'notification',
-      entityId: data.companyId,
-      action: 'ADMIN_NOTIFIED_FAILED_RESTORATION',
-      deviceId: 'system',
-      afterValues: JSON.stringify({
+    // Record notification in audit log (TreasureChestDB pattern)
+    const auditEntry2 = createAuditLog(
+      data.companyId,
+      data.userId || 'unknown',
+      AuditEntityType.SECURITY,
+      data.companyId,
+      'ADMIN_NOTIFIED_FAILED_RESTORATION' as AuditAction,
+      null,
+      {
         notifiedEmails,
         ipAddress: data.ipAddress,
         attemptCount: data.attemptCount,
         errorMessage: data.errorMessage,
-      }),
-    })
+      },
+      []
+    )
+    await db.auditLogs.add({ id: crypto.randomUUID(), ...auditEntry2 } as AuditLog)
 
     return {
       success: true,
@@ -656,19 +671,21 @@ export async function notifyAuditChainTampering(
 
     // Record notification in audit log (if chain is still functional)
     try {
-      await createAuditLog({
-        companyId: data.companyId,
-        userId: 'system',
-        entityType: 'notification',
-        entityId: data.companyId,
-        action: 'ADMIN_NOTIFIED_AUDIT_TAMPERING',
-        deviceId: 'system',
-        afterValues: JSON.stringify({
+      const auditEntry3 = createAuditLog(
+        data.companyId,
+        'system',
+        AuditEntityType.SECURITY,
+        data.companyId,
+        'ADMIN_NOTIFIED_AUDIT_TAMPERING' as AuditAction,
+        null,
+        {
           notifiedEmails,
           brokenLinks: data.brokenLinks,
           issueSummary: data.issueSummary,
-        }),
-      })
+        },
+        []
+      )
+      await db.auditLogs.add({ id: crypto.randomUUID(), ...auditEntry3 } as AuditLog)
     } catch (err) {
       // Don't fail notification if audit log write fails
       console.error('Failed to record tampering notification in audit log:', err)
