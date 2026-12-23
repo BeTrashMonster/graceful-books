@@ -5,13 +5,13 @@
  * These make it easier to test backup integrity without complex setup.
  */
 
-import { db } from '../../store/database';
+import { db } from '../../db/database';
 import type { BackupData } from './BackupEncryption';
 import type {
-  TransactionEntity,
-  AccountEntity,
-  ContactEntity,
-} from '../../store/types';
+  Transaction,
+  Account,
+  Contact,
+} from '../../types/database.types';
 // Use the same Invoice/Bill types that the database uses
 import type { Invoice } from '../../db/schema/invoices.schema';
 import type { Bill } from '../../db/schema/bills.schema';

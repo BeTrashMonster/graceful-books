@@ -10,7 +10,7 @@
  * - Provides device identification for multi-device sync
  */
 
-import { db } from '../../store/database'
+import { db } from '../../db/database'
 import { v4 as uuidv4 } from 'uuid'
 
 /**

@@ -22,8 +22,8 @@
  * Joy Engineering: "Sleep soundly knowing your backups actually work 🛡️"
  */
 
-import { db } from '../../store/database'
-import type { AuditLogEntity } from '../../store/types'
+import { db } from '../../db/database'
+import type { AuditLog } from '../../types/database.types'
 import { createBackup, restoreFromBackup, type BackupMetadata } from './BackupTestingHelpers'
 import { notifyBackupTestResult } from '../admin/BackupTestNotificationService'
 

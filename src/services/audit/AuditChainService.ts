@@ -20,8 +20,8 @@
  * Joy Engineering: "Complete transparency - every action tracked 🔍"
  */
 
-import { db } from '../../store/database'
-import type { AuditLogEntity } from '../../store/types'
+import { db } from '../../db/database'
+import type { AuditLog } from '../../types/database.types'
 
 /**
  * Backup and sync specific audit event types
@@ -73,7 +73,7 @@ export interface AuditLogFilters {
  */
 export interface FilteredAuditLogsResult {
   /** Audit logs matching filters */
-  logs: AuditLogEntity[]
+  logs: AuditLog[]
 
   /** Total count (before limit) */
   totalCount: number
@@ -121,11 +121,11 @@ export async function getFilteredAuditLogs(
     let filteredLogs = [...allLogs]
 
     if (filters.companyId) {
-      filteredLogs = filteredLogs.filter((log) => log.companyId === filters.companyId)
+      filteredLogs = filteredLogs.filter((log) => log.company_id === filters.companyId)
     }
 
     if (filters.userId) {
-      filteredLogs = filteredLogs.filter((log) => log.userId === filters.userId)
+      filteredLogs = filteredLogs.filter((log) => log.user_id === filters.userId)
     }
 
     if (filters.action) {
@@ -133,24 +133,26 @@ export async function getFilteredAuditLogs(
     }
 
     if (filters.entityType) {
-      filteredLogs = filteredLogs.filter((log) => log.entityType === filters.entityType)
+      filteredLogs = filteredLogs.filter((log) => log.entity_type === filters.entityType)
     }
 
     if (filters.dateFrom) {
+      const fromMs = filters.dateFrom.getTime()
       filteredLogs = filteredLogs.filter(
-        (log) => log.timestamp >= filters.dateFrom!
+        (log) => log.timestamp >= fromMs
       )
     }
 
     if (filters.dateTo) {
-      filteredLogs = filteredLogs.filter((log) => log.timestamp <= filters.dateTo!)
+      const toMs = filters.dateTo.getTime()
+      filteredLogs = filteredLogs.filter((log) => log.timestamp <= toMs)
     }
 
-    // Sort
+    // Sort (timestamp is a number in TreasureChestDB)
     const sortOrder = filters.sortOrder || 'desc'
     filteredLogs.sort((a, b) => {
-      const aTime = a.timestamp instanceof Date ? a.timestamp.getTime() : new Date(a.timestamp).getTime()
-      const bTime = b.timestamp instanceof Date ? b.timestamp.getTime() : new Date(b.timestamp).getTime()
+      const aTime = a.timestamp
+      const bTime = b.timestamp
       return sortOrder === 'desc' ? bTime - aTime : aTime - bTime
     })
 
@@ -163,19 +165,18 @@ export async function getFilteredAuditLogs(
     }
 
     // Build summary
-    const companies = new Set(filteredLogs.map((log) => log.companyId))
-    const users = new Set(filteredLogs.map((log) => log.userId))
+    const companies = new Set(filteredLogs.map((log) => log.company_id))
+    const users = new Set(filteredLogs.map((log) => log.user_id))
     const actions = new Set(filteredLogs.map((log) => log.action))
 
     let earliest: Date | null = null
     let latest: Date | null = null
 
     if (filteredLogs.length > 0) {
-      const timestamps = filteredLogs.map((log) =>
-        log.timestamp instanceof Date ? log.timestamp : new Date(log.timestamp)
-      )
-      earliest = new Date(Math.min(...timestamps.map((d) => d.getTime())))
-      latest = new Date(Math.max(...timestamps.map((d) => d.getTime())))
+      // timestamp is a number (Unix ms) in TreasureChestDB
+      const timestamps = filteredLogs.map((log) => log.timestamp)
+      earliest = new Date(Math.min(...timestamps))
+      latest = new Date(Math.max(...timestamps))
     }
 
     return {
@@ -248,7 +249,7 @@ export async function getBackupSyncAuditLogs(
  * @param logs - Audit logs to export
  * @returns CSV string
  */
-export function exportAuditLogsToCSV(logs: AuditLogEntity[]): string {
+export function exportAuditLogsToCSV(logs: AuditLog[]): string {
   // CSV header
   const headers = [
     'Timestamp',
@@ -265,20 +266,19 @@ export function exportAuditLogsToCSV(logs: AuditLogEntity[]): string {
 
   // Add data rows
   for (const log of logs) {
-    const timestamp = log.timestamp instanceof Date
-      ? log.timestamp.toISOString()
-      : new Date(log.timestamp).toISOString()
+    // timestamp is a number (Unix ms) in TreasureChestDB
+    const timestamp = new Date(log.timestamp).toISOString()
 
-    const changedFields = log.changedFields ? log.changedFields.join(', ') : ''
+    const changedFields = log.changed_fields ? log.changed_fields.join(', ') : ''
 
     rows.push([
       timestamp,
-      log.userId || '',
-      log.deviceId || '',
+      log.user_id || '',
+      log.device_id || '',
       log.action || '',
-      log.entityType || '',
-      log.entityId || '',
-      log.companyId || '',
+      log.entity_type || '',
+      log.entity_id || '',
+      log.company_id || '',
       changedFields,
     ])
   }
@@ -465,11 +465,10 @@ export async function verifyAuditChainIntegrity(
     // Get all audit logs for company (sorted by timestamp ascending)
     const logs = await db.auditLogs.toArray()
     const companyLogs = logs
-      .filter((log) => log.companyId === companyId)
+      .filter((log) => log.company_id === companyId)
       .sort((a, b) => {
-        const aTime = a.timestamp instanceof Date ? a.timestamp.getTime() : new Date(a.timestamp).getTime()
-        const bTime = b.timestamp instanceof Date ? b.timestamp.getTime() : new Date(b.timestamp).getTime()
-        return aTime - bTime
+        // timestamp is a number (Unix ms) in TreasureChestDB
+        return a.timestamp - b.timestamp
       })
 
     if (companyLogs.length === 0) {
@@ -490,12 +489,15 @@ export async function verifyAuditChainIntegrity(
     for (let i = 0; i < companyLogs.length; i++) {
       const log = companyLogs[i]
       if (!log) continue // Guard against undefined array access
-      const timestamp = log.timestamp instanceof Date ? log.timestamp : new Date(log.timestamp)
+      // timestamp is a number (Unix ms) in TreasureChestDB
+      const timestamp = new Date(log.timestamp)
 
       // For Phase 6, we'll simulate HMAC verification
       // In production, this would verify actual HMAC using crypto
-      const hasHmac = log.metadata && typeof log.metadata === 'object' && 'hmac' in log.metadata
-      const hasPreviousHash = log.metadata && typeof log.metadata === 'object' && 'previousHash' in log.metadata
+      // Note: TreasureChestDB AuditLog doesn't have metadata field yet - this is a future enhancement
+      const logAny = log as unknown as { metadata?: { hmac?: string; previousHash?: string | null } }
+      const hasHmac = logAny.metadata && typeof logAny.metadata === 'object' && 'hmac' in logAny.metadata
+      const hasPreviousHash = logAny.metadata && typeof logAny.metadata === 'object' && 'previousHash' in logAny.metadata
 
       if (!hasHmac) {
         brokenLinkDetails.push({
@@ -510,7 +512,7 @@ export async function verifyAuditChainIntegrity(
       // Skip previous hash check for first log
       if (i === 0) {
         // First log should have null or undefined previous hash
-        if (hasPreviousHash && (log.metadata as any).previousHash !== null) {
+        if (hasPreviousHash && logAny.metadata?.previousHash !== null) {
           brokenLinkDetails.push({
             logId: log.id,
             timestamp,
@@ -518,10 +520,10 @@ export async function verifyAuditChainIntegrity(
             issue: 'hash_mismatch',
             description: `First log ${log.id} should have null previousHash`,
             expected: 'null',
-            actual: (log.metadata as any).previousHash,
+            actual: logAny.metadata?.previousHash ?? 'undefined',
           })
         }
-        previousHash = hasHmac ? (log.metadata as any).hmac : null
+        previousHash = hasHmac ? (logAny.metadata?.hmac ?? null) : null
         continue
       }
 
@@ -535,7 +537,7 @@ export async function verifyAuditChainIntegrity(
           description: `Log ${log.id} is missing previousHash reference`,
         })
       } else {
-        const logPreviousHash = (log.metadata as any).previousHash
+        const logPreviousHash = logAny.metadata?.previousHash
 
         if (logPreviousHash !== previousHash) {
           brokenLinkDetails.push({
@@ -545,13 +547,13 @@ export async function verifyAuditChainIntegrity(
             issue: 'hash_mismatch',
             description: `Log ${log.id} previousHash does not match previous log's hash`,
             expected: previousHash || 'null',
-            actual: logPreviousHash,
+            actual: logPreviousHash ?? 'undefined',
           })
         }
       }
 
       // Update previous hash for next iteration
-      previousHash = hasHmac ? (log.metadata as any).hmac : null
+      previousHash = hasHmac ? (logAny.metadata?.hmac ?? null) : null
     }
 
     const valid = brokenLinkDetails.length === 0

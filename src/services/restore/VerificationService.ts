@@ -12,7 +12,7 @@
  * - Relationships are intact
  */
 
-import { db } from '../../store/database'
+import { db } from '../../db/database'
 
 /**
  * Verification result

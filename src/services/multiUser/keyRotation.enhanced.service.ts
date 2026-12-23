@@ -21,7 +21,7 @@ import type {
   CryptoResult,
 } from '../../crypto/types';
 import { deriveAllKeys, createEncryptionContext } from '../../crypto/keyManagement';
-import { db } from '../../store/database';
+import { db } from '../../db/database';
 import { logger } from '../../utils/logger';
 import { generateId } from '../../utils/device';
 import { incrementVersionVector } from '../../utils/versionVector';

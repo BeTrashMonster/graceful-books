@@ -14,7 +14,7 @@
  */
 
 import type { AuditLog } from '../../types/database.types';
-import { db } from '../../store/database';
+import { db } from '../../db/database';
 import { logger } from '../../utils/logger';
 import { getDeviceId } from '../../utils/device';
 

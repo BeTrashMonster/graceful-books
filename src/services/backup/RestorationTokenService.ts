@@ -20,7 +20,7 @@
  */
 
 import { nanoid } from 'nanoid'
-import { db } from '../../store/database'
+import { db } from '../../db/database'
 import {
   type RestorationToken,
   type CreateRestorationTokenOptions,

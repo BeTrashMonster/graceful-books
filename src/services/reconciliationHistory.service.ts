@@ -17,7 +17,7 @@
  */
 
 import { nanoid } from 'nanoid';
-import { db } from '../store/database';
+import { db } from '../db/database';
 import { logger } from '../utils/logger';
 import { logCreate, logUpdate, logDelete } from '../store/auditLogs';
 import { AuditEntityType } from '../types/database.types';

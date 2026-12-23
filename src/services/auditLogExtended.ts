@@ -23,8 +23,8 @@ import type {
   AuditAction,
   AuditEntityType,
 } from '../types/database.types';
-import type { AuditLogEntity } from '../store/types';
-import { db } from '../store/database';
+import type { AuditLog } from '../types/database.types';
+import { db } from '../db/database';
 import { logger } from '../utils/logger';
 
 const auditExtLogger = logger.child('AuditLogExtended');
@@ -65,7 +65,7 @@ export interface AuditLogSearchOptions {
  * Search result with metadata
  */
 export interface AuditLogSearchResult {
-  logs: AuditLogEntity[];
+  logs: AuditLog[];
   total: number;
   hasMore: boolean;
   executionTimeMs: number;
@@ -86,7 +86,7 @@ export interface AuditLogTimelineEntry {
     type: AuditEntityType;
     count: number;
   }[];
-  logs: AuditLogEntity[]; // Actual log entries
+  logs: AuditLog[]; // Actual log entries
 }
 
 /**
@@ -155,17 +155,17 @@ export async function searchAuditLogs(
     // Apply additional filters
     if (options.userIds && options.userIds.length > 0) {
       const userSet = new Set(options.userIds);
-      results = results.filter((log) => userSet.has(log.userId));
+      results = results.filter((log) => userSet.has(log.user_id));
     }
 
     if (options.entityTypes && options.entityTypes.length > 0) {
       const typeSet = new Set(options.entityTypes);
-      results = results.filter((log) => typeSet.has(log.entityType as AuditEntityType));
+      results = results.filter((log) => typeSet.has(log.entity_type as AuditEntityType));
     }
 
     if (options.entityIds && options.entityIds.length > 0) {
       const entitySet = new Set(options.entityIds);
-      results = results.filter((log) => entitySet.has(log.entityId));
+      results = results.filter((log) => entitySet.has(log.entity_id));
     }
 
     if (options.actions && options.actions.length > 0) {
@@ -177,14 +177,14 @@ export async function searchAuditLogs(
     if (options.searchQuery && options.searchQuery.trim().length > 0) {
       const query = options.searchQuery.toLowerCase().trim();
       results = results.filter((log) => {
-        const entityType = String(log.entityType ?? '');
+        const entityType = String(log.entity_type ?? '');
         const action = String(log.action ?? '');
-        const entityId = String(log.entityId ?? '');
-        const changedFields = log.changedFields;
-        const beforeValues = String(log.beforeValues ?? '');
-        const afterValues = String(log.afterValues ?? '');
-        const ipAddress = String(log.ipAddress ?? '');
-        const userAgent = String(log.userAgent ?? '');
+        const entityId = String(log.entity_id ?? '');
+        const changedFields = log.changed_fields;
+        const beforeValues = String(log.before_value ?? '');
+        const afterValues = String(log.after_value ?? '');
+        const ipAddress = String(log.ip_address ?? '');
+        const userAgent = String(log.user_agent ?? '');
 
         return (
           entityType.toLowerCase().includes(query) ||
@@ -218,12 +218,12 @@ export async function searchAuditLogs(
           bVal = b.timestamp;
           break;
         case 'user_id':
-          aVal = a.userId;
-          bVal = b.userId;
+          aVal = a.user_id;
+          bVal = b.user_id;
           break;
         case 'entity_type':
-          aVal = a.entityType;
-          bVal = b.entityType;
+          aVal = a.entity_type;
+          bVal = b.entity_type;
           break;
         case 'action':
           aVal = a.action;
@@ -358,7 +358,7 @@ export async function generateAuditLogTimeline(
     );
 
     // Group logs by time period
-    const grouped = new Map<string, AuditLogEntity[]>();
+    const grouped = new Map<string, AuditLog[]>();
 
     for (const log of searchResult.logs) {
       const logDate = new Date(log.timestamp);
@@ -401,8 +401,8 @@ export async function generateAuditLogTimeline(
       for (const log of logs) {
         actionCounts.set(log.action as AuditAction, (actionCounts.get(log.action as AuditAction) || 0) + 1);
         entityTypeCounts.set(
-          log.entityType as AuditEntityType,
-          (entityTypeCounts.get(log.entityType as AuditEntityType) || 0) + 1
+          log.entity_type as AuditEntityType,
+          (entityTypeCounts.get(log.entity_type as AuditEntityType) || 0) + 1
         );
       }
 
@@ -506,14 +506,14 @@ export async function exportAuditLogsToCSV(
 
       const row = [
         new Date(log.timestamp).toISOString(),
-        escapeCSV(log.userId),
+        escapeCSV(log.user_id),
         escapeCSV(log.action),
-        escapeCSV(log.entityType),
-        escapeCSV(log.entityId),
-        `"${(log.changedFields ?? []).join(', ')}"`,
-        escapeCSV(log.ipAddress),
-        escapeCSV(log.deviceId),
-        escapeCSV(log.userAgent),
+        escapeCSV(log.entity_type),
+        escapeCSV(log.entity_id),
+        `"${(log.changed_fields ?? []).join(', ')}"`,
+        escapeCSV(log.ip_address),
+        escapeCSV(log.device_id),
+        escapeCSV(log.user_agent),
       ];
       csvLines.push(row.join(','));
     }
@@ -572,13 +572,13 @@ export async function exportAuditLogsToPDF(
       recordCount: searchResult.logs.length,
       logs: searchResult.logs.map((log) => ({
         timestamp: new Date(log.timestamp).toLocaleString(),
-        userId: log.userId,
+        userId: log.user_id,
         action: log.action,
-        entityType: log.entityType,
-        entityId: log.entityId,
-        changedFields: log.changedFields,
-        ipAddress: log.ipAddress || 'N/A',
-        deviceId: log.deviceId || 'N/A',
+        entityType: log.entity_type,
+        entityId: log.entity_id,
+        changedFields: log.changed_fields,
+        ipAddress: log.ip_address || 'N/A',
+        deviceId: log.device_id || 'N/A',
       })),
     };
 
@@ -617,7 +617,7 @@ export interface AuditLogStatistics {
   byEntityType: Map<AuditEntityType, number>;
   byUser: Map<string, number>;
   topUsers: Array<{ userId: string; count: number }>;
-  recentActivity: AuditLogEntity[];
+  recentActivity: AuditLog[];
   executionTimeMs: number;
 }
 
@@ -658,12 +658,12 @@ export async function getAuditLogStatistics(
 
       // Count by entity type
       byEntityType.set(
-        log.entityType as AuditEntityType,
-        (byEntityType.get(log.entityType as AuditEntityType) || 0) + 1
+        log.entity_type as AuditEntityType,
+        (byEntityType.get(log.entity_type as AuditEntityType) || 0) + 1
       );
 
       // Count by user
-      byUser.set(log.userId, (byUser.get(log.userId) || 0) + 1);
+      byUser.set(log.user_id, (byUser.get(log.user_id) || 0) + 1);
 
       // Track date range
       const logDate = new Date(log.timestamp);

@@ -43,7 +43,7 @@ import {
 } from '../db/schema/retention.schema';
 import { logger } from '../utils/logger';
 import { validateCompanyId } from '../utils/authorization';
-import { db } from '../store/database';
+import { db } from '../db/database';
 
 const retentionLogger = logger.child('Retention');
 

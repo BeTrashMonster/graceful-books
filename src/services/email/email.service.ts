@@ -7,7 +7,7 @@
  */
 
 import { logger } from '../../utils/logger';
-import { db } from '../../store/database';
+import { db } from '../../db/database';
 import { generateId, getDeviceId } from '../../utils/device';
 import { generateHLC } from '../../db/crdt';
 import type {
