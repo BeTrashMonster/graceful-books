@@ -12,7 +12,6 @@
 
 import { nanoid } from 'nanoid';
 import { db } from '../../../db/database';
-import type { DatabaseResult } from '../../../store/types';
 import type { AdminTaskCompletion } from '../../../db/schema/checklistCalendar.schema';
 import { logger } from '../../../utils/logger';
 import {
@@ -21,6 +20,40 @@ import {
 } from '../utils/recurrence';
 
 const completionLogger = logger.child('CompletionService');
+
+// =============================================================================
+// DATABASE RESULT TYPES
+// =============================================================================
+
+/**
+ * Error codes for database operations
+ */
+type DatabaseErrorCode =
+  | 'NOT_FOUND'
+  | 'VALIDATION_ERROR'
+  | 'CONSTRAINT_VIOLATION'
+  | 'ENCRYPTION_ERROR'
+  | 'CONFLICT_ERROR'
+  | 'UNBALANCED_TRANSACTION'
+  | 'UNKNOWN_ERROR';
+
+/**
+ * Database error type
+ */
+interface DatabaseError {
+  code: DatabaseErrorCode;
+  message: string;
+  details?: unknown;
+}
+
+/**
+ * Database result type for operations
+ */
+interface DatabaseResult<T> {
+  success: boolean;
+  data?: T;
+  error?: DatabaseError;
+}
 
 // =============================================================================
 // PROCEDURE SYNC HELPERS (to avoid circular imports)

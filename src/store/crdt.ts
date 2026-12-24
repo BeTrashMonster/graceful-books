@@ -8,13 +8,32 @@
  * - Conflict detection and resolution
  */
 
-import type {
-  CRDTEntity,
-  VersionVector,
-  ConflictStrategy,
-  MergeResult,
-  ConflictInfo,
-} from './types'
+import type { VersionVector } from '../types/database.types'
+import type { CRDTEntity } from '../types/crdt.types'
+
+/**
+ * Conflict resolution strategy
+ */
+export type ConflictStrategy = 'last-write-wins' | 'manual'
+
+/**
+ * Information about a resolved conflict
+ */
+export interface ConflictInfo {
+  field: string
+  localValue: unknown
+  remoteValue: unknown
+  resolvedValue: unknown
+  strategy: ConflictStrategy
+}
+
+/**
+ * Result of merging two entities
+ */
+export interface MergeResult<T extends CRDTEntity> {
+  merged: T
+  conflicts: ConflictInfo[]
+}
 
 /**
  * Compare two version vectors
@@ -84,7 +103,7 @@ export function detectConflicts<T extends CRDTEntity>(
   const conflicts: string[] = []
 
   // Compare version vectors
-  const comparison = compareVersionVectors(local.versionVector, remote.versionVector)
+  const comparison = compareVersionVectors(local.version_vector, remote.version_vector)
 
   // Only concurrent changes can have conflicts
   if (comparison !== 'concurrent') {
@@ -95,10 +114,10 @@ export function detectConflicts<T extends CRDTEntity>(
   for (const key of Object.keys(local) as Array<keyof T>) {
     // Skip CRDT metadata fields
     if (
-      key === 'versionVector' ||
-      key === 'lastModifiedBy' ||
-      key === 'lastModifiedAt' ||
-      key === 'deletedAt' ||
+      key === 'version_vector' ||
+      key === 'created_at' ||
+      key === 'updated_at' ||
+      key === 'deleted_at' ||
       key === '_encrypted'
     ) {
       continue
@@ -114,6 +133,22 @@ export function detectConflicts<T extends CRDTEntity>(
 }
 
 /**
+ * Get the last modifying device ID from a version vector
+ * Returns the device with the highest version number
+ */
+function getLastModifyingDevice(versionVector: VersionVector): string {
+  let maxDevice = ''
+  let maxVersion = 0
+  for (const [deviceId, version] of Object.entries(versionVector)) {
+    if (version > maxVersion) {
+      maxVersion = version
+      maxDevice = deviceId
+    }
+  }
+  return maxDevice
+}
+
+/**
  * Resolve conflict using Last-Write-Wins (LWW) strategy
  * The entity with the later timestamp wins
  */
@@ -121,28 +156,30 @@ export function resolveLastWriteWins<T extends CRDTEntity>(
   local: T,
   remote: T
 ): T {
-  // Compare timestamps
-  const localTime = local.lastModifiedAt.getTime()
-  const remoteTime = remote.lastModifiedAt.getTime()
+  // Compare timestamps (updated_at is a Unix timestamp in milliseconds)
+  const localTime = local.updated_at
+  const remoteTime = remote.updated_at
 
   if (remoteTime > localTime) {
     // Remote wins - return remote with merged version vector
     return {
       ...remote,
-      versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
+      version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
     }
   } else if (localTime > remoteTime) {
     // Local wins - return local with merged version vector
     return {
       ...local,
-      versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
+      version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
     }
   } else {
     // Same timestamp - use device ID as tiebreaker (lexicographic order)
-    const winner = local.lastModifiedBy > remote.lastModifiedBy ? local : remote
+    const localDevice = getLastModifyingDevice(local.version_vector)
+    const remoteDevice = getLastModifyingDevice(remote.version_vector)
+    const winner = localDevice > remoteDevice ? local : remote
     return {
       ...winner,
-      versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
+      version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
     }
   }
 }
@@ -159,49 +196,47 @@ export function mergeEntities<T extends CRDTEntity>(
   const conflicts: ConflictInfo[] = []
 
   // Check for deletions (tombstones)
-  if (remote.deletedAt && !local.deletedAt) {
+  if (remote.deleted_at && !local.deleted_at) {
     // Remote was deleted - apply tombstone
     return {
       merged: {
         ...local,
-        deletedAt: remote.deletedAt,
-        versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
-        lastModifiedAt: remote.lastModifiedAt,
-        lastModifiedBy: remote.lastModifiedBy,
+        deleted_at: remote.deleted_at,
+        version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
+        updated_at: remote.updated_at,
       },
       conflicts: [],
     }
   }
 
-  if (local.deletedAt && !remote.deletedAt) {
+  if (local.deleted_at && !remote.deleted_at) {
     // Local was deleted - keep tombstone
     return {
       merged: {
         ...remote,
-        deletedAt: local.deletedAt,
-        versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
-        lastModifiedAt: local.lastModifiedAt,
-        lastModifiedBy: local.lastModifiedBy,
+        deleted_at: local.deleted_at,
+        version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
+        updated_at: local.updated_at,
       },
       conflicts: [],
     }
   }
 
-  if (local.deletedAt && remote.deletedAt) {
+  if (local.deleted_at && remote.deleted_at) {
     // Both deleted - use the earlier deletion time
-    const earlierDeletion = local.deletedAt < remote.deletedAt ? local.deletedAt : remote.deletedAt
+    const earlierDeletion = local.deleted_at < remote.deleted_at ? local.deleted_at : remote.deleted_at
     return {
       merged: {
         ...local,
-        deletedAt: earlierDeletion,
-        versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
+        deleted_at: earlierDeletion,
+        version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
       },
       conflicts: [],
     }
   }
 
   // Compare version vectors
-  const comparison = compareVersionVectors(local.versionVector, remote.versionVector)
+  const comparison = compareVersionVectors(local.version_vector, remote.version_vector)
 
   // No conflict - one is clearly newer
   if (comparison === 'equal') {
@@ -213,7 +248,7 @@ export function mergeEntities<T extends CRDTEntity>(
     return {
       merged: {
         ...local,
-        versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
+        version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
       },
       conflicts: [],
     }
@@ -224,7 +259,7 @@ export function mergeEntities<T extends CRDTEntity>(
     return {
       merged: {
         ...remote,
-        versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
+        version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
       },
       conflicts: [],
     }
@@ -265,7 +300,7 @@ export function mergeEntities<T extends CRDTEntity>(
     return {
       merged: {
         ...local,
-        versionVector: mergeVersionVectors(local.versionVector, remote.versionVector),
+        version_vector: mergeVersionVectors(local.version_vector, remote.version_vector),
       },
       conflicts,
     }
@@ -326,9 +361,10 @@ export function batchMergeEntities<T extends CRDTEntity & { id: string }>(
 
 /**
  * Check if an entity should be synced (has local changes)
+ * Returns true if the specified device has the highest version in the vector
  */
 export function hasLocalChanges(entity: CRDTEntity, deviceId: string): boolean {
-  return entity.lastModifiedBy === deviceId
+  return getLastModifyingDevice(entity.version_vector) === deviceId
 }
 
 /**
@@ -349,7 +385,7 @@ export function createInitialVersionVector(deviceId: string): VersionVector {
  * Check if entity is tombstoned (soft deleted)
  */
 export function isTombstoned(entity: CRDTEntity): boolean {
-  return entity.deletedAt !== undefined
+  return entity.deleted_at !== null && entity.deleted_at !== undefined
 }
 
 /**
@@ -360,14 +396,13 @@ export function filterOldTombstones<T extends CRDTEntity>(
   entities: T[],
   thresholdDays: number = 90
 ): T[] {
-  const threshold = new Date()
-  threshold.setDate(threshold.getDate() - thresholdDays)
+  const thresholdMs = Date.now() - thresholdDays * 24 * 60 * 60 * 1000
 
   return entities.filter((entity) => {
-    if (!entity.deletedAt) {
+    if (entity.deleted_at === null || entity.deleted_at === undefined) {
       return true // Not deleted
     }
-    return entity.deletedAt > threshold // Keep recent tombstones
+    return entity.deleted_at > thresholdMs // Keep recent tombstones
   })
 }
 
@@ -415,12 +450,12 @@ export function mergeField<T>(
 export function calculateSyncPriority(entity: CRDTEntity): number {
   let priority = 0
 
-  // Recent changes get higher priority
-  const ageInHours = (Date.now() - entity.lastModifiedAt.getTime()) / (1000 * 60 * 60)
+  // Recent changes get higher priority (updated_at is Unix timestamp in ms)
+  const ageInHours = (Date.now() - entity.updated_at) / (1000 * 60 * 60)
   priority += Math.max(0, 100 - ageInHours)
 
   // Deletions get higher priority (to propagate tombstones)
-  if (entity.deletedAt) {
+  if (entity.deleted_at !== null && entity.deleted_at !== undefined) {
     priority += 50
   }
 

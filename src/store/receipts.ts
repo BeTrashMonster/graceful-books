@@ -16,22 +16,50 @@
 
 import { nanoid } from 'nanoid'
 import { db } from './database'
-import type {
-  DatabaseResult,
-  DatabaseError,
-  EncryptionContext,
-  VersionVector,
-  BatchResult,
-  ReceiptEntity,
-} from './types'
-import type { Receipt, ReceiptMimeType } from '../types'
+import type { Receipt, ReceiptMimeType, VersionVector } from '../types/database.types'
+
+/**
+ * Database result type for operations
+ */
+export interface DatabaseResult<T> {
+  success: boolean
+  data?: T
+  error?: DatabaseError
+}
+
+/**
+ * Database error type
+ */
+export interface DatabaseError {
+  code: string
+  message: string
+  details?: unknown
+}
+
+/**
+ * Encryption context for encrypting/decrypting data
+ */
+export interface EncryptionContext {
+  encryptionService?: {
+    encrypt: (data: string) => Promise<string>
+    decrypt: (data: string) => Promise<string>
+  }
+}
+
+/**
+ * Batch operation result
+ */
+export interface BatchResult<T> {
+  successful: T[]
+  failed: Array<{ item: T; error: DatabaseError }>
+}
 
 /**
  * Receipt filter for queries
  */
 export interface ReceiptFilter {
-  companyId?: string
-  transactionId?: string
+  company_id?: string
+  transaction_id?: string
   fromDate?: Date
   toDate?: Date
   linkedOnly?: boolean
@@ -44,12 +72,12 @@ export interface ReceiptFilter {
  * Receipt upload metadata
  */
 export interface ReceiptUploadMetadata {
-  companyId: string
-  fileName: string
-  mimeType: ReceiptMimeType
-  fileSize: number
+  company_id: string
+  file_name: string
+  mime_type: ReceiptMimeType
+  file_size: number
   notes?: string
-  transactionId?: string
+  transaction_id?: string
 }
 
 /**
@@ -84,62 +112,40 @@ function incrementVersionVector(current: VersionVector): VersionVector {
 }
 
 /**
- * Convert Receipt to ReceiptEntity (adds CRDT fields)
+ * Convert input data to Receipt entity (adds CRDT fields)
  */
 function toReceiptEntity(
-  receipt: Omit<Receipt, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & {
+  receipt: Omit<Receipt, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'> & {
     id?: string
-    createdAt?: Date
-    updatedAt?: Date
+    created_at?: number
+    updated_at?: number
   }
-): ReceiptEntity {
-  const now = new Date()
-  const deviceId = getDeviceId()
+): Receipt {
+  const now = Date.now()
 
   return {
     id: receipt.id || nanoid(),
-    companyId: receipt.companyId,
-    transactionId: receipt.transactionId,
-    fileName: receipt.fileName,
-    mimeType: receipt.mimeType,
-    fileSize: receipt.fileSize,
-    uploadDate: receipt.uploadDate,
-    imageData: receipt.imageData,
-    thumbnailData: receipt.thumbnailData,
+    company_id: receipt.company_id,
+    transaction_id: receipt.transaction_id,
+    file_name: receipt.file_name,
+    mime_type: receipt.mime_type,
+    file_size: receipt.file_size,
+    upload_date: receipt.upload_date,
+    image_data: receipt.image_data,
+    thumbnail_data: receipt.thumbnail_data,
     notes: receipt.notes,
-    createdAt: receipt.createdAt || now,
-    updatedAt: now,
-    deletedAt: undefined,
-    versionVector: initVersionVector(),
-    lastModifiedBy: deviceId,
-    lastModifiedAt: now,
-    _encrypted: {
-      imageData: true,
-      thumbnailData: true,
-      notes: true,
-    },
+    created_at: receipt.created_at || now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: initVersionVector(),
   }
 }
 
 /**
- * Convert ReceiptEntity to Receipt (removes CRDT fields)
+ * Convert Receipt entity to output format (identity function since we now use same type)
  */
-function fromReceiptEntity(entity: ReceiptEntity): Receipt {
-  return {
-    id: entity.id,
-    companyId: entity.companyId,
-    transactionId: entity.transactionId,
-    fileName: entity.fileName,
-    mimeType: entity.mimeType,
-    fileSize: entity.fileSize,
-    uploadDate: entity.uploadDate,
-    imageData: entity.imageData,
-    thumbnailData: entity.thumbnailData,
-    notes: entity.notes,
-    createdAt: entity.createdAt,
-    updatedAt: entity.updatedAt,
-    deletedAt: entity.deletedAt,
-  }
+function fromReceiptEntity(entity: Receipt): Receipt {
+  return entity
 }
 
 /**
@@ -236,7 +242,7 @@ export async function uploadReceipt(
 
     // Validate file size (10MB max)
     const MAX_FILE_SIZE = 10 * 1024 * 1024
-    if (metadata.fileSize > MAX_FILE_SIZE) {
+    if (metadata.file_size > MAX_FILE_SIZE) {
       return {
         success: false,
         error: {
@@ -264,16 +270,16 @@ export async function uploadReceipt(
     }
 
     // Create receipt entity
-    const receipt: Omit<Receipt, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> = {
-      companyId: metadata.companyId,
-      transactionId: metadata.transactionId,
-      fileName: metadata.fileName,
-      mimeType: metadata.mimeType,
-      fileSize: metadata.fileSize,
-      uploadDate: new Date(),
-      imageData,
-      thumbnailData,
-      notes: metadata.notes,
+    const receipt: Omit<Receipt, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'> = {
+      company_id: metadata.company_id,
+      transaction_id: metadata.transaction_id ?? null,
+      file_name: metadata.file_name,
+      mime_type: metadata.mime_type,
+      file_size: metadata.file_size,
+      upload_date: Date.now(),
+      image_data: imageData,
+      thumbnail_data: thumbnailData ?? null,
+      notes: metadata.notes ?? null,
     }
 
     let entity = toReceiptEntity(receipt)
@@ -283,11 +289,11 @@ export async function uploadReceipt(
       const { encryptionService } = context
       entity = {
         ...entity,
-        imageData: await encryptionService.encrypt(entity.imageData),
-        thumbnailData: entity.thumbnailData
-          ? await encryptionService.encrypt(entity.thumbnailData)
-          : undefined,
-        notes: entity.notes ? await encryptionService.encrypt(entity.notes) : undefined,
+        image_data: await encryptionService.encrypt(entity.image_data),
+        thumbnail_data: entity.thumbnail_data
+          ? await encryptionService.encrypt(entity.thumbnail_data)
+          : null,
+        notes: entity.notes ? await encryptionService.encrypt(entity.notes) : null,
       }
     }
 
@@ -330,7 +336,7 @@ export async function getReceipt(
     }
 
     // Check if soft deleted
-    if (entity.deletedAt) {
+    if (entity.deleted_at) {
       return {
         success: false,
         error: {
@@ -346,11 +352,11 @@ export async function getReceipt(
       const { encryptionService } = context
       result = {
         ...entity,
-        imageData: await encryptionService.decrypt(entity.imageData),
-        thumbnailData: entity.thumbnailData
-          ? await encryptionService.decrypt(entity.thumbnailData)
-          : undefined,
-        notes: entity.notes ? await encryptionService.decrypt(entity.notes) : undefined,
+        image_data: await encryptionService.decrypt(entity.image_data),
+        thumbnail_data: entity.thumbnail_data
+          ? await encryptionService.decrypt(entity.thumbnail_data)
+          : null,
+        notes: entity.notes ? await encryptionService.decrypt(entity.notes) : null,
       }
     }
 
@@ -378,30 +384,30 @@ export async function queryReceipts(
     let query = db.receipts.toCollection()
 
     // Apply filters
-    if (filter.companyId) {
-      query = db.receipts.where('companyId').equals(filter.companyId)
+    if (filter.company_id) {
+      query = db.receipts.where('company_id').equals(filter.company_id)
     }
 
-    if (filter.transactionId) {
-      query = db.receipts.where('transactionId').equals(filter.transactionId)
+    if (filter.transaction_id) {
+      query = db.receipts.where('transaction_id').equals(filter.transaction_id)
     }
 
-    if (filter.fromDate && filter.toDate && filter.companyId) {
+    if (filter.fromDate && filter.toDate && filter.company_id) {
       query = db.receipts
-        .where('[companyId+uploadDate]')
-        .between([filter.companyId, filter.fromDate], [filter.companyId, filter.toDate])
+        .where('[company_id+upload_date]')
+        .between([filter.company_id, filter.fromDate.getTime()], [filter.company_id, filter.toDate.getTime()])
     }
 
     // Filter linked/unlinked
     if (filter.linkedOnly) {
-      query = query.and((receipt) => receipt.transactionId !== undefined)
+      query = query.and((receipt) => receipt.transaction_id !== null)
     } else if (filter.unlinkedOnly) {
-      query = query.and((receipt) => receipt.transactionId === undefined)
+      query = query.and((receipt) => receipt.transaction_id === null)
     }
 
     // Filter out deleted unless explicitly requested
     if (!filter.includeDeleted) {
-      query = query.and((receipt) => !receipt.deletedAt)
+      query = query.and((receipt) => !receipt.deleted_at)
     }
 
     const entities = await query.toArray()
@@ -412,7 +418,7 @@ export async function queryReceipts(
       const term = filter.searchTerm.toLowerCase()
       filtered = entities.filter(
         (receipt) =>
-          receipt.fileName.toLowerCase().includes(term) ||
+          receipt.file_name.toLowerCase().includes(term) ||
           (receipt.notes && receipt.notes.toLowerCase().includes(term))
       )
     }
@@ -424,11 +430,11 @@ export async function queryReceipts(
       results = await Promise.all(
         filtered.map(async (entity) => ({
           ...entity,
-          imageData: await encryptionService.decrypt(entity.imageData),
-          thumbnailData: entity.thumbnailData
-            ? await encryptionService.decrypt(entity.thumbnailData)
-            : undefined,
-          notes: entity.notes ? await encryptionService.decrypt(entity.notes) : undefined,
+          image_data: await encryptionService.decrypt(entity.image_data),
+          thumbnail_data: entity.thumbnail_data
+            ? await encryptionService.decrypt(entity.thumbnail_data)
+            : null,
+          notes: entity.notes ? await encryptionService.decrypt(entity.notes) : null,
         }))
       )
     }
@@ -453,10 +459,10 @@ export async function queryReceipts(
  * Get receipts for a company
  */
 export async function getReceipts(
-  companyId: string,
+  company_id: string,
   context?: EncryptionContext
 ): Promise<DatabaseResult<Receipt[]>> {
-  return queryReceipts({ companyId }, context)
+  return queryReceipts({ company_id }, context)
 }
 
 /**
@@ -464,7 +470,7 @@ export async function getReceipts(
  */
 export async function linkToTransaction(
   receiptId: string,
-  transactionId: string
+  transaction_id: string
 ): Promise<DatabaseResult<Receipt>> {
   try {
     const existing = await db.receipts.get(receiptId)
@@ -479,7 +485,7 @@ export async function linkToTransaction(
       }
     }
 
-    if (existing.deletedAt) {
+    if (existing.deleted_at) {
       return {
         success: false,
         error: {
@@ -489,15 +495,12 @@ export async function linkToTransaction(
       }
     }
 
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
     await db.receipts.update(receiptId, {
-      transactionId,
-      updatedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      transaction_id,
+      updated_at: now,
+      version_vector: incrementVersionVector(existing.version_vector),
     })
 
     const updated = await db.receipts.get(receiptId)
@@ -533,15 +536,12 @@ export async function unlinkFromTransaction(
       }
     }
 
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
     await db.receipts.update(receiptId, {
-      transactionId: undefined,
-      updatedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      transaction_id: null,
+      updated_at: now,
+      version_vector: incrementVersionVector(existing.version_vector),
     })
 
     const updated = await db.receipts.get(receiptId)
@@ -579,7 +579,7 @@ export async function updateReceiptNotes(
       }
     }
 
-    if (existing.deletedAt) {
+    if (existing.deleted_at) {
       return {
         success: false,
         error: {
@@ -589,8 +589,7 @@ export async function updateReceiptNotes(
       }
     }
 
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
     let encryptedNotes = notes
     if (context?.encryptionService) {
@@ -599,10 +598,8 @@ export async function updateReceiptNotes(
 
     await db.receipts.update(receiptId, {
       notes: encryptedNotes,
-      updatedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      updated_at: now,
+      version_vector: incrementVersionVector(existing.version_vector),
     })
 
     const updated = await db.receipts.get(receiptId)
@@ -613,7 +610,7 @@ export async function updateReceiptNotes(
       const { encryptionService } = context
       result = {
         ...updated!,
-        notes: result.notes ? await encryptionService.decrypt(result.notes) : undefined,
+        notes: result.notes ? await encryptionService.decrypt(result.notes) : null,
       }
     }
 
@@ -647,19 +644,16 @@ export async function deleteReceipt(receiptId: string): Promise<DatabaseResult<v
       }
     }
 
-    if (existing.deletedAt) {
+    if (existing.deleted_at) {
       return { success: true, data: undefined } // Already deleted
     }
 
     // Soft delete with tombstone marker
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
     await db.receipts.update(receiptId, {
-      deletedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      deleted_at: now,
+      version_vector: incrementVersionVector(existing.version_vector),
     })
 
     return { success: true, data: undefined }

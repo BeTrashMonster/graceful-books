@@ -15,7 +15,7 @@ import { logger } from '../utils/logger';
 import { restoreBackupBundle } from '../services/backup/BackupEncryption';
 import { getBackupDirectoryStatus } from '../services/backup/FileSystemBackup';
 import type { SecureBackupBundle } from '../services/backup/BackupEncryption';
-import type { TransactionEntity, AccountEntity } from '../store/types';
+import type { Transaction, Account } from '../types/database.types';
 
 const recoveryLogger = logger.child('DataRecovery');
 
@@ -181,15 +181,15 @@ export function useDataRecovery(options: UseDataRecoveryOptions = {}) {
 
         // Import restored data (type assertions needed for encrypted backup data)
         if (restoredData.transactions && Array.isArray(restoredData.transactions)) {
-          await db.transactions?.bulkAdd(restoredData.transactions as TransactionEntity[]);
+          await db.transactions?.bulkAdd(restoredData.transactions as Transaction[]);
         }
         if (restoredData.accounts && Array.isArray(restoredData.accounts)) {
-          await db.accounts?.bulkAdd(restoredData.accounts as AccountEntity[]);
+          await db.accounts?.bulkAdd(restoredData.accounts as Account[]);
         }
         if (restoredData.reports && Array.isArray(restoredData.reports)) {
           // Type assertion for encrypted backup data - reports have known structure
           await db.reports?.bulkAdd(
-            restoredData.reports as { id: string; companyId: string; type: string; name: string; data: unknown; createdAt: number; updatedAt: number }[]
+            restoredData.reports as { id: string; company_id: string; type: string; name: string; data: unknown; created_at: number; updated_at: number }[]
           );
         }
       });

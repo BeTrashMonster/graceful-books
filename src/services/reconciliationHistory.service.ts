@@ -33,7 +33,7 @@ import type {
 } from '../types/reconciliation.types';
 import { UnreconciledFlag, DiscrepancyPattern } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
-import type { EncryptionContext, DatabaseResult } from '../store/types';
+import type { EncryptionContext, DatabaseResult } from '../store/receipts';
 import {
   extractVendorFromDescription,
   normalizeVendorName,
@@ -768,12 +768,12 @@ export async function getUnreconciledTransactions(
   try {
     // Get all transactions for the account that are not reconciled
     const transactions = await db.transactions
-      .where('companyId')
+      .where('company_id')
       .equals(companyId)
       .and((tx) => {
         // Check if transaction involves this account
         const hasAccount = tx.lines?.some(
-          (line) => line.accountId === accountId && (tx as any).status !== 'RECONCILED'
+          (line) => line.account_id === accountId && tx.status !== 'RECONCILED'
         );
         return hasAccount;
       })
@@ -783,16 +783,16 @@ export async function getUnreconciledTransactions(
     const unreconciledList: UnreconciledTransaction[] = [];
 
     for (const tx of transactions) {
-      const txDate = tx.date instanceof Date ? tx.date.getTime() : tx.date;
-      const ageDays = Math.floor((now - txDate) / (1000 * 60 * 60 * 24));
+      const txDate = tx.transaction_date ?? tx.date;
+      const ageDays = Math.floor((now - (txDate || 0)) / (1000 * 60 * 60 * 24));
       const flag = calculateUnreconciledFlag(ageDays);
 
       if (flag !== UnreconciledFlag.NONE) {
         // Calculate transaction amount
         let amount = 0;
         for (const line of tx.lines || []) {
-          if (line.accountId === accountId) {
-            amount += line.debit || -line.credit;
+          if (line.account_id === accountId) {
+            amount += parseFloat(line.debit) || -parseFloat(line.credit);
           }
         }
 
@@ -841,9 +841,9 @@ export async function getUnreconciledDashboard(
   try {
     // Get all bank accounts (asset type includes cash and bank accounts)
     const accounts = await db.accounts
-      .where('companyId')
+      .where('company_id')
       .equals(companyId)
-      .and((acc) => acc.type === ('ASSET' as any) && acc.isActive && !acc.deletedAt)
+      .and((acc) => acc.type === ('ASSET' as any) && acc.active && !acc.deleted_at)
       .toArray();
 
     const dashboard: UnreconciledDashboard = {
@@ -1144,8 +1144,8 @@ export async function suggestDiscrepancyResolutions(
         .then((txs) => txs.filter((tx) => tx !== undefined));
 
       for (const tx of bookTransactions) {
-        const txDate = tx.date instanceof Date ? tx.date.getTime() : tx.date;
-        const ageDays = Math.floor((Date.now() - txDate) / (1000 * 60 * 60 * 24));
+        const txDate = tx.transaction_date ?? tx.date;
+        const ageDays = Math.floor((Date.now() - (txDate || 0)) / (1000 * 60 * 60 * 24));
 
         if (ageDays > 45 && ageDays <= 180) {
           suggestions.push({

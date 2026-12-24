@@ -27,7 +27,7 @@ import {
 } from '../store/contacts'
 import { useAuth } from '../contexts/AuthContext'
 import type { Vendor, VendorFormData, DuplicateVendorCheck } from '../types/vendor.types'
-import type { Contact } from '../types'
+import type { Contact } from '../types/database.types'
 import type {
   DatabaseResult,
   BatchResult,
@@ -37,8 +37,8 @@ import type {
  * Vendor query options
  */
 export interface UseVendorsOptions {
-  companyId?: string
-  isActive?: boolean
+  company_id?: string
+  active?: boolean
   includeDeleted?: boolean
   is1099Eligible?: boolean
 }
@@ -53,18 +53,18 @@ export interface UseVendorsReturn {
 
   // CRUD Operations
   create: (
-    vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+    vendor: Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
   ) => Promise<DatabaseResult<Vendor>>
   get: (id: string) => Promise<DatabaseResult<Vendor>>
   update: (
     id: string,
-    updates: Partial<Omit<Vendor, 'id' | 'companyId' | 'createdAt'>>
+    updates: Partial<Omit<Vendor, 'id' | 'company_id' | 'created_at'>>
   ) => Promise<DatabaseResult<Vendor>>
   remove: (id: string) => Promise<DatabaseResult<void>>
 
   // Batch Operations
   batchCreate: (
-    vendors: Array<Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+    vendors: Array<Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
   ) => Promise<BatchResult<Vendor>>
 
   // Utility
@@ -237,23 +237,23 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   const { companyId: authCompanyId } = useAuth()
 
   const {
-    companyId: optionsCompanyId,
-    isActive,
+    company_id: optionsCompanyId,
+    active,
     includeDeleted = false,
     is1099Eligible,
   } = options
 
-  // Use companyId from options if provided, otherwise use auth companyId
+  // Use company_id from options if provided, otherwise use auth companyId
   const companyId = optionsCompanyId || authCompanyId
 
-  // Build filter object (without companyId since it's now a required parameter)
+  // Build filter object (without company_id since it's now a required parameter)
   const filter = useMemo(
     () => ({
       type: 'vendor' as const, // Only get vendors
-      isActive,
+      active,
       includeDeleted,
     }),
-    [isActive, includeDeleted]
+    [active, includeDeleted]
   )
 
   // Use live query for real-time updates
@@ -282,7 +282,7 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   // Create vendor
   const create = useCallback(
     async (
-      vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+      vendor: Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
     ) => {
       // Ensure type is 'vendor'
       const vendorData = {
@@ -313,7 +313,7 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   const update = useCallback(
     async (
       id: string,
-      updates: Partial<Omit<Vendor, 'id' | 'companyId' | 'createdAt'>>
+      updates: Partial<Omit<Vendor, 'id' | 'company_id' | 'created_at'>>
     ) => {
       // SECURITY: Require companyId for authorization
       if (!companyId) {
@@ -348,7 +348,7 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   // Batch create vendors
   const batchCreate = useCallback(
     async (
-      vendorList: Array<Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+      vendorList: Array<Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
     ): Promise<BatchResult<Contact>> => {
       // Ensure all have type 'vendor'
       const vendorsData = vendorList.map(vendor => ({

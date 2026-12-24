@@ -16,9 +16,27 @@
 
 import { nanoid } from 'nanoid';
 import { db } from '../db/database';
-import type { DatabaseResult } from '../store/types';
 import type { PortalToken } from '../db/schema/portalTokens.schema';
 import type { Invoice } from '../db/schema/invoices.schema';
+
+/**
+ * Database error type
+ */
+interface DatabaseError {
+  code: string;
+  message: string;
+  details?: unknown;
+}
+
+/**
+ * Database result type for operations
+ */
+interface DatabaseResult<T> {
+  success: boolean;
+  data?: T;
+  error?: DatabaseError;
+}
+
 import {
   createDefaultPortalToken,
   validatePortalToken,

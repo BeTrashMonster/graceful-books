@@ -11,7 +11,7 @@ import { batchCreateAccounts } from '../store/accounts'
 import { getTemplateById } from '../data/industryTemplates'
 import type { CoaWizardData, AccountCustomization, TemplateAccount } from '../types/wizard.types'
 import type { Account, AccountType } from '../types'
-import type { EncryptionContext } from '../store/types'
+import type { EncryptionContext } from '../crypto/types'
 import { logger } from '../utils/logger'
 
 export interface CreateAccountsFromWizardResult {
@@ -45,7 +45,7 @@ export async function createAccountsFromWizard(
     }
 
     // Determine which accounts to create
-    const accountsToCreate: Array<Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>> = []
+    const accountsToCreate: Array<Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance' | 'version_vector'>> = []
 
     // Create accounts from template
     for (const templateAccount of template.accounts) {
@@ -65,24 +65,26 @@ export async function createAccountsFromWizard(
       const description = customization?.description || templateAccount.description
 
       accountsToCreate.push({
-        companyId,
+        company_id: companyId,
         name: accountName,
-        accountNumber,
+        account_number: accountNumber,
         type: templateAccount.type,
         description,
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
     }
 
     // Add custom accounts created by user
     for (const customAccount of wizardData.customAccounts) {
       accountsToCreate.push({
-        companyId,
+        company_id: companyId,
         name: customAccount.name,
-        accountNumber: customAccount.accountNumber,
+        account_number: customAccount.accountNumber,
         type: customAccount.type,
         description: customAccount.description,
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
     }
 

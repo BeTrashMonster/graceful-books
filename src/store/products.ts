@@ -11,12 +11,14 @@
 import { nanoid } from 'nanoid'
 import { db } from './database'
 import type {
-  ProductEntity,
+  Product,
+  VersionVector,
+} from '../types/database.types'
+import type {
   ProductFilter,
   DatabaseResult,
   DatabaseError,
   EncryptionContext,
-  VersionVector,
   BatchResult,
 } from './types'
 import { requireCompanyOwnership, validateCompanyId } from '../utils/authorization'
@@ -53,100 +55,60 @@ function incrementVersionVector(current: VersionVector): VersionVector {
 }
 
 /**
- * Product type for the return value
+ * Re-export Product type from database types
  */
-export interface Product {
-  id: string
-  companyId: string
-  name: string
-  description?: string
-  type: 'product' | 'service'
-  sku?: string
-  price: number
-  cost?: number
-  incomeAccountId: string
-  expenseAccountId?: string
-  taxable: boolean
-  isActive: boolean
-  createdAt: Date
-  updatedAt: Date
-  deletedAt?: Date
-}
+export type { Product } from '../types/database.types'
 
 /**
- * Convert Product to ProductEntity (adds CRDT fields)
+ * Convert input to Product entity (adds CRDT fields)
  */
-function toProductEntity(
-  product: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & {
+function toProduct(
+  product: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'> & {
     id?: string
-    createdAt?: Date
-    updatedAt?: Date
+    created_at?: number
+    updated_at?: number
   }
-): ProductEntity {
-  const now = new Date()
-  const deviceId = getDeviceId()
+): Product {
+  const now = Date.now()
 
   return {
     id: product.id || nanoid(),
-    companyId: product.companyId,
+    company_id: product.company_id,
     name: product.name,
-    description: product.description,
+    description: product.description ?? null,
     type: product.type,
-    sku: product.sku,
-    price: product.price,
-    cost: product.cost,
-    incomeAccountId: product.incomeAccountId,
-    expenseAccountId: product.expenseAccountId,
+    sku: product.sku ?? null,
+    unit_price: product.unit_price,
+    cost: product.cost ?? null,
+    income_account_id: product.income_account_id,
+    expense_account_id: product.expense_account_id,
     taxable: product.taxable,
-    isActive: product.isActive,
-    createdAt: product.createdAt || now,
-    updatedAt: now,
-    deletedAt: undefined,
-    versionVector: initVersionVector(),
-    lastModifiedBy: deviceId,
-    lastModifiedAt: now,
-    _encrypted: {
-      name: true,
-      description: true,
-      price: true,
-      cost: true,
-    },
+    active: product.active,
+    created_at: product.created_at || now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: initVersionVector(),
   }
 }
 
 /**
- * Convert ProductEntity to Product (removes CRDT fields)
+ * Since we now use the unified Product type, this is an identity function
+ * kept for compatibility with existing code patterns
  */
-function fromProductEntity(entity: ProductEntity): Product {
-  return {
-    id: entity.id,
-    companyId: entity.companyId,
-    name: entity.name,
-    description: entity.description,
-    type: entity.type,
-    sku: entity.sku,
-    price: entity.price,
-    cost: entity.cost,
-    incomeAccountId: entity.incomeAccountId,
-    expenseAccountId: entity.expenseAccountId,
-    taxable: entity.taxable,
-    isActive: entity.isActive,
-    createdAt: entity.createdAt,
-    updatedAt: entity.updatedAt,
-    deletedAt: entity.deletedAt,
-  }
+function fromProduct(entity: Product): Product {
+  return entity
 }
 
 /**
  * Create a new product
  */
 export async function createProduct(
-  product: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>,
+  product: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'>,
   context?: EncryptionContext
 ): Promise<DatabaseResult<Product>> {
   try {
     // Validate product type
-    if (product.type !== 'product' && product.type !== 'service') {
+    if (product.type !== 'PRODUCT' && product.type !== 'SERVICE') {
       return {
         success: false,
         error: {
@@ -157,7 +119,8 @@ export async function createProduct(
     }
 
     // Validate price is non-negative
-    if (product.price < 0) {
+    const unitPrice = parseFloat(product.unit_price)
+    if (unitPrice < 0) {
       return {
         success: false,
         error: {
@@ -168,43 +131,48 @@ export async function createProduct(
     }
 
     // Validate cost is non-negative if provided
-    if (product.cost !== undefined && product.cost < 0) {
-      return {
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Cost cannot be negative',
-        },
+    if (product.cost !== null) {
+      const cost = parseFloat(product.cost)
+      if (cost < 0) {
+        return {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Cost cannot be negative',
+          },
+        }
       }
     }
 
     // Validate income account exists and belongs to same company
-    const incomeAccount = await db.accounts.get(product.incomeAccountId)
-    if (!incomeAccount || incomeAccount.deletedAt) {
-      return {
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Invalid income account ID',
-        },
+    if (product.income_account_id) {
+      const incomeAccount = await db.accounts.get(product.income_account_id)
+      if (!incomeAccount || incomeAccount.deleted_at) {
+        return {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid income account ID',
+          },
+        }
       }
-    }
 
-    // SECURITY: Verify income account belongs to same company
-    if (incomeAccount.companyId !== product.companyId) {
-      return {
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Invalid income account ID',
-        },
+      // SECURITY: Verify income account belongs to same company
+      if (incomeAccount.company_id !== product.company_id) {
+        return {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid income account ID',
+          },
+        }
       }
     }
 
     // Validate expense account if provided
-    if (product.expenseAccountId) {
-      const expenseAccount = await db.accounts.get(product.expenseAccountId)
-      if (!expenseAccount || expenseAccount.deletedAt) {
+    if (product.expense_account_id) {
+      const expenseAccount = await db.accounts.get(product.expense_account_id)
+      if (!expenseAccount || expenseAccount.deleted_at) {
         return {
           success: false,
           error: {
@@ -215,7 +183,7 @@ export async function createProduct(
       }
 
       // SECURITY: Verify expense account belongs to same company
-      if (expenseAccount.companyId !== product.companyId) {
+      if (expenseAccount.company_id !== product.company_id) {
         return {
           success: false,
           error: {
@@ -231,7 +199,7 @@ export async function createProduct(
       const existing = await db.products
         .where('sku')
         .equals(product.sku)
-        .and((p) => p.companyId === product.companyId && !p.deletedAt)
+        .and((p) => p.company_id === product.company_id && !p.deleted_at)
         .first()
 
       if (existing) {
@@ -246,7 +214,7 @@ export async function createProduct(
     }
 
     // Create entity with CRDT fields
-    let entity = toProductEntity(product)
+    let entity = toProduct(product)
 
     // Apply encryption if service provided
     if (context?.encryptionService) {
@@ -256,8 +224,8 @@ export async function createProduct(
         name: await encryptionService.encrypt(entity.name),
         description: entity.description
           ? await encryptionService.encrypt(entity.description)
-          : undefined,
-        price: entity.price, // Price encryption handled separately
+          : null,
+        unit_price: entity.unit_price, // Price encryption handled separately
         cost: entity.cost, // Cost encryption handled separately
       }
     }
@@ -266,7 +234,7 @@ export async function createProduct(
     await db.products.add(entity)
 
     // Return decrypted product
-    const result = fromProductEntity(entity)
+    const result = fromProduct(entity)
     return { success: true, data: result }
   } catch (error) {
     return {
@@ -283,7 +251,7 @@ export async function createProduct(
 /**
  * Get product by ID
  *
- * SECURITY: Requires companyId for authorization to prevent IDOR attacks
+ * SECURITY: Requires company_id for authorization to prevent IDOR attacks
  */
 export async function getProduct(
   id: string,
@@ -308,7 +276,7 @@ export async function getProduct(
     const authorizedEntity = authCheck.resource
 
     // Check if soft deleted
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return {
         success: false,
         error: {
@@ -327,11 +295,11 @@ export async function getProduct(
         name: await encryptionService.decrypt(authorizedEntity.name),
         description: authorizedEntity.description
           ? await encryptionService.decrypt(authorizedEntity.description)
-          : undefined,
+          : null,
       }
     }
 
-    return { success: true, data: fromProductEntity(result) }
+    return { success: true, data: fromProduct(result) }
   } catch (error) {
     return {
       success: false,
@@ -347,12 +315,12 @@ export async function getProduct(
 /**
  * Update an existing product
  *
- * SECURITY: Requires companyId for authorization to prevent IDOR attacks
+ * SECURITY: Requires company_id for authorization to prevent IDOR attacks
  */
 export async function updateProduct(
   id: string,
   companyId: string,
-  updates: Partial<Omit<Product, 'id' | 'companyId' | 'createdAt'>>,
+  updates: Partial<Omit<Product, 'id' | 'company_id' | 'created_at'>>,
   context?: EncryptionContext
 ): Promise<DatabaseResult<Product>> {
   try {
@@ -372,7 +340,7 @@ export async function updateProduct(
 
     const authorizedEntity = authCheck.resource
 
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return {
         success: false,
         error: {
@@ -383,24 +351,30 @@ export async function updateProduct(
     }
 
     // Validate price if provided
-    if (updates.price !== undefined && updates.price < 0) {
-      return {
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Price cannot be negative',
-        },
+    if (updates.unit_price !== undefined) {
+      const unitPrice = parseFloat(updates.unit_price)
+      if (unitPrice < 0) {
+        return {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Price cannot be negative',
+          },
+        }
       }
     }
 
     // Validate cost if provided
-    if (updates.cost !== undefined && updates.cost < 0) {
-      return {
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Cost cannot be negative',
-        },
+    if (updates.cost !== undefined && updates.cost !== null) {
+      const cost = parseFloat(updates.cost)
+      if (cost < 0) {
+        return {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Cost cannot be negative',
+          },
+        }
       }
     }
 
@@ -409,7 +383,7 @@ export async function updateProduct(
       const duplicate = await db.products
         .where('sku')
         .equals(updates.sku)
-        .and((p) => p.companyId === authorizedEntity.companyId && p.id !== id && !p.deletedAt)
+        .and((p) => p.company_id === authorizedEntity.company_id && p.id !== id && !p.deleted_at)
         .first()
 
       if (duplicate) {
@@ -424,19 +398,16 @@ export async function updateProduct(
     }
 
     // Prepare updated entity
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
-    const updated: ProductEntity = {
+    const updated: Product = {
       ...authorizedEntity,
       ...updates,
       id, // Ensure ID doesn't change
-      companyId: authorizedEntity.companyId, // Ensure companyId doesn't change
-      createdAt: authorizedEntity.createdAt, // Preserve creation date
-      updatedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      company_id: authorizedEntity.company_id, // Ensure company_id doesn't change
+      created_at: authorizedEntity.created_at, // Preserve creation date
+      updated_at: now,
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
     }
 
     // Apply encryption if service provided
@@ -448,7 +419,7 @@ export async function updateProduct(
       if (updates.description !== undefined) {
         updated.description = updates.description
           ? await encryptionService.encrypt(updates.description)
-          : undefined
+          : null
       }
     }
 
@@ -464,11 +435,11 @@ export async function updateProduct(
         name: await encryptionService.decrypt(updated.name),
         description: updated.description
           ? await encryptionService.decrypt(updated.description)
-          : undefined,
+          : null,
       }
     }
 
-    return { success: true, data: fromProductEntity(result) }
+    return { success: true, data: fromProduct(result) }
   } catch (error) {
     return {
       success: false,
@@ -484,7 +455,7 @@ export async function updateProduct(
 /**
  * Delete a product (soft delete with tombstone)
  *
- * SECURITY: Requires companyId for authorization to prevent IDOR attacks
+ * SECURITY: Requires company_id for authorization to prevent IDOR attacks
  */
 export async function deleteProduct(
   id: string,
@@ -507,19 +478,17 @@ export async function deleteProduct(
 
     const authorizedEntity = authCheck.resource
 
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return { success: true, data: undefined } // Already deleted
     }
 
     // Soft delete with tombstone marker
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
     await db.products.update(id, {
-      deletedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      deleted_at: now,
+      updated_at: now,
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
 
     return { success: true, data: undefined }
@@ -538,11 +507,11 @@ export async function deleteProduct(
 /**
  * Query products with filters
  *
- * SECURITY: Requires companyId as mandatory parameter to prevent unauthorized cross-company access
+ * SECURITY: Requires company_id as mandatory parameter to prevent unauthorized cross-company access
  */
 export async function queryProducts(
   companyId: string,
-  filter?: Omit<ProductFilter, 'companyId'>,
+  filter?: Omit<ProductFilter, 'company_id'>,
   context?: EncryptionContext
 ): Promise<DatabaseResult<Product[]>> {
   try {
@@ -554,23 +523,23 @@ export async function queryProducts(
 
     let query = db.products.toCollection()
 
-    // SECURITY: Always filter by companyId first (required)
+    // SECURITY: Always filter by company_id first (required)
     if (filter?.type) {
       query = db.products
-        .where('[companyId+type]')
+        .where('[company_id+type]')
         .equals([companyId, filter.type])
-    } else if (filter?.isActive !== undefined) {
+    } else if (filter?.active !== undefined) {
       query = db.products
-        .where('companyId')
+        .where('company_id')
         .equals(companyId)
-        .filter((product) => product.isActive === filter.isActive)
+        .filter((product) => product.active === filter.active)
     } else {
-      query = db.products.where('companyId').equals(companyId)
+      query = db.products.where('company_id').equals(companyId)
     }
 
     // Filter out deleted unless explicitly requested
     if (!filter?.includeDeleted) {
-      query = query.and((product) => !product.deletedAt)
+      query = query.and((product) => !product.deleted_at)
     }
 
     const entities = await query.toArray()
@@ -585,14 +554,14 @@ export async function queryProducts(
           name: await encryptionService.decrypt(entity.name),
           description: entity.description
             ? await encryptionService.decrypt(entity.description)
-            : undefined,
+            : null,
         }))
       )
     }
 
     return {
       success: true,
-      data: results.map(fromProductEntity),
+      data: results.map(fromProduct),
     }
   } catch (error) {
     return {
@@ -615,7 +584,7 @@ export async function getProducts(
 ): Promise<DatabaseResult<Product[]>> {
   return queryProducts(
     companyId,
-    { type: 'product', isActive: true },
+    { type: 'PRODUCT', active: true },
     context
   )
 }
@@ -629,7 +598,7 @@ export async function getServices(
 ): Promise<DatabaseResult<Product[]>> {
   return queryProducts(
     companyId,
-    { type: 'service', isActive: true },
+    { type: 'SERVICE', active: true },
     context
   )
 }
@@ -646,7 +615,7 @@ export async function getProductBySKU(
     const entity = await db.products
       .where('sku')
       .equals(sku)
-      .and((p) => p.companyId === companyId && !p.deletedAt)
+      .and((p) => p.company_id === companyId && !p.deleted_at)
       .first()
 
     if (!entity) {
@@ -668,11 +637,11 @@ export async function getProductBySKU(
         name: await encryptionService.decrypt(entity.name),
         description: entity.description
           ? await encryptionService.decrypt(entity.description)
-          : undefined,
+          : null,
       }
     }
 
-    return { success: true, data: fromProductEntity(result) }
+    return { success: true, data: fromProduct(result) }
   } catch (error) {
     return {
       success: false,
@@ -688,11 +657,11 @@ export async function getProductBySKU(
 /**
  * Batch create products
  *
- * SECURITY: Validates all products have same companyId to prevent bulk unauthorized writes
+ * SECURITY: Validates all products have same company_id to prevent bulk unauthorized writes
  */
 export async function batchCreateProducts(
   companyId: string,
-  products: Array<Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>,
+  products: Array<Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'>>,
   context?: EncryptionContext
 ): Promise<BatchResult<Product>> {
   const successful: Product[] = []
@@ -701,6 +670,7 @@ export async function batchCreateProducts(
   // SECURITY: Validate companyId is provided
   const companyIdError = validateCompanyId(companyId)
   if (companyIdError) {
+    const now = Date.now()
     // Return all items as failed with validation error
     return {
       successful: [],
@@ -708,17 +678,20 @@ export async function batchCreateProducts(
         item: {
           ...product,
           id: '',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          created_at: now,
+          updated_at: now,
+          deleted_at: null,
+          version_vector: {},
         },
         error: companyIdError,
       })),
     }
   }
 
-  // SECURITY: Verify all products have correct companyId before processing
-  const invalidItems = products.filter((product) => product.companyId !== companyId)
+  // SECURITY: Verify all products have correct company_id before processing
+  const invalidItems = products.filter((product) => product.company_id !== companyId)
   if (invalidItems.length > 0) {
+    const now = Date.now()
     const mismatchError: DatabaseError = {
       code: 'VALIDATION_ERROR',
       message: `Company ID mismatch detected in batch operation. All items must belong to company: ${companyId}`,
@@ -730,8 +703,10 @@ export async function batchCreateProducts(
         item: {
           ...product,
           id: '',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          created_at: now,
+          updated_at: now,
+          deleted_at: null,
+          version_vector: {},
         },
         error: mismatchError,
       })),
@@ -744,12 +719,15 @@ export async function batchCreateProducts(
     if (result.success) {
       successful.push(result.data)
     } else {
+      const now = Date.now()
       failed.push({
         item: {
           ...product,
           id: '',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          created_at: now,
+          updated_at: now,
+          deleted_at: null,
+          version_vector: {},
         },
         error: result.error,
       })

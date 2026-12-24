@@ -7,7 +7,14 @@
  * SECURITY FIX: Addresses OWASP A01:2021 - Broken Access Control
  */
 
-import type { DatabaseError } from '../store/types'
+/**
+ * Database error type for authorization failures
+ */
+export interface DatabaseError {
+  code: string
+  message: string
+  details?: unknown
+}
 
 /**
  * Result of authorization check
@@ -21,7 +28,7 @@ export type AuthorizationResult<T> =
  *
  * Prevents IDOR attacks by verifying resource ownership before allowing access.
  *
- * @param resource - The resource to check (must have companyId field)
+ * @param resource - The resource to check (must have company_id field)
  * @param requestingCompanyId - The company ID making the request
  * @returns Authorization result with resource or error
  *
@@ -35,7 +42,7 @@ export type AuthorizationResult<T> =
  * // Safe to use authCheck.resource - ownership verified
  * ```
  */
-export function requireCompanyOwnership<T extends { companyId: string }>(
+export function requireCompanyOwnership<T extends { company_id: string }>(
   resource: T | null | undefined,
   requestingCompanyId: string
 ): AuthorizationResult<T> {
@@ -51,7 +58,7 @@ export function requireCompanyOwnership<T extends { companyId: string }>(
   }
 
   // Resource belongs to different company - FORBIDDEN
-  if (resource.companyId !== requestingCompanyId) {
+  if (resource.company_id !== requestingCompanyId) {
     // Security: Don't reveal that resource exists, return NOT_FOUND instead
     // This prevents information leakage about other companies' data
     return {
@@ -89,7 +96,7 @@ export function requireCompanyOwnership<T extends { companyId: string }>(
  * // Safe to use authCheck.resources - all ownership verified
  * ```
  */
-export function requireBatchCompanyOwnership<T extends { companyId: string }>(
+export function requireBatchCompanyOwnership<T extends { company_id: string }>(
   resources: (T | undefined)[],
   requestingCompanyId: string
 ): AuthorizationResult<T[]> {
@@ -106,7 +113,7 @@ export function requireBatchCompanyOwnership<T extends { companyId: string }>(
       }
     }
 
-    if (resource.companyId !== requestingCompanyId) {
+    if (resource.company_id !== requestingCompanyId) {
       return {
         authorized: false,
         error: {

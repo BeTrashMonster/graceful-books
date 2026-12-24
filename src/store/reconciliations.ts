@@ -10,7 +10,9 @@
 
 import { db } from './database';
 import type {
-  ReconciliationEntity,
+  Reconciliation,
+} from '../types/database.types';
+import type {
   DatabaseResult,
   DatabaseError,
 } from './types';
@@ -31,7 +33,7 @@ export async function createReconciliation(data: {
   accountId: string;
   statement: ParsedStatement;
   isFirstReconciliation: boolean;
-}): Promise<DatabaseResult<ReconciliationEntity>> {
+}): Promise<DatabaseResult<Reconciliation>> {
   try {
     const now = new Date();
     const deviceId = getDeviceId();
@@ -40,38 +42,29 @@ export async function createReconciliation(data: {
     const openingBalance = data.statement.openingBalance || 0;
     const closingBalance = data.statement.closingBalance || 0;
 
-    const reconciliation: ReconciliationEntity = {
+    const reconciliation: Reconciliation = {
       id: generateId(),
-      companyId: data.companyId,
-      accountId: data.accountId,
-      statementPeriodStart: new Date(data.statement.statementPeriod.startDate),
-      statementPeriodEnd: new Date(data.statement.statementPeriod.endDate),
-      openingBalance,
-      closingBalance,
+      company_id: data.companyId,
+      account_id: data.accountId,
+      statement_period_start: new Date(data.statement.statementPeriod.startDate).getTime(),
+      statement_period_end: new Date(data.statement.statementPeriod.endDate).getTime(),
+      opening_balance: String(openingBalance),
+      closing_balance: String(closingBalance),
       status: 'DRAFT',
-      statementData: JSON.stringify(data.statement), // Should be encrypted
-      matchedTransactions: JSON.stringify([]), // Should be encrypted
-      unmatchedStatementItems: JSON.stringify(
+      statement_data: JSON.stringify(data.statement), // Should be encrypted
+      matched_transactions: JSON.stringify([]), // Should be encrypted
+      unmatched_statement_items: JSON.stringify(
         data.statement.transactions.map(t => t.id)
       ), // Should be encrypted
-      unmatchedSystemItems: JSON.stringify([]), // Should be encrypted
-      discrepancy: 0,
-      isFirstReconciliation: data.isFirstReconciliation,
-      completedAt: undefined,
-      notes: undefined,
-      createdAt: now,
-      updatedAt: now,
-      versionVector: { [deviceId]: 1 },
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
-      deletedAt: undefined,
-      _encrypted: {
-        statementData: true,
-        matchedTransactions: true,
-        unmatchedStatementItems: true,
-        unmatchedSystemItems: true,
-        notes: true,
-      },
+      unmatched_system_items: JSON.stringify([]), // Should be encrypted
+      discrepancy: '0',
+      is_first_reconciliation: data.isFirstReconciliation,
+      completed_at: null,
+      notes: null,
+      created_at: now.getTime(),
+      updated_at: now.getTime(),
+      version_vector: { [deviceId]: 1 },
+      deleted_at: null,
     };
 
     await db.reconciliations.add(reconciliation);
@@ -104,7 +97,7 @@ export async function updateReconciliationMatches(
   matches: TransactionMatch[],
   unmatchedStatementIds: string[],
   unmatchedSystemIds: string[]
-): Promise<DatabaseResult<ReconciliationEntity>> {
+): Promise<DatabaseResult<Reconciliation>> {
   try {
     const reconciliation = await db.reconciliations.get(id);
 
@@ -119,17 +112,14 @@ export async function updateReconciliationMatches(
     }
 
     const now = new Date();
-    const deviceId = getDeviceId();
 
-    const updated: ReconciliationEntity = {
+    const updated: Reconciliation = {
       ...reconciliation,
-      matchedTransactions: JSON.stringify(matches), // Should be encrypted
-      unmatchedStatementItems: JSON.stringify(unmatchedStatementIds), // Should be encrypted
-      unmatchedSystemItems: JSON.stringify(unmatchedSystemIds), // Should be encrypted
-      updatedAt: now,
-      versionVector: incrementVV(reconciliation.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      matched_transactions: JSON.stringify(matches), // Should be encrypted
+      unmatched_statement_items: JSON.stringify(unmatchedStatementIds), // Should be encrypted
+      unmatched_system_items: JSON.stringify(unmatchedSystemIds), // Should be encrypted
+      updated_at: now.getTime(),
+      version_vector: incrementVV(reconciliation.version_vector),
     };
 
     await db.reconciliations.put(updated);
@@ -164,7 +154,7 @@ export async function completeReconciliation(
   id: string,
   discrepancy: number,
   notes?: string
-): Promise<DatabaseResult<ReconciliationEntity>> {
+): Promise<DatabaseResult<Reconciliation>> {
   try {
     const reconciliation = await db.reconciliations.get(id);
 
@@ -179,18 +169,15 @@ export async function completeReconciliation(
     }
 
     const now = new Date();
-    const deviceId = getDeviceId();
 
-    const updated: ReconciliationEntity = {
+    const updated: Reconciliation = {
       ...reconciliation,
       status: 'COMPLETED',
-      discrepancy,
-      notes,
-      completedAt: now,
-      updatedAt: now,
-      versionVector: incrementVV(reconciliation.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      discrepancy: String(discrepancy),
+      notes: notes ?? null,
+      completed_at: now.getTime(),
+      updated_at: now.getTime(),
+      version_vector: incrementVV(reconciliation.version_vector),
     };
 
     await db.reconciliations.put(updated);
@@ -220,11 +207,11 @@ export async function completeReconciliation(
  */
 export async function getReconciliation(
   id: string
-): Promise<DatabaseResult<ReconciliationEntity>> {
+): Promise<DatabaseResult<Reconciliation>> {
   try {
     const reconciliation = await db.reconciliations.get(id);
 
-    if (!reconciliation || reconciliation.deletedAt) {
+    if (!reconciliation || reconciliation.deleted_at) {
       return {
         success: false,
         error: {
@@ -258,14 +245,14 @@ export async function getReconciliation(
 export async function getReconciliationsByAccount(
   companyId: string,
   accountId: string
-): Promise<DatabaseResult<ReconciliationEntity[]>> {
+): Promise<DatabaseResult<Reconciliation[]>> {
   try {
     const reconciliations = await db.reconciliations
-      .where('[companyId+accountId]')
+      .where('[company_id+account_id]')
       .equals([companyId, accountId])
-      .and(r => !r.deletedAt)
+      .and(r => !r.deleted_at)
       .reverse()
-      .sortBy('statementPeriodEnd');
+      .sortBy('statement_period_end');
 
     return {
       success: true,
@@ -293,9 +280,9 @@ export async function hasCompletedReconciliation(
 ): Promise<boolean> {
   try {
     const count = await db.reconciliations
-      .where('[companyId+status]')
+      .where('[company_id+status]')
       .equals([companyId, 'COMPLETED'])
-      .and(r => !r.deletedAt)
+      .and(r => !r.deleted_at)
       .count();
 
     return count > 0;
@@ -325,15 +312,12 @@ export async function deleteReconciliation(
     }
 
     const now = new Date();
-    const deviceId = getDeviceId();
 
-    const updated: ReconciliationEntity = {
+    const updated: Reconciliation = {
       ...reconciliation,
-      deletedAt: now,
-      updatedAt: now,
-      versionVector: incrementVV(reconciliation.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      deleted_at: now.getTime(),
+      updated_at: now.getTime(),
+      version_vector: incrementVV(reconciliation.version_vector),
     };
 
     await db.reconciliations.put(updated);

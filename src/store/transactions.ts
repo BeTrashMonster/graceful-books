@@ -12,15 +12,45 @@
 import { nanoid } from 'nanoid'
 import { db } from './database'
 import type {
-  TransactionEntity,
-  TransactionFilter,
-  DatabaseResult,
-  DatabaseError,
-  EncryptionContext,
+  Transaction,
   VersionVector,
-  BatchResult,
-} from './types'
+} from '../types/database.types'
 import type { JournalEntry, JournalEntryLine, TransactionStatus } from '../types'
+
+/**
+ * Database operation result types
+ */
+interface DatabaseResult<T> {
+  success: boolean
+  data?: T
+  error?: DatabaseError
+}
+
+interface DatabaseError {
+  code: string
+  message: string
+  details?: unknown
+}
+
+interface BatchResult<T> {
+  successful: T[]
+  failed: Array<{ item: T; error: DatabaseError }>
+}
+
+interface EncryptionContext {
+  encryptionService?: {
+    encrypt: (data: string) => Promise<string>
+    decrypt: (data: string) => Promise<string>
+  }
+}
+
+interface TransactionFilter {
+  status?: TransactionStatus
+  fromDate?: Date
+  toDate?: Date
+  accountId?: string
+  includeDeleted?: boolean
+}
 import { requireCompanyOwnership, validateCompanyId } from '../utils/authorization'
 import { fromCents } from '../utils/money'
 
@@ -91,51 +121,37 @@ function generateLinesHash(lines: JournalEntryLine[]): string {
 }
 
 /**
- * Convert JournalEntry to TransactionEntity (adds CRDT fields)
+ * Convert JournalEntry to Transaction entity (adds CRDT fields)
  */
-function toTransactionEntity(
+function toTransaction(
   transaction: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & {
     id?: string
     createdAt?: Date
     updatedAt?: Date
   }
-): TransactionEntity {
-  const now = new Date()
-  const deviceId = getDeviceId()
+): Transaction & { lines: JournalEntryLine[]; linesHash: string; isBalanced: boolean; _encrypted: { memo: boolean; lines: boolean } } {
+  const now = Date.now()
   const { isBalanced } = validateBalance(transaction.lines)
 
   return {
     id: transaction.id || nanoid(),
-    companyId: transaction.companyId,
-    date: transaction.date,
-    reference: transaction.reference,
-    memo: transaction.memo,
-    status: transaction.status,
+    company_id: transaction.companyId,
+    transaction_date: transaction.date.getTime(),
+    date: transaction.date.getTime(),
+    reference: transaction.reference || null,
+    memo: transaction.memo || null,
+    status: transaction.status as unknown as import('../types/database.types').TransactionStatus,
+    type: (transaction.transactionType || 'JOURNAL_ENTRY') as unknown as import('../types/database.types').TransactionType,
+    transaction_number: transaction.reference || '',
+    description: transaction.memo || null,
     lines: transaction.lines,
-    attachments: transaction.attachments,
-    createdBy: transaction.createdBy,
-    createdAt: transaction.createdAt || now,
-    updatedAt: now,
-    deletedAt: undefined,
-    versionVector: initVersionVector(),
-    lastModifiedBy: deviceId,
-    lastModifiedAt: now,
+    attachments: transaction.attachments || [],
+    created_at: transaction.createdAt ? transaction.createdAt.getTime() : now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: initVersionVector(),
     linesHash: generateLinesHash(transaction.lines),
     isBalanced,
-    // Additional transaction fields
-    transactionType: transaction.transactionType,
-    vendorId: transaction.vendorId,
-    customerId: transaction.customerId,
-    checkNumber: transaction.checkNumber,
-    dueDate: transaction.dueDate,
-    paymentTerms: transaction.paymentTerms,
-    linkedTransactionId: transaction.linkedTransactionId,
-    personalAccountRef: transaction.personalAccountRef,
-    // Consolidation fields
-    linkedTransactionIds: transaction.linkedTransactionIds,
-    consolidatedIntoPaymentId: transaction.consolidatedIntoPaymentId,
-    consolidatedTransactionIds: transaction.consolidatedTransactionIds,
-    consolidatedCashOffset: transaction.consolidatedCashOffset,
     _encrypted: {
       memo: true,
       lines: true,
@@ -144,22 +160,45 @@ function toTransactionEntity(
 }
 
 /**
- * Convert TransactionEntity to JournalEntry (removes CRDT fields)
+ * Extended Transaction type with additional fields used internally
  */
-function fromTransactionEntity(entity: TransactionEntity): JournalEntry {
+type ExtendedTransaction = Transaction & {
+  lines: JournalEntryLine[]
+  linesHash?: string
+  isBalanced?: boolean
+  _encrypted?: { memo: boolean; lines: boolean }
+  createdBy?: string
+  vendorId?: string
+  customerId?: string
+  checkNumber?: string
+  dueDate?: Date
+  paymentTerms?: string
+  linkedTransactionId?: string
+  personalAccountRef?: string
+  linkedTransactionIds?: string[]
+  consolidatedIntoPaymentId?: string
+  consolidatedTransactionIds?: string[]
+  consolidatedCashOffset?: number
+  transactionType?: string
+}
+
+/**
+ * Convert Transaction entity to JournalEntry (removes CRDT fields)
+ */
+function fromTransaction(entity: ExtendedTransaction): JournalEntry {
   return {
     id: entity.id,
-    companyId: entity.companyId,
-    date: entity.date,
-    reference: entity.reference,
-    memo: entity.memo,
-    status: entity.status,
+    companyId: entity.company_id,
+    date: new Date(entity.transaction_date || entity.date || 0),
+    reference: entity.reference || undefined,
+    memo: entity.memo || undefined,
+    status: entity.status as unknown as TransactionStatus,
     lines: entity.lines,
     attachments: entity.attachments,
     createdBy: entity.createdBy,
-    createdAt: entity.createdAt,
-    updatedAt: entity.updatedAt,
-    deletedAt: entity.deletedAt,
+    createdAt: new Date(entity.created_at),
+    updatedAt: new Date(entity.updated_at),
+    deletedAt: entity.deleted_at ? new Date(entity.deleted_at) : undefined,
     // Additional transaction fields
     transactionType: entity.transactionType,
     vendorId: entity.vendorId,
@@ -216,7 +255,7 @@ export async function createTransaction(
     const accounts = await db.accounts.bulkGet(accountIds)
 
     const missingAccounts = accountIds.filter(
-      (_id, index) => !accounts[index] || accounts[index]?.deletedAt
+      (_id, index) => !accounts[index] || accounts[index]?.deleted_at
     )
 
     if (missingAccounts.length > 0) {
@@ -232,7 +271,7 @@ export async function createTransaction(
     // SECURITY: Verify all accounts belong to same company
     const wrongCompanyAccounts = accountIds.filter((_id, index) => {
       const account = accounts[index];
-      return account && account.companyId !== transaction.companyId;
+      return account && account.company_id !== transaction.companyId;
     })
 
     if (wrongCompanyAccounts.length > 0) {
@@ -252,7 +291,7 @@ export async function createTransaction(
     }))
 
     // Create entity with CRDT fields
-    let entity = toTransactionEntity({
+    let entity = toTransaction({
       ...transaction,
       lines: linesWithIds,
     })
@@ -273,7 +312,7 @@ export async function createTransaction(
     await db.transactions.add(entity)
 
     // Return decrypted transaction
-    const result = fromTransactionEntity(entity)
+    const result = fromTransaction(entity)
     return { success: true, data: result }
   } catch (error) {
     return {
@@ -315,7 +354,7 @@ export async function getTransaction(
     const authorizedEntity = authCheck.resource
 
     // Check if soft deleted
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return {
         success: false,
         error: {
@@ -337,7 +376,7 @@ export async function getTransaction(
       }
     }
 
-    return { success: true, data: fromTransactionEntity(result) }
+    return { success: true, data: fromTransaction(result as ExtendedTransaction) }
   } catch (error) {
     return {
       success: false,
@@ -378,7 +417,7 @@ export async function updateTransaction(
 
     const authorizedEntity = authCheck.resource
 
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return {
         success: false,
         error: {
@@ -415,7 +454,6 @@ export async function updateTransaction(
 
     // Prepare updated entity
     const now = new Date()
-    const deviceId = getDeviceId()
 
     // Ensure line items have IDs
     const linesWithIds = newLines.map((line) => ({
@@ -423,18 +461,16 @@ export async function updateTransaction(
       id: line.id || nanoid(),
     }))
 
-    const updated: TransactionEntity = {
+    const updated: ExtendedTransaction = {
       ...authorizedEntity,
       ...updates,
       lines: linesWithIds,
       id, // Ensure ID doesn't change
-      companyId: authorizedEntity.companyId, // Ensure companyId doesn't change
+      company_id: authorizedEntity.company_id, // Ensure company_id doesn't change
       createdBy: authorizedEntity.createdBy, // Preserve creator
-      createdAt: authorizedEntity.createdAt, // Preserve creation date
-      updatedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      created_at: authorizedEntity.created_at, // Preserve creation date
+      updated_at: now.getTime(),
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
       linesHash: generateLinesHash(linesWithIds),
       isBalanced,
     }
@@ -464,7 +500,7 @@ export async function updateTransaction(
       }
     }
 
-    return { success: true, data: fromTransactionEntity(result) }
+    return { success: true, data: fromTransaction(result) }
   } catch (error) {
     return {
       success: false,
@@ -524,18 +560,15 @@ export async function postTransaction(
     }
 
     const now = new Date()
-    const deviceId = getDeviceId()
 
     await db.transactions.update(id, {
       status: 'posted' as TransactionStatus,
-      updatedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      updated_at: now.getTime(),
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
 
     const updated = await db.transactions.get(id)
-    return { success: true, data: fromTransactionEntity(updated!) }
+    return { success: true, data: fromTransaction(updated! as ExtendedTransaction) }
   } catch (error) {
     return {
       success: false,
@@ -575,22 +608,19 @@ export async function voidTransaction(
     const authorizedEntity = authCheck.resource
 
     if (authorizedEntity.status === 'void') {
-      return { success: true, data: fromTransactionEntity(authorizedEntity) }
+      return { success: true, data: fromTransaction(authorizedEntity as ExtendedTransaction) }
     }
 
     const now = new Date()
-    const deviceId = getDeviceId()
 
     await db.transactions.update(id, {
       status: 'void' as TransactionStatus,
-      updatedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      updated_at: now.getTime(),
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
 
     const updated = await db.transactions.get(id)
-    return { success: true, data: fromTransactionEntity(updated!) }
+    return { success: true, data: fromTransaction(updated! as ExtendedTransaction) }
   } catch (error) {
     return {
       success: false,
@@ -623,7 +653,7 @@ export async function deleteTransaction(
     }
 
     const existing = await db.transactions.get(id)
-    console.log('[deleteTransaction] Found transaction:', existing ? 'yes' : 'no', existing?.companyId)
+    console.log('[deleteTransaction] Found transaction:', existing ? 'yes' : 'no', existing?.company_id)
 
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(existing, companyId)
@@ -634,7 +664,7 @@ export async function deleteTransaction(
 
     const authorizedEntity = authCheck.resource
 
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       console.log('[deleteTransaction] Already deleted')
       return { success: true, data: undefined } // Already deleted
     }
@@ -642,13 +672,10 @@ export async function deleteTransaction(
     // Soft delete with tombstone marker - audit log preserves history
     console.log('[deleteTransaction] Performing soft delete')
     const now = new Date()
-    const deviceId = getDeviceId()
 
     await db.transactions.update(id, {
-      deletedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      deleted_at: now.getTime(),
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
 
     return { success: true, data: undefined }
@@ -690,41 +717,41 @@ export async function queryTransactions(
     if (allTxns.length > 0) {
       console.log('[queryTransactions] Transaction details:', allTxns.map(t => ({
         id: t.id,
-        companyId: t.companyId,
+        company_id: t.company_id,
         status: t.status,
-        deletedAt: t.deletedAt,
+        deleted_at: t.deleted_at,
       })))
     }
 
     let query = db.transactions.toCollection()
 
-    // SECURITY: Always filter by companyId first (required)
+    // SECURITY: Always filter by company_id first (required)
     if (filter?.status) {
-      console.log('[queryTransactions] Using compound index [companyId+status] with:', [companyId, filter.status])
+      console.log('[queryTransactions] Using compound index [company_id+status] with:', [companyId, filter.status])
       query = db.transactions
-        .where('[companyId+status]')
+        .where('[company_id+status]')
         .equals([companyId, filter.status])
     } else if (filter?.fromDate && filter?.toDate) {
       query = db.transactions
-        .where('[companyId+date]')
+        .where('[company_id+transaction_date]')
         .between(
-          [companyId, filter.fromDate],
-          [companyId, filter.toDate]
+          [companyId, filter.fromDate.getTime()],
+          [companyId, filter.toDate.getTime()]
         )
     } else {
-      console.log('[queryTransactions] Using simple companyId index:', companyId)
-      query = db.transactions.where('companyId').equals(companyId)
+      console.log('[queryTransactions] Using simple company_id index:', companyId)
+      query = db.transactions.where('company_id').equals(companyId)
     }
 
     if (filter?.accountId) {
       query = query.and((txn) =>
-        txn.lines.some((line) => line.accountId === filter.accountId)
+        txn.lines.some((line: JournalEntryLine) => line.accountId === filter.accountId)
       )
     }
 
     // Filter out deleted unless explicitly requested
     if (!filter?.includeDeleted) {
-      query = query.and((txn) => !txn.deletedAt)
+      query = query.and((txn) => !txn.deleted_at)
     }
 
     const entities = await query.toArray()
@@ -745,7 +772,7 @@ export async function queryTransactions(
 
     return {
       success: true,
-      data: results.map(fromTransactionEntity),
+      data: results.map((r) => fromTransaction(r as ExtendedTransaction)),
     }
   } catch (error) {
     return {
@@ -867,7 +894,6 @@ export async function markTransactionsConsolidated(
     }
 
     const now = new Date()
-    const deviceId = getDeviceId()
 
     for (const txnId of transactionIds) {
       const existing = await db.transactions.get(txnId)
@@ -882,7 +908,7 @@ export async function markTransactionsConsolidated(
       const authorizedEntity = authCheck.resource
 
       // Skip deleted transactions
-      if (authorizedEntity.deletedAt) {
+      if (authorizedEntity.deleted_at) {
         console.warn(`Skipping consolidation of ${txnId}: deleted`)
         continue
       }
@@ -890,10 +916,8 @@ export async function markTransactionsConsolidated(
       // Mark as consolidated (metadata update only - no accounting changes)
       await db.transactions.update(txnId, {
         consolidatedIntoPaymentId: paymentId,
-        updatedAt: now,
-        versionVector: incrementVersionVector(authorizedEntity.versionVector),
-        lastModifiedBy: deviceId,
-        lastModifiedAt: now,
+        updated_at: now.getTime(),
+        version_vector: incrementVersionVector(authorizedEntity.version_vector),
       })
     }
 

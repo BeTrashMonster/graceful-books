@@ -31,42 +31,37 @@ const db = dbInstance
 export type {
   // CRDT Types
   VersionVector,
-  CRDTEntity,
-  ConflictStrategy,
 
-  // Entity Types
-  AccountEntity,
-  TransactionEntity,
-  ContactEntity,
-  ProductEntity,
-  UserEntity,
-  AuditLogEntity,
-  CompanyEntity,
+  // Entity Types (canonical names from database.types)
+  Account,
+  Transaction,
+  TransactionLineItem,
+  Contact,
+  Product,
+  User,
+  AuditLog,
+  Company,
+  Reconciliation,
+  Receipt,
+  Session,
+  Device,
+  CompanyUser,
+  Charity,
 
-  // Schema
-  GracefulBooksSchema,
-  IndexDefinitions,
-
-  // Query Filters
-  AccountFilter,
-  TransactionFilter,
-  ContactFilter,
-  ProductFilter,
-  AuditLogFilter,
-
-  // Results
-  DatabaseResult,
-  DatabaseError,
-  DatabaseErrorCode,
-  BatchResult,
-  MergeResult,
-  ConflictInfo,
-
-  // Encryption
-  EncryptedFields,
-  EncryptionService,
-  EncryptionContext,
-} from './types'
+  // Enums
+  AccountType,
+  TransactionStatus,
+  TransactionType,
+  ContactType,
+  ContactAccountType,
+  ProductType,
+  ReconciliationStatus,
+  UserRole,
+  AuditAction,
+  AuditEntityType,
+  CharityCategory,
+  CharityStatus,
+} from '../types/database.types'
 
 // =============================================================================
 // Accounts
@@ -129,8 +124,6 @@ export {
   getProductBySKU,
   batchCreateProducts,
 } from './products'
-
-export type { Product } from './products'
 
 // =============================================================================
 // Users
@@ -238,7 +231,7 @@ export {
   deleteReconciliation,
 } from './reconciliations'
 
-export type { ReconciliationEntity } from './types'
+export type { Reconciliation as ReconciliationEntity } from '../types/database.types'
 
 // =============================================================================
 // Bills

@@ -27,7 +27,7 @@ import {
   recordGeneratedInvoice,
 } from '../store/recurringInvoices';
 import { createInvoice, sendInvoice, getInvoices } from '../store/invoices';
-import type { EncryptionContext } from '../store/types';
+import type { EncryptionContext } from '../crypto/types';
 import { db } from '../db/database';
 import { getDeviceId } from '../utils/device';
 import { incrementVersionVector } from '../db/crdt';

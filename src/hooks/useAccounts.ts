@@ -24,20 +24,16 @@ import {
   batchCreateAccounts,
 } from '../store/accounts'
 import { useAuth } from '../contexts/AuthContext'
-import type { Account } from '../types'
-import type {
-  DatabaseResult,
-  BatchResult,
-} from '../store/types'
+import type { Account, DatabaseResult, BatchResult } from '../types/database.types'
 
 /**
  * Account query options
  */
 export interface UseAccountsOptions {
-  companyId?: string
+  company_id?: string
   type?: Account['type']
-  isActive?: boolean
-  parentAccountId?: string | null
+  active?: boolean
+  parent_id?: string | null
   includeDeleted?: boolean
 }
 
@@ -46,18 +42,18 @@ export interface UseAccountsOptions {
  */
 export interface AccountTreeNode {
   id: string
-  companyId: string
+  company_id: string
   name: string
-  accountNumber?: string
+  account_number?: string
   type: Account['type']
-  subType?: Account['subType']
-  parentAccountId?: string
+  sub_type?: Account['sub_type']
+  parent_id?: string
   description?: string
-  isActive: boolean
+  active: boolean
   balance: number
-  createdAt: Date
-  updatedAt: Date
-  deletedAt?: Date
+  created_at: Date
+  updated_at: Date
+  deleted_at?: Date
   children: AccountTreeNode[]
   level: number
   path: string[]
@@ -73,18 +69,18 @@ export interface UseAccountsReturn {
 
   // CRUD Operations
   create: (
-    account: Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>
+    account: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'>
   ) => Promise<DatabaseResult<Account>>
   get: (id: string) => Promise<DatabaseResult<Account>>
   update: (
     id: string,
-    updates: Partial<Omit<Account, 'id' | 'companyId' | 'createdAt'>>
+    updates: Partial<Omit<Account, 'id' | 'company_id' | 'created_at'>>
   ) => Promise<DatabaseResult<Account>>
   remove: (id: string) => Promise<DatabaseResult<void>>
 
   // Batch Operations
   batchCreate: (
-    accounts: Array<Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>>
+    accounts: Array<Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'>>
   ) => Promise<BatchResult<Account>>
 
   // Query Operations
@@ -116,8 +112,8 @@ function buildAccountTree(accounts: Account[]): AccountTreeNode[] {
   accounts.forEach(account => {
     const node = accountMap.get(account.id)!
 
-    if (account.parentAccountId) {
-      const parent = accountMap.get(account.parentAccountId)
+    if (account.parent_id) {
+      const parent = accountMap.get(account.parent_id)
       if (parent) {
         node.level = parent.level + 1
         node.path = [...parent.path, account.id]
@@ -135,8 +131,8 @@ function buildAccountTree(accounts: Account[]): AccountTreeNode[] {
   function sortChildren(nodes: AccountTreeNode[]): void {
     nodes.sort((a, b) => {
       // Sort by account number first, then name
-      if (a.accountNumber && b.accountNumber) {
-        return a.accountNumber.localeCompare(b.accountNumber)
+      if (a.account_number && b.account_number) {
+        return a.account_number.localeCompare(b.account_number)
       }
       return a.name.localeCompare(b.name)
     })
@@ -162,60 +158,60 @@ function buildAccountTree(accounts: Account[]): AccountTreeNode[] {
  * @example
  * ```tsx
  * const { accounts, create, update, remove } = useAccounts({
- *   companyId: 'company-123',
- *   isActive: true
+ *   company_id: 'company-123',
+ *   active: true
  * })
  *
  * // Create a new account
  * await create({
- *   companyId: 'company-123',
+ *   company_id: 'company-123',
  *   name: 'Cash',
  *   type: 'asset',
- *   isActive: true
+ *   active: true
  * })
  * ```
  */
 export function useAccounts(options: UseAccountsOptions = {}): UseAccountsReturn {
-  const { companyId: authCompanyId } = useAuth()
+  const { company_id: authCompanyId } = useAuth()
 
   const {
-    companyId: optionsCompanyId,
+    company_id: optionsCompanyId,
     type,
-    isActive,
-    parentAccountId,
+    active,
+    parent_id,
     includeDeleted = false,
   } = options
 
-  // Use companyId from options if provided, otherwise use auth companyId
-  const companyId = optionsCompanyId || authCompanyId
+  // Use company_id from options if provided, otherwise use auth company_id
+  const company_id = optionsCompanyId || authCompanyId
 
-  // Build filter object (without companyId since it's now a required parameter)
+  // Build filter object (without company_id since it's now a required parameter)
   const filter = useMemo(
     () => ({
       type,
-      isActive,
-      parentAccountId: parentAccountId === null ? undefined : parentAccountId,
+      active,
+      parent_id: parent_id === null ? undefined : parent_id,
       includeDeleted,
     }),
-    [type, isActive, parentAccountId, includeDeleted]
+    [type, active, parent_id, includeDeleted]
   )
 
   // Use live query for real-time updates
   const accounts = useLiveQuery(async () => {
-    // SECURITY: Guard against missing companyId
-    if (!companyId) {
+    // SECURITY: Guard against missing company_id
+    if (!company_id) {
       return []
     }
-    const result = await queryAccounts(companyId, filter)
+    const result = await queryAccounts(company_id, filter)
     return result?.success ? result.data : []
-  }, [companyId, filter], [])
+  }, [company_id, filter], [])
 
   const isLoading = accounts === undefined
 
   // Create account
   const create = useCallback(
     async (
-      account: Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>
+      account: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'>
     ) => {
       return await createAccount(account)
     },
@@ -224,72 +220,72 @@ export function useAccounts(options: UseAccountsOptions = {}): UseAccountsReturn
 
   // Get account by ID
   const get = useCallback(async (id: string) => {
-    // SECURITY: Require companyId for authorization
-    if (!companyId) {
+    // SECURITY: Require company_id for authorization
+    if (!company_id) {
       return {
         success: false as const,
         error: {
           code: 'VALIDATION_ERROR' as const,
-          message: 'Not authenticated - companyId required',
+          message: 'Not authenticated - company_id required',
         },
       }
     }
-    return await getAccount(id, companyId)
-  }, [companyId])
+    return await getAccount(id, company_id)
+  }, [company_id])
 
   // Update account
   const update = useCallback(
     async (
       id: string,
-      updates: Partial<Omit<Account, 'id' | 'companyId' | 'createdAt'>>
+      updates: Partial<Omit<Account, 'id' | 'company_id' | 'created_at'>>
     ) => {
-      // SECURITY: Require companyId for authorization
-      if (!companyId) {
+      // SECURITY: Require company_id for authorization
+      if (!company_id) {
         return {
           success: false as const,
           error: {
             code: 'VALIDATION_ERROR' as const,
-            message: 'Not authenticated - companyId required',
+            message: 'Not authenticated - company_id required',
           },
         }
       }
-      return await updateAccount(id, companyId, updates)
+      return await updateAccount(id, company_id, updates)
     },
-    [companyId]
+    [company_id]
   )
 
   // Delete account (soft delete)
   const remove = useCallback(async (id: string) => {
-    // SECURITY: Require companyId for authorization
-    if (!companyId) {
+    // SECURITY: Require company_id for authorization
+    if (!company_id) {
       return {
         success: false as const,
         error: {
           code: 'VALIDATION_ERROR' as const,
-          message: 'Not authenticated - companyId required',
+          message: 'Not authenticated - company_id required',
         },
       }
     }
-    return await deleteAccount(id, companyId)
-  }, [companyId])
+    return await deleteAccount(id, company_id)
+  }, [company_id])
 
   // Batch create accounts
   const batchCreate = useCallback(
     async (
-      accountList: Array<Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>>
+      accountList: Array<Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'>>
     ): Promise<BatchResult<Account>> => {
-      if (!companyId) {
+      if (!company_id) {
         // Return empty batch result when no company - can't create without company
         return { successful: [], failed: [] }
       }
-      return await batchCreateAccounts(companyId, accountList)
+      return await batchCreateAccounts(company_id, accountList)
     },
-    [companyId]
+    [company_id]
   )
 
   // Get accounts hierarchy
   const getHierarchy = useCallback(async (): Promise<DatabaseResult<Account[]>> => {
-    if (!companyId) {
+    if (!company_id) {
       return {
         success: false as const,
         error: {
@@ -298,8 +294,8 @@ export function useAccounts(options: UseAccountsOptions = {}): UseAccountsReturn
         },
       }
     }
-    return await getAccountsHierarchy(companyId)
-  }, [companyId])
+    return await getAccountsHierarchy(company_id)
+  }, [company_id])
 
   // Build tree structure
   const buildTree = useCallback((accountList: Account[]) => {

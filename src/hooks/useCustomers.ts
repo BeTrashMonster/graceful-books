@@ -24,18 +24,14 @@ import {
   batchCreateContacts,
 } from '../store/contacts'
 import { useAuth } from '../contexts/AuthContext'
-import type { Contact } from '../types'
-import type {
-  DatabaseResult,
-  BatchResult,
-} from '../store/types'
+import type { Contact, DatabaseResult, BatchResult } from '../types/database.types'
 
 /**
  * Customer query options
  */
 export interface UseCustomersOptions {
-  companyId?: string
-  isActive?: boolean
+  company_id?: string
+  active?: boolean
   includeDeleted?: boolean
 }
 
@@ -49,18 +45,18 @@ export interface UseCustomersReturn {
 
   // CRUD Operations
   create: (
-    customer: Omit<Contact, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+    customer: Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
   ) => Promise<DatabaseResult<Contact>>
   get: (id: string) => Promise<DatabaseResult<Contact>>
   update: (
     id: string,
-    updates: Partial<Omit<Contact, 'id' | 'companyId' | 'createdAt'>>
+    updates: Partial<Omit<Contact, 'id' | 'company_id' | 'created_at'>>
   ) => Promise<DatabaseResult<Contact>>
   remove: (id: string) => Promise<DatabaseResult<void>>
 
   // Batch Operations
   batchCreate: (
-    customers: Array<Omit<Contact, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+    customers: Array<Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
   ) => Promise<BatchResult<Contact>>
 
   // Utility
@@ -95,17 +91,17 @@ function searchCustomers(customers: Contact[], query: string): Contact[] {
  * @example
  * ```tsx
  * const { customers, create, update, remove } = useCustomers({
- *   companyId: 'company-123',
- *   isActive: true
+ *   company_id: 'company-123',
+ *   active: true
  * })
  *
  * // Create a new customer
  * await create({
- *   companyId: 'company-123',
+ *   company_id: 'company-123',
  *   type: 'customer',
  *   name: 'Acme Corporation',
  *   email: 'contact@acme.com',
- *   isActive: true
+ *   active: true
  * })
  * ```
  */
@@ -113,22 +109,22 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
   const { companyId: authCompanyId } = useAuth()
 
   const {
-    companyId: optionsCompanyId,
-    isActive,
+    company_id: optionsCompanyId,
+    active,
     includeDeleted = false,
   } = options
 
-  // Use companyId from options if provided, otherwise use auth companyId
+  // Use company_id from options if provided, otherwise use auth companyId
   const companyId = optionsCompanyId || authCompanyId
 
-  // Build filter object (without companyId since it's now a required parameter)
+  // Build filter object (without company_id since it's now a required parameter)
   const filter = useMemo(
     () => ({
       type: 'customer' as const, // Only get customers
-      isActive,
+      active,
       includeDeleted,
     }),
-    [isActive, includeDeleted]
+    [active, includeDeleted]
   )
 
   // Use live query for real-time updates
@@ -146,7 +142,7 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
   // Create customer
   const create = useCallback(
     async (
-      customer: Omit<Contact, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+      customer: Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
     ) => {
       // Ensure type is 'customer'
       const customerData = {
@@ -177,7 +173,7 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
   const update = useCallback(
     async (
       id: string,
-      updates: Partial<Omit<Contact, 'id' | 'companyId' | 'createdAt'>>
+      updates: Partial<Omit<Contact, 'id' | 'company_id' | 'created_at'>>
     ) => {
       // SECURITY: Require companyId for authorization
       if (!companyId) {
@@ -212,7 +208,7 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
   // Batch create customers
   const batchCreate = useCallback(
     async (
-      customerList: Array<Omit<Contact, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+      customerList: Array<Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
     ): Promise<BatchResult<Contact>> => {
       // Ensure all have type 'customer'
       const customersData = customerList.map(customer => ({

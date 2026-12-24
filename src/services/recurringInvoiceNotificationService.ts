@@ -12,7 +12,7 @@
 
 import type { Invoice } from '../db/schema/invoices.schema';
 import { getInvoice } from '../store/invoices';
-import type { EncryptionContext } from '../store/types';
+import type { EncryptionContext } from '../crypto/types';
 import { logger } from '../utils/logger';
 
 const notificationLogger = logger.child('RecurringInvoiceNotification');

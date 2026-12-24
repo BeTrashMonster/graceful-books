@@ -16,14 +16,27 @@
 
 import { useState, useEffect } from 'react'
 import { db } from '../../store/database'
-import type { UserEntity } from '../../store/types'
+import type { User } from '../../types/database.types'
 import { UserRole } from '../../types/database.types'
 import styles from './TeamAccessManagement.module.css'
 
 /**
+ * Extended User type for team access management
+ * Includes fields from CompanyUser relationship and sync status
+ */
+interface UserWithAccess extends User {
+  /** Company ID from CompanyUser relationship */
+  company_id?: string
+  /** User role from CompanyUser relationship */
+  role: UserRole
+  /** Last login timestamp */
+  lastLoginAt?: Date
+}
+
+/**
  * User access information with sync status
  */
-interface UserAccessInfo extends UserEntity {
+interface UserAccessInfo extends UserWithAccess {
   /** Last sync timestamp (if synced) */
   lastSyncAt?: Date
 
@@ -170,10 +183,11 @@ export function TeamAccessManagement({
       setError(null)
 
       // Get all users for this company
-      const allUsers = await db.users
-        .where('companyId')
+      // The store layer adds company_id, role, and lastLoginAt to User records
+      const allUsers = (await db.users
+        .where('company_id')
         .equals(companyId)
-        .toArray()
+        .toArray()) as unknown as UserWithAccess[]
 
       // TODO: Add lastSyncAt from sync service
       // For now, use lastLoginAt as a proxy

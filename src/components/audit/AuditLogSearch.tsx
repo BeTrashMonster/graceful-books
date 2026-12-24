@@ -28,12 +28,12 @@ import {
   AuditAction,
   AuditEntityType,
 } from '../../types/database.types';
-import type { AuditLogEntity } from '../../store/types';
+import type { AuditLog } from '../../types/database.types';
 
 interface AuditLogSearchProps {
   companyId: string;
   companyName?: string;
-  onLogSelect?: (log: AuditLogEntity) => void;
+  onLogSelect?: (log: AuditLog) => void;
 }
 
 const ACTION_OPTIONS: AuditAction[] = [
@@ -496,18 +496,18 @@ export function AuditLogSearch({
                           {log.action}
                         </span>
                         <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-100 text-purple-800">
-                          {log.entityType}
+                          {log.entity_type}
                         </span>
                         <span className="text-sm text-gray-500">
                           {new Date(log.timestamp).toLocaleString()}
                         </span>
                       </div>
                       <p className="text-sm text-gray-700">
-                        Entity ID: {log.entityId.substring(0, 12)}...
+                        Entity ID: {log.entity_id.substring(0, 12)}...
                       </p>
-                      {(log.changedFields?.length ?? 0) > 0 && (
+                      {(log.changed_fields?.length ?? 0) > 0 && (
                         <p className="text-sm text-gray-500 mt-1">
-                          Changed fields: {log.changedFields!.join(', ')}
+                          Changed fields: {log.changed_fields!.join(', ')}
                         </p>
                       )}
                     </div>

@@ -11,11 +11,45 @@
 import { nanoid } from 'nanoid'
 import { db } from './database'
 import type {
-  AuditLogEntity,
-  AuditLogFilter,
-  DatabaseResult,
-  EncryptionContext,
-} from './types'
+  AuditLog,
+  AuditAction,
+  AuditEntityType,
+} from '../types/database.types'
+
+/**
+ * Database operation result types
+ */
+interface DatabaseResult<T> {
+  success: boolean
+  data?: T
+  error?: DatabaseError
+}
+
+interface DatabaseError {
+  code: string
+  message: string
+  details?: unknown
+}
+
+interface EncryptionContext {
+  encryptionService?: {
+    encrypt: (data: string) => Promise<string>
+    decrypt: (data: string) => Promise<string>
+  }
+}
+
+/**
+ * Filter options for querying audit logs
+ */
+interface AuditLogFilter {
+  company_id?: string
+  user_id?: string
+  entity_type?: AuditEntityType
+  entity_id?: string
+  action?: AuditAction
+  from_date?: Date
+  to_date?: Date
+}
 
 /**
  * Generate current device ID (stored in localStorage)
@@ -34,33 +68,33 @@ function getDeviceId(): string {
  * Note: Audit logs are immutable - they cannot be updated or deleted
  */
 export async function createAuditLog(
-  log: Omit<AuditLogEntity, 'id' | 'timestamp' | 'deviceId' | '_encrypted'> & {
-    deviceId?: string
+  log: Omit<AuditLog, 'id' | 'timestamp' | 'device_id' | 'created_at' | 'updated_at' | 'deleted_at'> & {
+    device_id?: string
   },
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity>> {
+): Promise<DatabaseResult<AuditLog>> {
   try {
-    const deviceId = log.deviceId || getDeviceId()
+    const device_id = log.device_id || getDeviceId()
+    const now = Date.now()
 
     // Create audit log entity
-    let entity: AuditLogEntity = {
+    let entity: AuditLog = {
       id: nanoid(),
-      companyId: log.companyId,
-      timestamp: new Date(),
-      userId: log.userId,
-      deviceId,
-      entityType: log.entityType,
-      entityId: log.entityId,
+      company_id: log.company_id,
+      timestamp: now,
+      user_id: log.user_id,
+      device_id,
+      entity_type: log.entity_type,
+      entity_id: log.entity_id,
       action: log.action,
-      beforeValues: log.beforeValues,
-      afterValues: log.afterValues,
-      changedFields: log.changedFields,
-      ipAddress: log.ipAddress,
-      userAgent: log.userAgent,
-      _encrypted: {
-        beforeValues: true,
-        afterValues: true,
-      },
+      before_value: log.before_value,
+      after_value: log.after_value,
+      changed_fields: log.changed_fields,
+      ip_address: log.ip_address,
+      user_agent: log.user_agent,
+      created_at: now,
+      updated_at: now,
+      deleted_at: null,
     }
 
     // Apply encryption if service provided
@@ -68,12 +102,12 @@ export async function createAuditLog(
       const { encryptionService } = context
       entity = {
         ...entity,
-        beforeValues: entity.beforeValues
-          ? await encryptionService.encrypt(entity.beforeValues)
-          : undefined,
-        afterValues: entity.afterValues
-          ? await encryptionService.encrypt(entity.afterValues)
-          : undefined,
+        before_value: entity.before_value
+          ? await encryptionService.encrypt(entity.before_value)
+          : null,
+        after_value: entity.after_value
+          ? await encryptionService.encrypt(entity.after_value)
+          : null,
       }
     }
 
@@ -99,7 +133,7 @@ export async function createAuditLog(
 export async function getAuditLog(
   id: string,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity>> {
+): Promise<DatabaseResult<AuditLog>> {
   try {
     const entity = await db.auditLogs.get(id)
 
@@ -119,12 +153,12 @@ export async function getAuditLog(
       const { encryptionService } = context
       result = {
         ...entity,
-        beforeValues: entity.beforeValues
-          ? await encryptionService.decrypt(entity.beforeValues)
-          : undefined,
-        afterValues: entity.afterValues
-          ? await encryptionService.decrypt(entity.afterValues)
-          : undefined,
+        before_value: entity.before_value
+          ? await encryptionService.decrypt(entity.before_value)
+          : null,
+        after_value: entity.after_value
+          ? await encryptionService.decrypt(entity.after_value)
+          : null,
       }
     }
 
@@ -147,39 +181,39 @@ export async function getAuditLog(
 export async function queryAuditLogs(
   filter: AuditLogFilter,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity[]>> {
+): Promise<DatabaseResult<AuditLog[]>> {
   try {
     let query = db.auditLogs.toCollection()
 
     // Apply filters
-    if (filter.companyId) {
-      query = db.auditLogs.where('companyId').equals(filter.companyId)
+    if (filter.company_id) {
+      query = db.auditLogs.where('company_id').equals(filter.company_id)
     }
 
-    if (filter.entityType && filter.companyId) {
+    if (filter.entity_type && filter.company_id) {
       query = db.auditLogs
-        .where('[companyId+entityType]')
-        .equals([filter.companyId, filter.entityType])
+        .where('[company_id+entity_type]')
+        .equals([filter.company_id, filter.entity_type])
     }
 
-    if (filter.entityId && filter.companyId) {
+    if (filter.entity_id && filter.company_id) {
       query = db.auditLogs
-        .where('[companyId+entityId]')
-        .equals([filter.companyId, filter.entityId])
+        .where('[company_id+entity_id]')
+        .equals([filter.company_id, filter.entity_id])
     }
 
-    if (filter.userId && filter.companyId) {
+    if (filter.user_id && filter.company_id) {
       query = db.auditLogs
-        .where('[companyId+userId]')
-        .equals([filter.companyId, filter.userId])
+        .where('[company_id+user_id]')
+        .equals([filter.company_id, filter.user_id])
     }
 
-    if (filter.fromDate && filter.toDate && filter.companyId) {
+    if (filter.from_date && filter.to_date && filter.company_id) {
       query = db.auditLogs
-        .where('[companyId+timestamp]')
+        .where('[company_id+timestamp]')
         .between(
-          [filter.companyId, filter.fromDate],
-          [filter.companyId, filter.toDate]
+          [filter.company_id, filter.from_date.getTime()],
+          [filter.company_id, filter.to_date.getTime()]
         )
     }
 
@@ -197,12 +231,12 @@ export async function queryAuditLogs(
       results = await Promise.all(
         entities.map(async (entity) => ({
           ...entity,
-          beforeValues: entity.beforeValues
-            ? await encryptionService.decrypt(entity.beforeValues)
-            : undefined,
-          afterValues: entity.afterValues
-            ? await encryptionService.decrypt(entity.afterValues)
-            : undefined,
+          before_value: entity.before_value
+            ? await encryptionService.decrypt(entity.before_value)
+            : null,
+          after_value: entity.after_value
+            ? await encryptionService.decrypt(entity.after_value)
+            : null,
         }))
       )
     }
@@ -224,13 +258,13 @@ export async function queryAuditLogs(
  * Get audit history for a specific entity
  */
 export async function getEntityAuditHistory(
-  entityType: AuditLogEntity['entityType'],
-  entityId: string,
-  companyId: string,
+  entity_type: AuditEntityType,
+  entity_id: string,
+  company_id: string,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity[]>> {
+): Promise<DatabaseResult<AuditLog[]>> {
   return queryAuditLogs(
-    { companyId, entityType, entityId },
+    { company_id, entity_type, entity_id },
     context
   )
 }
@@ -239,14 +273,14 @@ export async function getEntityAuditHistory(
  * Get recent audit logs for a company
  */
 export async function getRecentAuditLogs(
-  companyId: string,
+  company_id: string,
   limit: number = 50,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity[]>> {
+): Promise<DatabaseResult<AuditLog[]>> {
   try {
     const entities = await db.auditLogs
-      .where('companyId')
-      .equals(companyId)
+      .where('company_id')
+      .equals(company_id)
       .reverse()
       .sortBy('timestamp')
 
@@ -259,12 +293,12 @@ export async function getRecentAuditLogs(
       results = await Promise.all(
         limited.map(async (entity) => ({
           ...entity,
-          beforeValues: entity.beforeValues
-            ? await encryptionService.decrypt(entity.beforeValues)
-            : undefined,
-          afterValues: entity.afterValues
-            ? await encryptionService.decrypt(entity.afterValues)
-            : undefined,
+          before_value: entity.before_value
+            ? await encryptionService.decrypt(entity.before_value)
+            : null,
+          after_value: entity.after_value
+            ? await encryptionService.decrypt(entity.after_value)
+            : null,
         }))
       )
     }
@@ -286,14 +320,14 @@ export async function getRecentAuditLogs(
  * Get audit logs for a specific user
  */
 export async function getUserAuditLogs(
-  companyId: string,
-  userId: string,
-  fromDate?: Date,
-  toDate?: Date,
+  company_id: string,
+  user_id: string,
+  from_date?: Date,
+  to_date?: Date,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity[]>> {
+): Promise<DatabaseResult<AuditLog[]>> {
   return queryAuditLogs(
-    { companyId, userId, fromDate, toDate },
+    { company_id, user_id, from_date, to_date },
     context
   )
 }
@@ -302,14 +336,14 @@ export async function getUserAuditLogs(
  * Get audit logs for a specific action type
  */
 export async function getAuditLogsByAction(
-  companyId: string,
-  action: AuditLogEntity['action'],
-  fromDate?: Date,
-  toDate?: Date,
+  company_id: string,
+  action: AuditAction,
+  from_date?: Date,
+  to_date?: Date,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity[]>> {
+): Promise<DatabaseResult<AuditLog[]>> {
   return queryAuditLogs(
-    { companyId, action, fromDate, toDate },
+    { company_id, action, from_date, to_date },
     context
   )
 }
@@ -318,22 +352,25 @@ export async function getAuditLogsByAction(
  * Helper function to log entity creation
  */
 export async function logCreate(
-  companyId: string,
-  userId: string,
-  entityType: AuditLogEntity['entityType'],
-  entityId: string,
-  afterValues: Record<string, unknown>,
+  company_id: string,
+  user_id: string,
+  entity_type: AuditEntityType,
+  entity_id: string,
+  after_value: Record<string, unknown>,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity>> {
+): Promise<DatabaseResult<AuditLog>> {
   return createAuditLog(
     {
-      companyId,
-      userId,
-      entityType,
-      entityId,
-      action: 'create',
-      afterValues: JSON.stringify(afterValues),
-      userAgent: navigator.userAgent,
+      company_id,
+      user_id,
+      entity_type,
+      entity_id,
+      action: 'CREATE' as AuditAction,
+      after_value: JSON.stringify(after_value),
+      before_value: null,
+      changed_fields: [],
+      ip_address: null,
+      user_agent: navigator.userAgent,
     },
     context
   )
@@ -343,26 +380,27 @@ export async function logCreate(
  * Helper function to log entity update
  */
 export async function logUpdate(
-  companyId: string,
-  userId: string,
-  entityType: AuditLogEntity['entityType'],
-  entityId: string,
-  beforeValues: Record<string, unknown>,
-  afterValues: Record<string, unknown>,
-  changedFields: string[],
+  company_id: string,
+  user_id: string,
+  entity_type: AuditEntityType,
+  entity_id: string,
+  before_value: Record<string, unknown>,
+  after_value: Record<string, unknown>,
+  changed_fields: string[],
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity>> {
+): Promise<DatabaseResult<AuditLog>> {
   return createAuditLog(
     {
-      companyId,
-      userId,
-      entityType,
-      entityId,
-      action: 'update',
-      beforeValues: JSON.stringify(beforeValues),
-      afterValues: JSON.stringify(afterValues),
-      changedFields,
-      userAgent: navigator.userAgent,
+      company_id,
+      user_id,
+      entity_type,
+      entity_id,
+      action: 'UPDATE' as AuditAction,
+      before_value: JSON.stringify(before_value),
+      after_value: JSON.stringify(after_value),
+      changed_fields,
+      ip_address: null,
+      user_agent: navigator.userAgent,
     },
     context
   )
@@ -372,22 +410,25 @@ export async function logUpdate(
  * Helper function to log entity deletion
  */
 export async function logDelete(
-  companyId: string,
-  userId: string,
-  entityType: AuditLogEntity['entityType'],
-  entityId: string,
-  beforeValues: Record<string, unknown>,
+  company_id: string,
+  user_id: string,
+  entity_type: AuditEntityType,
+  entity_id: string,
+  before_value: Record<string, unknown>,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity>> {
+): Promise<DatabaseResult<AuditLog>> {
   return createAuditLog(
     {
-      companyId,
-      userId,
-      entityType,
-      entityId,
-      action: 'delete',
-      beforeValues: JSON.stringify(beforeValues),
-      userAgent: navigator.userAgent,
+      company_id,
+      user_id,
+      entity_type,
+      entity_id,
+      action: 'DELETE' as AuditAction,
+      before_value: JSON.stringify(before_value),
+      after_value: null,
+      changed_fields: [],
+      ip_address: null,
+      user_agent: navigator.userAgent,
     },
     context
   )
@@ -397,21 +438,24 @@ export async function logDelete(
  * Helper function to log transaction void
  */
 export async function logVoid(
-  companyId: string,
-  userId: string,
-  entityId: string,
-  beforeValues: Record<string, unknown>,
+  company_id: string,
+  user_id: string,
+  entity_id: string,
+  before_value: Record<string, unknown>,
   context?: EncryptionContext
-): Promise<DatabaseResult<AuditLogEntity>> {
+): Promise<DatabaseResult<AuditLog>> {
   return createAuditLog(
     {
-      companyId,
-      userId,
-      entityType: 'transaction',
-      entityId,
-      action: 'void',
-      beforeValues: JSON.stringify(beforeValues),
-      userAgent: navigator.userAgent,
+      company_id,
+      user_id,
+      entity_type: 'TRANSACTION' as AuditEntityType,
+      entity_id,
+      action: 'DELETE' as AuditAction, // Using DELETE for void since VOID is not in AuditAction enum
+      before_value: JSON.stringify(before_value),
+      after_value: null,
+      changed_fields: [],
+      ip_address: null,
+      user_agent: navigator.userAgent,
     },
     context
   )
@@ -421,28 +465,28 @@ export async function logVoid(
  * Get audit statistics for a company
  */
 export async function getAuditStats(
-  companyId: string,
-  fromDate?: Date,
-  toDate?: Date
+  company_id: string,
+  from_date?: Date,
+  to_date?: Date
 ): Promise<DatabaseResult<{
   total: number
-  byAction: Record<AuditLogEntity['action'], number>
-  byEntityType: Record<AuditLogEntity['entityType'], number>
+  byAction: Record<AuditAction, number>
+  byEntityType: Record<AuditEntityType, number>
   byUser: Record<string, number>
 }>> {
   try {
-    let query = db.auditLogs.where('companyId').equals(companyId)
+    let query = db.auditLogs.where('company_id').equals(company_id)
 
-    if (fromDate && toDate) {
-      query = query.and((log) => log.timestamp >= fromDate && log.timestamp <= toDate)
+    if (from_date && to_date) {
+      query = query.and((log) => log.timestamp >= from_date.getTime() && log.timestamp <= to_date.getTime())
     }
 
     const logs = await query.toArray()
 
     const stats = {
       total: logs.length,
-      byAction: {} as Record<AuditLogEntity['action'], number>,
-      byEntityType: {} as Record<AuditLogEntity['entityType'], number>,
+      byAction: {} as Record<AuditAction, number>,
+      byEntityType: {} as Record<AuditEntityType, number>,
       byUser: {} as Record<string, number>,
     }
 
@@ -451,10 +495,10 @@ export async function getAuditStats(
       stats.byAction[log.action] = (stats.byAction[log.action] || 0) + 1
 
       // Count by entity type
-      stats.byEntityType[log.entityType] = (stats.byEntityType[log.entityType] || 0) + 1
+      stats.byEntityType[log.entity_type] = (stats.byEntityType[log.entity_type] || 0) + 1
 
       // Count by user
-      stats.byUser[log.userId] = (stats.byUser[log.userId] || 0) + 1
+      stats.byUser[log.user_id] = (stats.byUser[log.user_id] || 0) + 1
     }
 
     return { success: true, data: stats }

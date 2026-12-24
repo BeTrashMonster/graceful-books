@@ -9,15 +9,33 @@
  */
 
 import { nanoid } from 'nanoid'
+import type { Table } from 'dexie'
 import { db } from './database'
-import type {
-  UserEntity,
-  DatabaseResult,
-  EncryptionContext,
-  VersionVector,
-} from './types'
-import type { UserProfile } from '../types'
+import type { VersionVector } from '../types/database.types'
 import { UserRole } from '../types/database.types'
+import type { UserProfile } from '../types'
+
+/**
+ * Database operation result types
+ */
+interface DatabaseResult<T> {
+  success: boolean
+  data?: T
+  error?: DatabaseError
+}
+
+interface DatabaseError {
+  code: string
+  message: string
+  details?: unknown
+}
+
+interface EncryptionContext {
+  encryptionService?: {
+    encrypt: (data: string) => Promise<string>
+    decrypt: (data: string) => Promise<string>
+  }
+}
 
 /**
  * Generate current device ID (stored in localStorage)
@@ -51,6 +69,63 @@ function incrementVersionVector(current: VersionVector): VersionVector {
 }
 
 /**
+ * Internal User entity with additional fields for database storage
+ * This interface combines the canonical User type fields with additional
+ * fields needed for UserProfile compatibility in the store layer.
+ *
+ * Note: The User type from database.types.ts doesn't include company_id,
+ * role, or phase directly - those are in CompanyUser. This store layer
+ * maintains these fields for backward compatibility with UserProfile.
+ */
+interface UserEntity {
+  // Core fields from BaseEntity
+  id: string
+  created_at: number
+  updated_at: number
+  deleted_at: number | null
+
+  // User-specific fields
+  email: string
+  name: string
+  passphrase_hash: string
+  master_key_encrypted: string
+  preferences: {
+    language: string
+    timezone: string
+    date_format: string
+    currency_display: string
+    theme: 'light' | 'dark' | 'auto'
+    reduced_motion: boolean
+    high_contrast: boolean
+  }
+  selected_charity_id: string | null
+  version_vector: VersionVector
+
+  // Additional fields for UserProfile compatibility (store layer only)
+  company_id?: string
+  role?: UserRole
+  phase?: string
+
+  // Legacy auth fields (transitional)
+  passwordHash?: string
+  salt?: string
+  encryptedMasterKey?: string
+
+  // Encryption markers
+  _encrypted?: {
+    email: boolean
+    name: boolean
+  }
+}
+
+/**
+ * Type-safe accessor for users table
+ * The database table is typed as Table<User> but our store layer uses UserEntity
+ * which includes additional fields for UserProfile compatibility.
+ */
+const usersTable = db.users as unknown as Table<UserEntity, string>
+
+/**
  * Convert UserProfile to UserEntity (adds CRDT fields)
  */
 function toUserEntity(
@@ -63,26 +138,34 @@ function toUserEntity(
     encryptedMasterKey?: string
   }
 ): UserEntity {
-  const now = new Date()
-  const deviceId = getDeviceId()
+  const now = Date.now()
 
   return {
     id: user.id || nanoid(),
-    companyId: user.companyId,
+    company_id: user.companyId,
     email: user.email,
     name: user.name,
     role: user.role,
     phase: user.phase,
-    createdAt: user.createdAt || now,
-    updatedAt: now,
-    deletedAt: undefined,
-    versionVector: initVersionVector(),
-    lastModifiedBy: deviceId,
-    lastModifiedAt: now,
+    passphrase_hash: '',
+    master_key_encrypted: user.encryptedMasterKey || '',
+    preferences: {
+      language: 'en',
+      timezone: 'America/New_York',
+      date_format: 'MM/DD/YYYY',
+      currency_display: '$1,000.00',
+      theme: 'light',
+      reduced_motion: false,
+      high_contrast: false,
+    },
+    selected_charity_id: null,
+    created_at: user.createdAt ? user.createdAt.getTime() : now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: initVersionVector(),
     passwordHash: user.passwordHash,
     salt: user.salt,
     encryptedMasterKey: user.encryptedMasterKey,
-    lastLoginAt: undefined,
     _encrypted: {
       email: true,
       name: true,
@@ -96,13 +179,13 @@ function toUserEntity(
 function fromUserEntity(entity: UserEntity): UserProfile {
   return {
     id: entity.id,
-    companyId: entity.companyId,
+    companyId: entity.company_id || '',
     email: entity.email,
     name: entity.name,
-    role: entity.role,
-    phase: entity.phase,
-    createdAt: entity.createdAt,
-    updatedAt: entity.updatedAt,
+    role: entity.role || UserRole.VIEW_ONLY,
+    phase: (entity.phase as UserProfile['phase']) || 'stabilize',
+    createdAt: new Date(entity.created_at),
+    updatedAt: new Date(entity.updated_at),
   }
 }
 
@@ -131,10 +214,10 @@ export async function createUser(
     }
 
     // Check for duplicate email in the same company
-    const existing = await db.users
-      .where('[companyId+email]')
+    const existing = await usersTable
+      .where('[company_id+email]')
       .equals([user.companyId, user.email])
-      .and((u) => !u.deletedAt)
+      .and((u) => !u.deleted_at)
       .first()
 
     if (existing) {
@@ -161,7 +244,7 @@ export async function createUser(
     }
 
     // Store in database
-    await db.users.add(entity)
+    await usersTable.add(entity)
 
     // Return decrypted user
     const result = fromUserEntity(entity)
@@ -186,7 +269,7 @@ export async function getUser(
   context?: EncryptionContext
 ): Promise<DatabaseResult<UserProfile>> {
   try {
-    const entity = await db.users.get(id)
+    const entity = await usersTable.get(id)
 
     if (!entity) {
       return {
@@ -199,7 +282,7 @@ export async function getUser(
     }
 
     // Check if soft deleted
-    if (entity.deletedAt) {
+    if (entity.deleted_at) {
       return {
         success: false,
         error: {
@@ -244,10 +327,10 @@ export async function getUserByEmail(
   try {
     // Note: This requires email to be in plaintext or searchable encrypted format
     // For production, consider using a hash-based lookup
-    const entities = await db.users
-      .where('companyId')
+    const entities = await usersTable
+      .where('company_id')
       .equals(companyId)
-      .and((u) => !u.deletedAt)
+      .and((u) => !u.deleted_at)
       .toArray()
 
     let found: UserEntity | undefined
@@ -318,7 +401,7 @@ export async function updateUser(
   context?: EncryptionContext
 ): Promise<DatabaseResult<UserProfile>> {
   try {
-    const existing = await db.users.get(id)
+    const existing = await usersTable.get(id)
 
     if (!existing) {
       return {
@@ -330,7 +413,7 @@ export async function updateUser(
       }
     }
 
-    if (existing.deletedAt) {
+    if (existing.deleted_at) {
       return {
         success: false,
         error: {
@@ -355,10 +438,10 @@ export async function updateUser(
 
       // Check for duplicate email if changing
       if (updates.email !== existing.email) {
-        const duplicate = await db.users
-          .where('[companyId+email]')
-          .equals([existing.companyId, updates.email])
-          .and((u) => u.id !== id && !u.deletedAt)
+        const duplicate = await usersTable
+          .where('[company_id+email]')
+          .equals([existing.company_id, updates.email])
+          .and((u) => u.id !== id && !u.deleted_at)
           .first()
 
         if (duplicate) {
@@ -374,19 +457,16 @@ export async function updateUser(
     }
 
     // Prepare updated entity
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
     const updated: UserEntity = {
       ...existing,
       ...updates,
       id, // Ensure ID doesn't change
-      companyId: existing.companyId, // Ensure companyId doesn't change
-      createdAt: existing.createdAt, // Preserve creation date
-      updatedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      company_id: existing.company_id, // Ensure company_id doesn't change
+      created_at: existing.created_at, // Preserve creation date
+      updated_at: now,
+      version_vector: incrementVersionVector(existing.version_vector),
     }
 
     // Apply encryption if service provided
@@ -401,7 +481,7 @@ export async function updateUser(
     }
 
     // Update in database
-    await db.users.put(updated)
+    await usersTable.put(updated)
 
     // Decrypt for return
     let result = updated
@@ -437,7 +517,7 @@ export async function updateUserPassword(
   encryptedMasterKey?: string
 ): Promise<DatabaseResult<void>> {
   try {
-    const existing = await db.users.get(id)
+    const existing = await usersTable.get(id)
 
     if (!existing) {
       return {
@@ -449,7 +529,7 @@ export async function updateUserPassword(
       }
     }
 
-    if (existing.deletedAt) {
+    if (existing.deleted_at) {
       return {
         success: false,
         error: {
@@ -459,17 +539,14 @@ export async function updateUserPassword(
       }
     }
 
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
-    await db.users.update(id, {
+    await usersTable.update(id, {
       passwordHash,
       salt,
       encryptedMasterKey,
-      updatedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      updated_at: now,
+      version_vector: incrementVersionVector(existing.version_vector),
     })
 
     return { success: true, data: undefined }
@@ -490,7 +567,7 @@ export async function updateUserPassword(
  */
 export async function updateLastLogin(id: string): Promise<DatabaseResult<void>> {
   try {
-    const existing = await db.users.get(id)
+    const existing = await usersTable.get(id)
 
     if (!existing) {
       return {
@@ -502,8 +579,8 @@ export async function updateLastLogin(id: string): Promise<DatabaseResult<void>>
       }
     }
 
-    await db.users.update(id, {
-      lastLoginAt: new Date(),
+    await usersTable.update(id, {
+      updated_at: Date.now(),
     })
 
     return { success: true, data: undefined }
@@ -526,7 +603,7 @@ export async function deleteUser(
   id: string
 ): Promise<DatabaseResult<void>> {
   try {
-    const existing = await db.users.get(id)
+    const existing = await usersTable.get(id)
 
     if (!existing) {
       return {
@@ -538,15 +615,15 @@ export async function deleteUser(
       }
     }
 
-    if (existing.deletedAt) {
+    if (existing.deleted_at) {
       return { success: true, data: undefined } // Already deleted
     }
 
     // Check if this is the last admin user in the company
-    const adminCount = await db.users
-      .where('companyId')
-      .equals(existing.companyId)
-      .and((u) => u.role === UserRole.ADMIN && !u.deletedAt)
+    const adminCount = await usersTable
+      .where('company_id')
+      .equals(existing.company_id)
+      .and((u) => u.role === UserRole.ADMIN && !u.deleted_at)
       .count()
 
     if (existing.role === UserRole.ADMIN && adminCount <= 1) {
@@ -560,14 +637,11 @@ export async function deleteUser(
     }
 
     // Soft delete with tombstone marker
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
-    await db.users.update(id, {
-      deletedAt: now,
-      versionVector: incrementVersionVector(existing.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+    await usersTable.update(id, {
+      deleted_at: now,
+      version_vector: incrementVersionVector(existing.version_vector),
     })
 
     return { success: true, data: undefined }
@@ -592,10 +666,10 @@ export async function getCompanyUsers(
   context?: EncryptionContext
 ): Promise<DatabaseResult<UserProfile[]>> {
   try {
-    let query = db.users.where('companyId').equals(companyId)
+    let query = usersTable.where('company_id').equals(companyId)
 
     if (!includeDeleted) {
-      query = query.and((u) => !u.deletedAt)
+      query = query.and((u) => !u.deleted_at)
     }
 
     const entities = await query.toArray()

@@ -10,24 +10,25 @@
 
 import { db } from './database'
 import type {
-  AccountEntity,
-  TransactionEntity,
-  ContactEntity,
-  ProductEntity,
-  UserEntity,
-  AuditLogEntity,
+  Account,
+  Transaction,
+  Contact,
+  Product,
+  User,
+  AuditLog,
+} from '../types/database.types'
+import type {
   DatabaseResult,
   DatabaseError,
   BatchResult,
   EncryptionContext,
 } from './types'
-import type { Account, JournalEntry, Contact } from '../types'
+import type { JournalEntry } from '../types'
 import { createAccount, queryAccounts } from './accounts'
 import { createTransaction, queryTransactions } from './transactions'
 import { createContact, queryContacts } from './contacts'
 import { createProduct } from './products'
 import { mergeEntities } from './crdt'
-import type { Product } from './products'
 
 /**
  * Batch operation options
@@ -72,7 +73,7 @@ export async function executeTransaction<T>(
  * Batch insert accounts
  */
 export async function batchInsertAccounts(
-  accounts: Array<Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>>,
+  accounts: Array<Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'>>,
   options: BatchOptions = {}
 ): Promise<BatchResult<Account>> {
   const successful: Account[] = []
@@ -88,10 +89,10 @@ export async function batchInsertAccounts(
         item: {
           ...account,
           id: '',
-          balance: 0,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
+          balance: '0',
+          created_at: Date.now(),
+          updated_at: Date.now(),
+        } as Account,
         error: result.error,
       })
 
@@ -108,7 +109,7 @@ export async function batchInsertAccounts(
  * Batch insert transactions
  */
 export async function batchInsertTransactions(
-  transactions: Array<Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>,
+  transactions: Array<Omit<JournalEntry, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>,
   options: BatchOptions = {}
 ): Promise<BatchResult<JournalEntry>> {
   const successful: JournalEntry[] = []
@@ -124,9 +125,9 @@ export async function batchInsertTransactions(
         item: {
           ...transaction,
           id: '',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
+          created_at: Date.now(),
+          updated_at: Date.now(),
+        } as JournalEntry,
         error: result.error,
       })
 
@@ -143,7 +144,7 @@ export async function batchInsertTransactions(
  * Batch insert contacts
  */
 export async function batchInsertContacts(
-  contacts: Array<Omit<Contact, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>,
+  contacts: Array<Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>,
   options: BatchOptions = {}
 ): Promise<BatchResult<Contact>> {
   const successful: Contact[] = []
@@ -159,9 +160,9 @@ export async function batchInsertContacts(
         item: {
           ...contact,
           id: '',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
+          created_at: Date.now(),
+          updated_at: Date.now(),
+        } as Contact,
         error: result.error,
       })
 
@@ -178,7 +179,7 @@ export async function batchInsertContacts(
  * Batch insert products
  */
 export async function batchInsertProducts(
-  products: Array<Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>,
+  products: Array<Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>,
   options: BatchOptions = {}
 ): Promise<BatchResult<Product>> {
   const successful: Product[] = []
@@ -194,9 +195,9 @@ export async function batchInsertProducts(
         item: {
           ...product,
           id: '',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
+          created_at: Date.now(),
+          updated_at: Date.now(),
+        } as Product,
         error: result.error,
       })
 
@@ -214,7 +215,7 @@ export async function batchInsertProducts(
  */
 export async function syncAccounts(
   companyId: string,
-  remoteAccounts: AccountEntity[],
+  remoteAccounts: Account[],
   context?: EncryptionContext
 ): Promise<DatabaseResult<{
   merged: number
@@ -248,7 +249,7 @@ export async function syncAccounts(
         } else {
           // Merge with conflict resolution
           const mergeResult = mergeEntities(
-            localAccount as AccountEntity,
+            localAccount as Account,
             remoteAccount,
             'last-write-wins'
           )
@@ -290,7 +291,7 @@ export async function syncAccounts(
  */
 export async function syncTransactions(
   companyId: string,
-  remoteTransactions: TransactionEntity[],
+  remoteTransactions: Transaction[],
   context?: EncryptionContext
 ): Promise<DatabaseResult<{
   merged: number
@@ -328,7 +329,7 @@ export async function syncTransactions(
         } else {
           // Merge with conflict resolution
           const mergeResult = mergeEntities(
-            localTransaction as TransactionEntity,
+            localTransaction as Transaction,
             remoteTransaction,
             'last-write-wins'
           )
@@ -370,7 +371,7 @@ export async function syncTransactions(
  */
 export async function syncContacts(
   companyId: string,
-  remoteContacts: ContactEntity[],
+  remoteContacts: Contact[],
   context?: EncryptionContext
 ): Promise<DatabaseResult<{
   merged: number
@@ -404,7 +405,7 @@ export async function syncContacts(
         } else {
           // Merge with conflict resolution
           const mergeResult = mergeEntities(
-            localContact as ContactEntity,
+            localContact as Contact,
             remoteContact,
             'last-write-wins'
           )
@@ -464,15 +465,15 @@ export async function bulkDelete(
           continue
         }
 
-        if ('deletedAt' in entity && entity.deletedAt) {
+        if ('deleted_at' in entity && entity.deleted_at) {
           skipped++ // Already deleted
           continue
         }
 
         // Soft delete with tombstone
         await db[table].update(id, {
-          deletedAt: new Date(),
-        } as { deletedAt: Date })
+          deleted_at: Date.now(),
+        } as { deleted_at: number })
 
         deleted++
       }
@@ -517,14 +518,14 @@ export async function bulkUpdate<T>(
           continue
         }
 
-        if ('deletedAt' in entity && entity.deletedAt) {
+        if ('deleted_at' in entity && entity.deleted_at) {
           skipped++ // Skip deleted entities
           continue
         }
 
-        const updateData: Partial<T> & { updatedAt: Date } = {
+        const updateData: Partial<T> & { updated_at: number } = {
           ...changes,
-          updatedAt: new Date(),
+          updated_at: Date.now(),
         }
         // Type inference is limited for dynamic table access; using explicit any for Dexie's update
         const tableRef = db[table]
@@ -558,24 +559,24 @@ export async function bulkUpdate<T>(
 export async function exportCompanyData(
   companyId: string
 ): Promise<DatabaseResult<{
-  accounts: AccountEntity[]
-  transactions: TransactionEntity[]
-  contacts: ContactEntity[]
-  products: ProductEntity[]
-  users: UserEntity[]
-  auditLogs: AuditLogEntity[]
+  accounts: Account[]
+  transactions: Transaction[]
+  contacts: Contact[]
+  products: Product[]
+  users: User[]
+  auditLogs: AuditLog[]
   exportDate: Date
   version: string
 }>> {
   try {
     const [accounts, transactions, contacts, products, users, auditLogs] =
       await Promise.all([
-        db.accounts.where('companyId').equals(companyId).toArray(),
-        db.transactions.where('companyId').equals(companyId).toArray(),
-        db.contacts.where('companyId').equals(companyId).toArray(),
-        db.products.where('companyId').equals(companyId).toArray(),
-        db.users.where('companyId').equals(companyId).toArray(),
-        db.auditLogs.where('companyId').equals(companyId).toArray(),
+        db.accounts.where('company_id').equals(companyId).toArray(),
+        db.transactions.where('company_id').equals(companyId).toArray(),
+        db.contacts.where('company_id').equals(companyId).toArray(),
+        db.products.where('company_id').equals(companyId).toArray(),
+        db.users.where('company_id').equals(companyId).toArray(),
+        db.auditLogs.where('company_id').equals(companyId).toArray(),
       ])
 
     return {
@@ -607,12 +608,12 @@ export async function exportCompanyData(
  * Import company data (for restore or migration)
  */
 export async function importCompanyData(data: {
-  accounts: AccountEntity[]
-  transactions: TransactionEntity[]
-  contacts: ContactEntity[]
-  products: ProductEntity[]
-  users: UserEntity[]
-  auditLogs: AuditLogEntity[]
+  accounts: Account[]
+  transactions: Transaction[]
+  contacts: Contact[]
+  products: Product[]
+  users: User[]
+  auditLogs: AuditLog[]
 }): Promise<DatabaseResult<{
   imported: {
     accounts: number

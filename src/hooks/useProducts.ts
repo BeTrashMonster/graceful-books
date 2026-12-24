@@ -20,21 +20,17 @@ import {
   deleteProduct,
   queryProducts,
   batchCreateProducts,
-  type Product,
 } from '../store/products'
 import { useAuth } from '../contexts/AuthContext'
-import type {
-  DatabaseResult,
-  BatchResult,
-} from '../store/types'
+import type { Product, DatabaseResult, BatchResult } from '../types/database.types'
 
 /**
  * Product query options
  */
 export interface UseProductsOptions {
-  companyId?: string
+  company_id?: string
   type?: 'product' | 'service'
-  isActive?: boolean
+  active?: boolean
   includeDeleted?: boolean
 }
 
@@ -50,18 +46,18 @@ export interface UseProductsReturn {
 
   // CRUD Operations
   create: (
-    product: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+    product: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
   ) => Promise<DatabaseResult<Product>>
   get: (id: string) => Promise<DatabaseResult<Product>>
   update: (
     id: string,
-    updates: Partial<Omit<Product, 'id' | 'companyId' | 'createdAt'>>
+    updates: Partial<Omit<Product, 'id' | 'company_id' | 'created_at'>>
   ) => Promise<DatabaseResult<Product>>
   remove: (id: string) => Promise<DatabaseResult<void>>
 
   // Batch Operations
   batchCreate: (
-    items: Array<Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+    items: Array<Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
   ) => Promise<BatchResult<Product>>
 
   // Utility
@@ -93,19 +89,19 @@ function searchProducts(products: Product[], query: string): Product[] {
  * @example
  * ```tsx
  * const { products, services, all, create, update, remove } = useProducts({
- *   companyId: 'company-123',
- *   isActive: true
+ *   company_id: 'company-123',
+ *   active: true
  * })
  *
  * // Create a new product
  * await create({
- *   companyId: 'company-123',
+ *   company_id: 'company-123',
  *   type: 'product',
  *   name: 'Widget',
- *   price: 29.99,
- *   incomeAccountId: 'account-123',
+ *   unit_price: '29.99',
+ *   income_account_id: 'account-123',
  *   taxable: true,
- *   isActive: true
+ *   active: true
  * })
  * ```
  */
@@ -113,34 +109,34 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
   const { companyId: authCompanyId } = useAuth()
 
   const {
-    companyId: optionsCompanyId,
+    company_id: optionsCompanyId,
     type,
-    isActive,
+    active,
     includeDeleted = false,
   } = options
 
-  // Use companyId from options if provided, otherwise use auth companyId
-  const companyId = optionsCompanyId || authCompanyId
+  // Use company_id from options if provided, otherwise use auth companyId
+  const company_id = optionsCompanyId || authCompanyId
 
   // Build filter object
   const filter = useMemo(
     () => ({
       type,
-      isActive,
+      active,
       includeDeleted,
     }),
-    [type, isActive, includeDeleted]
+    [type, active, includeDeleted]
   )
 
   // Use live query for real-time updates
   const allItems = useLiveQuery(async () => {
-    // SECURITY: Guard against missing companyId
-    if (!companyId) {
+    // SECURITY: Guard against missing company_id
+    if (!company_id) {
       return []
     }
-    const result = await queryProducts(companyId, filter)
+    const result = await queryProducts(company_id, filter)
     return result?.success ? result.data : []
-  }, [companyId, filter], [])
+  }, [company_id, filter], [])
 
   const isLoading = allItems === undefined
 
@@ -158,7 +154,7 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
   // Create product
   const create = useCallback(
     async (
-      product: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+      product: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
     ) => {
       return await createProduct(product)
     },
@@ -167,75 +163,75 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
 
   // Get product by ID
   const get = useCallback(async (id: string) => {
-    // SECURITY: Require companyId for authorization
-    if (!companyId) {
+    // SECURITY: Require company_id for authorization
+    if (!company_id) {
       return {
         success: false as const,
         error: {
           code: 'VALIDATION_ERROR' as const,
-          message: 'Not authenticated - companyId required',
+          message: 'Not authenticated - company_id required',
         },
       }
     }
-    return await getProduct(id, companyId)
-  }, [companyId])
+    return await getProduct(id, company_id)
+  }, [company_id])
 
   // Update product
   const update = useCallback(
     async (
       id: string,
-      updates: Partial<Omit<Product, 'id' | 'companyId' | 'createdAt'>>
+      updates: Partial<Omit<Product, 'id' | 'company_id' | 'created_at'>>
     ) => {
-      // SECURITY: Require companyId for authorization
-      if (!companyId) {
+      // SECURITY: Require company_id for authorization
+      if (!company_id) {
         return {
           success: false as const,
           error: {
             code: 'VALIDATION_ERROR' as const,
-            message: 'Not authenticated - companyId required',
+            message: 'Not authenticated - company_id required',
           },
         }
       }
-      return await updateProduct(id, companyId, updates)
+      return await updateProduct(id, company_id, updates)
     },
-    [companyId]
+    [company_id]
   )
 
   // Delete product (soft delete)
   const remove = useCallback(async (id: string) => {
-    // SECURITY: Require companyId for authorization
-    if (!companyId) {
+    // SECURITY: Require company_id for authorization
+    if (!company_id) {
       return {
         success: false as const,
         error: {
           code: 'VALIDATION_ERROR' as const,
-          message: 'Not authenticated - companyId required',
+          message: 'Not authenticated - company_id required',
         },
       }
     }
-    return await deleteProduct(id, companyId)
-  }, [companyId])
+    return await deleteProduct(id, company_id)
+  }, [company_id])
 
   // Batch create products
   const batchCreate = useCallback(
     async (
-      items: Array<Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+      items: Array<Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
     ) => {
-      if (!companyId) {
+      if (!company_id) {
         return {
           successful: [],
           failed: items.map((item) => ({
-            item: { ...item, id: '', createdAt: new Date(), updatedAt: new Date() },
+            item: { ...item, id: '', created_at: Date.now(), updated_at: Date.now() },
             error: {
               code: 'VALIDATION_ERROR' as const,
-              message: 'Not authenticated - companyId required',
+              message: 'Not authenticated - company_id required',
             },
           })),
         }
       }
-      return await batchCreateProducts(companyId, items)
+      return await batchCreateProducts(company_id, items)
     },
-    [companyId]
+    [company_id]
   )
 
   // Search products

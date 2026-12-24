@@ -32,32 +32,32 @@ export async function saveConflictHistory<T extends CRDTEntity>(
 ): Promise<void> {
   const historyEntry: ConflictHistoryEntry = {
     id: nanoid(),
-    conflictId: conflict.id,
-    entityType: conflict.entityType,
-    entityId: conflict.entityId,
-    conflictType: conflict.conflictType,
+    conflict_id: conflict.id,
+    entity_type: conflict.entity_type,
+    entity_id: conflict.entity_id,
+    conflict_type: conflict.conflict_type,
     severity: conflict.severity,
-    detectedAt: conflict.detectedAt,
-    resolvedAt: resolution ? resolution.resolvedAt : null,
+    detected_at: conflict.detected_at,
+    resolved_at: resolution ? resolution.resolved_at : null,
     resolution,
-    localSnapshot: JSON.stringify(conflict.localVersion),
-    remoteSnapshot: JSON.stringify(conflict.remoteVersion),
-    resolvedSnapshot: resolution ? JSON.stringify(resolution.resolvedEntity) : null,
-    userViewed: false,
-    userDismissed: false,
+    local_snapshot: JSON.stringify(conflict.local_version),
+    remote_snapshot: JSON.stringify(conflict.remote_version),
+    resolved_snapshot: resolution ? JSON.stringify(resolution.resolved_entity) : null,
+    user_viewed: false,
+    user_dismissed: false,
   };
 
   try {
     await db.table('conflict_history').add(historyEntry);
 
     logger.info('Conflict history saved', {
-      conflictId: conflict.id,
-      entityType: conflict.entityType,
-      entityId: conflict.entityId,
+      conflict_id: conflict.id,
+      entity_type: conflict.entity_type,
+      entity_id: conflict.entity_id,
     });
   } catch (error) {
     logger.error('Failed to save conflict history', {
-      conflictId: conflict.id,
+      conflict_id: conflict.id,
       error: error instanceof Error ? error.message : String(error),
     });
     throw error;
@@ -72,18 +72,18 @@ export async function updateConflictResolution<T extends CRDTEntity>(
   resolution: ConflictResolution<T>
 ): Promise<void> {
   try {
-    await db.table('conflict_history').where('conflictId').equals(conflictId).modify({
-      resolvedAt: resolution.resolvedAt,
+    await db.table('conflict_history').where('conflict_id').equals(conflictId).modify({
+      resolved_at: resolution.resolved_at,
       resolution,
-      resolvedSnapshot: JSON.stringify(resolution.resolvedEntity),
+      resolved_snapshot: JSON.stringify(resolution.resolved_entity),
     });
 
     logger.info('Conflict resolution updated in history', {
-      conflictId,
+      conflict_id: conflictId,
     });
   } catch (error) {
     logger.error('Failed to update conflict resolution', {
-      conflictId,
+      conflict_id: conflictId,
       error: error instanceof Error ? error.message : String(error),
     });
     throw error;
@@ -99,10 +99,10 @@ export async function getConflictHistoryForEntity(
 ): Promise<ConflictHistoryEntry[]> {
   return db
     .table('conflict_history')
-    .where('[entityType+entityId]')
+    .where('[entity_type+entity_id]')
     .equals([entityType, entityId])
     .reverse()
-    .sortBy('detectedAt');
+    .sortBy('detected_at');
 }
 
 /**
@@ -111,9 +111,9 @@ export async function getConflictHistoryForEntity(
 export async function getUnresolvedConflicts(): Promise<ConflictHistoryEntry[]> {
   return db
     .table('conflict_history')
-    .filter(entry => entry.resolvedAt === null)
+    .filter(entry => entry.resolved_at === null)
     .reverse()
-    .sortBy('detectedAt');
+    .sortBy('detected_at');
 }
 
 /**
@@ -122,15 +122,15 @@ export async function getUnresolvedConflicts(): Promise<ConflictHistoryEntry[]> 
 export async function getConflictHistoryById(
   conflictId: string
 ): Promise<ConflictHistoryEntry | undefined> {
-  return db.table('conflict_history').where('conflictId').equals(conflictId).first();
+  return db.table('conflict_history').where('conflict_id').equals(conflictId).first();
 }
 
 /**
  * Mark conflict as viewed by user
  */
 export async function markConflictViewed(conflictId: string): Promise<void> {
-  await db.table('conflict_history').where('conflictId').equals(conflictId).modify({
-    userViewed: true,
+  await db.table('conflict_history').where('conflict_id').equals(conflictId).modify({
+    user_viewed: true,
   });
 }
 
@@ -138,8 +138,8 @@ export async function markConflictViewed(conflictId: string): Promise<void> {
  * Mark conflict as dismissed by user
  */
 export async function markConflictDismissed(conflictId: string): Promise<void> {
-  await db.table('conflict_history').where('conflictId').equals(conflictId).modify({
-    userDismissed: true,
+  await db.table('conflict_history').where('conflict_id').equals(conflictId).modify({
+    user_dismissed: true,
   });
 }
 
@@ -153,7 +153,7 @@ export async function deleteOldConflictHistory(
 
   const deleted = await db
     .table('conflict_history')
-    .where('detectedAt')
+    .where('detected_at')
     .below(cutoffTime)
     .delete();
 
@@ -176,38 +176,38 @@ export async function createConflictNotification<T extends CRDTEntity>(
   conflict: DetectedConflict<T>
 ): Promise<ConflictNotification> {
   // Generate user-friendly entity description
-  const entityDescription = generateEntityDescription(conflict);
+  const entity_description = generateEntityDescription(conflict);
 
   // Generate Steadiness-style message
-  const message = generateConflictMessage(conflict, entityDescription);
+  const message = generateConflictMessage(conflict, entity_description);
 
   const notification: ConflictNotification = {
     id: nanoid(),
-    conflictId: conflict.id,
-    entityType: conflict.entityType,
-    entityId: conflict.entityId,
-    entityDescription,
+    conflict_id: conflict.id,
+    entity_type: conflict.entity_type,
+    entity_id: conflict.entity_id,
+    entity_description,
     severity: conflict.severity,
     message,
-    detectedAt: conflict.detectedAt,
+    detected_at: conflict.detected_at,
     read: false,
     dismissed: false,
-    requiresAction: conflict.severity === ('critical' as const),
+    requires_action: conflict.severity === ('critical' as const),
   };
 
   try {
     await db.table('conflict_notifications').add(notification);
 
     logger.info('Conflict notification created', {
-      notificationId: notification.id,
-      conflictId: conflict.id,
+      notification_id: notification.id,
+      conflict_id: conflict.id,
       severity: conflict.severity,
     });
 
     return notification;
   } catch (error) {
     logger.error('Failed to create conflict notification', {
-      conflictId: conflict.id,
+      conflict_id: conflict.id,
       error: error instanceof Error ? error.message : String(error),
     });
     throw error;
@@ -220,37 +220,37 @@ export async function createConflictNotification<T extends CRDTEntity>(
 function generateEntityDescription<T extends CRDTEntity>(
   conflict: DetectedConflict<T>
 ): string {
-  const { entityType, localVersion } = conflict;
+  const { entity_type, local_version } = conflict;
 
   // Extract meaningful identifiers based on entity type
-  switch (entityType) {
+  switch (entity_type) {
     case 'Transaction': {
-      const txn = localVersion as Record<string, unknown>;
+      const txn = local_version as Record<string, unknown>;
       return `Transaction ${txn.transaction_number || txn.id}`;
     }
 
     case 'Account': {
-      const account = localVersion as Record<string, unknown>;
+      const account = local_version as Record<string, unknown>;
       return `Account: ${account.name || account.id}`;
     }
 
     case 'Contact': {
-      const contact = localVersion as Record<string, unknown>;
+      const contact = local_version as Record<string, unknown>;
       return `Contact: ${contact.name || contact.id}`;
     }
 
     case 'Product': {
-      const product = localVersion as Record<string, unknown>;
+      const product = local_version as Record<string, unknown>;
       return `Product: ${product.name || product.id}`;
     }
 
     case 'Invoice': {
-      const invoice = localVersion as Record<string, unknown>;
+      const invoice = local_version as Record<string, unknown>;
       return `Invoice ${invoice.invoice_number || invoice.id}`;
     }
 
     default:
-      return `${entityType} ${conflict.entityId.substring(0, 8)}`;
+      return `${entity_type} ${conflict.entity_id.substring(0, 8)}`;
   }
 }
 
@@ -259,12 +259,12 @@ function generateEntityDescription<T extends CRDTEntity>(
  */
 function generateConflictMessage<T extends CRDTEntity>(
   conflict: DetectedConflict<T>,
-  entityDescription: string
+  entity_description: string
 ): string {
-  const { severity, conflictType } = conflict;
+  const { severity, conflict_type } = conflict;
 
   // Base message using Steadiness communication style
-  let message = `Heads up: ${entityDescription} was updated in two places at once. `;
+  let message = `Heads up: ${entity_description} was updated in two places at once. `;
 
   if (severity === ('critical' as const)) {
     message += "We'd like your help choosing which version to keep.";
@@ -275,7 +275,7 @@ function generateConflictMessage<T extends CRDTEntity>(
   }
 
   // Add context based on conflict type
-  if (conflictType === ('delete_update' as const)) {
+  if (conflict_type === ('delete_update' as const)) {
     message += ' One version was deleted while the other was updated.';
   }
 
@@ -292,7 +292,7 @@ export async function getUnreadConflictNotifications(): Promise<ConflictNotifica
     .equals(0) // Dexie boolean index
     .and(n => !n.dismissed)
     .reverse()
-    .sortBy('detectedAt');
+    .sortBy('detected_at');
 }
 
 /**
@@ -303,7 +303,7 @@ export async function getAllConflictNotifications(
 ): Promise<ConflictNotification[]> {
   return db
     .table('conflict_notifications')
-    .orderBy('detectedAt')
+    .orderBy('detected_at')
     .reverse()
     .limit(limit)
     .toArray();
@@ -343,7 +343,7 @@ export async function deleteOldNotifications(retentionDays: number = 30): Promis
 
   const deleted = await db
     .table('conflict_notifications')
-    .where('detectedAt')
+    .where('detected_at')
     .below(cutoffTime)
     .and(n => n.read && n.dismissed)
     .delete();
@@ -378,28 +378,28 @@ export async function getConflictStatistics(
 
   // Filter by date range if provided
   if (startDate) {
-    conflicts = conflicts.filter(c => c.detectedAt >= startDate);
+    conflicts = conflicts.filter(c => c.detected_at >= startDate);
   }
 
   if (endDate) {
-    conflicts = conflicts.filter(c => c.detectedAt <= endDate);
+    conflicts = conflicts.filter(c => c.detected_at <= endDate);
   }
 
   const total = conflicts.length;
-  const resolved = conflicts.filter(c => c.resolvedAt !== null).length;
+  const resolved = conflicts.filter(c => c.resolved_at !== null).length;
   const unresolved = total - resolved;
 
   const byType: Record<string, number> = {};
   const bySeverity: Record<string, number> = {};
 
   for (const conflict of conflicts) {
-    byType[conflict.conflictType] = (byType[conflict.conflictType] || 0) + 1;
+    byType[conflict.conflict_type] = (byType[conflict.conflict_type] || 0) + 1;
     bySeverity[conflict.severity] = (bySeverity[conflict.severity] || 0) + 1;
   }
 
   const resolutionTimes = conflicts
-    .filter(c => c.resolvedAt !== null)
-    .map(c => c.resolvedAt! - c.detectedAt);
+    .filter(c => c.resolved_at !== null)
+    .map(c => c.resolved_at! - c.detected_at);
 
   const avgResolutionTimeMs =
     resolutionTimes.length > 0

@@ -14,7 +14,7 @@
 
 import { nanoid } from 'nanoid';
 import { db } from './database';
-import type { DatabaseResult, EncryptionContext } from './types';
+import type { DatabaseResult, EncryptionContext } from '../types/database.types';
 import type {
   ChecklistItem,
   GetChecklistItemsQuery,

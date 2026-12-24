@@ -11,7 +11,6 @@
  */
 
 import { db } from '../../../db/database';
-import type { DatabaseResult } from '../../../store/types';
 import type {
   AdminChecklist,
   AdminTask,
@@ -31,6 +30,40 @@ import {
 } from '../utils/recurrence';
 
 const calendarLogger = logger.child('CalendarService');
+
+// =============================================================================
+// DATABASE RESULT TYPES
+// =============================================================================
+
+/**
+ * Error codes for database operations
+ */
+type DatabaseErrorCode =
+  | 'NOT_FOUND'
+  | 'VALIDATION_ERROR'
+  | 'CONSTRAINT_VIOLATION'
+  | 'ENCRYPTION_ERROR'
+  | 'CONFLICT_ERROR'
+  | 'UNBALANCED_TRANSACTION'
+  | 'UNKNOWN_ERROR';
+
+/**
+ * Database error type
+ */
+interface DatabaseError {
+  code: DatabaseErrorCode;
+  message: string;
+  details?: unknown;
+}
+
+/**
+ * Database result type for operations
+ */
+interface DatabaseResult<T> {
+  success: boolean;
+  data?: T;
+  error?: DatabaseError;
+}
 
 // =============================================================================
 // TYPES

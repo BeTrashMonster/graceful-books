@@ -12,7 +12,6 @@
 
 import { nanoid } from 'nanoid';
 import { db } from '../../../db/database';
-import type { DatabaseResult } from '../../../store/types';
 import type {
   AdminChecklist,
   AdminTask,
@@ -27,6 +26,47 @@ import { logger } from '../../../utils/logger';
 import { markTaskComplete, markTaskIncomplete } from './CompletionService';
 
 const procedureLogger = logger.child('ProcedureService');
+
+// =============================================================================
+// DATABASE RESULT TYPES
+// =============================================================================
+
+/**
+ * Error codes for database operations
+ */
+type DatabaseErrorCode =
+  | 'NOT_FOUND'
+  | 'VALIDATION_ERROR'
+  | 'CONSTRAINT_VIOLATION'
+  | 'ENCRYPTION_ERROR'
+  | 'CONFLICT_ERROR'
+  | 'UNBALANCED_TRANSACTION'
+  | 'UNKNOWN_ERROR'
+  | 'CREATE_FAILED'
+  | 'FETCH_FAILED'
+  | 'UPDATE_FAILED'
+  | 'DELETE_FAILED'
+  | 'INVALID_TYPE'
+  | 'ALREADY_COMPLETED'
+  | 'INVALID_STATUS';
+
+/**
+ * Database error type
+ */
+interface DatabaseError {
+  code: DatabaseErrorCode;
+  message: string;
+  details?: unknown;
+}
+
+/**
+ * Database result type for operations
+ */
+interface DatabaseResult<T> {
+  success: boolean;
+  data?: T;
+  error?: DatabaseError;
+}
 
 // =============================================================================
 // TYPES

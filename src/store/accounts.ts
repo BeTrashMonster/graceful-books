@@ -11,7 +11,6 @@
 import { nanoid } from 'nanoid'
 import { db } from './database'
 import type {
-  AccountEntity,
   AccountFilter,
   DatabaseResult,
   DatabaseError,
@@ -19,7 +18,7 @@ import type {
   VersionVector,
   BatchResult,
 } from './types'
-import type { Account, AccountType } from '../types'
+import type { Account, AccountType } from '../types/database.types'
 import { requireCompanyOwnership, validateCompanyId } from '../utils/authorization'
 
 /**
@@ -54,82 +53,62 @@ function incrementVersionVector(current: VersionVector): VersionVector {
 }
 
 /**
- * Convert Account to AccountEntity (adds CRDT fields)
+ * Convert input to Account entity (adds CRDT fields)
  */
-function toAccountEntity(
-  account: Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & {
+function toAccount(
+  account: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & {
     id?: string
-    createdAt?: Date
-    updatedAt?: Date
+    created_at?: number
+    updated_at?: number
   }
-): AccountEntity {
-  const now = new Date()
-  const deviceId = getDeviceId()
+): Account {
+  const now = Date.now()
 
   return {
     id: account.id || nanoid(),
-    companyId: account.companyId,
+    company_id: account.company_id,
     name: account.name,
-    accountNumber: account.accountNumber,
+    account_number: account.account_number,
     type: account.type,
     subType: account.subType,
-    parentAccountId: account.parentAccountId,
+    parent_id: account.parent_id,
     description: account.description,
-    isActive: account.isActive,
+    active: account.active,
     balance: account.balance,
-    createdAt: account.createdAt || now,
-    updatedAt: now,
-    deletedAt: undefined,
-    versionVector: initVersionVector(),
-    lastModifiedBy: deviceId,
-    lastModifiedAt: now,
-    _encrypted: {
-      name: true,
-      balance: true,
-      description: true,
-    },
+    created_at: account.created_at || now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: initVersionVector(),
   }
 }
 
 /**
- * Convert AccountEntity to Account (removes CRDT fields)
+ * Convert Account entity to output format
+ * Since we now use Account directly, this is an identity function
+ * kept for backward compatibility with existing code patterns
  */
-function fromAccountEntity(entity: AccountEntity): Account {
-  return {
-    id: entity.id,
-    companyId: entity.companyId,
-    name: entity.name,
-    accountNumber: entity.accountNumber,
-    type: entity.type,
-    subType: entity.subType,
-    parentAccountId: entity.parentAccountId,
-    description: entity.description,
-    isActive: entity.isActive,
-    balance: entity.balance,
-    createdAt: entity.createdAt,
-    updatedAt: entity.updatedAt,
-    deletedAt: entity.deletedAt,
-  }
+function fromAccount(entity: Account): Account {
+  return entity
 }
 
 /**
  * Create a new account
  */
 export async function createAccount(
-  account: Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>,
+  account: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance' | 'version_vector'>,
   context?: EncryptionContext
 ): Promise<DatabaseResult<Account>> {
   try {
     // Validate account type
     const validTypes: AccountType[] = [
-      'asset',
-      'liability',
-      'equity',
-      'income',
-      'expense',
-      'cost-of-goods-sold',
-      'other-income',
-      'other-expense',
+      AccountType.ASSET,
+      AccountType.LIABILITY,
+      AccountType.EQUITY,
+      AccountType.INCOME,
+      AccountType.EXPENSE,
+      AccountType.COGS,
+      AccountType.OTHER_INCOME,
+      AccountType.OTHER_EXPENSE,
     ]
 
     if (!validTypes.includes(account.type)) {
@@ -143,8 +122,8 @@ export async function createAccount(
     }
 
     // Validate parent account type matches if sub-account
-    if (account.parentAccountId) {
-      const parent = await db.accounts.get(account.parentAccountId)
+    if (account.parent_id) {
+      const parent = await db.accounts.get(account.parent_id)
       if (!parent) {
         return {
           success: false,
@@ -155,7 +134,7 @@ export async function createAccount(
         }
       }
       // SECURITY: Verify parent account belongs to same company
-      if (parent.companyId !== account.companyId) {
+      if (parent.company_id !== account.company_id) {
         return {
           success: false,
           error: {
@@ -176,9 +155,9 @@ export async function createAccount(
     }
 
     // Create entity with CRDT fields
-    let entity = toAccountEntity({
+    let entity = toAccount({
       ...account,
-      balance: 0, // Initial balance is always 0
+      balance: '0', // Initial balance is always 0 (stored as string)
     })
 
     // Apply encryption if service provided
@@ -189,8 +168,8 @@ export async function createAccount(
         name: await encryptionService.encrypt(entity.name),
         description: entity.description
           ? await encryptionService.encrypt(entity.description)
-          : undefined,
-        balance: 0, // Balance encrypted as 0 initially
+          : null,
+        balance: '0', // Balance encrypted as 0 initially
       }
     }
 
@@ -198,7 +177,7 @@ export async function createAccount(
     await db.accounts.add(entity)
 
     // Return decrypted account
-    const result = fromAccountEntity(entity)
+    const result = fromAccount(entity)
     return { success: true, data: result }
   } catch (error) {
     return {
@@ -240,7 +219,7 @@ export async function getAccount(
     const authorizedEntity = authCheck.resource
 
     // Check if soft deleted
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return {
         success: false,
         error: {
@@ -259,11 +238,11 @@ export async function getAccount(
         name: await encryptionService.decrypt(authorizedEntity.name),
         description: authorizedEntity.description
           ? await encryptionService.decrypt(authorizedEntity.description)
-          : undefined,
+          : null,
       }
     }
 
-    return { success: true, data: fromAccountEntity(result) }
+    return { success: true, data: fromAccount(result) }
   } catch (error) {
     return {
       success: false,
@@ -284,7 +263,7 @@ export async function getAccount(
 export async function updateAccount(
   id: string,
   companyId: string,
-  updates: Partial<Omit<Account, 'id' | 'companyId' | 'createdAt'>>,
+  updates: Partial<Omit<Account, 'id' | 'company_id' | 'created_at'>>,
   context?: EncryptionContext
 ): Promise<DatabaseResult<Account>> {
   try {
@@ -304,7 +283,7 @@ export async function updateAccount(
 
     const authorizedEntity = authCheck.resource
 
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return {
         success: false,
         error: {
@@ -318,9 +297,9 @@ export async function updateAccount(
     if (updates.type && updates.type !== authorizedEntity.type) {
       // Check if account has children
       const children = await db.accounts
-        .where('parentAccountId')
+        .where('parent_id')
         .equals(id)
-        .and((acc) => !acc.deletedAt)
+        .and((acc) => !acc.deleted_at)
         .count()
 
       if (children > 0) {
@@ -335,19 +314,16 @@ export async function updateAccount(
     }
 
     // Prepare updated entity
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
-    const updated: AccountEntity = {
+    const updated: Account = {
       ...authorizedEntity,
       ...updates,
       id, // Ensure ID doesn't change
-      companyId: authorizedEntity.companyId, // Ensure companyId doesn't change
-      createdAt: authorizedEntity.createdAt, // Preserve creation date
-      updatedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      company_id: authorizedEntity.company_id, // Ensure company_id doesn't change
+      created_at: authorizedEntity.created_at, // Preserve creation date
+      updated_at: now,
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
     }
 
     // Apply encryption if service provided
@@ -359,7 +335,7 @@ export async function updateAccount(
       if (updates.description !== undefined) {
         updated.description = updates.description
           ? await encryptionService.encrypt(updates.description)
-          : undefined
+          : null
       }
       if (updates.balance !== undefined) {
         updated.balance = updates.balance // Balance encryption handled separately
@@ -378,11 +354,11 @@ export async function updateAccount(
         name: await encryptionService.decrypt(updated.name),
         description: updated.description
           ? await encryptionService.decrypt(updated.description)
-          : undefined,
+          : null,
       }
     }
 
-    return { success: true, data: fromAccountEntity(result) }
+    return { success: true, data: fromAccount(result) }
   } catch (error) {
     return {
       success: false,
@@ -421,15 +397,15 @@ export async function deleteAccount(
 
     const authorizedEntity = authCheck.resource
 
-    if (authorizedEntity.deletedAt) {
+    if (authorizedEntity.deleted_at) {
       return { success: true, data: undefined } // Already deleted
     }
 
     // Check for sub-accounts
     const children = await db.accounts
-      .where('parentAccountId')
+      .where('parent_id')
       .equals(id)
-      .and((acc) => !acc.deletedAt)
+      .and((acc) => !acc.deleted_at)
       .count()
 
     if (children > 0) {
@@ -446,8 +422,8 @@ export async function deleteAccount(
     const transactionCount = await db.transactions
       .filter((txn) => {
         return (
-          !txn.deletedAt &&
-          txn.lines.some((line) => line.accountId === id)
+          !txn.deleted_at &&
+          txn.lines?.some((line) => line.account_id === id)
         )
       })
       .count()
@@ -463,14 +439,12 @@ export async function deleteAccount(
     }
 
     // Soft delete with tombstone marker
-    const now = new Date()
-    const deviceId = getDeviceId()
+    const now = Date.now()
 
     await db.accounts.update(id, {
-      deletedAt: now,
-      versionVector: incrementVersionVector(authorizedEntity.versionVector),
-      lastModifiedBy: deviceId,
-      lastModifiedAt: now,
+      deleted_at: now,
+      version_vector: incrementVersionVector(authorizedEntity.version_vector),
+      updated_at: now,
     })
 
     return { success: true, data: undefined }
@@ -505,29 +479,29 @@ export async function queryAccounts(
 
     let query = db.accounts.toCollection()
 
-    // SECURITY: Always filter by companyId first (required)
+    // SECURITY: Always filter by company_id first (required)
     if (filter?.type) {
-      // Use compound index for companyId+type
+      // Use compound index for company_id+type
       query = db.accounts
-        .where('[companyId+type]')
+        .where('[company_id+type]')
         .equals([companyId, filter.type])
     } else {
-      // Use single companyId index
-      query = db.accounts.where('companyId').equals(companyId)
+      // Use single company_id index
+      query = db.accounts.where('company_id').equals(companyId)
     }
 
     // Chain additional filters using .and() - avoid boolean compound indexes
-    if (filter?.isActive !== undefined) {
-      query = query.and((acc) => acc.isActive === filter.isActive)
+    if (filter?.active !== undefined) {
+      query = query.and((acc) => acc.active === filter.active)
     }
 
-    if (filter?.parentAccountId !== undefined) {
-      query = query.and((acc) => acc.parentAccountId === filter.parentAccountId)
+    if (filter?.parent_id !== undefined) {
+      query = query.and((acc) => acc.parent_id === filter.parent_id)
     }
 
     // Filter out deleted unless explicitly requested
     if (!filter?.includeDeleted) {
-      query = query.and((acc) => !acc.deletedAt)
+      query = query.and((acc) => !acc.deleted_at)
     }
 
     const entities = await query.toArray()
@@ -542,14 +516,14 @@ export async function queryAccounts(
           name: await encryptionService.decrypt(entity.name),
           description: entity.description
             ? await encryptionService.decrypt(entity.description)
-            : undefined,
+            : null,
         }))
       )
     }
 
     return {
       success: true,
-      data: results.map(fromAccountEntity),
+      data: results.map(fromAccount),
     }
   } catch (error) {
     return {
@@ -585,8 +559,8 @@ export async function getAccountsHierarchy(
     if (a.type !== b.type) {
       return a.type.localeCompare(b.type)
     }
-    if (a.accountNumber && b.accountNumber) {
-      return a.accountNumber.localeCompare(b.accountNumber)
+    if (a.account_number && b.account_number) {
+      return a.account_number.localeCompare(b.account_number)
     }
     return a.name.localeCompare(b.name)
   })
@@ -597,11 +571,11 @@ export async function getAccountsHierarchy(
 /**
  * Batch create accounts
  *
- * SECURITY: Validates all accounts have same companyId to prevent bulk unauthorized writes
+ * SECURITY: Validates all accounts have same company_id to prevent bulk unauthorized writes
  */
 export async function batchCreateAccounts(
   companyId: string,
-  accounts: Array<Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>>,
+  accounts: Array<Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance' | 'version_vector'>>,
   context?: EncryptionContext
 ): Promise<BatchResult<Account>> {
   const successful: Account[] = []
@@ -610,28 +584,30 @@ export async function batchCreateAccounts(
   // SECURITY: Validate companyId is provided
   const companyIdError = validateCompanyId(companyId)
   if (companyIdError) {
+    const now = Date.now()
     // Return all items as failed with validation error
     return {
       successful: [],
       failed: accounts.map((account) => ({
-        item: { ...account, id: '', createdAt: new Date(), updatedAt: new Date(), balance: 0 },
+        item: { ...account, id: '', created_at: now, updated_at: now, deleted_at: null, balance: '0', version_vector: {} },
         error: companyIdError,
       })),
     }
   }
 
-  // SECURITY: Verify all accounts have correct companyId before processing
-  const invalidItems = accounts.filter((account) => account.companyId !== companyId)
+  // SECURITY: Verify all accounts have correct company_id before processing
+  const invalidItems = accounts.filter((account) => account.company_id !== companyId)
   if (invalidItems.length > 0) {
     const mismatchError: DatabaseError = {
       code: 'VALIDATION_ERROR',
       message: `Company ID mismatch detected in batch operation. All items must belong to company: ${companyId}`,
     }
+    const now = Date.now()
     // Return all items as failed - reject entire batch
     return {
       successful: [],
       failed: accounts.map((account) => ({
-        item: { ...account, id: '', createdAt: new Date(), updatedAt: new Date(), balance: 0 },
+        item: { ...account, id: '', created_at: now, updated_at: now, deleted_at: null, balance: '0', version_vector: {} },
         error: mismatchError,
       })),
     }
@@ -643,8 +619,9 @@ export async function batchCreateAccounts(
     if (result.success) {
       successful.push(result.data)
     } else {
+      const now = Date.now()
       failed.push({
-        item: { ...account, id: '', createdAt: new Date(), updatedAt: new Date(), balance: 0 },
+        item: { ...account, id: '', created_at: now, updated_at: now, deleted_at: null, balance: '0', version_vector: {} },
         error: result.error,
       })
     }

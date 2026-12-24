@@ -15,7 +15,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
-import type { UserEntity } from '../../store/types'
+import type { User } from '../../types/database.types'
 import { UserRole } from '../../types'
 import { db } from '../../store/database'
 import { Button } from '../core/Button'
@@ -110,12 +110,12 @@ export function BackupPermissions({
     try {
       // Get all users for the company
       const users = await db.users
-        .where('companyId')
+        .where('company_id')
         .equals(companyId)
         .toArray()
 
       // Build permission list
-      const permissionsList: BackupPermission[] = users.map((user: UserEntity) => {
+      const permissionsList: BackupPermission[] = users.map((user: User) => {
         // Define metadata type for type-safe access
         interface UserMetadataWithBackup {
           hasEmailBackupPermission?: boolean;
