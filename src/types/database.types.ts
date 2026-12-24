@@ -227,6 +227,42 @@ export interface Receipt extends BaseEntity {
 }
 
 // ============================================================================
+// Reconciliation Types
+// ============================================================================
+
+/**
+ * Reconciliation status
+ */
+export enum ReconciliationStatus {
+  DRAFT = 'DRAFT',
+  COMPLETED = 'COMPLETED',
+  ABANDONED = 'ABANDONED',
+}
+
+/**
+ * Reconciliation entity for bank statement reconciliation
+ * Tracks the process of matching bank statements to system transactions
+ */
+export interface Reconciliation extends BaseEntity {
+  company_id: string; // UUID - links to Company
+  account_id: string; // UUID - links to Account being reconciled
+  statement_period_start: number; // Unix timestamp - Statement period start
+  statement_period_end: number; // Unix timestamp - Statement period end
+  opening_balance: string; // ENCRYPTED - Opening balance as string (DECIMAL(15,2))
+  closing_balance: string; // ENCRYPTED - Closing balance as string (DECIMAL(15,2))
+  status: ReconciliationStatus; // Reconciliation status
+  statement_data: string | null; // ENCRYPTED - JSON of ParsedStatement
+  matched_transactions: string | null; // ENCRYPTED - JSON array of transaction IDs
+  unmatched_statement_items: string | null; // ENCRYPTED - JSON array of StatementTransaction IDs
+  unmatched_system_items: string | null; // ENCRYPTED - JSON array of system transaction IDs
+  discrepancy: string; // ENCRYPTED - Discrepancy amount as string (DECIMAL(15,2))
+  is_first_reconciliation: boolean; // Whether this is the first reconciliation for this account
+  completed_at: number | null; // Unix timestamp when reconciliation was completed
+  notes: string | null; // ENCRYPTED - User notes about the reconciliation
+  version_vector: VersionVector; // For CRDT conflict resolution
+}
+
+// ============================================================================
 // User Types
 // ============================================================================
 
