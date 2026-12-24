@@ -29,16 +29,17 @@
 
 import Dexie, { type Table } from 'dexie'
 import type {
-  AccountEntity,
-  TransactionEntity,
-  ContactEntity,
-  ProductEntity,
-  UserEntity,
-  AuditLogEntity,
-  CompanyEntity,
-  ReceiptEntity,
-  ReconciliationEntity,
-} from './types'
+  Account,
+  Transaction,
+  Contact,
+  Product,
+  User,
+  AuditLog,
+  Company,
+  Receipt,
+  Reconciliation,
+  Session,
+} from '../types/database.types'
 import type { Category } from '../db/schema/categories.schema'
 import type { Tag, EntityTag } from '../db/schema/tags.schema'
 import type { Invoice } from '../db/schema/invoices.schema'
@@ -67,14 +68,14 @@ import type { CompanyUser } from '../types/database.types'
  * All operations work offline by default. Sync capabilities are handled separately.
  */
 export class GracefulBooksDB extends Dexie {
-  // Table declarations
-  accounts!: Table<AccountEntity, string>
-  transactions!: Table<TransactionEntity, string>
-  contacts!: Table<ContactEntity, string>
-  products!: Table<ProductEntity, string>
-  users!: Table<UserEntity, string>
-  auditLogs!: Table<AuditLogEntity, string>
-  companies!: Table<CompanyEntity, string>
+  // Table declarations - using snake_case types from database.types.ts
+  accounts!: Table<Account, string>
+  transactions!: Table<Transaction, string>
+  contacts!: Table<Contact, string>
+  products!: Table<Product, string>
+  users!: Table<User, string>
+  auditLogs!: Table<AuditLog, string>
+  companies!: Table<Company, string>
   // discProfiles table removed - not needed (Steadiness communication style for all users)
   categories!: Table<Category, string>
   tags!: Table<Tag, string>
@@ -86,9 +87,9 @@ export class GracefulBooksDB extends Dexie {
   assessmentResults!: Table<AssessmentResultEntity, string>
   assessmentSessions!: Table<AssessmentSessionEntity, string>
   checklistItems!: Table<ChecklistItem, string>
-  receipts!: Table<ReceiptEntity, string>
+  receipts!: Table<Receipt, string>
   tutorialProgress!: Table<TutorialProgress, string>
-  reconciliations!: Table<ReconciliationEntity, string>
+  reconciliations!: Table<Reconciliation, string>
   reconciliation_patterns!: Table<ReconciliationPattern, string>
   reconciliation_streaks!: Table<ReconciliationStreak, [string, string]>
   reconciliation_records!: Table<ReconciliationRecord, string>
@@ -97,14 +98,14 @@ export class GracefulBooksDB extends Dexie {
   emailLogs!: Table<EmailLogEntity, string>
   emailNotificationPreferences!: Table<EmailNotificationPreferencesEntity, string>
   companyUsers!: Table<CompanyUser, string>
-  sessions!: Table<{ id: string; userId: string; user_id: string; token: string; expiresAt: number; expires_at: number; createdAt: number; created_at: number; updated_at: number; deleted_at: number | null; version_vector: Record<string, number> }, string>
+  sessions!: Table<Session, string>
   retention_policies!: Table<RetentionPolicy, string>
   deletion_logs!: Table<DeletionLog, string>
   backupPreferences!: Table<BackupPreference, string>
   restorationTokens!: Table<RestorationToken, string>
-  userFeaturePreferences!: Table<{ id: string; userId: string; feature: string; enabled: boolean; settings?: Record<string, unknown> }, string>
+  userFeaturePreferences!: Table<{ id: string; user_id: string; feature: string; enabled: boolean; settings?: Record<string, unknown> }, string>
   // Reports table for saved/generated reports (used by backup/restore)
-  reports!: Table<{ id: string; companyId: string; type: string; name: string; data: unknown; createdAt: number; updatedAt: number }, string>
+  reports!: Table<{ id: string; company_id: string; type: string; name: string; data: unknown; created_at: number; updated_at: number }, string>
 
   constructor() {
     super('GracefulBooksDB')
@@ -485,6 +486,136 @@ export class GracefulBooksDB extends Dexie {
         updatedAt
       `,
     })
+
+    // Version 8: Type Consolidation - Convert all indexes to snake_case
+    // All entity types now use snake_case field names from database.types.ts
+    // No data migration needed - GracefulBooksDB has no production users
+    this.version(8).stores({
+      // Accounts table - snake_case indexes
+      accounts: `
+        id,
+        company_id,
+        type,
+        active,
+        parent_id,
+        [company_id+type],
+        [company_id+active],
+        [company_id+type+active],
+        updated_at,
+        deleted_at
+      `,
+
+      // Transactions table - snake_case indexes
+      transactions: `
+        id,
+        company_id,
+        status,
+        transaction_date,
+        [company_id+status],
+        [company_id+transaction_date],
+        [company_id+status+transaction_date],
+        updated_at,
+        deleted_at
+      `,
+
+      // Contacts table - snake_case indexes
+      contacts: `
+        id,
+        company_id,
+        type,
+        active,
+        [company_id+type],
+        [company_id+active],
+        [company_id+type+active],
+        updated_at,
+        deleted_at
+      `,
+
+      // Products table - snake_case indexes
+      products: `
+        id,
+        company_id,
+        type,
+        active,
+        sku,
+        [company_id+type],
+        [company_id+active],
+        [company_id+type+active],
+        updated_at,
+        deleted_at
+      `,
+
+      // Users table - snake_case indexes
+      users: `
+        id,
+        email,
+        updated_at,
+        deleted_at
+      `,
+
+      // Companies table - snake_case indexes
+      companies: `
+        id,
+        updated_at,
+        deleted_at
+      `,
+
+      // Receipts table - snake_case indexes
+      receipts: `
+        id,
+        company_id,
+        transaction_id,
+        upload_date,
+        [company_id+upload_date],
+        [company_id+transaction_id],
+        updated_at,
+        deleted_at
+      `,
+
+      // Reconciliations table - snake_case indexes
+      reconciliations: `
+        id,
+        company_id,
+        account_id,
+        status,
+        [company_id+account_id],
+        [company_id+status],
+        [company_id+account_id+status],
+        statement_period_end,
+        completed_at,
+        updated_at,
+        deleted_at
+      `,
+
+      // Sessions table - snake_case only (no more duplicate fields)
+      sessions: `
+        id,
+        user_id,
+        token,
+        expires_at,
+        updated_at,
+        deleted_at
+      `,
+
+      // Reports table - snake_case indexes
+      reports: `
+        id,
+        company_id,
+        type,
+        [company_id+type],
+        created_at,
+        updated_at
+      `,
+
+      // User Feature Preferences - snake_case indexes
+      userFeaturePreferences: `
+        id,
+        user_id,
+        [user_id+feature],
+        enabled,
+        updated_at
+      `,
+    })
   }
 
   /**
@@ -503,12 +634,11 @@ export class GracefulBooksDB extends Dexie {
    */
   async clearCompanyData(companyId: string): Promise<void> {
     await this.transaction('rw', this.tables, async () => {
-      await this.accounts.where('companyId').equals(companyId).delete()
-      await this.transactions.where('companyId').equals(companyId).delete()
-      await this.contacts.where('companyId').equals(companyId).delete()
-      await this.products.where('companyId').equals(companyId).delete()
-      await this.users.where('companyId').equals(companyId).delete()
-      await this.auditLogs.where('companyId').equals(companyId).delete()
+      await this.accounts.where('company_id').equals(companyId).delete()
+      await this.transactions.where('company_id').equals(companyId).delete()
+      await this.contacts.where('company_id').equals(companyId).delete()
+      await this.products.where('company_id').equals(companyId).delete()
+      await this.auditLogs.where('company_id').equals(companyId).delete()
       await this.companies.where('id').equals(companyId).delete()
     })
   }
@@ -584,13 +714,13 @@ export class GracefulBooksDB extends Dexie {
    * Export all data (for backup or sync)
    */
   async exportAllData(): Promise<{
-    accounts: AccountEntity[]
-    transactions: TransactionEntity[]
-    contacts: ContactEntity[]
-    products: ProductEntity[]
-    users: UserEntity[]
-    auditLogs: AuditLogEntity[]
-    companies: CompanyEntity[]
+    accounts: Account[]
+    transactions: Transaction[]
+    contacts: Contact[]
+    products: Product[]
+    users: User[]
+    auditLogs: AuditLog[]
+    companies: Company[]
   }> {
     const [
       accounts,
@@ -625,13 +755,13 @@ export class GracefulBooksDB extends Dexie {
    * Import data (for restore or initial sync)
    */
   async importData(data: {
-    accounts?: AccountEntity[]
-    transactions?: TransactionEntity[]
-    contacts?: ContactEntity[]
-    products?: ProductEntity[]
-    users?: UserEntity[]
-    auditLogs?: AuditLogEntity[]
-    companies?: CompanyEntity[]
+    accounts?: Account[]
+    transactions?: Transaction[]
+    contacts?: Contact[]
+    products?: Product[]
+    users?: User[]
+    auditLogs?: AuditLog[]
+    companies?: Company[]
   }): Promise<void> {
     await this.transaction('rw', this.tables, async () => {
       if (data.accounts) {
