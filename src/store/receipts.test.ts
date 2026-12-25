@@ -125,10 +125,10 @@ describe('Receipts Store', () => {
     it('should upload a valid receipt', async () => {
       const mockFile = new File(['test'], 'receipt.jpg', { type: 'image/jpeg' })
       const metadata = {
-        companyId: 'company-1',
-        fileName: 'receipt.jpg',
-        mimeType: 'image/jpeg' as const,
-        fileSize: 1024,
+        company_id: 'company-1',
+        file_name: 'receipt.jpg',
+        mime_type: 'image/jpeg' as const,
+        file_size: 1024,
       }
 
       vi.mocked(db.receipts.add).mockResolvedValue('receipt-id-1')
@@ -137,44 +137,44 @@ describe('Receipts Store', () => {
 
       expect(result.success).toBe(true)
       if (result.success) {
-        expect(result.data.fileName).toBe('receipt.jpg')
-        expect(result.data.companyId).toBe('company-1')
+        expect(result.data!.file_name).toBe('receipt.jpg')
+        expect(result.data!.company_id).toBe('company-1')
       }
     })
 
     it('should reject invalid file type', async () => {
       const mockFile = new File(['test'], 'file.txt', { type: 'text/plain' })
       const metadata = {
-        companyId: 'company-1',
-        fileName: 'file.txt',
-        mimeType: 'text/plain' as any,
-        fileSize: 1024,
+        company_id: 'company-1',
+        file_name: 'file.txt',
+        mime_type: 'text/plain' as any,
+        file_size: 1024,
       }
 
       const result = await uploadReceipt(mockFile, metadata)
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('VALIDATION_ERROR')
-        expect(result.error.message).toContain('Unsupported file type')
+        expect(result.error!.code).toBe('VALIDATION_ERROR')
+        expect(result.error!.message).toContain('Unsupported file type')
       }
     })
 
     it('should reject files larger than 10MB', async () => {
       const mockFile = new File(['test'], 'large.jpg', { type: 'image/jpeg' })
       const metadata = {
-        companyId: 'company-1',
-        fileName: 'large.jpg',
-        mimeType: 'image/jpeg' as const,
-        fileSize: 11 * 1024 * 1024, // 11MB
+        company_id: 'company-1',
+        file_name: 'large.jpg',
+        mime_type: 'image/jpeg' as const,
+        file_size: 11 * 1024 * 1024, // 11MB
       }
 
       const result = await uploadReceipt(mockFile, metadata)
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('VALIDATION_ERROR')
-        expect(result.error.message).toContain('10MB')
+        expect(result.error!.code).toBe('VALIDATION_ERROR')
+        expect(result.error!.message).toContain('10MB')
       }
     })
   })
@@ -183,24 +183,22 @@ describe('Receipts Store', () => {
     it('should retrieve a receipt by ID', async () => {
       const mockReceipt = {
         id: 'receipt-1',
-        companyId: 'company-1',
-        transactionId: undefined,
-        fileName: 'receipt.jpg',
-        mimeType: 'image/jpeg' as const,
-        fileSize: 1024,
-        uploadDate: new Date(),
-        imageData: 'encrypted-data',
-        thumbnailData: undefined,
+        company_id: 'company-1',
+        transaction_id: undefined,
+        file_name: 'receipt.jpg',
+        mime_type: 'image/jpeg' as const,
+        file_size: 1024,
+        upload_date: Date.now(),
+        image_data: 'encrypted-data',
+        thumbnail_data: undefined,
         notes: undefined,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        deletedAt: undefined,
-        versionVector: { 'device-1': 1 },
-        lastModifiedBy: 'device-1',
-        lastModifiedAt: new Date(),
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: undefined,
+        version_vector: { 'device-1': 1 },
         _encrypted: {
-          imageData: true,
-          thumbnailData: true,
+          image_data: true,
+          thumbnail_data: true,
           notes: true,
         },
       }
@@ -211,8 +209,8 @@ describe('Receipts Store', () => {
 
       expect(result.success).toBe(true)
       if (result.success) {
-        expect(result.data.id).toBe('receipt-1')
-        expect(result.data.fileName).toBe('receipt.jpg')
+        expect(result.data!.id).toBe('receipt-1')
+        expect(result.data!.file_name).toBe('receipt.jpg')
       }
     })
 
@@ -223,7 +221,7 @@ describe('Receipts Store', () => {
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error!.code).toBe('NOT_FOUND')
       }
     })
   })
@@ -232,32 +230,30 @@ describe('Receipts Store', () => {
     it('should link receipt to transaction', async () => {
       const mockReceipt = {
         id: 'receipt-1',
-        companyId: 'company-1',
-        transactionId: undefined,
-        fileName: 'receipt.jpg',
-        mimeType: 'image/jpeg' as const,
-        fileSize: 1024,
-        uploadDate: new Date(),
-        imageData: 'encrypted-data',
-        thumbnailData: undefined,
+        company_id: 'company-1',
+        transaction_id: undefined,
+        file_name: 'receipt.jpg',
+        mime_type: 'image/jpeg' as const,
+        file_size: 1024,
+        upload_date: Date.now(),
+        image_data: 'encrypted-data',
+        thumbnail_data: undefined,
         notes: undefined,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        deletedAt: undefined,
-        versionVector: { 'device-1': 1 },
-        lastModifiedBy: 'device-1',
-        lastModifiedAt: new Date(),
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: undefined,
+        version_vector: { 'device-1': 1 },
         _encrypted: {
-          imageData: true,
-          thumbnailData: true,
+          image_data: true,
+          thumbnail_data: true,
           notes: true,
         },
       }
 
       const updatedReceipt = {
         ...mockReceipt,
-        transactionId: 'txn-1',
-        versionVector: { 'device-1': 2 },
+        transaction_id: 'txn-1',
+        version_vector: { 'device-1': 2 },
       }
 
       vi.mocked(db.receipts.get).mockResolvedValueOnce(mockReceipt)
@@ -268,7 +264,7 @@ describe('Receipts Store', () => {
 
       expect(result.success).toBe(true)
       if (result.success) {
-        expect(result.data.transactionId).toBe('txn-1')
+        expect(result.data!.transaction_id).toBe('txn-1')
       }
     })
   })
@@ -277,32 +273,30 @@ describe('Receipts Store', () => {
     it('should unlink receipt from transaction', async () => {
       const mockReceipt = {
         id: 'receipt-1',
-        companyId: 'company-1',
-        transactionId: 'txn-1',
-        fileName: 'receipt.jpg',
-        mimeType: 'image/jpeg' as const,
-        fileSize: 1024,
-        uploadDate: new Date(),
-        imageData: 'encrypted-data',
-        thumbnailData: undefined,
+        company_id: 'company-1',
+        transaction_id: 'txn-1',
+        file_name: 'receipt.jpg',
+        mime_type: 'image/jpeg' as const,
+        file_size: 1024,
+        upload_date: Date.now(),
+        image_data: 'encrypted-data',
+        thumbnail_data: undefined,
         notes: undefined,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        deletedAt: undefined,
-        versionVector: { 'device-1': 1 },
-        lastModifiedBy: 'device-1',
-        lastModifiedAt: new Date(),
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: undefined,
+        version_vector: { 'device-1': 1 },
         _encrypted: {
-          imageData: true,
-          thumbnailData: true,
+          image_data: true,
+          thumbnail_data: true,
           notes: true,
         },
       }
 
       const updatedReceipt = {
         ...mockReceipt,
-        transactionId: undefined,
-        versionVector: { 'device-1': 2 },
+        transaction_id: undefined,
+        version_vector: { 'device-1': 2 },
       }
 
       vi.mocked(db.receipts.get).mockResolvedValueOnce(mockReceipt)
@@ -313,7 +307,7 @@ describe('Receipts Store', () => {
 
       expect(result.success).toBe(true)
       if (result.success) {
-        expect(result.data.transactionId).toBeUndefined()
+        expect(result.data!.transaction_id).toBeUndefined()
       }
     })
   })
@@ -322,24 +316,22 @@ describe('Receipts Store', () => {
     it('should soft delete a receipt', async () => {
       const mockReceipt = {
         id: 'receipt-1',
-        companyId: 'company-1',
-        transactionId: undefined,
-        fileName: 'receipt.jpg',
-        mimeType: 'image/jpeg' as const,
-        fileSize: 1024,
-        uploadDate: new Date(),
-        imageData: 'encrypted-data',
-        thumbnailData: undefined,
+        company_id: 'company-1',
+        transaction_id: undefined,
+        file_name: 'receipt.jpg',
+        mime_type: 'image/jpeg' as const,
+        file_size: 1024,
+        upload_date: Date.now(),
+        image_data: 'encrypted-data',
+        thumbnail_data: undefined,
         notes: undefined,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        deletedAt: undefined,
-        versionVector: { 'device-1': 1 },
-        lastModifiedBy: 'device-1',
-        lastModifiedAt: new Date(),
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: undefined,
+        version_vector: { 'device-1': 1 },
         _encrypted: {
-          imageData: true,
-          thumbnailData: true,
+          image_data: true,
+          thumbnail_data: true,
           notes: true,
         },
       }
@@ -353,7 +345,7 @@ describe('Receipts Store', () => {
       expect(db.receipts.update).toHaveBeenCalledWith(
         'receipt-1',
         expect.objectContaining({
-          deletedAt: expect.any(Date),
+          deleted_at: expect.any(Number),
         })
       )
     })

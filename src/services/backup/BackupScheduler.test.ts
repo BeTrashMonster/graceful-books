@@ -5,7 +5,7 @@
  * Tests all trigger types and edge cases.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 import {
   BackupScheduler,
   BackupTriggerType,
@@ -16,7 +16,7 @@ import {
 } from './BackupScheduler';
 
 describe('BackupScheduler', () => {
-  let mockOnBackup: ReturnType<typeof vi.fn>;
+  let mockOnBackup: Mock<() => Promise<void>>;
   let scheduler: BackupScheduler;
 
   beforeEach(() => {
@@ -275,8 +275,8 @@ describe('BackupScheduler', () => {
       const promise2 = scheduler.backupNow();
 
       // Now resolve the first backup
-      if (resolveBackup) {
-        resolveBackup();
+      if (resolveBackup !== null) {
+        (resolveBackup as () => void)();
       }
 
       const [result1, result2] = await Promise.all([promise1, promise2]);

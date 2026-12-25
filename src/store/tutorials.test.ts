@@ -90,13 +90,13 @@ describe('Tutorial Store', () => {
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
       expect(result.data).toBeDefined();
-      expect(result.data.user_id).toBe(testUserId);
-      expect(result.data.tutorial_id).toBe(mockTutorial.id);
-      expect(result.data.status).toBe('IN_PROGRESS');
-      expect(result.data.current_step).toBe(0);
-      expect(result.data.total_steps).toBe(mockTutorial.steps.length);
-      expect(result.data.attempt_count).toBe(1);
-      expect(result.data.dont_show_again).toBe(false);
+      expect(result.data!.user_id).toBe(testUserId);
+      expect(result.data!.tutorial_id).toBe(mockTutorial.id);
+      expect(result.data!.status).toBe('IN_PROGRESS');
+      expect(result.data!.current_step).toBe(0);
+      expect(result.data!.total_steps).toBe(mockTutorial.steps.length);
+      expect(result.data!.attempt_count).toBe(1);
+      expect(result.data!.dont_show_again).toBe(false);
     });
 
     it('should increment attempt count when resuming', async () => {
@@ -105,7 +105,7 @@ describe('Tutorial Store', () => {
 
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.attempt_count).toBe(2);
+      expect(result.data!.attempt_count).toBe(2);
     });
 
     it('should create new progress after dismissal', async () => {
@@ -115,7 +115,7 @@ describe('Tutorial Store', () => {
       // Should still resume since dismissal doesn't prevent starting
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.status).toBe('IN_PROGRESS');
+      expect(result.data!.status).toBe('IN_PROGRESS');
     });
   });
 
@@ -127,7 +127,7 @@ describe('Tutorial Store', () => {
 
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.current_step).toBe(1);
+      expect(result.data!.current_step).toBe(1);
     });
 
     it('should return error when progress does not exist', async () => {
@@ -146,9 +146,9 @@ describe('Tutorial Store', () => {
 
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.status).toBe('COMPLETED');
-      expect(result.data.completed_at).toBeDefined();
-      expect(result.data.current_step).toBe(mockTutorial.steps.length);
+      expect(result.data!.status).toBe('COMPLETED');
+      expect(result.data!.completed_at).toBeDefined();
+      expect(result.data!.current_step).toBe(mockTutorial.steps.length);
     });
 
     it('should save badge data', async () => {
@@ -165,7 +165,7 @@ describe('Tutorial Store', () => {
 
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.badge_data).toEqual(badge);
+      expect(result.data!.badge_data).toEqual(badge);
     });
 
     it('should return error when progress does not exist', async () => {
@@ -184,8 +184,8 @@ describe('Tutorial Store', () => {
 
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.status).toBe('SKIPPED');
-      expect(result.data.dont_show_again).toBe(false);
+      expect(result.data!.status).toBe('SKIPPED');
+      expect(result.data!.dont_show_again).toBe(false);
     });
 
     it('should mark as dismissed when dontShowAgain is true', async () => {
@@ -195,8 +195,8 @@ describe('Tutorial Store', () => {
 
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.status).toBe('DISMISSED');
-      expect(result.data.dont_show_again).toBe(true);
+      expect(result.data!.status).toBe('DISMISSED');
+      expect(result.data!.dont_show_again).toBe(true);
     });
 
     it('should create progress if none exists', async () => {
@@ -204,7 +204,7 @@ describe('Tutorial Store', () => {
 
       expect(result.success).toBe(true);
       if (!result.success) throw new Error('Expected success');
-      expect(result.data.status).toBe('SKIPPED');
+      expect(result.data!.status).toBe('SKIPPED');
     });
   });
 

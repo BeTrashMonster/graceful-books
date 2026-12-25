@@ -67,8 +67,10 @@ import {
   createInvoice,
 } from '../../store/invoices'
 
-import type { Account as _Account, JournalEntry as _JournalEntry, Contact as _Contact } from '../../types'
-import type { InvoiceLineItem } from '../../db/schema/invoices.schema'
+import type { InvoiceLineItem, Invoice } from '../../db/schema/invoices.schema'
+import { AccountType, ContactType, ProductType } from '../../types/database.types'
+import type { Account, Contact, Product } from '../../types/database.types'
+import type { JournalEntry } from '../../types'
 
 describe('IDOR Prevention Security Tests', () => {
   // Test company IDs
@@ -96,28 +98,28 @@ describe('IDOR Prevention Security Tests', () => {
 
     // Create account for Company A
     const accountA = await createAccount({
-      companyId: companyA_id,
+      company_id: companyA_id,
       name: 'Company A Account',
-      accountNumber: '1000',
-      type: 'asset',
+      account_number: '1000',
+      type: AccountType.ASSET,
       subType: 'current-asset',
-      parentAccountId: undefined,
+      parent_id: null,
       description: 'Test account for Company A',
-      isActive: true,
+      active: true,
     })
     if (!accountA.success) throw new Error('Failed to create Company A account')
     accountA_id = accountA.data.id
 
     // Create account for Company B
     const accountB = await createAccount({
-      companyId: companyB_id,
+      company_id: companyB_id,
       name: 'Company B Account',
-      accountNumber: '1000',
-      type: 'asset',
+      account_number: '1000',
+      type: AccountType.ASSET,
       subType: 'current-asset',
-      parentAccountId: undefined,
+      parent_id: null,
       description: 'Test account for Company B',
-      isActive: true,
+      active: true,
     })
     if (!accountB.success) throw new Error('Failed to create Company B account')
     accountB_id = accountB.data.id
@@ -149,7 +151,7 @@ describe('IDOR Prevention Security Tests', () => {
       createdBy: 'user-a',
     })
     if (!transactionA.success) throw new Error('Failed to create Company A transaction')
-    transactionA_id = transactionA.data.id
+    transactionA_id = transactionA.data!.id
 
     // Create transaction for Company B
     const transactionB = await createTransaction({
@@ -178,70 +180,70 @@ describe('IDOR Prevention Security Tests', () => {
       createdBy: 'user-b',
     })
     if (!transactionB.success) throw new Error('Failed to create Company B transaction')
-    transactionB_id = transactionB.data.id
+    transactionB_id = transactionB.data!.id
 
     // Create contact for Company A
     const contactA = await createContact({
-      companyId: companyA_id,
-      type: 'customer',
+      company_id: companyA_id,
+      type: ContactType.CUSTOMER,
       name: 'Customer A',
       email: 'customer-a@test.com',
       phone: '555-0001',
       address: { line1: '123 A Street', city: 'City A', state: 'CA', postalCode: '90001', country: 'US' },
-      taxId: undefined,
+      tax_id: null,
       is1099Eligible: false,
       notes: 'Test customer for Company A',
-      isActive: true,
+      active: true,
     })
     if (!contactA.success) throw new Error('Failed to create Company A contact')
-    contactA_id = contactA.data.id
+    contactA_id = contactA.data!.id
 
     // Create contact for Company B
     const contactB = await createContact({
-      companyId: companyB_id,
-      type: 'vendor',
+      company_id: companyB_id,
+      type: ContactType.VENDOR,
       name: 'Vendor B',
       email: 'vendor-b@test.com',
       phone: '555-0002',
       address: { line1: '456 B Avenue', city: 'City B', state: 'NY', postalCode: '10001', country: 'US' },
-      taxId: undefined,
+      tax_id: null,
       is1099Eligible: false,
       notes: 'Test vendor for Company B',
-      isActive: true,
+      active: true,
     })
     if (!contactB.success) throw new Error('Failed to create Company B contact')
-    contactB_id = contactB.data.id
+    contactB_id = contactB.data!.id
 
     // Create product for Company A
     const productA = await createProduct({
-      companyId: companyA_id,
+      company_id: companyA_id,
       name: 'Product A',
       description: 'Test product for Company A',
-      type: 'product',
+      type: ProductType.PRODUCT,
       sku: 'PROD-A-001',
-      price: 100.0,
-      cost: 50.0,
-      incomeAccountId: accountA_id,
-      expenseAccountId: accountA_id,
+      unit_price: '100.00',
+      cost: '50.00',
+      income_account_id: accountA_id,
+      expense_account_id: accountA_id,
       taxable: true,
-      isActive: true,
+      active: true,
     })
     if (!productA.success) throw new Error('Failed to create Company A product')
-    productA_id = productA.data.id
+    productA_id = productA.data!.id
 
     // Create product for Company B
     const productB = await createProduct({
-      companyId: companyB_id,
+      company_id: companyB_id,
       name: 'Service B',
       description: 'Test service for Company B',
-      type: 'service',
+      type: ProductType.SERVICE,
       sku: 'SERV-B-001',
-      price: 200.0,
-      cost: 100.0,
-      incomeAccountId: accountB_id,
-      expenseAccountId: accountB_id,
+      unit_price: '200.00',
+      cost: '100.00',
+      income_account_id: accountB_id,
+      expense_account_id: accountB_id,
       taxable: false,
-      isActive: true,
+      active: true,
     })
     if (!productB.success) throw new Error('Failed to create Company B product')
     productB_id = productB.data.id
@@ -301,9 +303,9 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getAccount(accountA_id, companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.id).toBe(accountA_id)
-        expect(result.data.companyId).toBe(companyA_id)
+        expect(result.data.company_id).toBe(companyA_id)
       }
     })
 
@@ -311,11 +313,11 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await queryAccounts(companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Should only return Company A accounts
-        expect(result.data.every((acc) => acc.companyId === companyA_id)).toBe(true)
+        expect(result.data.every((acc: Account) => acc.company_id === companyA_id)).toBe(true)
         // Should not include any Company B accounts
-        expect(result.data.find((acc) => acc.id === accountB_id)).toBeUndefined()
+        expect(result.data.find((acc: Account) => acc.id === accountB_id)).toBeUndefined()
       }
     })
 
@@ -338,7 +340,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getTransaction(transactionB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -349,7 +351,7 @@ describe('IDOR Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -358,7 +360,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await postTransaction(transactionB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -371,7 +373,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await voidTransaction(transactionB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -380,7 +382,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await deleteTransaction(transactionB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -389,7 +391,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getTransaction(transactionA_id, companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.id).toBe(transactionA_id)
         expect(result.data.companyId).toBe(companyA_id)
       }
@@ -399,11 +401,11 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await queryTransactions(companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Should only return Company A transactions
-        expect(result.data.every((txn) => txn.companyId === companyA_id)).toBe(true)
+        expect(result.data.every((txn: JournalEntry) => txn.companyId === companyA_id)).toBe(true)
         // Should not include any Company B transactions
-        expect(result.data.find((txn) => txn.id === transactionB_id)).toBeUndefined()
+        expect(result.data.find((txn: JournalEntry) => txn.id === transactionB_id)).toBeUndefined()
       }
     })
 
@@ -433,7 +435,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getContact(contactB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -444,7 +446,7 @@ describe('IDOR Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -453,7 +455,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await deleteContact(contactB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -462,9 +464,9 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getContact(contactA_id, companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.id).toBe(contactA_id)
-        expect(result.data.companyId).toBe(companyA_id)
+        expect(result.data.company_id).toBe(companyA_id)
       }
     })
 
@@ -472,13 +474,13 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await queryContacts(companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Should only return Company A contacts
-        expect(result.data.every((contact) => contact.companyId === companyA_id)).toBe(
+        expect(result.data.every((contact: Contact) => contact.company_id === companyA_id)).toBe(
           true
         )
         // Should not include any Company B contacts
-        expect(result.data.find((contact) => contact.id === contactB_id)).toBeUndefined()
+        expect(result.data.find((contact: Contact) => contact.id === contactB_id)).toBeUndefined()
       }
     })
 
@@ -486,14 +488,14 @@ describe('IDOR Prevention Security Tests', () => {
       // Company A should access its customer
       const customerResult = await getContact(contactA_id, companyA_id)
       expect(customerResult.success).toBe(true)
-      if (customerResult.success) {
-        expect(customerResult.data.type).toBe('customer')
+      if (customerResult.success && customerResult.data) {
+        expect(customerResult.data.type).toBe(ContactType.CUSTOMER)
       }
 
       // Company A should NOT access Company B's vendor
       const vendorResult = await getContact(contactB_id, companyA_id)
       expect(vendorResult.success).toBe(false)
-      if (!vendorResult.success) {
+      if (!vendorResult.success && vendorResult.error) {
         expect(vendorResult.error.code).toBe('NOT_FOUND')
       }
     })
@@ -508,7 +510,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getProduct(productB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -519,7 +521,7 @@ describe('IDOR Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -528,7 +530,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await deleteProduct(productB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -537,9 +539,9 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getProduct(productA_id, companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.id).toBe(productA_id)
-        expect(result.data.companyId).toBe(companyA_id)
+        expect(result.data.company_id).toBe(companyA_id)
       }
     })
 
@@ -547,13 +549,13 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await queryProducts(companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Should only return Company A products
-        expect(result.data.every((product) => product.companyId === companyA_id)).toBe(
+        expect(result.data.every((product: Product) => product.company_id === companyA_id)).toBe(
           true
         )
         // Should not include any Company B products
-        expect(result.data.find((product) => product.id === productB_id)).toBeUndefined()
+        expect(result.data.find((product: Product) => product.id === productB_id)).toBeUndefined()
       }
     })
 
@@ -561,14 +563,14 @@ describe('IDOR Prevention Security Tests', () => {
       // Company A should access its product
       const productResult = await getProduct(productA_id, companyA_id)
       expect(productResult.success).toBe(true)
-      if (productResult.success) {
-        expect(productResult.data.type).toBe('product')
+      if (productResult.success && productResult.data) {
+        expect(productResult.data.type).toBe(ProductType.PRODUCT)
       }
 
       // Company A should NOT access Company B's service
       const serviceResult = await getProduct(productB_id, companyA_id)
       expect(serviceResult.success).toBe(false)
-      if (!serviceResult.success) {
+      if (!serviceResult.success && serviceResult.error) {
         expect(serviceResult.error.code).toBe('NOT_FOUND')
       }
     })
@@ -738,13 +740,13 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getInvoices(companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Should only return Company A invoices
-        expect(result.data.every((invoice) => invoice.company_id === companyA_id)).toBe(
+        expect(result.data.every((invoice: Invoice) => invoice.company_id === companyA_id)).toBe(
           true
         )
         // Should not include any Company B invoices
-        expect(result.data.find((invoice) => invoice.id === invoiceB_id)).toBeUndefined()
+        expect(result.data.find((invoice: Invoice) => invoice.id === invoiceB_id)).toBeUndefined()
       }
     })
 
@@ -804,9 +806,9 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await queryAccounts(companyA_id, { isActive: true })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All results must belong to Company A
-        expect(result.data.every((acc) => acc.companyId === companyA_id)).toBe(true)
+        expect(result.data.every((acc: Account) => acc.company_id === companyA_id)).toBe(true)
         expect(result.data.length).toBeGreaterThan(0)
       }
     })
@@ -815,20 +817,20 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await queryTransactions(companyA_id, { status: 'draft' })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All results must belong to Company A
-        expect(result.data.every((txn) => txn.companyId === companyA_id)).toBe(true)
+        expect(result.data.every((txn: JournalEntry) => txn.companyId === companyA_id)).toBe(true)
         expect(result.data.length).toBeGreaterThan(0)
       }
     })
 
     it('should filter batch contact query by companyId', async () => {
-      const result = await queryContacts(companyA_id, { type: 'customer' })
+      const result = await queryContacts(companyA_id, { type: ContactType.CUSTOMER })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All results must belong to Company A
-        expect(result.data.every((contact) => contact.companyId === companyA_id)).toBe(
+        expect(result.data.every((contact: Contact) => contact.company_id === companyA_id)).toBe(
           true
         )
         expect(result.data.length).toBeGreaterThan(0)
@@ -836,12 +838,12 @@ describe('IDOR Prevention Security Tests', () => {
     })
 
     it('should filter batch product query by companyId', async () => {
-      const result = await queryProducts(companyA_id, { type: 'product' })
+      const result = await queryProducts(companyA_id, { type: ProductType.PRODUCT })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All results must belong to Company A
-        expect(result.data.every((product) => product.companyId === companyA_id)).toBe(
+        expect(result.data.every((product: Product) => product.company_id === companyA_id)).toBe(
           true
         )
         expect(result.data.length).toBeGreaterThan(0)
@@ -873,9 +875,9 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getInvoices(companyA_id, { status: 'DRAFT' })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All results must belong to Company A
-        expect(result.data.every((invoice) => invoice.company_id === companyA_id)).toBe(
+        expect(result.data.every((invoice: Invoice) => invoice.company_id === companyA_id)).toBe(
           true
         )
         expect(result.data.length).toBeGreaterThan(0)
@@ -891,7 +893,7 @@ describe('IDOR Prevention Security Tests', () => {
     it('should return validation error for empty companyId in account operations', async () => {
       const result = await getAccount(accountA_id, '')
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
       }
     })
@@ -899,7 +901,7 @@ describe('IDOR Prevention Security Tests', () => {
     it('should return validation error for empty companyId in transaction operations', async () => {
       const result = await getTransaction(transactionA_id, '')
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
       }
     })
@@ -907,7 +909,7 @@ describe('IDOR Prevention Security Tests', () => {
     it('should return validation error for empty companyId in contact operations', async () => {
       const result = await getContact(contactA_id, '')
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
       }
     })
@@ -915,7 +917,7 @@ describe('IDOR Prevention Security Tests', () => {
     it('should return validation error for empty companyId in product operations', async () => {
       const result = await getProduct(productA_id, '')
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
       }
     })
@@ -923,7 +925,7 @@ describe('IDOR Prevention Security Tests', () => {
     it('should return validation error for empty companyId in invoice operations', async () => {
       const result = await getInvoice(localInvoiceA_id, '')
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
       }
     })
@@ -957,7 +959,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       const accountResult = await getAccount(accountB_id, companyA_id)
       expect(accountResult.success).toBe(false)
-      if (!accountResult.success) {
+      if (!accountResult.success && accountResult.error) {
         expect(accountResult.error.code).toBe('NOT_FOUND')
         expect(accountResult.error.message).not.toContain('permission')
         expect(accountResult.error.message).not.toContain('forbidden')
@@ -965,25 +967,25 @@ describe('IDOR Prevention Security Tests', () => {
 
       const transactionResult = await getTransaction(transactionB_id, companyA_id)
       expect(transactionResult.success).toBe(false)
-      if (!transactionResult.success) {
+      if (!transactionResult.success && transactionResult.error) {
         expect(transactionResult.error.code).toBe('NOT_FOUND')
       }
 
       const contactResult = await getContact(contactB_id, companyA_id)
       expect(contactResult.success).toBe(false)
-      if (!contactResult.success) {
+      if (!contactResult.success && contactResult.error) {
         expect(contactResult.error.code).toBe('NOT_FOUND')
       }
 
       const productResult = await getProduct(productB_id, companyA_id)
       expect(productResult.success).toBe(false)
-      if (!productResult.success) {
+      if (!productResult.success && productResult.error) {
         expect(productResult.error.code).toBe('NOT_FOUND')
       }
 
       const invoiceResult = await getInvoice(localInvoiceB_id, companyA_id)
       expect(invoiceResult.success).toBe(false)
-      if (!invoiceResult.success) {
+      if (!invoiceResult.success && invoiceResult.error) {
         expect(invoiceResult.error.code).toBe('NOT_FOUND')
       }
     })
@@ -1001,7 +1003,7 @@ describe('IDOR Prevention Security Tests', () => {
       expect(nonExistentResult.success).toBe(false)
       expect(unauthorizedResult.success).toBe(false)
 
-      if (!nonExistentResult.success && !unauthorizedResult.success) {
+      if (!nonExistentResult.success && !unauthorizedResult.success && nonExistentResult.error && unauthorizedResult.error) {
         expect(nonExistentResult.error.code).toBe(unauthorizedResult.error.code)
         expect(nonExistentResult.error.message).toBe(unauthorizedResult.error.message)
       }

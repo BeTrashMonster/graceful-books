@@ -40,6 +40,9 @@ import {
   queryContacts,
 } from '../../store/contacts'
 import { nanoid } from 'nanoid'
+import { AccountType, ContactType } from '../../types/database.types'
+import type { Account, Contact } from '../../types/database.types'
+import type { JournalEntry } from '../../types'
 
 /**
  * Common SQL Injection Payloads
@@ -96,18 +99,18 @@ describe('Injection Prevention Security Tests', () => {
 
     // Create a legitimate test account
     const account = await createAccount({
-      companyId: testCompanyId,
+      company_id: testCompanyId,
       name: 'Test Account',
-      accountNumber: '1000',
-      type: 'asset',
+      account_number: '1000',
+      type: AccountType.ASSET,
       subType: 'current-asset',
-      parentAccountId: undefined,
+      parent_id: null,
       description: 'Test account for injection tests',
-      isActive: true,
+      active: true,
     })
 
     if (!account.success) throw new Error('Failed to create test account')
-    testAccountId = account.data.id
+    testAccountId = account.data!.id
   })
 
   afterEach(async () => {
@@ -121,26 +124,26 @@ describe('Injection Prevention Security Tests', () => {
   describe('Account Field Injection Prevention', () => {
     it('should safely handle SQL injection in account name', async () => {
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: SQL_INJECTION_PAYLOADS.UNION_SELECT,
-        accountNumber: '1001',
-        type: 'asset',
+        account_number: '1001',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Should succeed - the payload is just treated as a string
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Verify the malicious string is stored safely as text
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.UNION_SELECT)
 
         // Verify we can query it back safely
         const retrieved = await getAccount(result.data.id, testCompanyId)
         expect(retrieved.success).toBe(true)
-        if (retrieved.success) {
+        if (retrieved.success && retrieved.data) {
           expect(retrieved.data.name).toBe(SQL_INJECTION_PAYLOADS.UNION_SELECT)
         }
       }
@@ -148,32 +151,32 @@ describe('Injection Prevention Security Tests', () => {
 
     it('should safely handle OR 1=1 injection in account description', async () => {
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Safe Account',
-        accountNumber: '1002',
-        type: 'asset',
+        account_number: '1002',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1,
-        isActive: true,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.description).toBe(SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1)
       }
     })
 
     it('should safely handle DROP TABLE injection in account number', async () => {
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Test Account',
-        accountNumber: SQL_INJECTION_PAYLOADS.DROP_TABLE,
-        type: 'asset',
+        account_number: SQL_INJECTION_PAYLOADS.DROP_TABLE,
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Should succeed - no tables are dropped
@@ -182,7 +185,7 @@ describe('Injection Prevention Security Tests', () => {
       // Verify all existing accounts are still there
       const allAccounts = await queryAccounts(testCompanyId)
       expect(allAccounts.success).toBe(true)
-      if (allAccounts.success) {
+      if (allAccounts.success && allAccounts.data) {
         // We should still have our original test account plus the new one
         expect(allAccounts.data.length).toBeGreaterThanOrEqual(2)
       }
@@ -194,21 +197,21 @@ describe('Injection Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.COMMENT_OUT)
       }
     })
 
     it('should safely handle stacked queries injection', async () => {
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: SQL_INJECTION_PAYLOADS.STACKED_QUERIES,
-        accountNumber: '1003',
-        type: 'asset',
+        account_number: '1003',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Should not delete any accounts
@@ -216,7 +219,7 @@ describe('Injection Prevention Security Tests', () => {
 
       const allAccounts = await queryAccounts(testCompanyId)
       expect(allAccounts.success).toBe(true)
-      if (allAccounts.success) {
+      if (allAccounts.success && allAccounts.data) {
         expect(allAccounts.data.length).toBeGreaterThanOrEqual(2)
       }
     })
@@ -255,7 +258,7 @@ describe('Injection Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.memo).toBe(SQL_INJECTION_PAYLOADS.UNION_SELECT)
 
         // Verify it's queryable
@@ -325,7 +328,7 @@ describe('Injection Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.reference).toBe(SQL_INJECTION_PAYLOADS.BOOLEAN_TRUE)
       }
     })
@@ -338,20 +341,20 @@ describe('Injection Prevention Security Tests', () => {
   describe('Contact Field Injection Prevention', () => {
     it('should safely handle SQL injection in contact name', async () => {
       const result = await createContact({
-        companyId: testCompanyId,
-        type: 'customer',
+        company_id: testCompanyId,
+        type: ContactType.CUSTOMER,
         name: SQL_INJECTION_PAYLOADS.DROP_TABLE,
         email: 'test@example.com',
         phone: '555-0000',
         address: { line1: '123 Test St', city: 'Test City', state: 'TS', postalCode: '12345', country: 'US' },
-        taxId: undefined,
+        tax_id: null,
         is1099Eligible: false,
         notes: 'Test contact',
-        isActive: true,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.DROP_TABLE)
 
         // Verify database is intact
@@ -362,40 +365,40 @@ describe('Injection Prevention Security Tests', () => {
 
     it('should safely handle injection in contact notes', async () => {
       const result = await createContact({
-        companyId: testCompanyId,
-        type: 'vendor',
+        company_id: testCompanyId,
+        type: ContactType.VENDOR,
         name: 'Test Vendor',
         email: 'vendor@example.com',
-        phone: undefined,
-        address: undefined,
-        taxId: undefined,
+        phone: null,
+        address: null,
+        tax_id: null,
         is1099Eligible: false,
         notes: SQL_INJECTION_PAYLOADS.NOSQL_WHERE,
-        isActive: true,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.notes).toBe(SQL_INJECTION_PAYLOADS.NOSQL_WHERE)
       }
     })
 
     it('should safely handle special characters in contact address', async () => {
       const result = await createContact({
-        companyId: testCompanyId,
-        type: 'customer',
+        company_id: testCompanyId,
+        type: ContactType.CUSTOMER,
         name: 'Customer',
         email: 'customer@example.com',
-        phone: undefined,
+        phone: null,
         address: { line1: SQL_INJECTION_PAYLOADS.SPECIAL_CHARS, city: 'Test', state: 'TS', postalCode: '12345', country: 'US' },
-        taxId: undefined,
+        tax_id: null,
         is1099Eligible: false,
-        notes: undefined,
-        isActive: true,
+        notes: null,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.address).toBe(SQL_INJECTION_PAYLOADS.SPECIAL_CHARS)
       }
     })
@@ -409,14 +412,14 @@ describe('Injection Prevention Security Tests', () => {
     it('should safely handle injection attempts in account query filters', async () => {
       // Create test accounts
       await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Active Account',
-        accountNumber: '2000',
-        type: 'asset',
+        account_number: '2000',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Try to inject through filter - this should not bypass the filter
@@ -425,9 +428,9 @@ describe('Injection Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All returned accounts should actually be active
-        expect(result.data.every(acc => acc.isActive === true)).toBe(true)
+        expect(result.data.every((acc: Account) => acc.active === true)).toBe(true)
       }
     })
 
@@ -465,35 +468,35 @@ describe('Injection Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All returned transactions should be draft status
-        expect(result.data.every(txn => txn.status === 'draft')).toBe(true)
+        expect(result.data.every((txn: JournalEntry) => txn.status === 'draft')).toBe(true)
       }
     })
 
     it('should safely handle injection in contact type filter', async () => {
       // Create test contacts
       await createContact({
-        companyId: testCompanyId,
-        type: 'customer',
+        company_id: testCompanyId,
+        type: ContactType.CUSTOMER,
         name: 'Customer 1',
         email: 'c1@example.com',
-        phone: undefined,
-        address: undefined,
-        taxId: undefined,
+        phone: null,
+        address: null,
+        tax_id: null,
         is1099Eligible: false,
-        notes: undefined,
-        isActive: true,
+        notes: null,
+        active: true,
       })
 
       const result = await queryContacts(testCompanyId, {
-        type: 'customer',
+        type: ContactType.CUSTOMER,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // All returned contacts should be customers
-        expect(result.data.every(c => c.type === 'customer')).toBe(true)
+        expect(result.data.every((c: Contact) => c.type === ContactType.CUSTOMER)).toBe(true)
       }
     })
   })
@@ -506,40 +509,40 @@ describe('Injection Prevention Security Tests', () => {
     it('should not allow NoSQL operator injection in queries', async () => {
       // Attempt to create account with NoSQL operators in name
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: SQL_INJECTION_PAYLOADS.NOSQL_OR,
-        accountNumber: '3000',
-        type: 'asset',
+        account_number: '3000',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Should store as plain text, not interpret as query operator
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.NOSQL_OR)
       }
     })
 
     it('should not allow regex injection in NoSQL queries', async () => {
       const result = await createContact({
-        companyId: testCompanyId,
-        type: 'customer',
+        company_id: testCompanyId,
+        type: ContactType.CUSTOMER,
         name: SQL_INJECTION_PAYLOADS.NOSQL_REGEX,
         email: 'test@example.com',
-        phone: undefined,
-        address: undefined,
-        taxId: undefined,
+        phone: null,
+        address: null,
+        tax_id: null,
         is1099Eligible: false,
-        notes: undefined,
-        isActive: true,
+        notes: null,
+        active: true,
       })
 
       // Should store as plain text
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.NOSQL_REGEX)
       }
     })
@@ -573,7 +576,7 @@ describe('Injection Prevention Security Tests', () => {
 
       // Should not execute any code
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.reference).toBe(SQL_INJECTION_PAYLOADS.NOSQL_WHERE)
       }
     })
@@ -586,39 +589,39 @@ describe('Injection Prevention Security Tests', () => {
   describe('Code Execution Prevention', () => {
     it('should not execute eval() injection attempts', async () => {
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: SQL_INJECTION_PAYLOADS.EVAL_ATTEMPT,
-        accountNumber: '4000',
-        type: 'asset',
+        account_number: '4000',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Should store as text, not execute code
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.EVAL_ATTEMPT)
       }
     })
 
     it('should not execute Function constructor injection', async () => {
       const result = await createContact({
-        companyId: testCompanyId,
-        type: 'customer',
+        company_id: testCompanyId,
+        type: ContactType.CUSTOMER,
         name: 'Safe Name',
         email: 'test@example.com',
-        phone: undefined,
-        address: undefined,
-        taxId: undefined,
+        phone: null,
+        address: null,
+        tax_id: null,
         is1099Eligible: false,
         notes: SQL_INJECTION_PAYLOADS.FUNCTION_CONSTRUCTOR,
-        isActive: true,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.notes).toBe(SQL_INJECTION_PAYLOADS.FUNCTION_CONSTRUCTOR)
       }
     })
@@ -653,7 +656,7 @@ describe('Injection Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Stored as text (XSS sanitization happens at render time)
         expect(result.data.memo).toBe(SQL_INJECTION_PAYLOADS.SCRIPT_TAG)
       }
@@ -667,56 +670,56 @@ describe('Injection Prevention Security Tests', () => {
   describe('Special Character Handling', () => {
     it('should safely handle backslashes', async () => {
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: SQL_INJECTION_PAYLOADS.BACKSLASH,
-        accountNumber: '5000',
-        type: 'asset',
+        account_number: '5000',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.BACKSLASH)
       }
     })
 
     it('should safely handle Unicode characters', async () => {
       const result = await createContact({
-        companyId: testCompanyId,
-        type: 'customer',
+        company_id: testCompanyId,
+        type: ContactType.CUSTOMER,
         name: SQL_INJECTION_PAYLOADS.UNICODE,
         email: 'test@example.com',
-        phone: undefined,
-        address: undefined,
-        taxId: undefined,
+        phone: null,
+        address: null,
+        tax_id: null,
         is1099Eligible: false,
-        notes: undefined,
-        isActive: true,
+        notes: null,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.UNICODE)
       }
     })
 
     it('should safely handle null bytes', async () => {
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: SQL_INJECTION_PAYLOADS.NULL_BYTE,
-        accountNumber: '5001',
-        type: 'asset',
+        account_number: '5001',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(SQL_INJECTION_PAYLOADS.NULL_BYTE)
       }
     })
@@ -731,36 +734,36 @@ describe('Injection Prevention Security Tests', () => {
       // Create multiple accounts with various injection payloads
       const promises = [
         createAccount({
-          companyId: testCompanyId,
+          company_id: testCompanyId,
           name: SQL_INJECTION_PAYLOADS.UNION_SELECT,
-          accountNumber: '6000',
-          type: 'asset',
+          account_number: '6000',
+          type: AccountType.ASSET,
           subType: 'current-asset',
-          parentAccountId: undefined,
+          parent_id: null,
           description: 'Test',
-          isActive: true,
+          active: true,
         }),
         createAccount({
-          companyId: testCompanyId,
+          company_id: testCompanyId,
           name: SQL_INJECTION_PAYLOADS.DROP_TABLE,
-          accountNumber: '6001',
-          type: 'asset',
+          account_number: '6001',
+          type: AccountType.ASSET,
           subType: 'current-asset',
-          parentAccountId: undefined,
+          parent_id: null,
           description: 'Test',
-          isActive: true,
+          active: true,
         }),
       ]
 
       const results = await Promise.all(promises)
 
       // All should succeed without affecting each other
-      expect(results.every(r => r.success)).toBe(true)
+      expect(results.every((r: { success: boolean }) => r.success)).toBe(true)
 
       // Verify all accounts still exist
       const allAccounts = await queryAccounts(testCompanyId)
       expect(allAccounts.success).toBe(true)
-      if (allAccounts.success) {
+      if (allAccounts.success && allAccounts.data) {
         expect(allAccounts.data.length).toBeGreaterThanOrEqual(3)
       }
     })
@@ -779,15 +782,15 @@ describe('Injection Prevention Security Tests', () => {
       // We can't test this directly in TS, but we verify Zod catches runtime issues
 
       const result = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Valid Name',
-        accountNumber: '7000',
+        account_number: '7000',
         // @ts-expect-error - Testing runtime validation
         type: { $ne: null }, // NoSQL injection attempt via type confusion
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Should fail validation (if Zod is used) or reject invalid type
@@ -798,14 +801,14 @@ describe('Injection Prevention Security Tests', () => {
     it('should validate companyId format', async () => {
       // Try to create account with malicious companyId
       const result = await createAccount({
-        companyId: SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1,
+        company_id: SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1,
         name: 'Test',
-        accountNumber: '7001',
-        type: 'asset',
+        account_number: '7001',
+        type: AccountType.ASSET,
         subType: 'current-asset',
-        parentAccountId: undefined,
+        parent_id: null,
         description: 'Test',
-        isActive: true,
+        active: true,
       })
 
       // Should either succeed (treating as valid companyId) or fail validation
@@ -814,10 +817,10 @@ describe('Injection Prevention Security Tests', () => {
         // If it succeeds, verify it's isolated to this "company"
         const accounts = await queryAccounts(SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1)
         expect(accounts.success).toBe(true)
-        if (accounts.success) {
+        if (accounts.success && accounts.data) {
           // Should only return accounts for this specific companyId
           expect(accounts.data.every(
-            acc => acc.companyId === SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1
+            (acc: Account) => acc.company_id === SQL_INJECTION_PAYLOADS.OR_1_EQUALS_1
           )).toBe(true)
         }
       }

@@ -37,47 +37,77 @@ import type {
   StatementTransaction,
 } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
-import type { EncryptionContext, EncryptionService } from '../store/receipts';
 
 // =============================================================================
 // Test Utilities
 // =============================================================================
 
 /**
+ * Database result type for type-safe assertions in tests
+ * Matches the shape from src/store/receipts.ts
+ */
+interface DatabaseResult<T> {
+  success: boolean;
+  data?: T;
+  error?: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+}
+
+/**
+ * Type assertion helper for successful results
+ * Use after checking result.success === true
+ */
+function assertSuccess<T>(result: DatabaseResult<T>): asserts result is { success: true; data: T } {
+  if (!result.success) {
+    throw new Error(`Expected success but got error: ${result.error?.code}`);
+  }
+}
+
+/**
+ * Type assertion helper for failed results
+ * Use after checking result.success === false
+ */
+function assertFailure<T>(result: DatabaseResult<T>): asserts result is { success: false; error: { code: string; message: string } } {
+  if (result.success) {
+    throw new Error('Expected failure but got success');
+  }
+}
+
+/**
+ * Encryption context type for tests (matches src/store/receipts.ts EncryptionContext)
+ */
+interface TestEncryptionContext {
+  encryptionService?: {
+    encrypt: (data: string) => Promise<string>;
+    decrypt: (data: string) => Promise<string>;
+  };
+}
+
+/**
  * Mock encryption service for testing encryption/decryption
  */
-class MockEncryptionService implements EncryptionService {
+const mockEncryptionService = {
   async encrypt(data: string): Promise<string> {
     return `encrypted:${data}`;
-  }
+  },
 
   async decrypt(data: string): Promise<string> {
     if (data.startsWith('encrypted:')) {
       return data.substring(10);
     }
     return data;
-  }
-
-  async encryptField<T>(field: T): Promise<string> {
-    return `encrypted:${JSON.stringify(field)}`;
-  }
-
-  async decryptField<T>(encrypted: string): Promise<T> {
-    if (encrypted.startsWith('encrypted:')) {
-      return JSON.parse(encrypted.substring(10));
-    }
-    return JSON.parse(encrypted);
-  }
-}
+  },
+};
 
 /**
  * Create test encryption context
  */
-function createTestEncryptionContext(): EncryptionContext {
+function createTestEncryptionContext(): TestEncryptionContext {
   return {
-    companyId: 'test-company',
-    userId: 'test-user',
-    encryptionService: new MockEncryptionService(),
+    encryptionService: mockEncryptionService,
   };
 }
 
@@ -171,14 +201,13 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.id).toBeDefined();
-          expect(result.data.company_id).toBe('test-company');
-          expect(result.data.vendor_name).toBe('amazon web services');
-          expect(result.data.confidence).toBe(50); // Default confidence
-          expect(result.data.match_count).toBe(0);
-          expect(result.data.description_patterns).toEqual([]);
-        }
+        assertSuccess(result);
+        expect(result.data.id).toBeDefined();
+        expect(result.data.company_id).toBe('test-company');
+        expect(result.data.vendor_name).toBe('amazon web services');
+        expect(result.data.confidence).toBe(50); // Default confidence
+        expect(result.data.match_count).toBe(0);
+        expect(result.data.description_patterns).toEqual([]);
       });
 
       it('should normalize vendor name', async () => {
@@ -189,9 +218,8 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.vendor_name).toBe('amazon web services');
-        }
+        assertSuccess(result);
+        expect(result.data.vendor_name).toBe('amazon web services');
       });
 
       it('should log audit trail on creation', async () => {
@@ -216,9 +244,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await createPattern('test-company', 'Test Vendor', 'test-user');
 
         expect(result.success).toBe(false);
-        if (!result.success) {
-          expect(result.error.code).toBe('ALREADY_EXISTS');
-        }
+        assertFailure(result);
+        expect(result.error.code).toBe('CONSTRAINT_VIOLATION');
       });
 
       it('should handle encryption context', async () => {
@@ -251,7 +278,7 @@ describe('ReconciliationHistory Service', () => {
           'test-user'
         );
         expect(createResult.success).toBe(true);
-        if (!createResult.success) return;
+        assertSuccess(createResult);
 
         const patternId = createResult.data.id;
 
@@ -266,11 +293,10 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.confidence).toBe(85);
-          expect(result.data.match_count).toBe(5);
-          expect(result.data.updated_at).toBeGreaterThan(createResult.data.created_at);
-        }
+        assertSuccess(result);
+        expect(result.data.confidence).toBe(85);
+        expect(result.data.match_count).toBe(5);
+        expect(result.data.updated_at).toBeGreaterThan(createResult.data.created_at);
       });
 
       it('should log audit trail on update', async () => {
@@ -280,7 +306,7 @@ describe('ReconciliationHistory Service', () => {
           'test-user'
         );
         expect(createResult.success).toBe(true);
-        if (!createResult.success) return;
+        assertSuccess(createResult);
 
         const patternId = createResult.data.id;
 
@@ -312,9 +338,8 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(false);
-        if (!result.success) {
-          expect(result.error.code).toBe('NOT_FOUND');
-        }
+        assertFailure(result);
+        expect(result.error.code).toBe('NOT_FOUND');
       });
     });
 
@@ -343,10 +368,9 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.vendor_name).toBe('aws payment');
-          expect(result.data.match_count).toBe(1);
-        }
+        assertSuccess(result);
+        expect(result.data.vendor_name).toBe('aws payment');
+        expect(result.data.match_count).toBe(1);
       });
 
       it('should update existing pattern on successful match', async () => {
@@ -377,11 +401,10 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.match_count).toBe(1);
-          expect(result.data.last_matched_at).toBeGreaterThan(0);
-          expect(result.data.description_patterns.length).toBeGreaterThan(0);
-        }
+        assertSuccess(result);
+        expect(result.data.match_count).toBe(1);
+        expect(result.data.last_matched_at).toBeGreaterThan(0);
+        expect(result.data.description_patterns.length).toBeGreaterThan(0);
       });
 
       it('should adjust confidence based on match success', async () => {
@@ -404,7 +427,7 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(successResult.success).toBe(true);
-        if (!successResult.success) return;
+        assertSuccess(successResult);
 
         const successConfidence = successResult.data.confidence;
 
@@ -418,9 +441,8 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(failResult.success).toBe(true);
-        if (failResult.success) {
-          expect(failResult.data.confidence).toBeLessThan(successConfidence);
-        }
+        assertSuccess(failResult);
+        expect(failResult.data.confidence).toBeLessThan(successConfidence);
       });
 
       it('should return error if vendor cannot be extracted', async () => {
@@ -437,9 +459,8 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(false);
-        if (!result.success) {
-          expect(result.error.code).toBe('INVALID_INPUT');
-        }
+        assertFailure(result);
+        expect(result.error.code).toBe('VALIDATION_ERROR');
       });
     });
 
@@ -452,20 +473,18 @@ describe('ReconciliationHistory Service', () => {
         const result = await getPatterns('test-company');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(2);
-          expect(result.data.map((p) => p.vendor_name)).toContain('vendor a');
-          expect(result.data.map((p) => p.vendor_name)).toContain('vendor b');
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(2);
+        expect(result.data.map((p) => p.vendor_name)).toContain('vendor a');
+        expect(result.data.map((p) => p.vendor_name)).toContain('vendor b');
       });
 
       it('should return empty array if no patterns exist', async () => {
         const result = await getPatterns('test-company');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toEqual([]);
-        }
+        assertSuccess(result);
+        expect(result.data).toEqual([]);
       });
     });
 
@@ -476,7 +495,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getPatternByVendor('test-company', 'Amazon');
 
         expect(result.success).toBe(true);
-        if (result.success && result.data) {
+        assertSuccess(result);
+        if (result.data) {
           expect(result.data.vendor_name).toBe('amazon');
         }
       });
@@ -487,7 +507,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getPatternByVendor('test-company', 'AMAZON!!!');
 
         expect(result.success).toBe(true);
-        if (result.success && result.data) {
+        assertSuccess(result);
+        if (result.data) {
           expect(result.data.vendor_name).toBe('amazon');
         }
       });
@@ -496,9 +517,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getPatternByVendor('test-company', 'NonExistent');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toBeNull();
-        }
+        assertSuccess(result);
+        expect(result.data).toBeNull();
       });
     });
 
@@ -510,7 +530,7 @@ describe('ReconciliationHistory Service', () => {
           'test-user'
         );
         expect(createResult.success).toBe(true);
-        if (!createResult.success) return;
+        assertSuccess(createResult);
 
         const patternId = createResult.data.id;
 
@@ -534,7 +554,7 @@ describe('ReconciliationHistory Service', () => {
           'test-user'
         );
         expect(createResult.success).toBe(true);
-        if (!createResult.success) return;
+        assertSuccess(createResult);
 
         const patternId = createResult.data.id;
 
@@ -558,9 +578,8 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(false);
-        if (!result.success) {
-          expect(result.error.code).toBe('NOT_FOUND');
-        }
+        assertFailure(result);
+        expect(result.error.code).toBe('NOT_FOUND');
       });
     });
   });
@@ -602,12 +621,11 @@ describe('ReconciliationHistory Service', () => {
         const result = await saveReconciliationRecord(record, 'test-user');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.id).toBeDefined();
-          expect(result.data.company_id).toBe('test-company');
-          expect(result.data.status).toBe('balanced');
-          expect(result.data.discrepancy).toBe(0);
-        }
+        assertSuccess(result);
+        expect(result.data.id).toBeDefined();
+        expect(result.data.company_id).toBe('test-company');
+        expect(result.data.status).toBe('balanced');
+        expect(result.data.discrepancy).toBe(0);
       });
 
       it('should encrypt sensitive fields when encryption service provided', async () => {
@@ -643,17 +661,16 @@ describe('ReconciliationHistory Service', () => {
         const result = await saveReconciliationRecord(record, 'test-user', context);
 
         expect(result.success).toBe(true);
+        assertSuccess(result);
 
         // Check that data in database is encrypted
-        if (result.success) {
-          const stored = await db.reconciliation_records?.get(result.data.id);
-          expect(stored).toBeDefined();
-          if (stored) {
-            expect((stored.beginning_balance as any).toString()).toContain('encrypted:');
-            expect((stored.ending_balance as any).toString()).toContain('encrypted:');
-            expect((stored.discrepancy as any).toString()).toContain('encrypted:');
-            expect((stored.notes as any).toString()).toContain('encrypted:');
-          }
+        const stored = await db.reconciliation_records?.get(result.data.id);
+        expect(stored).toBeDefined();
+        if (stored) {
+          expect((stored.beginning_balance as any).toString()).toContain('encrypted:');
+          expect((stored.ending_balance as any).toString()).toContain('encrypted:');
+          expect((stored.discrepancy as any).toString()).toContain('encrypted:');
+          expect((stored.notes as any).toString()).toContain('encrypted:');
         }
       });
 
@@ -731,9 +748,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await saveReconciliationRecord(record, 'test-user');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.version_vector).toEqual({ 'test-user': 1 });
-        }
+        assertSuccess(result);
+        expect(result.data.version_vector).toEqual({ 'test-user': 1 });
       });
     });
 
@@ -766,15 +782,14 @@ describe('ReconciliationHistory Service', () => {
           'test-user'
         );
         expect(saveResult.success).toBe(true);
-        if (!saveResult.success) return;
+        assertSuccess(saveResult);
 
         const result = await getReconciliationRecord(saveResult.data.id);
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.id).toBe(saveResult.data.id);
-          expect(result.data.status).toBe('balanced');
-        }
+        assertSuccess(result);
+        expect(result.data.id).toBe(saveResult.data.id);
+        expect(result.data.status).toBe('balanced');
       });
 
       it('should decrypt data when encryption service provided', async () => {
@@ -808,26 +823,24 @@ describe('ReconciliationHistory Service', () => {
           context
         );
         expect(saveResult.success).toBe(true);
-        if (!saveResult.success) return;
+        assertSuccess(saveResult);
 
         const result = await getReconciliationRecord(saveResult.data.id, context);
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.beginning_balance).toBe(100000);
-          expect(result.data.ending_balance).toBe(105000);
-          expect(result.data.discrepancy).toBe(500);
-          expect(result.data.notes).toBe('Test notes');
-        }
+        assertSuccess(result);
+        expect(result.data.beginning_balance).toBe(100000);
+        expect(result.data.ending_balance).toBe(105000);
+        expect(result.data.discrepancy).toBe(500);
+        expect(result.data.notes).toBe('Test notes');
       });
 
       it('should return error if record not found', async () => {
         const result = await getReconciliationRecord('non-existent-id');
 
         expect(result.success).toBe(false);
-        if (!result.success) {
-          expect(result.error.code).toBe('NOT_FOUND');
-        }
+        assertFailure(result);
+        expect(result.error.code).toBe('NOT_FOUND');
       });
     });
 
@@ -894,10 +907,9 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(2);
-          expect(result.data[0]?.account_id).toBe('test-account');
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(2);
+        expect(result.data[0]?.account_id).toBe('test-account');
       });
 
       it('should not return records from other accounts', async () => {
@@ -961,10 +973,9 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(1);
-          expect(result.data[0]?.account_id).toBe('test-account');
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(1);
+        expect(result.data[0]?.account_id).toBe('test-account');
       });
     });
 
@@ -1003,9 +1014,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getRecentReconciliations('test-company', 10);
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(10);
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(10);
       });
 
       it('should not return reconciliations from other companies', async () => {
@@ -1101,7 +1111,7 @@ describe('ReconciliationHistory Service', () => {
           'test-user'
         );
         expect(saveResult.success).toBe(true);
-        if (!saveResult.success) return;
+        assertSuccess(saveResult);
 
         const result = await reopenReconciliation(
           saveResult.data.id,
@@ -1111,12 +1121,11 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.status).toBe('reopened');
-          expect(result.data.reopened_at).toBeGreaterThan(0);
-          expect(result.data.reopened_by).toBe('test-user');
-          expect(result.data.reopened_reason).toBe('Found an error');
-        }
+        assertSuccess(result);
+        expect(result.data.status).toBe('reopened');
+        expect(result.data.reopened_at).toBeGreaterThan(0);
+        expect(result.data.reopened_by).toBe('test-user');
+        expect(result.data.reopened_reason).toBe('Found an error');
       });
 
       it('should log audit trail on reopen', async () => {
@@ -1147,7 +1156,7 @@ describe('ReconciliationHistory Service', () => {
           'test-user'
         );
         expect(saveResult.success).toBe(true);
-        if (!saveResult.success) return;
+        assertSuccess(saveResult);
 
         await reopenReconciliation(
           saveResult.data.id,
@@ -1199,7 +1208,7 @@ describe('ReconciliationHistory Service', () => {
           context
         );
         expect(saveResult.success).toBe(true);
-        if (!saveResult.success) return;
+        assertSuccess(saveResult);
 
         await reopenReconciliation(
           saveResult.data.id,
@@ -1248,11 +1257,10 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledTransactions('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(1);
-          expect(result.data[0]?.flag).toBe('WARNING');
-          expect(result.data[0]?.age_days).toBeGreaterThanOrEqual(45);
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(1);
+        expect(result.data[0]?.flag).toBe('WARNING');
+        expect(result.data[0]?.age_days).toBeGreaterThanOrEqual(45);
       });
 
       it('should flag transactions older than 60 days as ATTENTION', async () => {
@@ -1265,10 +1273,9 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledTransactions('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(1);
-          expect(result.data[0]?.flag).toBe('ATTENTION');
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(1);
+        expect(result.data[0]?.flag).toBe('ATTENTION');
       });
 
       it('should flag transactions older than 90 days as URGENT', async () => {
@@ -1281,10 +1288,9 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledTransactions('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(1);
-          expect(result.data[0]?.flag).toBe('URGENT');
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(1);
+        expect(result.data[0]?.flag).toBe('URGENT');
       });
 
       it('should not flag recent transactions', async () => {
@@ -1297,9 +1303,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledTransactions('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(0);
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(0);
       });
 
       it('should sort by age (oldest first)', async () => {
@@ -1316,11 +1321,10 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledTransactions('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect((result as any).data).toHaveLength(3);
-          expect(result.data[0]?.age_days ?? 0).toBeGreaterThan(result.data[1]?.age_days ?? 0);
-          expect(result.data[1]?.age_days ?? 0).toBeGreaterThan(result.data[2]?.age_days ?? 0);
-        }
+        assertSuccess(result);
+        expect(result.data).toHaveLength(3);
+        expect(result.data[0]?.age_days ?? 0).toBeGreaterThan(result.data[1]?.age_days ?? 0);
+        expect(result.data[1]?.age_days ?? 0).toBeGreaterThan(result.data[2]?.age_days ?? 0);
       });
     });
 
@@ -1361,12 +1365,11 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledDashboard('test-company');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.total_count).toBeGreaterThan(0);
-          expect(result.data.by_flag.warning).toBeGreaterThanOrEqual(0);
-          expect(result.data.by_flag.attention).toBeGreaterThanOrEqual(0);
-          expect(result.data.by_flag.urgent).toBeGreaterThanOrEqual(0);
-        }
+        assertSuccess(result);
+        expect(result.data.total_count).toBeGreaterThan(0);
+        expect(result.data.by_flag.warning).toBeGreaterThanOrEqual(0);
+        expect(result.data.by_flag.attention).toBeGreaterThanOrEqual(0);
+        expect(result.data.by_flag.urgent).toBeGreaterThanOrEqual(0);
       });
 
       it('should track oldest transaction age', async () => {
@@ -1381,9 +1384,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledDashboard('test-company');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.oldest_transaction_age_days).toBeGreaterThanOrEqual(120);
-        }
+        assertSuccess(result);
+        expect(result.data.oldest_transaction_age_days).toBeGreaterThanOrEqual(120);
       });
 
       it('should group by account', async () => {
@@ -1408,9 +1410,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getUnreconciledDashboard('test-company');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.by_account.length).toBeGreaterThanOrEqual(0);
-        }
+        assertSuccess(result);
+        expect(result.data.by_account.length).toBeGreaterThanOrEqual(0);
       });
     });
   });
@@ -1425,11 +1426,10 @@ describe('ReconciliationHistory Service', () => {
         const result = await getReconciliationStreak('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.current_streak).toBe(0);
-          expect(result.data.best_streak).toBe(0);
-          expect(result.data.streak_status).toBe('broken');
-        }
+        assertSuccess(result);
+        expect(result.data.current_streak).toBe(0);
+        expect(result.data.best_streak).toBe(0);
+        expect(result.data.streak_status).toBe('broken');
       });
 
       it('should calculate current streak for consecutive months', async () => {
@@ -1469,10 +1469,9 @@ describe('ReconciliationHistory Service', () => {
         const result = await getReconciliationStreak('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.current_streak).toBeGreaterThan(0);
-          expect(result.data.streak_status).toBeOneOf(['active', 'at_risk']);
-        }
+        assertSuccess(result);
+        expect(result.data.current_streak).toBeGreaterThan(0);
+        expect(result.data.streak_status).toBeOneOf(['active', 'at_risk']);
       });
 
       it('should mark streak as at_risk if last reconciliation is 30-45 days old', async () => {
@@ -1508,9 +1507,8 @@ describe('ReconciliationHistory Service', () => {
         const result = await getReconciliationStreak('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.streak_status).toBe('at_risk');
-        }
+        assertSuccess(result);
+        expect(result.data.streak_status).toBe('at_risk');
       });
 
       it('should mark streak as broken if last reconciliation is over 45 days old', async () => {
@@ -1546,10 +1544,9 @@ describe('ReconciliationHistory Service', () => {
         const result = await getReconciliationStreak('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.streak_status).toBe('broken');
-          expect(result.data.current_streak).toBe(0);
-        }
+        assertSuccess(result);
+        expect(result.data.streak_status).toBe('broken');
+        expect(result.data.current_streak).toBe(0);
       });
 
       it('should track best streak even if current is broken', async () => {
@@ -1589,10 +1586,9 @@ describe('ReconciliationHistory Service', () => {
         const result = await getReconciliationStreak('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.best_streak).toBeGreaterThan(0);
-          expect(result.data.current_streak).toBe(0); // Broken because last is too old
-        }
+        assertSuccess(result);
+        expect(result.data.best_streak).toBeGreaterThan(0);
+        expect(result.data.current_streak).toBe(0); // Broken because last is too old
       });
 
       it('should track milestone achievements', async () => {
@@ -1632,12 +1628,11 @@ describe('ReconciliationHistory Service', () => {
         const result = await getReconciliationStreak('test-company', 'test-account');
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          // Should have at least the 3-month milestone
-          expect(result.data.milestones_achieved.length).toBeGreaterThan(0);
-          const milestoneValues = result.data.milestones_achieved.map((m) => m.milestone);
-          expect(milestoneValues).toContain(3);
-        }
+        assertSuccess(result);
+        // Should have at least the 3-month milestone
+        expect(result.data.milestones_achieved.length).toBeGreaterThan(0);
+        const milestoneValues = result.data.milestones_achieved.map((m) => m.milestone);
+        expect(milestoneValues).toContain(3);
       });
     });
   });
@@ -1662,16 +1657,15 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.length).toBeGreaterThan(0);
-          const bankFeeSuggestion = result.data.find(
-            (s) => s.pattern === 'BANK_FEE'
-          );
-          expect(bankFeeSuggestion).toBeDefined();
-          if (bankFeeSuggestion) {
-            expect(bankFeeSuggestion.auto_fixable).toBe(true);
-            expect(bankFeeSuggestion.confidence).toBeGreaterThan(50);
-          }
+        assertSuccess(result);
+        expect(result.data.length).toBeGreaterThan(0);
+        const bankFeeSuggestion = result.data.find(
+          (s) => s.pattern === 'BANK_FEE'
+        );
+        expect(bankFeeSuggestion).toBeDefined();
+        if (bankFeeSuggestion) {
+          expect(bankFeeSuggestion.auto_fixable).toBe(true);
+          expect(bankFeeSuggestion.confidence).toBeGreaterThan(50);
         }
       });
 
@@ -1689,15 +1683,14 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          const interestSuggestion = result.data.find(
-            (s) => s.pattern === 'INTEREST'
-          );
-          expect(interestSuggestion).toBeDefined();
-          if (interestSuggestion) {
-            expect(interestSuggestion.auto_fixable).toBe(true);
-            expect(interestSuggestion.confidence).toBeGreaterThan(80);
-          }
+        assertSuccess(result);
+        const interestSuggestion = result.data.find(
+          (s) => s.pattern === 'INTEREST'
+        );
+        expect(interestSuggestion).toBeDefined();
+        if (interestSuggestion) {
+          expect(interestSuggestion.auto_fixable).toBe(true);
+          expect(interestSuggestion.confidence).toBeGreaterThan(80);
         }
       });
 
@@ -1716,15 +1709,14 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          const duplicateSuggestion = result.data.find(
-            (s) => s.pattern === 'DUPLICATE'
-          );
-          expect(duplicateSuggestion).toBeDefined();
-          if (duplicateSuggestion) {
-            expect(duplicateSuggestion.affected_transactions).toHaveLength(2);
-            expect(duplicateSuggestion.auto_fixable).toBe(false);
-          }
+        assertSuccess(result);
+        const duplicateSuggestion = result.data.find(
+          (s) => s.pattern === 'DUPLICATE'
+        );
+        expect(duplicateSuggestion).toBeDefined();
+        if (duplicateSuggestion) {
+          expect(duplicateSuggestion.affected_transactions).toHaveLength(2);
+          expect(duplicateSuggestion.auto_fixable).toBe(false);
         }
       });
 
@@ -1743,15 +1735,14 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          const checkSuggestion = result.data.find(
-            (s) => s.pattern === 'OUTSTANDING_CHECK'
-          );
-          expect(checkSuggestion).toBeDefined();
-          if (checkSuggestion) {
-            expect(checkSuggestion.auto_fixable).toBe(false);
-            expect(checkSuggestion.affected_transactions).toContain('tx-old');
-          }
+        assertSuccess(result);
+        const checkSuggestion = result.data.find(
+          (s) => s.pattern === 'OUTSTANDING_CHECK'
+        );
+        expect(checkSuggestion).toBeDefined();
+        if (checkSuggestion) {
+          expect(checkSuggestion.auto_fixable).toBe(false);
+          expect(checkSuggestion.affected_transactions).toContain('tx-old');
         }
       });
 
@@ -1772,14 +1763,13 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          expect(result.data.length).toBeGreaterThan(1);
-          // Should have bank fee, interest, and duplicate suggestions
-          const patterns = result.data.map((s) => s.pattern);
-          expect(patterns).toContain('BANK_FEE');
-          expect(patterns).toContain('INTEREST');
-          expect(patterns).toContain('DUPLICATE');
-        }
+        assertSuccess(result);
+        expect(result.data.length).toBeGreaterThan(1);
+        // Should have bank fee, interest, and duplicate suggestions
+        const patterns = result.data.map((s) => s.pattern);
+        expect(patterns).toContain('BANK_FEE');
+        expect(patterns).toContain('INTEREST');
+        expect(patterns).toContain('DUPLICATE');
       });
 
       it('should provide fix actions for auto-fixable suggestions', async () => {
@@ -1796,14 +1786,13 @@ describe('ReconciliationHistory Service', () => {
         );
 
         expect(result.success).toBe(true);
-        if (result.success) {
-          const fixableSuggestion = result.data.find((s) => s.auto_fixable);
-          expect(fixableSuggestion).toBeDefined();
-          if (fixableSuggestion) {
-            expect(fixableSuggestion.fix_action).toBeDefined();
-            expect(fixableSuggestion.fix_action?.type).toBe('add_transaction');
-            expect(fixableSuggestion.fix_action?.data).toBeDefined();
-          }
+        assertSuccess(result);
+        const fixableSuggestion = result.data.find((s) => s.auto_fixable);
+        expect(fixableSuggestion).toBeDefined();
+        if (fixableSuggestion) {
+          expect(fixableSuggestion.fix_action).toBeDefined();
+          expect(fixableSuggestion.fix_action?.type).toBe('add_transaction');
+          expect(fixableSuggestion.fix_action?.data).toBeDefined();
         }
       });
     });
@@ -1823,9 +1812,8 @@ describe('ReconciliationHistory Service', () => {
       const result = await createPattern('test-company', 'Test Vendor', 'test-user');
 
       expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.code).toBe('UNKNOWN_ERROR');
-      }
+      assertFailure(result);
+      expect(result.error.code).toBe('UNKNOWN_ERROR');
     });
 
     it('should handle database errors gracefully in saveReconciliationRecord', async () => {
@@ -1861,26 +1849,17 @@ describe('ReconciliationHistory Service', () => {
       );
 
       expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.code).toBe('UNKNOWN_ERROR');
-      }
+      assertFailure(result);
+      expect(result.error.code).toBe('UNKNOWN_ERROR');
     });
 
     it('should handle encryption errors gracefully', async () => {
-      const badContext: EncryptionContext = {
-        companyId: 'test-company',
-        userId: 'test-user',
+      const badContext: TestEncryptionContext = {
         encryptionService: {
           encrypt: async () => {
             throw new Error('Encryption failed');
           },
           decrypt: async () => {
-            throw new Error('Decryption failed');
-          },
-          encryptField: async () => {
-            throw new Error('Encryption failed');
-          },
-          decryptField: async () => {
             throw new Error('Decryption failed');
           },
         },

@@ -27,7 +27,7 @@ const COMPANY_B = 'company-b-87654321-4321-4321-4321'
 
 interface TestResource {
   id: string
-  companyId: string
+  company_id: string
   name: string
 }
 
@@ -40,7 +40,7 @@ describe('Authorization Utilities', () => {
     it('should authorize when resource belongs to requesting company', () => {
       const resource: TestResource = {
         id: 'resource-1',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: 'Test Resource',
       }
 
@@ -50,14 +50,14 @@ describe('Authorization Utilities', () => {
       if (result.authorized) {
         expect(result.resource).toEqual(resource)
         expect(result.resource.id).toBe('resource-1')
-        expect(result.resource.companyId).toBe(COMPANY_A)
+        expect(result.resource.company_id).toBe(COMPANY_A)
       }
     })
 
     it('should deny when resource belongs to different company', () => {
       const resource: TestResource = {
         id: 'resource-1',
-        companyId: COMPANY_B,
+        company_id: COMPANY_B,
         name: 'Test Resource',
       }
 
@@ -102,7 +102,7 @@ describe('Authorization Utilities', () => {
 
       const resource: ExtendedResource = {
         id: 'resource-2',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: 'Extended Resource',
         description: 'Additional properties',
         isActive: true,
@@ -120,7 +120,7 @@ describe('Authorization Utilities', () => {
     it('should return same error for non-existent vs unauthorized resources', () => {
       const unauthorizedResource: TestResource = {
         id: 'resource-b',
-        companyId: COMPANY_B,
+        company_id: COMPANY_B,
         name: 'Company B Resource',
       }
 
@@ -140,7 +140,7 @@ describe('Authorization Utilities', () => {
     it('should handle empty string companyId in resource', () => {
       const resource: TestResource = {
         id: 'resource-3',
-        companyId: '',
+        company_id: '',
         name: 'Empty Company ID',
       }
 
@@ -155,7 +155,7 @@ describe('Authorization Utilities', () => {
     it('should handle empty string requesting companyId', () => {
       const resource: TestResource = {
         id: 'resource-4',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: 'Test Resource',
       }
 
@@ -170,7 +170,7 @@ describe('Authorization Utilities', () => {
     it('should handle whitespace in companyIds', () => {
       const resource: TestResource = {
         id: 'resource-5',
-        companyId: '  ' + COMPANY_A + '  ',
+        company_id: '  ' + COMPANY_A + '  ',
         name: 'Whitespace Company ID',
       }
 
@@ -191,9 +191,9 @@ describe('Authorization Utilities', () => {
   describe('requireBatchCompanyOwnership', () => {
     it('should authorize when all resources belong to requesting company', () => {
       const resources: TestResource[] = [
-        { id: 'resource-1', companyId: COMPANY_A, name: 'Resource 1' },
-        { id: 'resource-2', companyId: COMPANY_A, name: 'Resource 2' },
-        { id: 'resource-3', companyId: COMPANY_A, name: 'Resource 3' },
+        { id: 'resource-1', company_id: COMPANY_A, name: 'Resource 1' },
+        { id: 'resource-2', company_id: COMPANY_A, name: 'Resource 2' },
+        { id: 'resource-3', company_id: COMPANY_A, name: 'Resource 3' },
       ]
 
       const result = requireBatchCompanyOwnership(resources, COMPANY_A)
@@ -209,9 +209,9 @@ describe('Authorization Utilities', () => {
 
     it('should deny when any resource belongs to different company', () => {
       const resources: TestResource[] = [
-        { id: 'resource-1', companyId: COMPANY_A, name: 'Resource 1' },
-        { id: 'resource-2', companyId: COMPANY_B, name: 'Resource 2' }, // Different company
-        { id: 'resource-3', companyId: COMPANY_A, name: 'Resource 3' },
+        { id: 'resource-1', company_id: COMPANY_A, name: 'Resource 1' },
+        { id: 'resource-2', company_id: COMPANY_B, name: 'Resource 2' }, // Different company
+        { id: 'resource-3', company_id: COMPANY_A, name: 'Resource 3' },
       ]
 
       const result = requireBatchCompanyOwnership(resources, COMPANY_A)
@@ -225,9 +225,9 @@ describe('Authorization Utilities', () => {
 
     it('should deny when any resource is undefined', () => {
       const resources: (TestResource | undefined)[] = [
-        { id: 'resource-1', companyId: COMPANY_A, name: 'Resource 1' },
+        { id: 'resource-1', company_id: COMPANY_A, name: 'Resource 1' },
         undefined, // Missing resource
-        { id: 'resource-3', companyId: COMPANY_A, name: 'Resource 3' },
+        { id: 'resource-3', company_id: COMPANY_A, name: 'Resource 3' },
       ]
 
       const result = requireBatchCompanyOwnership(resources, COMPANY_A)
@@ -252,7 +252,7 @@ describe('Authorization Utilities', () => {
 
     it('should authorize single resource in array', () => {
       const resources: TestResource[] = [
-        { id: 'resource-1', companyId: COMPANY_A, name: 'Single Resource' },
+        { id: 'resource-1', company_id: COMPANY_A, name: 'Single Resource' },
       ]
 
       const result = requireBatchCompanyOwnership(resources, COMPANY_A)
@@ -266,8 +266,8 @@ describe('Authorization Utilities', () => {
 
     it('should deny when first resource is unauthorized', () => {
       const resources: TestResource[] = [
-        { id: 'resource-1', companyId: COMPANY_B, name: 'Resource 1' }, // Wrong company
-        { id: 'resource-2', companyId: COMPANY_A, name: 'Resource 2' },
+        { id: 'resource-1', company_id: COMPANY_B, name: 'Resource 1' }, // Wrong company
+        { id: 'resource-2', company_id: COMPANY_A, name: 'Resource 2' },
       ]
 
       const result = requireBatchCompanyOwnership(resources, COMPANY_A)
@@ -277,8 +277,8 @@ describe('Authorization Utilities', () => {
 
     it('should deny when last resource is unauthorized', () => {
       const resources: TestResource[] = [
-        { id: 'resource-1', companyId: COMPANY_A, name: 'Resource 1' },
-        { id: 'resource-2', companyId: COMPANY_B, name: 'Resource 2' }, // Wrong company
+        { id: 'resource-1', company_id: COMPANY_A, name: 'Resource 1' },
+        { id: 'resource-2', company_id: COMPANY_B, name: 'Resource 2' }, // Wrong company
       ]
 
       const result = requireBatchCompanyOwnership(resources, COMPANY_A)
@@ -289,7 +289,7 @@ describe('Authorization Utilities', () => {
     it('should handle large batch of resources', () => {
       const resources: TestResource[] = Array.from({ length: 100 }, (_, i) => ({
         id: `resource-${i}`,
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: `Resource ${i}`,
       }))
 
@@ -304,7 +304,7 @@ describe('Authorization Utilities', () => {
     it('should detect unauthorized resource in large batch', () => {
       const resources: TestResource[] = Array.from({ length: 100 }, (_, i) => ({
         id: `resource-${i}`,
-        companyId: i === 50 ? COMPANY_B : COMPANY_A, // One wrong company in the middle
+        company_id: i === 50 ? COMPANY_B : COMPANY_A, // One wrong company in the middle
         name: `Resource ${i}`,
       }))
 
@@ -399,28 +399,28 @@ describe('Authorization Utilities', () => {
     it('should work with different resource types', () => {
       interface Account {
         id: string
-        companyId: string
+        company_id: string
         name: string
         balance: number
       }
 
       interface Transaction {
         id: string
-        companyId: string
+        company_id: string
         amount: number
         date: Date
       }
 
       const account: Account = {
         id: 'acc-1',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: 'Cash',
         balance: 1000,
       }
 
       const transaction: Transaction = {
         id: 'txn-1',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         amount: 500,
         date: new Date(),
       }
@@ -442,13 +442,13 @@ describe('Authorization Utilities', () => {
     it('should preserve generic type information', () => {
       interface SpecificResource {
         id: string
-        companyId: string
+        company_id: string
         specificField: string
       }
 
       const resource: SpecificResource = {
         id: 'res-1',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         specificField: 'specific value',
       }
 
@@ -471,7 +471,7 @@ describe('Authorization Utilities', () => {
     it('should not leak information through error messages', () => {
       const unauthorizedResource: TestResource = {
         id: 'secret-resource',
-        companyId: COMPANY_B,
+        company_id: COMPANY_B,
         name: 'Confidential Data',
       }
 
@@ -489,7 +489,7 @@ describe('Authorization Utilities', () => {
     it('should handle SQL injection attempts in companyId', () => {
       const resource: TestResource = {
         id: 'resource-1',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: 'Test',
       }
 
@@ -503,7 +503,7 @@ describe('Authorization Utilities', () => {
     it('should handle case-sensitive companyId comparison', () => {
       const resource: TestResource = {
         id: 'resource-1',
-        companyId: 'company-ABC',
+        company_id: 'company-ABC',
         name: 'Test',
       }
 
@@ -529,7 +529,7 @@ describe('Authorization Utilities', () => {
       specialChars.forEach(companyId => {
         const resource: TestResource = {
           id: 'resource-1',
-          companyId: companyId,
+          company_id: companyId,
           name: 'Test',
         }
 
@@ -542,7 +542,7 @@ describe('Authorization Utilities', () => {
       const unicodeCompanyId = 'company-世界-🌍'
       const resource: TestResource = {
         id: 'resource-1',
-        companyId: unicodeCompanyId,
+        company_id: unicodeCompanyId,
         name: 'Test',
       }
 
@@ -559,7 +559,7 @@ describe('Authorization Utilities', () => {
     it('should handle authorization checks efficiently', () => {
       const resource: TestResource = {
         id: 'resource-1',
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: 'Test',
       }
 
@@ -580,7 +580,7 @@ describe('Authorization Utilities', () => {
     it('should handle batch authorization efficiently', () => {
       const resources: TestResource[] = Array.from({ length: 1000 }, (_, i) => ({
         id: `resource-${i}`,
-        companyId: COMPANY_A,
+        company_id: COMPANY_A,
         name: `Resource ${i}`,
       }))
 
