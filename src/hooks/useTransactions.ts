@@ -99,13 +99,13 @@ export function useTransactions(): UseTransactionsReturn {
       const result = await queryTransactions(targetCompanyId, filterWithoutCompanyId)
       console.log('[useTransactions] queryTransactions result:', {
         success: result.success,
-        count: result.success ? result.data.length : 0,
-        error: result.success ? null : result.error,
+        count: result.success && result.data ? result.data.length : 0,
+        error: !result.success ? result.error : null,
       })
 
-      if (result.success) {
+      if (result.success && result.data) {
         setTransactions(result.data)
-      } else {
+      } else if (!result.success && result.error) {
         setError(result.error.message)
       }
     } catch (err) {
@@ -134,9 +134,9 @@ export function useTransactions(): UseTransactionsReturn {
 
       const result = await getTransaction(id, targetCompanyId)
 
-      if (result.success) {
+      if (result.success && result.data) {
         setCurrentTransaction(result.data)
-      } else {
+      } else if (!result.success && result.error) {
         setError(result.error.message)
       }
     } catch (err) {
@@ -166,11 +166,13 @@ export function useTransactions(): UseTransactionsReturn {
 
         const result = await createTransaction(transaction)
 
-        if (result.success) {
+        if (result.success && result.data) {
           setCurrentTransaction(result.data)
           return result.data
-        } else {
+        } else if (!result.success && result.error) {
           setError(result.error.message)
+          return null
+        } else {
           return null
         }
       } catch (err) {
@@ -214,11 +216,13 @@ export function useTransactions(): UseTransactionsReturn {
 
         const result = await updateTransaction(id, effectiveCompanyId, updates)
 
-        if (result.success) {
+        if (result.success && result.data) {
           setCurrentTransaction(result.data)
           return result.data
-        } else {
+        } else if (!result.success && result.error) {
           setError(result.error.message)
+          return null
+        } else {
           return null
         }
       } catch (err) {
@@ -258,9 +262,11 @@ export function useTransactions(): UseTransactionsReturn {
           setCurrentTransaction(null)
         }
         return true
-      } else {
+      } else if (result.error) {
         console.error('[useTransactions] Delete failed:', result.error)
         setError(result.error.message)
+        return false
+      } else {
         return false
       }
     } catch (err) {
@@ -288,11 +294,13 @@ export function useTransactions(): UseTransactionsReturn {
 
       const result = await postTransactionAPI(id, companyId)
 
-      if (result.success) {
+      if (result.success && result.data) {
         setCurrentTransaction(result.data)
         return true
-      } else {
+      } else if (!result.success && result.error) {
         setError(result.error.message)
+        return false
+      } else {
         return false
       }
     } catch (err) {
@@ -322,11 +330,13 @@ export function useTransactions(): UseTransactionsReturn {
 
       const result = await voidTransactionAPI(id, targetCompanyId)
 
-      if (result.success) {
+      if (result.success && result.data) {
         setCurrentTransaction(result.data)
         return true
-      } else {
+      } else if (!result.success && result.error) {
         setError(result.error.message)
+        return false
+      } else {
         return false
       }
     } catch (err) {

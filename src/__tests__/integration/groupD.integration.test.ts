@@ -123,10 +123,10 @@ async function createTestTransaction(
 
   const result = await createTransaction(transaction)
   if (!result.success) {
-    throw new Error(`Failed to create transaction: ${result.error.message}`)
+    throw new Error(`Failed to create transaction: ${result.error?.message}`)
   }
 
-  return result.data
+  return result.data as JournalEntry
 }
 
 /**
@@ -230,8 +230,8 @@ describe('Group D Integration Tests', () => {
       // Verify transactions were created
       const transactionsResult = await queryTransactions(testCompanyId)
       expect(transactionsResult.success).toBe(true)
-      if (!transactionsResult.success) throw new Error(transactionsResult.error.message)
-      expect(transactionsResult.data.length).toBe(2)
+      if (!transactionsResult.success) throw new Error(transactionsResult.error?.message)
+      expect(transactionsResult.data?.length).toBe(2)
 
       // STEP 3: Generate P&L Report (D6)
       const plReport = await generateProfitLossReport({
@@ -289,7 +289,7 @@ describe('Group D Integration Tests', () => {
       // Audit logging might not be fully implemented yet, so we just verify the call works
       expect(auditLogsResult).toBeDefined()
       if (auditLogsResult.success) {
-        expect(auditLogsResult.data.length).toBeGreaterThanOrEqual(0)
+        expect(auditLogsResult.data?.length).toBeGreaterThanOrEqual(0)
       }
 
       // Verify transaction audit logs (if available)
@@ -299,7 +299,7 @@ describe('Group D Integration Tests', () => {
       })
       expect(txnAuditResult).toBeDefined()
       if (txnAuditResult.success) {
-        expect(txnAuditResult.data.length).toBeGreaterThanOrEqual(0)
+        expect(txnAuditResult.data?.length).toBeGreaterThanOrEqual(0)
       }
     })
 
@@ -634,13 +634,13 @@ describe('Group D Integration Tests', () => {
       expect(vendor2.success).toBe(true)
 
       // STEP 3: Create expense transactions linked to vendors
-      if (!vendor1.success) throw new Error(vendor1.error.message)
-      if (!expenseAccount.success) throw new Error(expenseAccount.error.message)
+      if (!vendor1.success) throw new Error(vendor1.error?.message)
+      if (!expenseAccount.success) throw new Error(expenseAccount.error?.message)
 
       const expense1 = await createTransaction({
         companyId: testCompanyId,
         date: new Date('2024-01-10'),
-        memo: `Vendor: ${vendor1.data.id} - Office supplies from Office Supply Co`,
+        memo: `Vendor: ${vendor1.data?.id} - Office supplies from Office Supply Co`,
         status: 'posted',
         createdBy: testUserId,
         lines: [
@@ -662,11 +662,11 @@ describe('Group D Integration Tests', () => {
       })
       expect(expense1.success).toBe(true)
 
-      if (!vendor2.success) throw new Error(vendor2.error.message)
+      if (!vendor2.success) throw new Error(vendor2.error?.message)
       const expense2 = await createTransaction({
         companyId: testCompanyId,
         date: new Date('2024-01-15'),
-        memo: `Vendor: ${vendor2.data.id} - Computer equipment from Tech Supplies`,
+        memo: `Vendor: ${vendor2.data?.id} - Computer equipment from Tech Supplies`,
         status: 'posted',
         createdBy: testUserId,
         lines: [
@@ -703,14 +703,14 @@ describe('Group D Integration Tests', () => {
       })
 
       expect(vendor1Expenses.success).toBe(true)
-      if (!vendor1Expenses.success) throw new Error(vendor1Expenses.error.message)
-      const vendor1ExpenseList = vendor1Expenses.data.filter(
-        (txn: JournalEntry) => txn.memo?.includes(vendor1.data.id)
-      )
+      if (!vendor1Expenses.success) throw new Error(vendor1Expenses.error?.message)
+      const vendor1ExpenseList = vendor1Expenses.data?.filter(
+        (txn: JournalEntry) => txn.memo?.includes(vendor1.data?.id ?? '')
+      ) ?? []
       expect(vendor1ExpenseList.length).toBe(1)
       expect(vendor1ExpenseList[0]).toBeDefined()
       expect(vendor1ExpenseList[0]?.memo).toBeDefined()
-      expect(vendor1ExpenseList[0]!.memo).toContain('Office Supply Co')
+      expect(vendor1ExpenseList[0]?.memo).toContain('Office Supply Co')
 
       // STEP 6: Verify 1099-eligible vendor
       const eligible1099Vendors = vendorsResult.filter((v: any) => v.is1099Eligible === true)
@@ -718,9 +718,9 @@ describe('Group D Integration Tests', () => {
       expect(eligible1099Vendors[0]?.name).toBe('Tech Supplies Inc')
 
       // STEP 7: Calculate vendor spending
-      const vendor2Expenses = vendor1Expenses.data.filter(
-        (txn: JournalEntry) => txn.memo?.includes(vendor2.data.id)
-      )
+      const vendor2Expenses = vendor1Expenses.data?.filter(
+        (txn: JournalEntry) => txn.memo?.includes(vendor2.data?.id ?? '')
+      ) ?? []
       const totalSpending = vendor2Expenses.reduce((sum: number, txn: JournalEntry) => {
         const total = txn.lines.reduce((lineSum: number, line: JournalEntry['lines'][0]) => lineSum + line.debit, 0)
         return sum + total
@@ -1133,9 +1133,9 @@ describe('Group D Integration Tests', () => {
       expect(auditLogs).toBeDefined()
 
       // Only verify audit log details if query succeeded
-      if (auditLogs.success && auditLogs.data.length >= 2) {
+      if (auditLogs.success && (auditLogs.data?.length ?? 0) >= 2) {
         // STEP 4: Verify account audit log
-        const accountAudit = auditLogs.data.find(
+        const accountAudit = auditLogs.data?.find(
           (log: AuditLog) => log.entity_type === AuditEntityType.ACCOUNT && log.entity_id === account.data.id
         )
         expect(accountAudit).toBeDefined()
@@ -1143,7 +1143,7 @@ describe('Group D Integration Tests', () => {
         expect(accountAudit?.after_value).toBeDefined()
 
         // STEP 5: Verify transaction audit log
-        const txnAudit = auditLogs.data.find(
+        const txnAudit = auditLogs.data?.find(
           (log: AuditLog) => log.entity_type === AuditEntityType.TRANSACTION && log.entity_id === transaction.id
         )
         expect(txnAudit).toBeDefined()
@@ -1191,7 +1191,7 @@ describe('Group D Integration Tests', () => {
         active: true,
       })
       expect(vendor.success).toBe(true)
-      if (!vendor.success) throw new Error(vendor.error.message)
+      if (!vendor.success) throw new Error(vendor.error?.message)
 
       // STEP 3: Record transactions
       // Debit cash, Credit revenue
@@ -1211,7 +1211,7 @@ describe('Group D Integration Tests', () => {
         expenseAccount!.id, // Expense gets debited
         1500,
         new Date('2024-01-15'),
-        `Supplies from ${vendor.data.name}`,
+        `Supplies from ${vendor.data?.name}`,
         'test-user',
         cashAccount!.id // Cash gets credited
       )
@@ -1280,7 +1280,7 @@ describe('Group D Integration Tests', () => {
       // Audit logging might not be fully implemented, so only verify if successful
       if (auditLogs.success) {
         // Should have logs for accounts, transactions, vendor, etc.
-        expect(auditLogs.data.length).toBeGreaterThanOrEqual(0)
+        expect(auditLogs.data?.length ?? 0).toBeGreaterThanOrEqual(0)
       }
     })
   })

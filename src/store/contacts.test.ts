@@ -22,9 +22,8 @@ import {
   type ContactInput,
 } from './contacts'
 import { db } from './database'
-import { ContactType } from '../types/database.types'
+import { ContactType, ContactAccountType } from '../types/database.types'
 import type { Contact as ContactEntity } from '../types/database.types'
-import type { Contact, ContactType as AppContactType } from '../types'
 
 /**
  * Local EncryptionContext interface for test mocking
@@ -150,7 +149,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe('Test Vendor')
         expect(result.data.type).toBe('VENDOR')
         expect(result.data.email).toBe('vendor@example.com')
@@ -185,7 +184,7 @@ describe('Contacts Store - Vendor Management', () => {
       expect(mockEncryptionService.encrypt).toHaveBeenCalledWith('12-3456789')
 
       // Verify the returned data is the original (not encrypted)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe('Test Vendor')
       }
     })
@@ -212,7 +211,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
         expect(result.error.message).toContain('Invalid contact type')
       }
@@ -224,7 +223,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
         expect(result.error.message).toContain('Invalid email format')
       }
@@ -247,11 +246,11 @@ describe('Contacts Store - Vendor Management', () => {
       expect(db.contacts.add).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Test Vendor',
-          email: undefined,
-          phone: undefined,
-          address: undefined,
-          tax_id: undefined,
-          notes: undefined,
+          email: null,
+          phone: null,
+          address: null,
+          tax_id: null,
+          notes: null,
         })
       )
     })
@@ -294,7 +293,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('UNKNOWN_ERROR')
         expect(result.error.message).toBe('Database error')
       }
@@ -303,19 +302,25 @@ describe('Contacts Store - Vendor Management', () => {
 
   describe('Get Contact', () => {
     it('should retrieve a vendor by ID', async () => {
-      const mockEntity = {
+      const mockEntity: ContactEntity = {
         id: 'vendor-123',
         company_id: mockCompanyId,
         type: ContactType.VENDOR,
         name: 'Test Vendor',
         email: 'vendor@example.com',
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
         active: true,
+        balance: '0',
         created_at: Date.now(),
         updated_at: Date.now(),
+        deleted_at: null,
         version_vector: { 'test-device-123': 1 },
-        last_modified_by: 'test-device-123',
-        last_modified_at: Date.now(),
-        _encrypted: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       vi.mocked(db.contacts.get).mockResolvedValue(mockEntity)
@@ -323,7 +328,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await getContact('vendor-123', mockCompanyId)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.id).toBe('vendor-123')
         expect(result.data.name).toBe('Test Vendor')
       }
@@ -335,30 +340,31 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await getContact('non-existent-id', mockCompanyId)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
 
     it('should decrypt vendor data when encryption context provided', async () => {
-      const mockEntity = {
+      const mockEntity: ContactEntity = {
         id: 'vendor-123',
         company_id: mockCompanyId,
         type: ContactType.VENDOR,
         name: 'encrypted_Test Vendor',
         email: 'encrypted_vendor@example.com',
         phone: 'encrypted_555-1234',
+        address: null,
+        tax_id: null,
+        notes: null,
         active: true,
+        balance: '0',
         created_at: Date.now(),
         updated_at: Date.now(),
+        deleted_at: null,
         version_vector: { 'test-device-123': 1 },
-        last_modified_by: 'test-device-123',
-        last_modified_at: Date.now(),
-        _encrypted: {
-          name: true,
-          email: true,
-          phone: true,
-        },
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       vi.mocked(db.contacts.get).mockResolvedValue(mockEntity)
@@ -372,7 +378,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await getContact('vendor-123', mockCompanyId, context)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(mockEncryptionService.decrypt).toHaveBeenCalledWith('encrypted_Test Vendor')
         expect(mockEncryptionService.decrypt).toHaveBeenCalledWith('encrypted_vendor@example.com')
         expect(result.data.name).toBe('Test Vendor')
@@ -383,19 +389,25 @@ describe('Contacts Store - Vendor Management', () => {
 
   describe('Update Contact', () => {
     it('should update vendor fields', async () => {
-      const existingEntity = {
+      const existingEntity: ContactEntity = {
         id: 'vendor-123',
         company_id: mockCompanyId,
         type: ContactType.VENDOR,
         name: 'Old Name',
         email: 'old@example.com',
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
         active: true,
+        balance: '0',
         created_at: Date.now(),
         updated_at: Date.now(),
+        deleted_at: null,
         version_vector: { 'test-device-123': 1 },
-        last_modified_by: 'test-device-123',
-        last_modified_at: Date.now(),
-        _encrypted: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       vi.mocked(db.contacts.get).mockResolvedValue(existingEntity)
@@ -418,18 +430,25 @@ describe('Contacts Store - Vendor Management', () => {
     })
 
     it('should encrypt updated fields', async () => {
-      const existingEntity = {
+      const existingEntity: ContactEntity = {
         id: 'vendor-123',
         company_id: mockCompanyId,
         type: ContactType.VENDOR,
         name: 'Old Name',
+        email: null,
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
         active: true,
+        balance: '0',
         created_at: Date.now(),
         updated_at: Date.now(),
+        deleted_at: null,
         version_vector: { 'test-device-123': 1 },
-        last_modified_by: 'test-device-123',
-        last_modified_at: Date.now(),
-        _encrypted: { name: true },
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       vi.mocked(db.contacts.get).mockResolvedValue(existingEntity)
@@ -457,24 +476,31 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await updateContact('non-existent-id', mockCompanyId, { name: 'New Name' })
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
 
     it('should increment version vector on update', async () => {
-      const existingEntity = {
+      const existingEntity: ContactEntity = {
         id: 'vendor-123',
         company_id: mockCompanyId,
         type: ContactType.VENDOR,
         name: 'Test Vendor',
+        email: null,
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
         active: true,
+        balance: '0',
         created_at: Date.now(),
         updated_at: Date.now(),
+        deleted_at: null,
         version_vector: { 'device-1': 5, 'device-2': 3 },
-        last_modified_by: 'device-1',
-        last_modified_at: Date.now(),
-        _encrypted: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       vi.mocked(db.contacts.get).mockResolvedValue(existingEntity)
@@ -496,18 +522,25 @@ describe('Contacts Store - Vendor Management', () => {
 
   describe('Delete Contact (Soft Delete)', () => {
     it('should soft delete a vendor', async () => {
-      const existingEntity = {
+      const existingEntity: ContactEntity = {
         id: 'vendor-123',
         company_id: mockCompanyId,
         type: ContactType.VENDOR,
         name: 'Test Vendor',
+        email: null,
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
         active: true,
+        balance: '0',
         created_at: Date.now(),
         updated_at: Date.now(),
+        deleted_at: null,
         version_vector: { 'test-device-123': 1 },
-        last_modified_by: 'test-device-123',
-        last_modified_at: Date.now(),
-        _encrypted: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       vi.mocked(db.contacts.get).mockResolvedValue(existingEntity)
@@ -530,7 +563,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await deleteContact('non-existent-id', mockCompanyId)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('NOT_FOUND')
       }
     })
@@ -538,32 +571,47 @@ describe('Contacts Store - Vendor Management', () => {
 
   describe('Query Contacts', () => {
     it('should query vendors by company ID', async () => {
-      const mockEntities = [
+      const now = Date.now()
+      const mockEntities: ContactEntity[] = [
         {
           id: 'vendor-1',
           company_id: mockCompanyId,
           type: ContactType.VENDOR,
           name: 'Vendor 1',
+          email: null,
+          phone: null,
+          address: null,
+          tax_id: null,
+          notes: null,
           active: true,
-          created_at: Date.now(),
-          updated_at: Date.now(),
+          balance: '0',
+          created_at: now,
+          updated_at: now,
+          deleted_at: null,
           version_vector: {},
-          last_modified_by: 'test-device-123',
-          last_modified_at: Date.now(),
-          _encrypted: {},
+          parent_id: null,
+          account_type: ContactAccountType.STANDALONE,
+          hierarchy_level: 0,
         },
         {
           id: 'vendor-2',
           company_id: mockCompanyId,
           type: ContactType.VENDOR,
           name: 'Vendor 2',
+          email: null,
+          phone: null,
+          address: null,
+          tax_id: null,
+          notes: null,
           active: true,
-          created_at: Date.now(),
-          updated_at: Date.now(),
+          balance: '0',
+          created_at: now,
+          updated_at: now,
+          deleted_at: null,
           version_vector: {},
-          last_modified_by: 'test-device-123',
-          last_modified_at: Date.now(),
-          _encrypted: {},
+          parent_id: null,
+          account_type: ContactAccountType.STANDALONE,
+          hierarchy_level: 0,
         },
       ]
 
@@ -579,26 +627,34 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await queryContacts(mockCompanyId, { type: ContactType.VENDOR })
 
       expect(result.success).toBe(true)
-      if (result.success) {
-        expect((result as any).data).toHaveLength(2)
+      if (result.success && result.data) {
+        expect(result.data).toHaveLength(2)
         expect(result.data[0]!.name).toBe('Vendor 1')
       }
     })
 
     it('should filter by active status', async () => {
-      const mockEntities = [
+      const now = Date.now()
+      const mockEntities: ContactEntity[] = [
         {
           id: 'vendor-1',
           company_id: mockCompanyId,
           type: ContactType.VENDOR,
           name: 'Active Vendor',
+          email: null,
+          phone: null,
+          address: null,
+          tax_id: null,
+          notes: null,
           active: true,
-          created_at: Date.now(),
-          updated_at: Date.now(),
+          balance: '0',
+          created_at: now,
+          updated_at: now,
+          deleted_at: null,
           version_vector: {},
-          last_modified_by: 'test-device-123',
-          last_modified_at: Date.now(),
-          _encrypted: {},
+          parent_id: null,
+          account_type: ContactAccountType.STANDALONE,
+          hierarchy_level: 0,
         },
       ]
 
@@ -617,27 +673,34 @@ describe('Contacts Store - Vendor Management', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
-        expect((result as any).data).toHaveLength(1)
+      if (result.success && result.data) {
+        expect(result.data).toHaveLength(1)
         expect(result.data[0]!.active).toBe(true)
       }
     })
 
     it('should exclude deleted contacts by default', async () => {
-      const mockEntities = [
+      const now = Date.now()
+      const mockEntities: ContactEntity[] = [
         {
           id: 'vendor-1',
           company_id: mockCompanyId,
           type: ContactType.VENDOR,
           name: 'Active Vendor',
+          email: null,
+          phone: null,
+          address: null,
+          tax_id: null,
+          notes: null,
           active: true,
-          created_at: Date.now(),
-          updated_at: Date.now(),
+          balance: '0',
+          created_at: now,
+          updated_at: now,
           deleted_at: null,
           version_vector: {},
-          last_modified_by: 'test-device-123',
-          last_modified_at: Date.now(),
-          _encrypted: {},
+          parent_id: null,
+          account_type: ContactAccountType.STANDALONE,
+          hierarchy_level: 0,
         },
       ]
 
@@ -656,7 +719,7 @@ describe('Contacts Store - Vendor Management', () => {
       })
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.every((c) => !c.deleted_at)).toBe(true)
       }
     })
@@ -732,7 +795,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(contact)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.type).toBe('BOTH')
       }
     })
@@ -758,7 +821,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe("O'Reilly & Sons, Inc.")
       }
     })
@@ -772,7 +835,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.name).toBe(longName)
       }
     })
@@ -793,7 +856,7 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         // Address is stored as JSON string in the database
         const addressJson = result.data.address
         expect(addressJson).toBeTruthy()
@@ -819,10 +882,10 @@ describe('Contacts Store - Vendor Management', () => {
       const result = await createContact(vendor)
 
       expect(result.success).toBe(true)
-      if (result.success) {
-        expect(result.data.email).toBeUndefined()
-        expect(result.data.phone).toBeUndefined()
-        expect(result.data.tax_id).toBeUndefined()
+      if (result.success && result.data) {
+        expect(result.data.email).toBeNull()
+        expect(result.data.phone).toBeNull()
+        expect(result.data.tax_id).toBeNull()
       }
     })
   })

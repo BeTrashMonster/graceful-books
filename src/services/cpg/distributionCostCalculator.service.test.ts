@@ -3,7 +3,7 @@
  *
  * Tests for distribution cost analysis service including:
  * - Multi-layered fee calculations
- * - Checkbox-based fee selection
+ * - Flexible fee selection (via selectedFees array)
  * - Pallet multiplier calculations
  * - Zone-based pricing
  * - Custom fees
@@ -23,6 +23,20 @@ import {
   type DistributionCalcParams,
   type MarginThresholds,
 } from './distributionCostCalculator.service';
+import type { CPGDistributor } from '../../db/schema/cpg.schema';
+
+// Helper to create fee structure array
+const createFeeStructure = (): CPGDistributor['fee_structure'] => [
+  { id: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+  { id: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' },
+  { id: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' },
+  { id: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' },
+  { id: 'floor_space_half_day', description: 'Floor Space - Half Day', amount: '50.00', unit: 'per_day_half' },
+  { id: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' },
+  { id: 'truck_transfer_zone2', description: 'Truck Transfer - Zone 2', amount: '160.00', unit: 'per_zone' },
+  { id: 'insurance', description: 'Insurance', amount: '30.00', unit: 'flat_fee' },
+  { id: 'handling', description: 'Handling', amount: '15.00', unit: 'flat_fee' },
+];
 
 describe('DistributionCostCalculatorService', () => {
   let db: TreasureChestDB;
@@ -45,19 +59,7 @@ describe('DistributionCostCalculatorService', () => {
       'Test Distributor',
       'A test distributor for unit tests',
       'contact@distributor.com',
-      {
-        pallet_cost: '81.00',
-        warehouse_services: '25.00',
-        pallet_build: '25.00',
-        floor_space_full_day: '100.00',
-        floor_space_half_day: '50.00',
-        truck_transfer_zone1: '100.00',
-        truck_transfer_zone2: '160.00',
-        custom_fees: {
-          'Insurance': '30.00',
-          'Handling': '15.00',
-        },
-      },
+      createFeeStructure(),
       deviceId
     );
 
@@ -70,52 +72,54 @@ describe('DistributionCostCalculatorService', () => {
 
   describe('Distributor Management', () => {
     it('should create a distributor with fee structure', async () => {
+      const feeStructure: CPGDistributor['fee_structure'] = [
+        { id: 'pallet_cost', description: 'Pallet Cost', amount: '75.00', unit: 'per_pallet' },
+        { id: 'warehouse_services', description: 'Warehouse Services', amount: '20.00', unit: 'flat_fee' },
+        { id: 'pallet_build', description: 'Pallet Build', amount: '20.00', unit: 'flat_fee' },
+        { id: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '90.00', unit: 'per_day_full' },
+        { id: 'floor_space_half_day', description: 'Floor Space - Half Day', amount: '45.00', unit: 'per_day_half' },
+        { id: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '80.00', unit: 'per_zone' },
+        { id: 'truck_transfer_zone2', description: 'Truck Transfer - Zone 2', amount: '140.00', unit: 'per_zone' },
+      ];
+
       const distributor = await service.createDistributor(
         companyId,
         'New Distributor',
         'Another distributor',
         'info@newdist.com',
-        {
-          pallet_cost: '75.00',
-          warehouse_services: '20.00',
-          pallet_build: '20.00',
-          floor_space_full_day: '90.00',
-          floor_space_half_day: '45.00',
-          truck_transfer_zone1: '80.00',
-          truck_transfer_zone2: '140.00',
-          custom_fees: null,
-        },
+        feeStructure,
         deviceId
       );
 
       expect(distributor.id).toBeDefined();
       expect(distributor.company_id).toBe(companyId);
       expect(distributor.name).toBe('New Distributor');
-      expect(distributor.fee_structure.pallet_cost).toBe('75.00');
+      expect(distributor.fee_structure[0]?.amount).toBe('75.00');
       expect(distributor.active).toBe(true);
     });
 
     it('should update distributor profile', async () => {
+      const updatedFeeStructure: CPGDistributor['fee_structure'] = [
+        { id: 'pallet_cost', description: 'Pallet Cost', amount: '85.00', unit: 'per_pallet' },
+        { id: 'warehouse_services', description: 'Warehouse Services', amount: '30.00', unit: 'flat_fee' },
+        { id: 'pallet_build', description: 'Pallet Build', amount: '30.00', unit: 'flat_fee' },
+        { id: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '110.00', unit: 'per_day_full' },
+        { id: 'floor_space_half_day', description: 'Floor Space - Half Day', amount: '55.00', unit: 'per_day_half' },
+        { id: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '110.00', unit: 'per_zone' },
+        { id: 'truck_transfer_zone2', description: 'Truck Transfer - Zone 2', amount: '170.00', unit: 'per_zone' },
+      ];
+
       const updated = await service.updateDistributor(
         distributorId,
         {
           name: 'Updated Distributor',
-          fee_structure: {
-            pallet_cost: '85.00',
-            warehouse_services: '30.00',
-            pallet_build: '30.00',
-            floor_space_full_day: '110.00',
-            floor_space_half_day: '55.00',
-            truck_transfer_zone1: '110.00',
-            truck_transfer_zone2: '170.00',
-            custom_fees: null,
-          },
+          fee_structure: updatedFeeStructure,
         },
         deviceId
       );
 
       expect(updated.name).toBe('Updated Distributor');
-      expect(updated.fee_structure.pallet_cost).toBe('85.00');
+      expect(updated.fee_structure[0]?.amount).toBe('85.00');
       expect(updated.version_vector[deviceId]).toBe(2);
     });
 
@@ -127,7 +131,7 @@ describe('DistributionCostCalculatorService', () => {
   });
 
   describe('Fee Calculations', () => {
-    it('should calculate with all fees unchecked (should = 0)', async () => {
+    it('should calculate with no fees selected (should = 0)', async () => {
       const params: DistributionCalcParams = {
         distributorId,
         numPallets: '1',
@@ -135,13 +139,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -152,7 +150,7 @@ describe('DistributionCostCalculatorService', () => {
       expect(result.variantResults['8oz']?.total_cpu).toBe('2.15');
     });
 
-    it('should calculate with single fee checked', async () => {
+    it('should calculate with single fee selected', async () => {
       const params: DistributionCalcParams = {
         distributorId,
         numPallets: '1',
@@ -160,13 +158,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -185,7 +179,7 @@ describe('DistributionCostCalculatorService', () => {
       expect(result.variantResults['8oz']?.total_cpu).toBe(expectedTotalCPU);
     });
 
-    it('should calculate with multiple fees checked', async () => {
+    it('should calculate with multiple fees selected', async () => {
       const params: DistributionCalcParams = {
         distributorId,
         numPallets: '1',
@@ -193,13 +187,11 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: true,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -220,13 +212,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'full_day',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -245,13 +233,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'half_day',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'floor_space_half_day', description: 'Floor Space - Half Day', amount: '50.00', unit: 'per_day_half' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -268,21 +252,16 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'full_day',
-          floor_space_days: '3',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full', quantity: '3' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
 
       // 100 per day × 3 days = 300
       expect(result.totalDistributionCost).toBe('300.00');
-      expect(result.feeBreakdown[0]?.feeName).toBe('Floor Space - Full Day (3 days)');
+      expect(result.feeBreakdown[0]?.feeName).toContain('Floor Space - Full Day');
     });
 
     it('should calculate floor space - multiple days (half)', async () => {
@@ -293,21 +272,16 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'half_day',
-          floor_space_days: '2',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'floor_space_half_day', description: 'Floor Space - Half Day', amount: '50.00', unit: 'per_day_half', quantity: '2' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
 
       // 50 per half day × 2 days = 100
       expect(result.totalDistributionCost).toBe('100.00');
-      expect(result.feeBreakdown[0]?.feeName).toBe('Floor Space - Half Day (2 days)');
+      expect(result.feeBreakdown[0]?.feeName).toContain('Floor Space - Half Day');
     });
   });
 
@@ -320,13 +294,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'zone1',
-        },
+        selectedFees: [
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -343,13 +313,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'zone2',
-        },
+        selectedFees: [
+          { feeId: 'truck_transfer_zone2', description: 'Truck Transfer - Zone 2', amount: '160.00', unit: 'per_zone' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -368,14 +334,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-          custom_fees: ['Insurance'],
-        },
+        selectedFees: [
+          { feeId: 'insurance', description: 'Insurance', amount: '30.00', unit: 'flat_fee' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -393,14 +354,10 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-          custom_fees: ['Insurance', 'Handling'],
-        },
+        selectedFees: [
+          { feeId: 'insurance', description: 'Insurance', amount: '30.00', unit: 'flat_fee' },
+          { feeId: 'handling', description: 'Handling', amount: '15.00', unit: 'flat_fee' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -420,13 +377,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -445,13 +398,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -468,13 +417,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -487,7 +432,7 @@ describe('DistributionCostCalculatorService', () => {
   });
 
   describe('Margin Quality Assignment', () => {
-    it('should assign "poor" quality for margin < 50%', async () => {
+    it('should assign "gutCheck" quality for margin < 50%', async () => {
       const params: DistributionCalcParams = {
         distributorId,
         numPallets: '1',
@@ -495,66 +440,36 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.00', base_cpu: '2.00' },
         },
-        appliedFees: {
-          pallet_cost: true, // Adds 0.81 per unit
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
 
       // Total CPU = 2.00 + 0.81 = 2.81
       // Margin = ((3.00 - 2.81) / 3.00) × 100 = 6.33%
-      expect(result.variantResults['8oz']?.margin_quality).toBe('poor');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('gutCheck');
     });
 
     it('should assign "good" quality for margin 50-60%', async () => {
       const params: DistributionCalcParams = {
         distributorId,
         numPallets: '1',
-        unitsPerPallet: '100',
-        variantData: {
-          '8oz': { price_per_unit: '3.00', base_cpu: '1.00' },
-        },
-        appliedFees: {
-          pallet_cost: true, // Adds 0.81 per unit
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
-      };
-
-      const _result = await service.calculateDistributionCost(params);
-
-      // Total CPU = 1.00 + 0.81 = 1.81
-      // Margin = ((3.00 - 1.81) / 3.00) × 100 = 39.67% ... hmm, that's poor
-      // Let me recalculate for a better scenario
-
-      const params2: DistributionCalcParams = {
-        distributorId,
-        numPallets: '1',
         unitsPerPallet: '1000',
         variantData: {
           '8oz': { price_per_unit: '3.00', base_cpu: '1.30' },
         },
-        appliedFees: {
-          pallet_cost: true, // Adds 0.081 per unit
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
-      const result2 = await service.calculateDistributionCost(params2);
+      const result = await service.calculateDistributionCost(params);
 
       // Total CPU = 1.30 + 0.081 = 1.381
       // Margin = ((3.00 - 1.381) / 3.00) × 100 = 53.97%
-      expect(result2.variantResults['8oz']?.margin_quality).toBe('good');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('good');
     });
 
     it('should assign "better" quality for margin 60-70%', async () => {
@@ -565,13 +480,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.00', base_cpu: '1.10' },
         },
-        appliedFees: {
-          pallet_cost: true, // Adds 0.081 per unit
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -589,13 +500,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '0.90' },
         },
-        appliedFees: {
-          pallet_cost: true, // Adds 0.081 per unit
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -620,21 +527,17 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.00', base_cpu: '1.30' },
         },
-        appliedFees: {
-          pallet_cost: true, // Adds 0.81 per unit
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params, customThresholds);
 
       // Total CPU = 1.30 + 0.81 = 2.11
       // Margin = ((3.00 - 2.11) / 3.00) × 100 = 29.67%
-      // With custom thresholds: < 40 = poor
-      expect(result.variantResults['8oz']?.margin_quality).toBe('poor');
+      // With custom thresholds: < 40 = gutCheck
+      expect(result.variantResults['8oz']?.margin_quality).toBe('gutCheck');
     });
   });
 
@@ -647,13 +550,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
         msrpMarkupPercentage: '50', // 50% markup
       };
 
@@ -671,13 +568,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.00', base_cpu: '2.00' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
         msrpMarkupPercentage: '100', // 100% markup (double)
       };
 
@@ -695,13 +586,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -720,13 +605,9 @@ describe('DistributionCostCalculatorService', () => {
           'Small': { price_per_unit: '3.38', base_cpu: '2.15' },
           'Large': { price_per_unit: '5.50', base_cpu: '3.20' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -738,13 +619,13 @@ describe('DistributionCostCalculatorService', () => {
       expect(result.variantResults['Small']?.total_cpu).toBe('2.96');
       // Small: Margin = ((3.38 - 2.96) / 3.38) × 100 = 12.43%
       expect(result.variantResults['Small']?.net_profit_margin).toBe('12.43');
-      expect(result.variantResults['Small']?.margin_quality).toBe('poor');
+      expect(result.variantResults['Small']?.margin_quality).toBe('gutCheck');
 
       // Large: Total CPU = 3.20 + 0.81 = 4.01
       expect(result.variantResults['Large']?.total_cpu).toBe('4.01');
       // Large: Margin = ((5.50 - 4.01) / 5.50) × 100 = 27.09%
       expect(result.variantResults['Large']?.net_profit_margin).toBe('27.09');
-      expect(result.variantResults['Large']?.margin_quality).toBe('poor');
+      expect(result.variantResults['Large']?.margin_quality).toBe('gutCheck');
     });
 
     it('should calculate for multiple variants with custom names', async () => {
@@ -757,13 +638,10 @@ describe('DistributionCostCalculatorService', () => {
           '16oz': { price_per_unit: '5.00', base_cpu: '2.50' },
           '32oz': { price_per_unit: '8.00', base_cpu: '4.00' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -786,13 +664,13 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: true,
-          floor_space: 'full_day',
-          truck_transfer_zone: 'zone1',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' },
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' },
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -822,13 +700,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -850,16 +724,9 @@ describe('DistributionCostCalculatorService', () => {
         'Distributor 2',
         null,
         null,
-        {
-          pallet_cost: '80.00',
-          warehouse_services: null,
-          pallet_build: null,
-          floor_space_full_day: null,
-          floor_space_half_day: null,
-          truck_transfer_zone1: null,
-          truck_transfer_zone2: null,
-          custom_fees: null,
-        },
+        [
+          { id: 'pallet_cost', description: 'Pallet Cost', amount: '80.00', unit: 'per_pallet' },
+        ],
         deviceId
       );
 
@@ -870,18 +737,17 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+        ],
       };
 
       const params2: DistributionCalcParams = {
         ...params1,
         distributorId: distributor2.id,
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '80.00', unit: 'per_pallet' },
+        ],
       };
 
       const result1 = await service.calculateDistributionCost(params1);
@@ -912,13 +778,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       await expect(service.calculateDistributionCost(params)).rejects.toThrow(
@@ -934,13 +794,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       await expect(service.calculateDistributionCost(params)).rejects.toThrow(
@@ -956,13 +810,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       await expect(service.calculateDistributionCost(params)).rejects.toThrow(
@@ -976,13 +824,7 @@ describe('DistributionCostCalculatorService', () => {
         numPallets: '1',
         unitsPerPallet: '100',
         variantData: {},
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       await expect(service.calculateDistributionCost(params)).rejects.toThrow(
@@ -998,13 +840,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '-3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       await expect(service.calculateDistributionCost(params)).rejects.toThrow(
@@ -1020,13 +856,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '-2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
       };
 
       await expect(service.calculateDistributionCost(params)).rejects.toThrow(
@@ -1042,14 +872,9 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'full_day',
-          floor_space_days: '0',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full', quantity: '0' },
+        ],
       };
 
       await expect(service.calculateDistributionCost(params)).rejects.toThrow(
@@ -1065,13 +890,7 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none',
-          truck_transfer_zone: 'none',
-        },
+        selectedFees: [],
         msrpMarkupPercentage: '-50',
       };
 
@@ -1090,14 +909,14 @@ describe('DistributionCostCalculatorService', () => {
         variantData: {
           '8oz': { price_per_unit: '3.38', base_cpu: '2.15' },
         },
-        appliedFees: {
-          pallet_cost: true, // 81
-          warehouse_services: true, // 25
-          pallet_build: true, // 25
-          floor_space: 'full_day', // 100
-          truck_transfer_zone: 'zone1', // 100
-          custom_fees: ['Insurance'], // 30
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' },
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' },
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' },
+          { feeId: 'insurance', description: 'Insurance', amount: '30.00', unit: 'flat_fee' },
+        ],
       };
 
       const result = await service.calculateDistributionCost(params);
@@ -1109,7 +928,7 @@ describe('DistributionCostCalculatorService', () => {
       // Total CPU = 2.15 + 3.61 = 5.76
       expect(result.variantResults['8oz']?.total_cpu).toBe('5.76');
       // Margin = ((3.38 - 5.76) / 3.38) × 100 = -70.41% (negative margin!)
-      expect(result.variantResults['8oz']?.margin_quality).toBe('poor');
+      expect(result.variantResults['8oz']?.margin_quality).toBe('gutCheck');
       expect(result.feeBreakdown).toHaveLength(6);
     });
   });

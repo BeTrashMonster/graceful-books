@@ -50,9 +50,8 @@ import { createTransaction } from '../../store/transactions';
 
 // Types
 import type { ParsedStatement } from '../../types/reconciliation.types';
-
-// Types
 import type { JournalEntry, Account } from '../../types';
+import { AccountType } from '../../types/database.types';
 
 /**
  * Test utilities
@@ -70,16 +69,17 @@ async function clearDatabase() {
  */
 async function createTestBankAccount(companyId: string): Promise<Account> {
   const result = await createAccount({
-    companyId,
+    company_id: companyId,
     name: 'Business Checking',
-    accountNumber: '1000',
-    type: 'asset',
+    account_number: '1000',
+    type: AccountType.ASSET,
     description: 'Main business checking account',
-    isActive: true,
+    active: true,
+    parent_id: null,
   });
 
   if (!result.success) {
-    throw new Error(`Failed to create bank account: ${result.error.message}`);
+    throw new Error(`Failed to create bank account: ${result.error?.message}`);
   }
 
   return result.data;
@@ -122,10 +122,10 @@ async function createTestTransaction(
 
   const result = await createTransaction(transaction);
   if (!result.success) {
-    throw new Error(`Failed to create transaction: ${result.error.message}`);
+    throw new Error(`Failed to create transaction: ${result.error?.message}`);
   }
 
-  return result.data;
+  return result.data as JournalEntry;
 }
 
 /**
@@ -701,6 +701,7 @@ describe('Reconciliation E2E Integration Tests', () => {
 
       if (streakResult.success) {
         const streak = streakResult.data;
+        if (!streak) return;
 
         // Should have current streak of 4
         expect(streak.current_streak).toBeGreaterThanOrEqual(3);
@@ -774,6 +775,7 @@ describe('Reconciliation E2E Integration Tests', () => {
 
       if (unreconciledResult.success) {
         const unreconciled = unreconciledResult.data;
+        if (!unreconciled) return;
 
         // Should have flagged transactions
         expect(unreconciled.length).toBeGreaterThan(0);
@@ -795,6 +797,7 @@ describe('Reconciliation E2E Integration Tests', () => {
 
       if (dashboardResult.success) {
         const dashboard = dashboardResult.data;
+        if (!dashboard) return;
 
         expect(dashboard.total_count).toBeGreaterThan(0);
         expect(dashboard.by_flag.warning).toBeGreaterThan(0);
@@ -879,6 +882,7 @@ describe('Reconciliation E2E Integration Tests', () => {
 
       if (suggestionsResult.success) {
         const suggestions = suggestionsResult.data;
+        if (!suggestions) return;
 
         // Should have suggestions for bank fee and interest
         expect(suggestions.length).toBeGreaterThan(0);
@@ -976,6 +980,7 @@ describe('Reconciliation E2E Integration Tests', () => {
 
       if (historyResult.success) {
         const history = historyResult.data;
+        if (!history) return;
 
         expect(history.length).toBe(3);
 

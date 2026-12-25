@@ -18,6 +18,36 @@ import type {
   CPGDistributionCalculation,
 } from '../../db/schema/cpg.schema';
 
+// Helper to create fee structure array from legacy object format
+const createFeeStructure = (fees: {
+  pallet_cost: string;
+  warehouse_services: string;
+  pallet_build: string;
+  floor_space_full_day: string;
+  floor_space_half_day: string;
+  truck_transfer_zone1: string;
+  truck_transfer_zone2: string;
+  custom_fees: Record<string, string> | null;
+}): CPGDistributor['fee_structure'] => {
+  const feeArray: CPGDistributor['fee_structure'] = [
+    { id: 'pallet_cost', description: 'Pallet Cost', amount: fees.pallet_cost, unit: 'per_pallet' },
+    { id: 'warehouse_services', description: 'Warehouse Services', amount: fees.warehouse_services, unit: 'flat_fee' },
+    { id: 'pallet_build', description: 'Pallet Build', amount: fees.pallet_build, unit: 'flat_fee' },
+    { id: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: fees.floor_space_full_day, unit: 'per_day_full' },
+    { id: 'floor_space_half_day', description: 'Floor Space - Half Day', amount: fees.floor_space_half_day, unit: 'per_day_half' },
+    { id: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: fees.truck_transfer_zone1, unit: 'per_zone' },
+    { id: 'truck_transfer_zone2', description: 'Truck Transfer - Zone 2', amount: fees.truck_transfer_zone2, unit: 'per_zone' },
+  ];
+
+  if (fees.custom_fees) {
+    Object.entries(fees.custom_fees).forEach(([name, amount]) => {
+      feeArray.push({ id: `custom_${name}`, description: name, amount, unit: 'flat_fee' });
+    });
+  }
+
+  return feeArray;
+};
+
 // Mock database
 const createMockDB = () => {
   const mockDistributors: CPGDistributor[] = [];
@@ -72,7 +102,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Distributor A',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '81.00',
           warehouse_services: '25.00',
           pallet_build: '25.00',
@@ -81,7 +112,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '100.00',
           truck_transfer_zone2: '160.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -93,11 +126,16 @@ describe('ScenarioPlanningService', () => {
         ...distributor1,
         id: 'dist-2',
         name: 'Distributor B',
-        fee_structure: {
-          ...distributor1.fee_structure,
+        fee_structure: createFeeStructure({
           pallet_cost: '75.00', // Lower pallet cost
+          warehouse_services: '25.00',
+          pallet_build: '25.00',
+          floor_space_full_day: '100.00',
+          floor_space_half_day: '50.00',
           truck_transfer_zone1: '90.00', // Lower truck transfer
-        },
+          truck_transfer_zone2: '160.00',
+          custom_fees: null,
+        }),
       };
 
       mockDB._mockData.distributors.push(distributor1, distributor2);
@@ -111,21 +149,21 @@ describe('ScenarioPlanningService', () => {
           '8oz': {
             price_per_unit: '10.00',
             base_cpu: '3.00',
+            quantity: 50,
           },
           '16oz': {
             price_per_unit: '15.00',
             base_cpu: '4.50',
+            quantity: 50,
           },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: true,
-          floor_space: 'full_day' as const,
-          floor_space_days: '1',
-          truck_transfer_zone: 'zone1' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' as const, quantity: '1' },
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' as const },
+        ],
       };
 
       const result = await service.compareDistributors(params);
@@ -148,16 +186,11 @@ describe('ScenarioPlanningService', () => {
         numPallets: '1.00',
         unitsPerPallet: '100',
         variantData: {
-          '8oz': { price_per_unit: '10.00', base_cpu: '3.00' },
+          '8oz': { price_per_unit: '10.00', base_cpu: '3.00', quantity: 100 },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+        ],
       };
 
       await expect(service.compareDistributors(params)).rejects.toThrow(
@@ -172,16 +205,11 @@ describe('ScenarioPlanningService', () => {
         numPallets: '1.00',
         unitsPerPallet: '100',
         variantData: {
-          '8oz': { price_per_unit: '10.00', base_cpu: '3.00' },
+          '8oz': { price_per_unit: '10.00', base_cpu: '3.00', quantity: 100 },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+        ],
       };
 
       await expect(service.compareDistributors(params)).rejects.toThrow(
@@ -197,7 +225,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Expensive Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '100.00',
           warehouse_services: '50.00',
           pallet_build: '50.00',
@@ -206,7 +235,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '150.00',
           truck_transfer_zone2: '200.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -218,7 +249,7 @@ describe('ScenarioPlanningService', () => {
         ...baseDistributor,
         id: 'dist-2',
         name: 'Cheap Distributor',
-        fee_structure: {
+        fee_structure: createFeeStructure({
           pallet_cost: '50.00',
           warehouse_services: '20.00',
           pallet_build: '20.00',
@@ -227,14 +258,14 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '70.00',
           truck_transfer_zone2: '100.00',
           custom_fees: null,
-        },
+        }),
       };
 
       const midDistributor: CPGDistributor = {
         ...baseDistributor,
         id: 'dist-3',
         name: 'Mid-range Distributor',
-        fee_structure: {
+        fee_structure: createFeeStructure({
           pallet_cost: '75.00',
           warehouse_services: '30.00',
           pallet_build: '30.00',
@@ -243,7 +274,7 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '100.00',
           truck_transfer_zone2: '140.00',
           custom_fees: null,
-        },
+        }),
       };
 
       mockDB._mockData.distributors.push(
@@ -258,17 +289,15 @@ describe('ScenarioPlanningService', () => {
         numPallets: '1.00',
         unitsPerPallet: '100',
         variantData: {
-          '8oz': { price_per_unit: '10.00', base_cpu: '3.00' },
+          '8oz': { price_per_unit: '10.00', base_cpu: '3.00', quantity: 100 },
         },
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: true,
-          floor_space: 'full_day' as const,
-          floor_space_days: '1',
-          truck_transfer_zone: 'zone1' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '100.00', unit: 'per_pallet' as const },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '50.00', unit: 'flat_fee' as const },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '50.00', unit: 'flat_fee' as const },
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '200.00', unit: 'per_day_full' as const, quantity: '1' },
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '150.00', unit: 'per_zone' as const },
+        ],
       };
 
       const result = await service.compareDistributors(params);
@@ -293,7 +322,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '81.00',
           warehouse_services: '25.00',
           pallet_build: '25.00',
@@ -302,7 +332,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '100.00',
           truck_transfer_zone2: '160.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -317,15 +349,13 @@ describe('ScenarioPlanningService', () => {
         distributorId: 'dist-1',
         numPallets: '1.00',
         unitsPerPallet: '100',
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: true,
-          floor_space: 'full_day' as const,
-          floor_space_days: '1',
-          truck_transfer_zone: 'zone1' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' as const, quantity: '1' },
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' as const },
+        ],
         currentPricing: {
           '8oz': { price_per_unit: '10.00', base_cpu: '3.00' },
           '16oz': { price_per_unit: '15.00', base_cpu: '4.50' },
@@ -340,14 +370,14 @@ describe('ScenarioPlanningService', () => {
 
       expect(result.distributorName).toBe('Test Distributor');
       expect(result.variantComparisons['8oz']).toBeTruthy();
-      expect(result.variantComparisons['8oz']?.currentPrice).toBe('10.00');
-      expect(result.variantComparisons['8oz']?.newPrice).toBe('12.00');
+      expect(result.variantComparisons['8oz']?.currentPrice).toBe('10.000000');
+      expect(result.variantComparisons['8oz']?.newPrice).toBe('12.000000');
       expect(parseFloat(result.variantComparisons['8oz']?.priceChange ?? '0')).toBeCloseTo(
         20,
         1
       );
       expect(result.variantComparisons['8oz']?.marginImpact).toBeTruthy();
-      expect(result.variantComparisons['16oz']?.priceChange).toBe('0.00');
+      expect(result.variantComparisons['16oz']?.priceChange).toBe('0.000000');
       expect(result.overallImpact.averageMarginBefore).toBeTruthy();
       expect(result.overallImpact.averageMarginAfter).toBeTruthy();
       expect(result.overallImpact.totalMarginImpact).toBeTruthy();
@@ -360,7 +390,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '81.00',
           warehouse_services: '25.00',
           pallet_build: '25.00',
@@ -369,7 +400,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '100.00',
           truck_transfer_zone2: '160.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -384,14 +417,9 @@ describe('ScenarioPlanningService', () => {
         distributorId: 'dist-1',
         numPallets: '1.00',
         unitsPerPallet: '100',
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+        ],
         currentPricing: {
           '8oz': { price_per_unit: '10.00', base_cpu: '5.00' }, // 50% margin
         },
@@ -418,14 +446,9 @@ describe('ScenarioPlanningService', () => {
         distributorId: 'nonexistent',
         numPallets: '1.00',
         unitsPerPallet: '100',
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+        ],
         currentPricing: {
           '8oz': { price_per_unit: '10.00', base_cpu: '3.00' },
         },
@@ -448,7 +471,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '81.00',
           warehouse_services: '25.00',
           pallet_build: '25.00',
@@ -457,7 +481,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '100.00',
           truck_transfer_zone2: '160.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -476,22 +502,20 @@ describe('ScenarioPlanningService', () => {
         baseCPU: '3.00',
         numPallets: '1.00',
         unitsPerPallet: '100',
-        appliedFees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: true,
-          floor_space: 'full_day' as const,
-          floor_space_days: '1',
-          truck_transfer_zone: 'zone1' as const,
-          custom_fees: null,
-        },
+        selectedFees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' as const, quantity: '1' },
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' as const },
+        ],
       };
 
       const result = await service.calculateBreakEven(params);
 
       expect(result.variantName).toBe('8oz');
-      expect(result.fixedCosts).toBe('10000.00');
-      expect(result.pricePerUnit).toBe('10.00');
+      expect(result.fixedCosts).toBe('10000.000000');
+      expect(result.pricePerUnit).toBe('10.000000');
       expect(parseFloat(result.variableCostPerUnit)).toBeGreaterThan(0);
       expect(parseFloat(result.contributionMargin)).toBeGreaterThan(0);
       expect(parseFloat(result.contributionMarginPercentage)).toBeGreaterThan(0);
@@ -508,7 +532,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '0.00',
           warehouse_services: '0.00',
           pallet_build: '0.00',
@@ -517,7 +542,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '0.00',
           truck_transfer_zone2: '0.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -536,24 +563,17 @@ describe('ScenarioPlanningService', () => {
         baseCPU: '6.00', // $6 variable cost
         numPallets: '1.00',
         unitsPerPallet: '100',
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selectedFees: [] as Array<{ feeId: string; description: string; amount: string; unit: 'per_pallet' | 'per_case' | 'per_day_full' | 'per_day_half' | 'per_shipment' | 'per_zone' | 'flat_fee' | 'percentage'; quantity?: string }>,
       };
 
       const result = await service.calculateBreakEven(params);
 
       // With $10 price and $6 cost, contribution margin is $4
       // Break-even = $1,000 / $4 = 250 units
-      expect(result.contributionMargin).toBe('4.00');
+      expect(result.contributionMargin).toBe('4.000000');
       expect(result.breakEvenUnits).toBe('250');
-      expect(result.breakEvenRevenue).toBe('2500.00'); // 250 × $10
-      expect(result.contributionMarginPercentage).toBe('40.00'); // (4/10) × 100
+      expect(result.breakEvenRevenue).toBe('2500.000000'); // 250 × $10
+      expect(result.contributionMarginPercentage).toBe('40.000000'); // (4/10) × 100
     });
 
     it('should throw error for negative fixed costs', async () => {
@@ -563,7 +583,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '0.00',
           warehouse_services: '0.00',
           pallet_build: '0.00',
@@ -572,7 +593,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '0.00',
           truck_transfer_zone2: '0.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -591,14 +614,7 @@ describe('ScenarioPlanningService', () => {
         baseCPU: '6.00',
         numPallets: '1.00',
         unitsPerPallet: '100',
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selectedFees: [] as Array<{ feeId: string; description: string; amount: string; unit: 'per_pallet' | 'per_case' | 'per_day_full' | 'per_day_half' | 'per_shipment' | 'per_zone' | 'flat_fee' | 'percentage'; quantity?: string }>,
       };
 
       await expect(service.calculateBreakEven(params)).rejects.toThrow(
@@ -613,7 +629,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '0.00',
           warehouse_services: '0.00',
           pallet_build: '0.00',
@@ -622,7 +639,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '0.00',
           truck_transfer_zone2: '0.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -641,14 +660,7 @@ describe('ScenarioPlanningService', () => {
         baseCPU: '6.00',
         numPallets: '1.00',
         unitsPerPallet: '100',
-        appliedFees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selectedFees: [] as Array<{ feeId: string; description: string; amount: string; unit: 'per_pallet' | 'per_case' | 'per_day_full' | 'per_day_half' | 'per_shipment' | 'per_zone' | 'flat_fee' | 'percentage'; quantity?: string }>,
       };
 
       await expect(service.calculateBreakEven(params)).rejects.toThrow(
@@ -665,7 +677,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '81.00',
           warehouse_services: '25.00',
           pallet_build: '25.00',
@@ -674,7 +687,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '100.00',
           truck_transfer_zone2: '160.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -690,19 +705,19 @@ describe('ScenarioPlanningService', () => {
         calculation_date: Date.now(),
         num_pallets: '1.00',
         units_per_pallet: '100',
+        pallet_data: [],
         variant_data: {
           '8oz': { price_per_unit: '10.00', base_cpu: '2.00' },
           '16oz': { price_per_unit: '15.00', base_cpu: '3.00' },
         },
-        applied_fees: {
-          pallet_cost: true,
-          warehouse_services: true,
-          pallet_build: true,
-          floor_space: 'full_day' as const,
-          floor_space_days: '1',
-          truck_transfer_zone: 'zone1' as const,
-          custom_fees: null,
-        },
+        selected_fees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+          { feeId: 'warehouse_services', description: 'Warehouse Services', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'pallet_build', description: 'Pallet Build', amount: '25.00', unit: 'flat_fee' as const },
+          { feeId: 'floor_space_full_day', description: 'Floor Space - Full Day', amount: '100.00', unit: 'per_day_full' as const, quantity: '1' },
+          { feeId: 'truck_transfer_zone1', description: 'Truck Transfer - Zone 1', amount: '100.00', unit: 'per_zone' as const },
+        ],
+        fee_breakdown: [],
         total_distribution_cost: '331.00',
         distribution_cost_per_unit: '3.31',
         variant_results: {
@@ -721,6 +736,17 @@ describe('ScenarioPlanningService', () => {
         },
         msrp_markup_percentage: null,
         notes: null,
+        is_draft: true,
+        invoice_number: null,
+        invoice_total_amount: null,
+        invoice_due_date: null,
+        payment_status: null,
+        amount_paid: null,
+        payment_date: null,
+        payment_method: null,
+        payment_account_id: null,
+        check_number: null,
+        linked_journal_entry_id: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -754,7 +780,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '81.00',
           warehouse_services: '25.00',
           pallet_build: '25.00',
@@ -763,7 +790,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '100.00',
           truck_transfer_zone2: '160.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -779,25 +808,22 @@ describe('ScenarioPlanningService', () => {
         calculation_date: Date.now(),
         num_pallets: '1.00',
         units_per_pallet: '100',
+        pallet_data: [],
         variant_data: {
           'Low-Margin': { price_per_unit: '10.00', base_cpu: '8.00' },
           'High-Margin': { price_per_unit: '20.00', base_cpu: '5.00' },
         },
-        applied_fees: {
-          pallet_cost: true,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selected_fees: [
+          { feeId: 'pallet_cost', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' as const },
+        ],
+        fee_breakdown: [],
         total_distribution_cost: '81.00',
         distribution_cost_per_unit: '0.81',
         variant_results: {
           'Low-Margin': {
             total_cpu: '8.81',
             net_profit_margin: '11.90', // <40% - should discontinue
-            margin_quality: 'poor' as const,
+            margin_quality: 'gutCheck' as const,
             msrp: null,
           },
           'High-Margin': {
@@ -809,6 +835,17 @@ describe('ScenarioPlanningService', () => {
         },
         msrp_markup_percentage: null,
         notes: null,
+        is_draft: true,
+        invoice_number: null,
+        invoice_total_amount: null,
+        invoice_due_date: null,
+        payment_status: null,
+        amount_paid: null,
+        payment_date: null,
+        payment_method: null,
+        payment_account_id: null,
+        check_number: null,
+        linked_journal_entry_id: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -850,7 +887,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '0.00',
           warehouse_services: '0.00',
           pallet_build: '0.00',
@@ -859,7 +897,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '0.00',
           truck_transfer_zone2: '0.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -875,17 +915,12 @@ describe('ScenarioPlanningService', () => {
         calculation_date: Date.now(),
         num_pallets: '1.00',
         units_per_pallet: '100',
+        pallet_data: [],
         variant_data: {
           'Mid-Margin': { price_per_unit: '10.00', base_cpu: '5.50' },
         },
-        applied_fees: {
-          pallet_cost: false,
-          warehouse_services: false,
-          pallet_build: false,
-          floor_space: 'none' as const,
-          truck_transfer_zone: 'none' as const,
-          custom_fees: null,
-        },
+        selected_fees: [] as Array<{ feeId: string; description: string; amount: string; unit: 'per_pallet' | 'per_case' | 'per_day_full' | 'per_day_half' | 'per_shipment' | 'per_zone' | 'flat_fee' | 'percentage'; quantity?: string }>,
+        fee_breakdown: [],
         total_distribution_cost: '0.00',
         distribution_cost_per_unit: '0.00',
         variant_results: {
@@ -898,6 +933,17 @@ describe('ScenarioPlanningService', () => {
         },
         msrp_markup_percentage: null,
         notes: null,
+        is_draft: true,
+        invoice_number: null,
+        invoice_total_amount: null,
+        invoice_due_date: null,
+        payment_status: null,
+        amount_paid: null,
+        payment_date: null,
+        payment_method: null,
+        payment_account_id: null,
+        check_number: null,
+        linked_journal_entry_id: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),
@@ -945,7 +991,8 @@ describe('ScenarioPlanningService', () => {
         name: 'Test Distributor',
         description: null,
         contact_info: null,
-        fee_structure: {
+        linked_contact_id: null,
+        fee_structure: createFeeStructure({
           pallet_cost: '0.00',
           warehouse_services: '0.00',
           pallet_build: '0.00',
@@ -954,7 +1001,9 @@ describe('ScenarioPlanningService', () => {
           truck_transfer_zone1: '0.00',
           truck_transfer_zone2: '0.00',
           custom_fees: null,
-        },
+        }),
+        last_fee_update_date: null,
+        typical_update_frequency: null,
         active: true,
         created_at: Date.now(),
         updated_at: Date.now(),

@@ -40,9 +40,9 @@ function createTestAuditLog(
     id: nanoid(),
     company_id: 'test-company',
     user_id: 'test-user',
-    entity_type: 'TRANSACTION' as AuditEntityType,
+    entity_type: AuditEntityType.TRANSACTION,
     entity_id: nanoid(),
-    action: 'CREATE' as AuditAction,
+    action: AuditAction.CREATE,
     before_value: null,
     after_value: JSON.stringify({ amount: 100 }),
     changed_fields: ['amount'],
@@ -153,8 +153,8 @@ describe('Extended Audit Log Service', () => {
       expect(result.executionTimeMs).toBeLessThan(200);
       const startTime = threeDaysAgo.getTime();
       const endTime = now.getTime();
-      expect(result.logs.every((log) => (log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp) >= startTime)).toBe(true);
-      expect(result.logs.every((log) => (log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp) <= endTime)).toBe(true);
+      expect(result.logs.every((log) => log.timestamp >= startTime)).toBe(true);
+      expect(result.logs.every((log) => log.timestamp <= endTime)).toBe(true);
     });
 
     it('should filter by user IDs', async () => {
@@ -165,7 +165,7 @@ describe('Extended Audit Log Service', () => {
         userIds: ['user-1', 'user-2'],
       });
 
-      expect(result.logs.every((log) => ['user-1', 'user-2'].includes(log.userId))).toBe(true);
+      expect(result.logs.every((log) => ['user-1', 'user-2'].includes(log.user_id))).toBe(true);
       expect(result.executionTimeMs).toBeLessThan(200);
     });
 
@@ -179,7 +179,7 @@ describe('Extended Audit Log Service', () => {
 
       expect(
         result.logs.every((log) =>
-          ['TRANSACTION', 'ACCOUNT'].includes(log.entityType as AuditEntityType)
+          ['TRANSACTION', 'ACCOUNT'].includes(log.entity_type as AuditEntityType)
         )
       ).toBe(true);
       expect(result.executionTimeMs).toBeLessThan(200);
@@ -213,8 +213,8 @@ describe('Extended Audit Log Service', () => {
         actions: [AuditAction.CREATE],
       });
 
-      expect(result.logs.every((log) => log.userId === 'user-1')).toBe(true);
-      expect(result.logs.every((log) => log.entityType === 'TRANSACTION')).toBe(true);
+      expect(result.logs.every((log) => log.user_id === 'user-1')).toBe(true);
+      expect(result.logs.every((log) => log.entity_type === 'TRANSACTION')).toBe(true);
       expect(result.logs.every((log) => log.action === 'CREATE')).toBe(true);
       expect(result.executionTimeMs).toBeLessThan(200);
     });
@@ -259,24 +259,16 @@ describe('Extended Audit Log Service', () => {
 
       // Check descending order
       for (let i = 1; i < descResult.logs.length; i++) {
-        const currentTime = descResult.logs[i]?.timestamp instanceof Date
-          ? descResult.logs[i]?.timestamp.getTime()
-          : descResult.logs[i]?.timestamp;
-        const prevTime = descResult.logs[i - 1]?.timestamp instanceof Date
-          ? descResult.logs[i - 1]?.timestamp.getTime()
-          : descResult.logs[i - 1]?.timestamp;
-        expect(Number(currentTime ?? 0)).toBeLessThanOrEqual(Number(prevTime ?? 0));
+        const currentTime = descResult.logs[i]?.timestamp ?? 0;
+        const prevTime = descResult.logs[i - 1]?.timestamp ?? 0;
+        expect(Number(currentTime)).toBeLessThanOrEqual(Number(prevTime));
       }
 
       // Check ascending order
       for (let i = 1; i < ascResult.logs.length; i++) {
-        const currentTime = ascResult.logs[i]?.timestamp instanceof Date
-          ? ascResult.logs[i]?.timestamp.getTime()
-          : ascResult.logs[i]?.timestamp;
-        const prevTime = ascResult.logs[i - 1]?.timestamp instanceof Date
-          ? ascResult.logs[i - 1]?.timestamp.getTime()
-          : ascResult.logs[i - 1]?.timestamp;
-        expect(Number(currentTime ?? 0)).toBeGreaterThanOrEqual(Number(prevTime ?? 0));
+        const currentTime = ascResult.logs[i]?.timestamp ?? 0;
+        const prevTime = ascResult.logs[i - 1]?.timestamp ?? 0;
+        expect(Number(currentTime)).toBeGreaterThanOrEqual(Number(prevTime));
       }
     });
   });
@@ -297,8 +289,8 @@ describe('Extended Audit Log Service', () => {
 
       const weekAgoTime = weekAgo.getTime();
       const nowTime = now.getTime();
-      expect(result.logs.every((log) => (log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp) >= weekAgoTime)).toBe(true);
-      expect(result.logs.every((log) => (log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp) <= nowTime)).toBe(true);
+      expect(result.logs.every((log) => log.timestamp >= weekAgoTime)).toBe(true);
+      expect(result.logs.every((log) => log.timestamp <= nowTime)).toBe(true);
       expect(result.executionTimeMs).toBeLessThan(200);
     });
   });
@@ -309,7 +301,7 @@ describe('Extended Audit Log Service', () => {
 
       const result = await getAuditLogsByUsers('test-company', ['user-1']);
 
-      expect(result.logs.every((log) => log.userId === 'user-1')).toBe(true);
+      expect(result.logs.every((log) => log.user_id === 'user-1')).toBe(true);
       expect(result.executionTimeMs).toBeLessThan(200);
     });
   });
@@ -322,7 +314,7 @@ describe('Extended Audit Log Service', () => {
         AuditEntityType.TRANSACTION,
       ]);
 
-      expect(result.logs.every((log) => log.entityType === 'TRANSACTION')).toBe(true);
+      expect(result.logs.every((log) => log.entity_type === 'TRANSACTION')).toBe(true);
       expect(result.executionTimeMs).toBeLessThan(200);
     });
   });
@@ -666,7 +658,7 @@ describe('Extended Audit Log Service', () => {
       });
 
       expect(result.logs[0]?.id).toBe(log.id);
-      expect(result.logs[0]?.companyId).toBe(log.company_id);
+      expect(result.logs[0]?.company_id).toBe(log.company_id);
     });
 
     it('should maintain data integrity across operations', async () => {
@@ -707,8 +699,8 @@ describe('Extended Audit Log Service', () => {
 
       expect(company1Result.total).toBe(50);
       expect(company2Result.total).toBe(30);
-      expect(company1Result.logs.every((log) => log.companyId === 'company-1')).toBe(true);
-      expect(company2Result.logs.every((log) => log.companyId === 'company-2')).toBe(true);
+      expect(company1Result.logs.every((log) => log.company_id === 'company-1')).toBe(true);
+      expect(company2Result.logs.every((log) => log.company_id === 'company-2')).toBe(true);
     });
   });
 });

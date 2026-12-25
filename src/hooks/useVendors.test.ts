@@ -10,15 +10,16 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { useVendors } from './useVendors'
 import * as contactsStore from '../store/contacts'
-import type { Contact } from '../types'
-import type { VendorFormData } from '../types/vendor.types'
+import { ContactType, ContactAccountType } from '../types/database.types'
+import type { Contact as DBContact } from '../types/database.types'
+import type { Vendor, VendorFormData } from '../types/vendor.types'
 
-// Mock data storage
-let mockVendorData: Contact[] = []
+// Mock data storage - uses application-level Contact type (camelCase)
+let mockVendorData: Vendor[] = []
 
 // Mock Dexie React Hooks
 vi.mock('dexie-react-hooks', () => ({
-  useLiveQuery: vi.fn((callback: () => Promise<Contact[]> | Contact[], _deps?: unknown[], _defaultValue?: Contact[]) => {
+  useLiveQuery: vi.fn((callback: () => Promise<Vendor[]> | Vendor[], _deps?: unknown[], _defaultValue?: Vendor[]) => {
     // Execute callback to trigger queryContacts for test assertions
     if (callback) {
       try {
@@ -42,19 +43,30 @@ vi.mock('../store/contacts', () => ({
   batchCreateContacts: vi.fn(),
 }))
 
+// Mock useAuth to provide companyId
+vi.mock('../contexts/AuthContext', () => ({
+  useAuth: vi.fn(() => ({
+    companyId: 'test-company-123',
+    userId: 'test-user-123',
+    isAuthenticated: true,
+  })),
+}))
+
 // Helper to set mock data
-function setMockVendors(vendors: Contact[]) {
+function setMockVendors(vendors: Vendor[]) {
   mockVendorData = vendors
   vi.mocked(contactsStore.queryContacts).mockResolvedValue({
     success: true,
-    data: vendors,
+    data: vendors as unknown as DBContact[],
   })
 }
 
 describe('useVendors', () => {
   const mockCompanyId = 'test-company-123'
+  const now = Date.now()
 
-  const createMockVendor = (overrides?: Partial<Contact>): Contact => ({
+  // Create app-level Vendor for UI assertions
+  const createMockVendor = (overrides?: Partial<Vendor>): Vendor => ({
     id: 'vendor-123',
     companyId: mockCompanyId,
     type: 'vendor',
@@ -72,8 +84,37 @@ describe('useVendors', () => {
     is1099Eligible: true,
     notes: 'Test notes',
     isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: new Date(now),
+    updatedAt: new Date(now),
+    ...overrides,
+  })
+
+  // Create DB-level Contact for store mock returns
+  const createMockDBContact = (overrides?: Partial<DBContact>): DBContact => ({
+    id: 'vendor-123',
+    company_id: mockCompanyId,
+    type: ContactType.VENDOR,
+    name: 'Test Vendor',
+    email: 'vendor@example.com',
+    phone: '555-1234',
+    address: JSON.stringify({
+      line1: '123 Main St',
+      city: 'Test City',
+      state: 'TS',
+      postalCode: '12345',
+      country: 'US',
+    }),
+    tax_id: '12-3456789',
+    notes: 'Test notes',
+    active: true,
+    balance: '0',
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: { 'test-device-123': 1 },
+    parent_id: null,
+    account_type: ContactAccountType.STANDALONE,
+    hierarchy_level: 0,
     ...overrides,
   })
 
@@ -88,7 +129,7 @@ describe('useVendors', () => {
 
       setMockVendors(mockVendors)
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(2)
@@ -101,18 +142,19 @@ describe('useVendors', () => {
 
       setMockVendors([activeVendor])
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId, isActive: true }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId, active: true }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(1)
         expect(result.current.vendors[0]!.isActive).toBe(true)
       })
 
+      // queryContacts now takes companyId as first parameter, filter as second
       expect(contactsStore.queryContacts).toHaveBeenCalledWith(
+        mockCompanyId,
         expect.objectContaining({
-          companyId: mockCompanyId,
           type: 'vendor',
-          isActive: true,
+          active: true,
         })
       )
     })
@@ -124,7 +166,7 @@ describe('useVendors', () => {
       setMockVendors([eligible1099, notEligible])
 
       const { result } = renderHook(() =>
-        useVendors({ companyId: mockCompanyId, is1099Eligible: true })
+        useVendors({ company_id: mockCompanyId, is1099Eligible: true })
       )
 
       await waitFor(() => {
@@ -136,14 +178,14 @@ describe('useVendors', () => {
 
   describe('CRUD Operations', () => {
     it('should create a new vendor', async () => {
-      const newVendor = createMockVendor()
+      const dbContact = createMockDBContact()
 
       vi.mocked(contactsStore.createContact).mockResolvedValue({
         success: true,
-        data: newVendor,
+        data: dbContact,
       })
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       const vendorData = {
         companyId: mockCompanyId,
@@ -155,28 +197,30 @@ describe('useVendors', () => {
       const createResult = await result.current.create(vendorData)
 
       expect(createResult.success).toBe(true)
+      // Hook converts app-level vendor to DB contact input
       expect(contactsStore.createContact).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'vendor',
+          type: ContactType.VENDOR,
           name: 'Test Vendor',
         })
       )
     })
 
     it('should update an existing vendor', async () => {
-      const updatedVendor = createMockVendor({ name: 'Updated Vendor' })
+      const updatedDBContact = createMockDBContact({ name: 'Updated Vendor' })
 
       vi.mocked(contactsStore.updateContact).mockResolvedValue({
         success: true,
-        data: updatedVendor,
+        data: updatedDBContact,
       })
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       const updateResult = await result.current.update('vendor-123', { name: 'Updated Vendor' })
 
       expect(updateResult.success).toBe(true)
-      expect(contactsStore.updateContact).toHaveBeenCalledWith('vendor-123', { name: 'Updated Vendor' })
+      // updateContact now takes (id, companyId, updates) - hook converts to DB format
+      expect(contactsStore.updateContact).toHaveBeenCalledWith('vendor-123', mockCompanyId, { name: 'Updated Vendor' })
     })
 
     it('should delete a vendor (soft delete)', async () => {
@@ -185,28 +229,29 @@ describe('useVendors', () => {
         data: undefined,
       })
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       const deleteResult = await result.current.remove('vendor-123')
 
       expect(deleteResult.success).toBe(true)
-      expect(contactsStore.deleteContact).toHaveBeenCalledWith('vendor-123')
+      // deleteContact now takes (id, companyId)
+      expect(contactsStore.deleteContact).toHaveBeenCalledWith('vendor-123', mockCompanyId)
     })
 
     it('should get a vendor by ID', async () => {
-      const mockVendor = createMockVendor()
+      const dbContact = createMockDBContact()
 
       vi.mocked(contactsStore.getContact).mockResolvedValue({
         success: true,
-        data: mockVendor,
+        data: dbContact,
       })
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       const getResult = await result.current.get('vendor-123')
 
       expect(getResult.success).toBe(true)
-      if (getResult.success) {
+      if (getResult.success && getResult.data) {
         expect(getResult.data.id).toBe('vendor-123')
       }
     })
@@ -214,15 +259,15 @@ describe('useVendors', () => {
 
   describe('Batch Operations', () => {
     it('should batch create multiple vendors', async () => {
-      const vendor1 = createMockVendor()
-      const vendor2 = createMockVendor({ id: 'vendor-456', name: 'Vendor 2' })
+      const dbContact1 = createMockDBContact({ id: 'vendor-123', name: 'Vendor 1' })
+      const dbContact2 = createMockDBContact({ id: 'vendor-456', name: 'Vendor 2' })
 
       vi.mocked(contactsStore.batchCreateContacts).mockResolvedValue({
-        successful: [vendor1, vendor2],
+        successful: [dbContact1, dbContact2],
         failed: [],
       })
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       const vendorsData = [
         { companyId: mockCompanyId, type: 'vendor' as const, name: 'Vendor 1', isActive: true },
@@ -248,7 +293,7 @@ describe('useVendors', () => {
     })
 
     it('should search vendors by name', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(3)
@@ -261,7 +306,7 @@ describe('useVendors', () => {
     })
 
     it('should search vendors by email', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(3)
@@ -274,7 +319,7 @@ describe('useVendors', () => {
     })
 
     it('should search vendors by phone', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(3)
@@ -287,7 +332,7 @@ describe('useVendors', () => {
     })
 
     it('should return all vendors when search query is empty', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(3)
@@ -310,7 +355,7 @@ describe('useVendors', () => {
     })
 
     it('should detect duplicate by exact name match', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(2)
@@ -329,7 +374,7 @@ describe('useVendors', () => {
     })
 
     it('should detect duplicate by similar name (realistic high similarity)', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(2)
@@ -351,7 +396,7 @@ describe('useVendors', () => {
     })
 
     it('should NOT detect duplicate by email alone (requires name match too)', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(2)
@@ -371,7 +416,7 @@ describe('useVendors', () => {
     })
 
     it('should NOT detect duplicate by phone alone (requires name match too)', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(2)
@@ -391,7 +436,7 @@ describe('useVendors', () => {
     })
 
     it('should detect duplicate when name matches AND email/phone strengthen the match', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(2)
@@ -412,7 +457,7 @@ describe('useVendors', () => {
     })
 
     it('should not flag as duplicate when no matches exist', async () => {
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(2)
@@ -440,7 +485,7 @@ describe('useVendors', () => {
 
       setMockVendors(vendors)
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(3)
@@ -471,7 +516,7 @@ describe('useVendors', () => {
         },
       })
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       await waitFor(() => {
         expect(result.current.vendors).toEqual([])
@@ -488,7 +533,7 @@ describe('useVendors', () => {
         },
       })
 
-      const { result } = renderHook(() => useVendors({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
       const vendorData = {
         companyId: mockCompanyId,
@@ -500,7 +545,7 @@ describe('useVendors', () => {
       const createResult = await result.current.create(vendorData)
 
       expect(createResult.success).toBe(false)
-      if (!createResult.success) {
+      if (!createResult.success && createResult.error) {
         expect(createResult.error.code).toBe('VALIDATION_ERROR')
       }
     })

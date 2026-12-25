@@ -20,8 +20,13 @@ import {
   getWizardSummary,
 } from './coaWizardService'
 import type { CoaWizardData } from '../types/wizard.types'
-import type { EncryptionContext } from '../store/receipts'
 import * as accountsStore from '../store/accounts'
+
+// Mock encryption context for testing (simplified from full crypto/types definition)
+interface MockEncryptionContext {
+  companyId: string;
+  userId: string;
+}
 
 // Mock the accounts store
 vi.mock('../store/accounts', () => ({
@@ -50,7 +55,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         customAccounts: [],
       }
 
-      const mockEncryptionContext: EncryptionContext = {
+      const mockEncryptionContext: MockEncryptionContext = {
         companyId: 'company-1',
         userId: 'user-1',
       }
@@ -60,10 +65,11 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         failed: [],
       })
 
-      await createAccountsFromWizard('company-1', wizardData, mockEncryptionContext)
+      await createAccountsFromWizard('company-1', wizardData, mockEncryptionContext as any)
 
       // Verify encryption context was passed
       expect(accountsStore.batchCreateAccounts).toHaveBeenCalledWith(
+        'company-1',
         expect.any(Array),
         mockEncryptionContext
       )
@@ -85,6 +91,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
 
       // Verify it was called without context (undefined)
       expect(accountsStore.batchCreateAccounts).toHaveBeenCalledWith(
+        'company-1',
         expect.any(Array),
         undefined
       )
@@ -97,7 +104,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         customAccounts: [],
       }
 
-      const mockEncryptionContext: EncryptionContext = {
+      const mockEncryptionContext: MockEncryptionContext = {
         companyId: 'company-1',
         userId: 'user-1',
       }
@@ -109,7 +116,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       const result = await createAccountsFromWizard(
         'company-1',
         wizardData,
-        mockEncryptionContext
+        mockEncryptionContext as any
       )
 
       expect(result.success).toBe(false)
@@ -413,14 +420,14 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       await createAccountsFromWizard('company-1', wizardData)
 
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1]
 
       const customizedAccount = accountsToCreate.find(
         (acc) => acc.name === 'My Primary Operating Account'
       )
 
       expect(customizedAccount).toBeDefined()
-      expect(customizedAccount?.accountNumber).toBe('1000')
+      expect(customizedAccount?.account_number).toBe('1000')
       expect(customizedAccount?.description).toBe('Main business checking account')
     })
 
@@ -446,7 +453,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       await createAccountsFromWizard('company-1', wizardData)
 
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1]
 
       // Should have customized account
       const customizedAccount = accountsToCreate.find(
@@ -572,12 +579,12 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       await createAccountsFromWizard('company-1', wizardData)
 
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1]
 
       // Check for duplicate account numbers
       const accountNumbers = accountsToCreate
-        .filter((acc) => acc.accountNumber)
-        .map((acc) => acc.accountNumber)
+        .filter((acc) => acc.account_number)
+        .map((acc) => acc.account_number)
 
       const uniqueNumbers = new Set(accountNumbers)
       expect(uniqueNumbers.size).toBe(accountNumbers.length)
@@ -599,11 +606,11 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       await createAccountsFromWizard(companyId, wizardData)
 
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1]
 
       // All accounts should have the correct company ID
       accountsToCreate.forEach((acc) => {
-        expect(acc.companyId).toBe(companyId)
+        expect(acc.company_id).toBe(companyId)
       })
     })
 
@@ -622,11 +629,11 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       await createAccountsFromWizard('company-1', wizardData)
 
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1]
 
       // All accounts should be active
       accountsToCreate.forEach((acc) => {
-        expect(acc.isActive).toBe(true)
+        expect(acc.active).toBe(true)
       })
     })
   })

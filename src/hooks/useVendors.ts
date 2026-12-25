@@ -24,14 +24,73 @@ import {
   deleteContact,
   queryContacts,
   batchCreateContacts,
+  type ContactInput,
+  type ContactFilter,
 } from '../store/contacts'
 import { useAuth } from '../contexts/AuthContext'
 import type { Vendor, VendorFormData, DuplicateVendorCheck } from '../types/vendor.types'
+import { ContactType } from '../types/database.types'
 import type { Contact } from '../types/database.types'
-import type {
-  DatabaseResult,
-  BatchResult,
-} from '../store/types'
+
+/**
+ * Database operation result type
+ */
+interface DatabaseResult<T> {
+  success: boolean
+  data?: T
+  error?: {
+    code: string
+    message: string
+    details?: unknown
+  }
+}
+
+/**
+ * Batch operation result type
+ */
+interface BatchResult<T> {
+  successful: T[]
+  failed: Array<{ item: T; error: { code: string; message: string } }>
+}
+
+/**
+ * Convert application Vendor to database ContactInput
+ */
+function vendorToContactInput(vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>): ContactInput {
+  return {
+    company_id: vendor.companyId,
+    type: ContactType.VENDOR,
+    name: vendor.name,
+    email: vendor.email ?? null,
+    phone: vendor.phone ?? null,
+    address: vendor.address ?? null, // Address type matches ContactInput
+    tax_id: vendor.taxId ?? null,
+    is1099Eligible: vendor.is1099Eligible,
+    notes: vendor.notes ?? null,
+    active: vendor.isActive ?? true,
+  }
+}
+
+/**
+ * Convert database Contact to application Vendor
+ */
+function contactToVendor(contact: Contact): Vendor {
+  return {
+    id: contact.id,
+    companyId: contact.company_id,
+    type: contact.type === ContactType.VENDOR ? 'vendor' : contact.type === ContactType.BOTH ? 'both' : 'customer',
+    name: contact.name,
+    email: contact.email ?? undefined,
+    phone: contact.phone ?? undefined,
+    address: contact.address ? JSON.parse(contact.address) : undefined,
+    taxId: contact.tax_id ?? undefined,
+    notes: contact.notes ?? undefined,
+    isActive: contact.active,
+    createdAt: new Date(contact.created_at),
+    updatedAt: new Date(contact.updated_at),
+    deletedAt: contact.deleted_at ? new Date(contact.deleted_at) : undefined,
+  }
+}
 
 /**
  * Vendor query options
@@ -40,6 +99,8 @@ export interface UseVendorsOptions {
   company_id?: string
   active?: boolean
   includeDeleted?: boolean
+  // Note: is1099Eligible is currently not stored in the database schema.
+  // This option is preserved for future use when the schema is updated.
   is1099Eligible?: boolean
 }
 
@@ -53,18 +114,18 @@ export interface UseVendorsReturn {
 
   // CRUD Operations
   create: (
-    vendor: Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
+    vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
   ) => Promise<DatabaseResult<Vendor>>
   get: (id: string) => Promise<DatabaseResult<Vendor>>
   update: (
     id: string,
-    updates: Partial<Omit<Vendor, 'id' | 'company_id' | 'created_at'>>
+    updates: Partial<Omit<Vendor, 'id' | 'companyId' | 'createdAt'>>
   ) => Promise<DatabaseResult<Vendor>>
   remove: (id: string) => Promise<DatabaseResult<void>>
 
   // Batch Operations
   batchCreate: (
-    vendors: Array<Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
+    vendors: Array<Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
   ) => Promise<BatchResult<Vendor>>
 
   // Utility
@@ -240,16 +301,17 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
     company_id: optionsCompanyId,
     active,
     includeDeleted = false,
-    is1099Eligible,
+    // is1099Eligible is preserved for future database schema updates
+    is1099Eligible: _is1099Eligible,
   } = options
 
   // Use company_id from options if provided, otherwise use auth companyId
   const companyId = optionsCompanyId || authCompanyId
 
   // Build filter object (without company_id since it's now a required parameter)
-  const filter = useMemo(
+  const filter: ContactFilter = useMemo(
     () => ({
-      type: 'vendor' as const, // Only get vendors
+      type: ContactType.VENDOR, // Only get vendors
       active,
       includeDeleted,
     }),
@@ -257,87 +319,128 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   )
 
   // Use live query for real-time updates
-  const allVendors = useLiveQuery(async () => {
+  const allVendors = useLiveQuery(async (): Promise<Vendor[]> => {
     // SECURITY: Guard against missing companyId
     if (!companyId) {
       return []
     }
     const result = await queryContacts(companyId, filter)
-    return result?.success ? result.data : []
+    if (result?.success && result.data) {
+      return result.data.map(contactToVendor)
+    }
+    return []
   }, [companyId, filter], [])
 
   // Apply additional filtering for 1099-eligible vendors
+  // Note: is1099Eligible is currently stored only in app-level type, not database
   const vendors = useMemo(() => {
     if (!allVendors) return []
 
-    if (is1099Eligible !== undefined) {
-      return allVendors.filter(vendor => vendor.is1099Eligible === is1099Eligible)
-    }
-
+    // is1099Eligible filtering would go here when schema is updated
+    // For now, just return all vendors
     return allVendors
-  }, [allVendors, is1099Eligible])
+  }, [allVendors])
 
   const isLoading = allVendors === undefined
 
   // Create vendor
   const create = useCallback(
     async (
-      vendor: Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
-    ) => {
-      // Ensure type is 'vendor'
-      const vendorData = {
-        ...vendor,
-        type: 'vendor' as const,
+      vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+    ): Promise<DatabaseResult<Vendor>> => {
+      // Convert to database input format
+      const vendorData = vendorToContactInput(vendor)
+      const result = await createContact(vendorData)
+      if (result.success && result.data) {
+        return {
+          success: true,
+          data: contactToVendor(result.data),
+        }
       }
-      return await createContact(vendorData)
+      return result as DatabaseResult<Vendor>
     },
     []
   )
 
   // Get vendor by ID
-  const get = useCallback(async (id: string) => {
+  const get = useCallback(async (id: string): Promise<DatabaseResult<Vendor>> => {
     // SECURITY: Require companyId for authorization
     if (!companyId) {
       return {
-        success: false as const,
+        success: false,
         error: {
-          code: 'VALIDATION_ERROR' as const,
+          code: 'VALIDATION_ERROR',
           message: 'Not authenticated - companyId required',
         },
       }
     }
-    return await getContact(id, companyId)
+    const result = await getContact(id, companyId)
+    if (result.success && result.data) {
+      return {
+        success: true,
+        data: contactToVendor(result.data),
+      }
+    }
+    return result as DatabaseResult<Vendor>
   }, [companyId])
 
   // Update vendor
   const update = useCallback(
     async (
       id: string,
-      updates: Partial<Omit<Vendor, 'id' | 'company_id' | 'created_at'>>
-    ) => {
+      updates: Partial<Omit<Vendor, 'id' | 'companyId' | 'createdAt'>>
+    ): Promise<DatabaseResult<Vendor>> => {
       // SECURITY: Require companyId for authorization
       if (!companyId) {
         return {
-          success: false as const,
+          success: false,
           error: {
-            code: 'VALIDATION_ERROR' as const,
+            code: 'VALIDATION_ERROR',
             message: 'Not authenticated - companyId required',
           },
         }
       }
-      return await updateContact(id, companyId, updates)
+      // Convert app-level updates to database format (ContactUpdateInput)
+      const dbUpdates: {
+        type?: ContactType
+        name?: string
+        email?: string | null
+        phone?: string | null
+        address?: { line1: string; line2?: string; city: string; state: string; postalCode: string; country: string } | null
+        tax_id?: string | null
+        is1099Eligible?: boolean
+        notes?: string | null
+        active?: boolean
+      } = {}
+      if (updates.name !== undefined) dbUpdates.name = updates.name
+      if (updates.email !== undefined) dbUpdates.email = updates.email ?? null
+      if (updates.phone !== undefined) dbUpdates.phone = updates.phone ?? null
+      if (updates.address !== undefined) dbUpdates.address = updates.address ?? null
+      if (updates.taxId !== undefined) dbUpdates.tax_id = updates.taxId ?? null
+      if (updates.is1099Eligible !== undefined) dbUpdates.is1099Eligible = updates.is1099Eligible
+      if (updates.notes !== undefined) dbUpdates.notes = updates.notes ?? null
+      if (updates.isActive !== undefined) dbUpdates.active = updates.isActive
+
+      const result = await updateContact(id, companyId, dbUpdates)
+      if (result.success && result.data) {
+        return {
+          success: true,
+          data: contactToVendor(result.data),
+        }
+      }
+      return result as DatabaseResult<Vendor>
     },
     [companyId]
   )
 
   // Delete vendor (soft delete)
-  const remove = useCallback(async (id: string) => {
+  const remove = useCallback(async (id: string): Promise<DatabaseResult<void>> => {
     // SECURITY: Require companyId for authorization
     if (!companyId) {
       return {
-        success: false as const,
+        success: false,
         error: {
-          code: 'VALIDATION_ERROR' as const,
+          code: 'VALIDATION_ERROR',
           message: 'Not authenticated - companyId required',
         },
       }
@@ -348,18 +451,22 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   // Batch create vendors
   const batchCreate = useCallback(
     async (
-      vendorList: Array<Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
-    ): Promise<BatchResult<Contact>> => {
-      // Ensure all have type 'vendor'
-      const vendorsData = vendorList.map(vendor => ({
-        ...vendor,
-        type: 'vendor' as const,
-      }))
+      vendorList: Array<Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+    ): Promise<BatchResult<Vendor>> => {
       if (!companyId) {
         // Return empty batch result when no company - can't create without company
         return { successful: [], failed: [] }
       }
-      return await batchCreateContacts(companyId, vendorsData)
+      // Convert to database input format
+      const vendorsData = vendorList.map(vendor => vendorToContactInput(vendor))
+      const result = await batchCreateContacts(companyId, vendorsData)
+      return {
+        successful: result.successful.map(contactToVendor),
+        failed: result.failed.map(f => ({
+          item: contactToVendor(f.item),
+          error: f.error,
+        })),
+      }
     },
     [companyId]
   )

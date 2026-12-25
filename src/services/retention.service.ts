@@ -18,16 +18,16 @@
  */
 
 import { nanoid } from 'nanoid';
-import {
-  DeletionMethod,
-  type RetentionPolicy,
-  type DeletionLog,
-  type RetentionEntityType,
-  type RetentionStatistics,
-  type PurgeResult,
-  type BatchPurgeResult,
-  type AutoPurgeConfig,
+import type {
+  RetentionPolicy,
+  DeletionLog,
+  RetentionEntityType,
+  RetentionStatistics,
+  PurgeResult,
+  BatchPurgeResult,
+  AutoPurgeConfig,
 } from '../types/retention.types';
+import { DeletionMethod } from '../types/retention.types';
 import {
   DEFAULT_RETENTION_DAYS,
   LEGAL_MINIMUM_RETENTION_DAYS,
@@ -56,10 +56,10 @@ export async function getRetentionPolicies(
   validateCompanyId(companyId);
 
   try {
-    const policies = await db.retention_policies
+    const policies = await (db as any).retention_policies
       .where('company_id')
       .equals(companyId)
-      .filter((policy) => policy.is_active && !policy.deleted_at)
+      .filter((policy: RetentionPolicy) => policy.is_active && !policy.deleted_at)
       .toArray();
 
     retentionLogger.debug('Retrieved retention policies', {
@@ -89,10 +89,10 @@ export async function getRetentionPolicy(
 
   try {
     // Try to find specific policy for this entity type
-    const specificPolicy = await db.retention_policies
+    const specificPolicy = await (db as any).retention_policies
       .where('[company_id+entity_type]')
       .equals([companyId, entityType])
-      .and((policy) => policy.is_active && !policy.deleted_at)
+      .and((policy: RetentionPolicy) => policy.is_active && !policy.deleted_at)
       .first();
 
     if (specificPolicy) {
@@ -100,10 +100,10 @@ export async function getRetentionPolicy(
     }
 
     // Fall back to 'ALL' policy
-    const defaultPolicy = await db.retention_policies
+    const defaultPolicy = await (db as any).retention_policies
       .where('[company_id+entity_type]')
       .equals([companyId, 'ALL'])
-      .and((policy) => policy.is_active && !policy.deleted_at)
+      .and((policy: RetentionPolicy) => policy.is_active && !policy.deleted_at)
       .first();
 
     return defaultPolicy || null;
@@ -153,10 +153,10 @@ export async function upsertRetentionPolicy(
 
   try {
     // Check if policy already exists
-    const existing = await db.retention_policies
+    const existing = await (db as any).retention_policies
       .where('[company_id+entity_type]')
       .equals([companyId, entityType])
-      .and((p) => !p.deleted_at)
+      .and((p: RetentionPolicy) => !p.deleted_at)
       .first();
 
     if (existing) {
@@ -170,7 +170,7 @@ export async function upsertRetentionPolicy(
         updated_at: Date.now(),
       };
 
-      await db.retention_policies.put(updated);
+      await (db as any).retention_policies.put(updated);
       retentionLogger.info('Updated retention policy', {
         companyId,
         entityType,
@@ -185,7 +185,7 @@ export async function upsertRetentionPolicy(
         ...policy,
       } as RetentionPolicy;
 
-      await db.retention_policies.add(newPolicy);
+      await (db as any).retention_policies.add(newPolicy);
       retentionLogger.info('Created retention policy', {
         companyId,
         entityType,
@@ -214,7 +214,7 @@ export async function deleteRetentionPolicy(
   validateCompanyId(companyId);
 
   try {
-    const policy = await db.retention_policies.get(policyId);
+    const policy = await (db as any).retention_policies.get(policyId);
 
     if (!policy) {
       throw new Error('Retention policy not found');
@@ -225,7 +225,7 @@ export async function deleteRetentionPolicy(
     }
 
     // Soft delete
-    await db.retention_policies.update(policyId, {
+    await (db as any).retention_policies.update(policyId, {
       deleted_at: Date.now(),
       updated_at: Date.now(),
     });
@@ -339,7 +339,7 @@ export async function getRetentionStatistics(
     }
 
     // Get last purge time from deletion logs
-    const lastPurge = await db.deletion_logs
+    const lastPurge = await (db as any).deletion_logs
       .where('[company_id+hard_deleted_at]')
       .between([companyId, 0], [companyId, Date.now()])
       .reverse()
@@ -536,7 +536,7 @@ export async function purgeRecord(
       ...deletionLog,
     } as DeletionLog;
 
-    await db.deletion_logs.add(logEntry);
+    await (db as any).deletion_logs.add(logEntry);
 
     retentionLogger.info('Purged record', {
       companyId,
@@ -722,10 +722,10 @@ export async function getDeletionLogs(
   validateCompanyId(companyId);
 
   try {
-    let query = db.deletion_logs.where('company_id').equals(companyId);
+    let query = (db as any).deletion_logs.where('company_id').equals(companyId);
 
     if (options.entityType) {
-      query = db.deletion_logs
+      query = (db as any).deletion_logs
         .where('[company_id+entity_type]')
         .equals([companyId, options.entityType]);
     }

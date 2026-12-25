@@ -9,7 +9,8 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { db, type DatabaseExport } from './index';
-import type { Account, Company, Contact, Product, AccountType, ProductType, ContactType } from '../types/database.types';
+import { AccountType, ProductType, ContactType } from '../types/database.types';
+import type { Account, Company, Contact, Product } from '../types/database.types';
 
 describe('db.importAllData', () => {
   // Helper to create a minimal valid DatabaseExport
@@ -60,7 +61,7 @@ describe('db.importAllData', () => {
           company_id: 'company-1',
           account_number: '1000',
           name: 'Cash',
-          type: 'ASSET' as AccountType,
+          type: AccountType.ASSET,
           balance: '0',
           description: null,
           parent_id: null,
@@ -69,7 +70,7 @@ describe('db.importAllData', () => {
           updated_at: Date.now(),
           deleted_at: null,
           version_vector: { 'device-1': 1 },
-        } as Partial<Account>,
+        } as unknown as Account,
       ],
       companies: [
         {
@@ -79,7 +80,7 @@ describe('db.importAllData', () => {
           updated_at: Date.now(),
           deleted_at: null,
           version_vector: { 'device-1': 1 },
-        } as Partial<Company>,
+        } as unknown as Company,
       ],
     });
 
@@ -108,7 +109,7 @@ describe('db.importAllData', () => {
       company_id: 'company-1',
       account_number: '1000',
       name: 'OLD Cash Account',
-      type: 'ASSET' as AccountType,
+      type: AccountType.ASSET,
       balance: '0',
       description: null,
       parent_id: null,
@@ -124,7 +125,7 @@ describe('db.importAllData', () => {
       company_id: 'company-1',
       account_number: '9999',
       name: 'Orphan Account',
-      type: 'ASSET' as AccountType,
+      type: AccountType.ASSET,
       balance: '0',
       description: null,
       parent_id: null,
@@ -135,7 +136,7 @@ describe('db.importAllData', () => {
       version_vector: { 'device-1': 1 },
     };
 
-    await db.accounts.bulkAdd([existingAccount, existingOrphan] as Partial<Account>[]);
+    await db.accounts.bulkAdd([existingAccount, existingOrphan] as unknown as Account[]);
     expect(await db.accounts.count()).toBe(2);
 
     // Backup contains acc-1 with updated name (overlapping ID)
@@ -146,7 +147,7 @@ describe('db.importAllData', () => {
           company_id: 'company-1',
           account_number: '1000',
           name: 'NEW Cash Account', // Different name
-          type: 'ASSET' as AccountType,
+          type: AccountType.ASSET,
           balance: '0',
           description: null,
           parent_id: null,
@@ -155,7 +156,7 @@ describe('db.importAllData', () => {
           updated_at: Date.now(),
           deleted_at: null,
           version_vector: { 'device-1': 2 },
-        } as Partial<Account>,
+        } as unknown as Account,
       ],
     });
 
@@ -182,14 +183,14 @@ describe('db.importAllData', () => {
       updated_at: Date.now() - 100000,
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Company>);
+    } as unknown as Company);
 
     await db.accounts.add({
       id: 'acc-1',
       company_id: 'company-1',
       account_number: '1000',
       name: 'Old Account',
-      type: 'ASSET' as AccountType,
+      type: AccountType.ASSET,
       balance: '0',
       description: null,
       parent_id: null,
@@ -198,18 +199,18 @@ describe('db.importAllData', () => {
       updated_at: Date.now() - 100000,
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Account>);
+    } as unknown as Account);
 
     await db.contacts.add({
       id: 'contact-1',
       company_id: 'company-1',
       name: 'Old Contact',
-      type: 'CUSTOMER' as ContactType,
+      type: ContactType.CUSTOMER,
       created_at: Date.now() - 100000,
       updated_at: Date.now() - 100000,
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Contact>);
+    } as unknown as Contact);
 
     // Backup with overlapping IDs but different data
     const backup = createBackupExport({
@@ -221,7 +222,7 @@ describe('db.importAllData', () => {
           updated_at: Date.now(),
           deleted_at: null,
           version_vector: { 'device-1': 2 },
-        } as Partial<Company>,
+        } as unknown as Company,
       ],
       accounts: [
         {
@@ -229,7 +230,7 @@ describe('db.importAllData', () => {
           company_id: 'company-1',
           account_number: '1000',
           name: 'New Account', // Different data
-          type: 'ASSET' as AccountType,
+          type: AccountType.ASSET,
           balance: '0',
           description: null,
           parent_id: null,
@@ -238,19 +239,19 @@ describe('db.importAllData', () => {
           updated_at: Date.now(),
           deleted_at: null,
           version_vector: { 'device-1': 2 },
-        } as Partial<Account>,
+        } as unknown as Account,
       ],
       contacts: [
         {
           id: 'contact-new', // Different ID
           company_id: 'company-1',
           name: 'New Contact',
-          type: 'VENDOR' as ContactType,
+          type: ContactType.VENDOR,
           created_at: Date.now(),
           updated_at: Date.now(),
           deleted_at: null,
           version_vector: { 'device-1': 1 },
-        } as Partial<Contact>,
+        } as unknown as Contact,
       ],
     });
 
@@ -287,7 +288,7 @@ describe('db.importAllData', () => {
       company_id: 'company-1',
       account_number: '1000',
       name: 'Existing Account',
-      type: 'ASSET' as AccountType,
+      type: AccountType.ASSET,
       balance: '0',
       description: null,
       parent_id: null,
@@ -296,7 +297,7 @@ describe('db.importAllData', () => {
       updated_at: Date.now(),
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Account>);
+    } as unknown as Account);
 
     const originalCount = await db.accounts.count();
     expect(originalCount).toBe(1);
@@ -308,8 +309,8 @@ describe('db.importAllData', () => {
       exported_at: Date.now(),
       data: {
         accounts: [
-          { id: 'acc-1', name: 'Valid' } as Partial<Account>,
-          null as unknown, // This should cause an error
+          { id: 'acc-1', name: 'Valid' } as unknown as Account,
+          null as unknown as Account, // This should cause an error
         ],
         transactions: [],
         transactionLineItems: [],
@@ -360,7 +361,7 @@ describe('db.importAllData', () => {
       company_id: 'company-1',
       account_number: '1000',
       name: 'ORIGINAL Account - Must Survive',
-      type: 'ASSET' as AccountType,
+      type: AccountType.ASSET,
       balance: '0',
       description: null,
       parent_id: null,
@@ -369,30 +370,30 @@ describe('db.importAllData', () => {
       updated_at: Date.now(),
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Account>;
+    } as unknown as Account;
 
     const originalContact = {
       id: 'original-contact',
       company_id: 'company-1',
       name: 'ORIGINAL Contact - Must Survive',
-      type: 'VENDOR' as ContactType,
+      type: ContactType.VENDOR,
       created_at: Date.now(),
       updated_at: Date.now(),
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Contact>;
+    } as unknown as Contact;
 
     const originalProduct = {
       id: 'original-product',
       company_id: 'company-1',
       name: 'ORIGINAL Product - Must Survive',
-      type: 'SERVICE' as ProductType,
+      type: ProductType.SERVICE,
       unit_price: '100',
       created_at: Date.now(),
       updated_at: Date.now(),
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Product>;
+    } as unknown as Product;
 
     await db.accounts.add(originalAccount);
     await db.contacts.add(originalContact);
@@ -417,7 +418,7 @@ describe('db.importAllData', () => {
             company_id: 'company-1',
             account_number: '2000',
             name: 'BACKUP Account',
-            type: 'LIABILITY' as AccountType,
+            type: AccountType.LIABILITY,
             balance: '0',
             description: null,
             parent_id: null,
@@ -426,32 +427,32 @@ describe('db.importAllData', () => {
             updated_at: Date.now(),
             deleted_at: null,
             version_vector: { 'device-1': 1 },
-          } as Partial<Account>,
+          } as unknown as Account,
         ],
         contacts: [
           {
             id: 'backup-contact',
             company_id: 'company-1',
             name: 'BACKUP Contact',
-            type: 'CUSTOMER' as ContactType,
+            type: ContactType.CUSTOMER,
             created_at: Date.now(),
             updated_at: Date.now(),
             deleted_at: null,
             version_vector: { 'device-1': 1 },
-          } as Partial<Contact>,
+          } as unknown as Contact,
         ],
         products: [
           {
             id: 'backup-product-1',
             company_id: 'company-1',
             name: 'BACKUP Product 1',
-            type: 'PRODUCT' as ProductType,
+            type: ProductType.PRODUCT,
             unit_price: '200',
             created_at: Date.now(),
             updated_at: Date.now(),
             deleted_at: null,
             version_vector: { 'device-1': 1 },
-          } as Partial<Product>,
+          } as unknown as Product,
           null as unknown, // INVALID - will cause bulkAdd to fail
         ],
       },
@@ -505,7 +506,7 @@ describe('db.importAllData', () => {
       company_id: 'company-1',
       account_number: '3000',
       name: 'Survivor Account',
-      type: 'ASSET' as AccountType,
+      type: AccountType.ASSET,
       balance: '0',
       description: null,
       parent_id: null,
@@ -514,7 +515,7 @@ describe('db.importAllData', () => {
       updated_at: Date.now(),
       deleted_at: null,
       version_vector: { 'device-1': 1 },
-    } as Partial<Account>);
+    } as unknown as Account);
 
     // Verify it exists
     const before = await db.accounts.count();
@@ -528,8 +529,8 @@ describe('db.importAllData', () => {
       totalRecords: 2,
       tables: {
         accounts: [
-          { id: 'acc-1', name: 'First' } as Partial<Account>,
-          { id: 'acc-1', name: 'Duplicate ID!' } as Partial<Account>, // Duplicate key
+          { id: 'acc-1', name: 'First' } as unknown as Account,
+          { id: 'acc-1', name: 'Duplicate ID!' } as unknown as Account, // Duplicate key
         ],
       },
     };

@@ -533,11 +533,11 @@ export class MultiUserAuditService {
       let results = await collection.toArray();
 
       if (filters.companyId) {
-        results = results.filter((log) => log.companyId === filters.companyId);
+        results = results.filter((log) => log.company_id === filters.companyId);
       }
 
       if (filters.userId) {
-        results = results.filter((log) => log.userId === filters.userId);
+        results = results.filter((log) => log.user_id === filters.userId);
       }
 
       if (filters.eventType) {
@@ -564,11 +564,11 @@ export class MultiUserAuditService {
       }
 
       if (filters.resourceType) {
-        results = results.filter((log) => log.entityType === filters.resourceType);
+        results = results.filter((log) => log.entity_type === filters.resourceType);
       }
 
       if (filters.resourceId) {
-        results = results.filter((log) => log.entityId === filters.resourceId);
+        results = results.filter((log) => log.entity_id === filters.resourceId);
       }
 
       const total = results.length;
@@ -615,27 +615,27 @@ export class MultiUserAuditService {
       let securityEvents = 0;
       let errorEvents = 0;
 
-      for (const log of logs) {
+      for (const auditLog of logs) {
         // Count by type
-        eventsByType[log.action] = (eventsByType[log.action] || 0) + 1;
+        eventsByType[auditLog.action] = (eventsByType[auditLog.action] || 0) + 1;
 
         // Track unique users
-        if (log.userId) {
-          uniqueUsers.add(log.userId);
+        if (auditLog.user_id) {
+          uniqueUsers.add(auditLog.user_id);
         }
 
         // Track unique sessions
-        if (log.deviceId) {
-          uniqueSessions.add(log.deviceId);
+        if (auditLog.device_id) {
+          uniqueSessions.add(auditLog.device_id);
         }
 
         // Count security events
-        if (this.isSecurityEvent(log.action as AuditEventType)) {
+        if (this.isSecurityEvent(auditLog.action as AuditEventType)) {
           securityEvents++;
         }
 
         // Count error events
-        if (this.isErrorEvent(log.action as AuditEventType)) {
+        if (this.isErrorEvent(auditLog.action as AuditEventType)) {
           errorEvents++;
         }
       }
@@ -769,15 +769,15 @@ export class MultiUserAuditService {
         'Device ID',
       ];
 
-      const rows = logs.map((log) => [
-        new Date(log.timestamp).toISOString(),
-        log.action,
-        log.userId,
-        log.entityType,
-        log.entityId,
-        log.action,
-        log.ipAddress || '',
-        log.deviceId || '',
+      const rows = logs.map((auditLog) => [
+        new Date(auditLog.timestamp).toISOString(),
+        auditLog.action,
+        auditLog.user_id,
+        auditLog.entity_type,
+        auditLog.entity_id,
+        auditLog.action,
+        auditLog.ip_address || '',
+        auditLog.device_id || '',
       ]);
 
       const csv = [
