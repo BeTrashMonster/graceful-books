@@ -22,6 +22,9 @@ import { nanoid } from 'nanoid'
 import { createAccount, queryAccounts } from '../../store/accounts'
 import { createTransaction, queryTransactions } from '../../store/transactions'
 
+// Types
+import { AccountType } from '../../types/database.types'
+
 /**
  * Test utilities
  */
@@ -57,7 +60,7 @@ describe('Group D Offline Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Test Cash Account',
         accountNumber: '1000',
-        type: 'asset',
+        type: AccountType.ASSET,
         subType: 'current-asset',
         isActive: true,
         description: 'Test account for offline persistence',
@@ -82,7 +85,7 @@ describe('Group D Offline Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Cash',
         accountNumber: '1000',
-        type: 'asset',
+        type: AccountType.ASSET,
         subType: 'current-asset',
         isActive: true,
         
@@ -131,7 +134,7 @@ describe('Group D Offline Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Account 1',
         accountNumber: '1001',
-        type: 'asset',
+        type: AccountType.ASSET,
         subType: 'current-asset',
         isActive: true,
         
@@ -141,7 +144,7 @@ describe('Group D Offline Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Account 2',
         accountNumber: '1002',
-        type: 'asset',
+        type: AccountType.ASSET,
         subType: 'current-asset',
         isActive: true,
         
@@ -169,7 +172,7 @@ describe('Group D Offline Integration Tests', () => {
         companyId: company1Id,
         name: 'Company 1 Account',
         accountNumber: '1000',
-        type: 'asset',
+        type: AccountType.ASSET,
         subType: 'current-asset',
         isActive: true,
         
@@ -179,7 +182,7 @@ describe('Group D Offline Integration Tests', () => {
         companyId: company2Id,
         name: 'Company 2 Account',
         accountNumber: '1000',
-        type: 'asset',
+        type: AccountType.ASSET,
         subType: 'current-asset',
         isActive: true,
         

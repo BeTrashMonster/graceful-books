@@ -20,7 +20,7 @@ import {
   type ChainVerificationResult,
 } from './AuditChainService'
 import { db } from '../../store/database'
-import type { AuditLogEntity } from '../../store/types'
+import type { AuditLog } from '../../types/database.types'
 
 // Mock database
 vi.mock('../../store/database', () => ({
@@ -33,65 +33,65 @@ vi.mock('../../store/database', () => ({
 
 describe('AuditChainService', () => {
   // Sample audit logs for testing
-  const mockLogs: AuditLogEntity[] = [
+  const mockLogs: AuditLog[] = [
     {
       id: 'audit-1',
-      companyId: 'company-1',
-      userId: 'user-1',
-      deviceId: 'device-1',
+      company_id: 'company-1',
+      user_id: 'user-1',
+      device_id: 'device-1',
       action: BackupAuditEventType.BACKUP_CREATED,
-      entityType: 'backup',
-      entityId: 'backup-1',
+      entity_type: 'backup',
+      entity_id: 'backup-1',
       timestamp: new Date('2024-01-15T10:00:00Z'),
-      changedFields: ['backupData', 'metadata'],
+      changed_fields: ['backupData', 'metadata'],
       metadata: { size: 1024 },
     },
     {
       id: 'audit-2',
-      companyId: 'company-1',
-      userId: 'user-2',
-      deviceId: 'device-2',
+      company_id: 'company-1',
+      user_id: 'user-2',
+      device_id: 'device-2',
       action: BackupAuditEventType.KEY_ROTATED,
-      entityType: 'key',
-      entityId: 'key-1',
+      entity_type: 'key',
+      entity_id: 'key-1',
       timestamp: new Date('2024-01-16T11:00:00Z'),
-      changedFields: ['epoch'],
+      changed_fields: ['epoch'],
       metadata: { oldEpoch: 1, newEpoch: 2 },
     },
     {
       id: 'audit-3',
-      companyId: 'company-1',
-      userId: 'user-1',
-      deviceId: 'device-1',
+      company_id: 'company-1',
+      user_id: 'user-1',
+      device_id: 'device-1',
       action: BackupAuditEventType.USER_REVOKED,
-      entityType: 'user',
-      entityId: 'user-3',
+      entity_type: 'user',
+      entity_id: 'user-3',
       timestamp: new Date('2024-01-17T12:00:00Z'),
-      changedFields: ['deletedAt'],
+      changed_fields: ['deletedAt'],
       metadata: { revokedUserId: 'user-3' },
     },
     {
       id: 'audit-4',
-      companyId: 'company-2',
-      userId: 'user-4',
-      deviceId: 'device-3',
+      company_id: 'company-2',
+      user_id: 'user-4',
+      device_id: 'device-3',
       action: BackupAuditEventType.BACKUP_RESTORED,
-      entityType: 'backup',
-      entityId: 'backup-2',
+      entity_type: 'backup',
+      entity_id: 'backup-2',
       timestamp: new Date('2024-01-18T13:00:00Z'),
-      changedFields: ['restoredData'],
+      changed_fields: ['restoredData'],
       metadata: { backupVersion: 1 },
     },
     {
       id: 'audit-5',
-      companyId: 'company-1',
-      userId: 'user-1',
-      deviceId: 'device-1',
+      company_id: 'company-1',
+      user_id: 'user-1',
+      device_id: 'device-1',
       action: BackupAuditEventType.SYNC_COMPLETED,
-      entityType: 'sync',
-      entityId: 'sync-1',
+      entity_type: 'sync',
+      entity_id: 'sync-1',
       timestamp: new Date('2024-01-19T14:00:00Z'),
-      changedFields: ['syncedRecords'],
+      changed_fields: ['syncedRecords'],
       metadata: { recordCount: 10 },
     },
   ]
@@ -111,20 +111,20 @@ describe('AuditChainService', () => {
 
     it('should filter by company ID', async () => {
       const result = await getFilteredAuditLogs({
-        companyId: 'company-1',
+        company_id: 'company-1',
       })
 
       expect(result.logs).toHaveLength(4)
-      expect(result.logs.every((log) => log.companyId === 'company-1')).toBe(true)
+      expect(result.logs.every((log) => log.company_id === 'company-1')).toBe(true)
     })
 
     it('should filter by user ID', async () => {
       const result = await getFilteredAuditLogs({
-        userId: 'user-1',
+        user_id: 'user-1',
       })
 
       expect(result.logs).toHaveLength(3)
-      expect(result.logs.every((log) => log.userId === 'user-1')).toBe(true)
+      expect(result.logs.every((log) => log.user_id === 'user-1')).toBe(true)
     })
 
     it('should filter by action type', async () => {
@@ -141,11 +141,11 @@ describe('AuditChainService', () => {
 
     it('should filter by entity type', async () => {
       const result = await getFilteredAuditLogs({
-        entityType: 'backup',
+        entity_type: 'backup',
       })
 
       expect(result.logs).toHaveLength(2)
-      expect(result.logs.every((log) => log.entityType === 'backup')).toBe(true)
+      expect(result.logs.every((log) => log.entity_type === 'backup')).toBe(true)
     })
 
     it('should filter by date range (from)', async () => {
@@ -192,14 +192,14 @@ describe('AuditChainService', () => {
 
     it('should combine multiple filters', async () => {
       const result = await getFilteredAuditLogs({
-        companyId: 'company-1',
-        userId: 'user-1',
+        company_id: 'company-1',
+        user_id: 'user-1',
         dateFrom: new Date('2024-01-17T00:00:00Z'),
       })
 
       expect(result.logs).toHaveLength(2)
-      expect(result.logs.every((log) => log.companyId === 'company-1')).toBe(true)
-      expect(result.logs.every((log) => log.userId === 'user-1')).toBe(true)
+      expect(result.logs.every((log) => log.company_id === 'company-1')).toBe(true)
+      expect(result.logs.every((log) => log.user_id === 'user-1')).toBe(true)
     })
 
     it('should sort logs in descending order by default', async () => {
@@ -243,7 +243,7 @@ describe('AuditChainService', () => {
 
     it('should build summary statistics', async () => {
       const result = await getFilteredAuditLogs({
-        companyId: 'company-1',
+        company_id: 'company-1',
       })
 
       expect(result.summary.companies.size).toBe(1)
@@ -294,16 +294,16 @@ describe('AuditChainService', () => {
     it('should filter by company ID', async () => {
       const result = await getBackupSyncAuditLogs('company-1')
 
-      expect(result.logs.every((log) => log.companyId === 'company-1')).toBe(true)
+      expect(result.logs.every((log) => log.company_id === 'company-1')).toBe(true)
     })
 
     it('should accept additional filters', async () => {
       const result = await getBackupSyncAuditLogs('company-1', {
-        userId: 'user-1',
+        user_id: 'user-1',
       })
 
-      expect(result.logs.every((log) => log.userId === 'user-1')).toBe(true)
-      expect(result.logs.every((log) => log.companyId === 'company-1')).toBe(true)
+      expect(result.logs.every((log) => log.user_id === 'user-1')).toBe(true)
+      expect(result.logs.every((log) => log.company_id === 'company-1')).toBe(true)
     })
 
     it('should exclude non-backup/sync actions', async () => {
@@ -312,16 +312,16 @@ describe('AuditChainService', () => {
         ...mockLogs,
         {
           id: 'audit-6',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: 'TRANSACTION_CREATED',
-          entityType: 'transaction',
-          entityId: 'txn-1',
+          entity_type: 'transaction',
+          entity_id: 'txn-1',
           timestamp: new Date('2024-01-20T15:00:00Z'),
-          changedFields: ['amount'],
+          changed_fields: ['amount'],
           metadata: {},
-        } as AuditLogEntity,
+        } as AuditLog,
       ]
 
       vi.mocked(db.auditLogs.toArray).mockResolvedValue(allLogs)
@@ -348,17 +348,17 @@ describe('AuditChainService', () => {
     })
 
     it('should escape quotes in CSV', () => {
-      const logsWithQuotes: AuditLogEntity[] = [
+      const logsWithQuotes: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: 'TEST_ACTION',
-          entityType: 'test',
-          entityId: 'test-1',
+          entity_type: 'test',
+          entity_id: 'test-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: ['field with "quotes"'],
+          changed_fields: ['field with "quotes"'],
           metadata: {},
         },
       ]
@@ -550,17 +550,17 @@ describe('AuditChainService', () => {
 
   describe('verifyAuditChainIntegrity', () => {
     it('should verify intact chain with valid HMAC and hashes', async () => {
-      const chainLogs: AuditLogEntity[] = [
+      const chainLogs: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.BACKUP_CREATED,
-          entityType: 'backup',
-          entityId: 'backup-1',
+          entity_type: 'backup',
+          entity_id: 'backup-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-1',
             previousHash: null,
@@ -568,14 +568,14 @@ describe('AuditChainService', () => {
         },
         {
           id: 'audit-2',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.KEY_ROTATED,
-          entityType: 'key',
-          entityId: 'key-1',
+          entity_type: 'key',
+          entity_id: 'key-1',
           timestamp: new Date('2024-01-16T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-2',
             previousHash: 'hash-1',
@@ -583,14 +583,14 @@ describe('AuditChainService', () => {
         },
         {
           id: 'audit-3',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.USER_REVOKED,
-          entityType: 'user',
-          entityId: 'user-3',
+          entity_type: 'user',
+          entity_id: 'user-3',
           timestamp: new Date('2024-01-17T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-3',
             previousHash: 'hash-2',
@@ -610,17 +610,17 @@ describe('AuditChainService', () => {
     })
 
     it('should detect missing HMAC', async () => {
-      const chainLogs: AuditLogEntity[] = [
+      const chainLogs: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.BACKUP_CREATED,
-          entityType: 'backup',
-          entityId: 'backup-1',
+          entity_type: 'backup',
+          entity_id: 'backup-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {}, // Missing HMAC
         },
       ]
@@ -640,17 +640,17 @@ describe('AuditChainService', () => {
     })
 
     it('should detect missing previous hash', async () => {
-      const chainLogs: AuditLogEntity[] = [
+      const chainLogs: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.BACKUP_CREATED,
-          entityType: 'backup',
-          entityId: 'backup-1',
+          entity_type: 'backup',
+          entity_id: 'backup-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-1',
             previousHash: null,
@@ -658,14 +658,14 @@ describe('AuditChainService', () => {
         },
         {
           id: 'audit-2',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.KEY_ROTATED,
-          entityType: 'key',
-          entityId: 'key-1',
+          entity_type: 'key',
+          entity_id: 'key-1',
           timestamp: new Date('2024-01-16T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-2',
             // Missing previousHash
@@ -688,17 +688,17 @@ describe('AuditChainService', () => {
     })
 
     it('should detect hash mismatch', async () => {
-      const chainLogs: AuditLogEntity[] = [
+      const chainLogs: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.BACKUP_CREATED,
-          entityType: 'backup',
-          entityId: 'backup-1',
+          entity_type: 'backup',
+          entity_id: 'backup-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-1',
             previousHash: null,
@@ -706,14 +706,14 @@ describe('AuditChainService', () => {
         },
         {
           id: 'audit-2',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.KEY_ROTATED,
-          entityType: 'key',
-          entityId: 'key-1',
+          entity_type: 'key',
+          entity_id: 'key-1',
           timestamp: new Date('2024-01-16T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-2',
             previousHash: 'WRONG-HASH', // Hash mismatch
@@ -737,17 +737,17 @@ describe('AuditChainService', () => {
     })
 
     it('should detect invalid first log with non-null previous hash', async () => {
-      const chainLogs: AuditLogEntity[] = [
+      const chainLogs: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.BACKUP_CREATED,
-          entityType: 'backup',
-          entityId: 'backup-1',
+          entity_type: 'backup',
+          entity_id: 'backup-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-1',
             previousHash: 'should-be-null', // First log should have null
@@ -781,17 +781,17 @@ describe('AuditChainService', () => {
     })
 
     it('should filter by company ID', async () => {
-      const chainLogs: AuditLogEntity[] = [
+      const chainLogs: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.BACKUP_CREATED,
-          entityType: 'backup',
-          entityId: 'backup-1',
+          entity_type: 'backup',
+          entity_id: 'backup-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-1',
             previousHash: null,
@@ -799,14 +799,14 @@ describe('AuditChainService', () => {
         },
         {
           id: 'audit-2',
-          companyId: 'company-2', // Different company
-          userId: 'user-2',
-          deviceId: 'device-2',
+          company_id: 'company-2', // Different company
+          user_id: 'user-2',
+          device_id: 'device-2',
           action: BackupAuditEventType.KEY_ROTATED,
-          entityType: 'key',
-          entityId: 'key-1',
+          entity_type: 'key',
+          entity_id: 'key-1',
           timestamp: new Date('2024-01-16T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-2',
             previousHash: null,
@@ -833,29 +833,29 @@ describe('AuditChainService', () => {
     })
 
     it('should detect multiple issues in chain', async () => {
-      const chainLogs: AuditLogEntity[] = [
+      const chainLogs: AuditLog[] = [
         {
           id: 'audit-1',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.BACKUP_CREATED,
-          entityType: 'backup',
-          entityId: 'backup-1',
+          entity_type: 'backup',
+          entity_id: 'backup-1',
           timestamp: new Date('2024-01-15T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {}, // Missing HMAC
         },
         {
           id: 'audit-2',
-          companyId: 'company-1',
-          userId: 'user-1',
-          deviceId: 'device-1',
+          company_id: 'company-1',
+          user_id: 'user-1',
+          device_id: 'device-1',
           action: BackupAuditEventType.KEY_ROTATED,
-          entityType: 'key',
-          entityId: 'key-1',
+          entity_type: 'key',
+          entity_id: 'key-1',
           timestamp: new Date('2024-01-16T10:00:00Z'),
-          changedFields: [],
+          changed_fields: [],
           metadata: {
             hmac: 'hash-2',
             // Missing previousHash

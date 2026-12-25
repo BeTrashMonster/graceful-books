@@ -10,13 +10,13 @@ import {
   checkErasureEligibility,
   type GDPRErasureRequest,
 } from './GDPRService'
-import { db } from '../../store/database'
-import type { User } from '../../store/types'
+import { db } from '../../db/database'
+import type { User } from '../../types/database.types'
 import * as RetentionService from '../retention.service'
 import * as UserRevocationService from './UserRevocationService'
 
 // Mock database
-vi.mock('../../store/database', () => ({
+vi.mock('../../db/database', () => ({
   db: {
     users: {
       get: vi.fn(),
@@ -78,22 +78,24 @@ vi.mock('../../types/retention.types', async () => {
 import * as RetentionTypes from '../../types/retention.types'
 
 describe('GDPRService', () => {
-  const mockAdminUser: User = {
+  const mockAdminUser: Partial<User> = {
     id: 'admin-1',
-    companyId: 'company-1',
     name: 'Admin User',
     email: 'admin@company.com',
-    role: 'admin',
-    createdAt: new Date('2024-01-01'),
+    created_at: Date.parse('2024-01-01'),
+    updated_at: Date.parse('2024-01-01'),
+    deleted_at: null,
+    version_vector: {},
   }
 
-  const mockTargetUser: User = {
+  const mockTargetUser: Partial<User> = {
     id: 'user-123',
-    companyId: 'company-1',
     name: 'John Doe',
     email: 'john@example.com',
-    role: 'manager',
-    createdAt: new Date('2024-01-01'),
+    created_at: Date.parse('2024-01-01'),
+    updated_at: Date.parse('2024-01-01'),
+    deleted_at: null,
+    version_vector: {},
   }
 
   beforeEach(() => {
@@ -152,10 +154,9 @@ describe('GDPRService', () => {
 
   describe('processGDPRErasureRequest', () => {
     it('should require admin role to process erasure request', async () => {
-      const nonAdminUser: User = {
+      const nonAdminUser: Partial<User> = {
         ...mockAdminUser,
         id: 'manager-1',
-        role: 'manager',
       }
 
       vi.mocked(db.users.get).mockImplementation(async (id: string) => {
@@ -196,9 +197,9 @@ describe('GDPRService', () => {
       // Mock a soft-deleted transaction that's eligible for purge
       const oldTransaction = {
         id: 'txn-1',
-        companyId: 'company-1',
-        createdBy: 'user-123',
-        deletedAt: Date.now() - 366 * 24 * 60 * 60 * 1000, // 1+ year ago
+        company_id: 'company-1',
+        created_by: 'user-123',
+        deleted_at: Date.now() - 366 * 24 * 60 * 60 * 1000, // 1+ year ago
         amount: 100,
       }
 
@@ -229,9 +230,9 @@ describe('GDPRService', () => {
       // Mock a recent soft-deleted transaction (protected by 7-year rule)
       const recentTransaction = {
         id: 'txn-1',
-        companyId: 'company-1',
-        createdBy: 'user-123',
-        deletedAt: Date.now() - 30 * 24 * 60 * 60 * 1000, // 30 days ago
+        company_id: 'company-1',
+        created_by: 'user-123',
+        deleted_at: Date.now() - 30 * 24 * 60 * 60 * 1000, // 30 days ago
         amount: 100,
         name: 'John Doe',
         memo: 'Payment from John',
@@ -289,9 +290,9 @@ describe('GDPRService', () => {
     it('should calculate days until full deletion', async () => {
       const recentTransaction = {
         id: 'txn-1',
-        companyId: 'company-1',
-        createdBy: 'user-123',
-        deletedAt: Date.now() - 100 * 24 * 60 * 60 * 1000, // 100 days ago
+        company_id: 'company-1',
+        created_by: 'user-123',
+        deleted_at: Date.now() - 100 * 24 * 60 * 60 * 1000, // 100 days ago
         amount: 100,
       }
 
@@ -342,9 +343,9 @@ describe('GDPRService', () => {
       // Mock an active (not soft-deleted) transaction
       const activeTransaction = {
         id: 'txn-1',
-        companyId: 'company-1',
-        createdBy: 'user-123',
-        deletedAt: null, // Not soft-deleted
+        company_id: 'company-1',
+        created_by: 'user-123',
+        deleted_at: null, // Not soft-deleted
         amount: 100,
       }
 
@@ -387,9 +388,9 @@ describe('GDPRService', () => {
     it('should return false if records within 7-year retention', async () => {
       const recentTransaction = {
         id: 'txn-1',
-        companyId: 'company-1',
-        createdBy: 'user-123',
-        deletedAt: Date.now() - 30 * 24 * 60 * 60 * 1000, // 30 days ago
+        company_id: 'company-1',
+        created_by: 'user-123',
+        deleted_at: Date.now() - 30 * 24 * 60 * 60 * 1000, // 30 days ago
       }
 
       vi.mocked(db.transactions.toArray).mockResolvedValue([recentTransaction])
@@ -415,9 +416,9 @@ describe('GDPRService', () => {
     it('should respect 7-year retention for financial records', async () => {
       const financialRecord = {
         id: 'txn-1',
-        companyId: 'company-1',
-        createdBy: 'user-123',
-        deletedAt: Date.now() - 365 * 24 * 60 * 60 * 1000, // 1 year ago
+        company_id: 'company-1',
+        created_by: 'user-123',
+        deleted_at: Date.now() - 365 * 24 * 60 * 60 * 1000, // 1 year ago
         amount: 1000,
       }
 
@@ -452,9 +453,9 @@ describe('GDPRService', () => {
     it('should allow anonymization of protected records', async () => {
       const protectedRecord = {
         id: 'txn-1',
-        companyId: 'company-1',
-        createdBy: 'user-123',
-        deletedAt: Date.now() - 100 * 24 * 60 * 60 * 1000,
+        company_id: 'company-1',
+        created_by: 'user-123',
+        deleted_at: Date.now() - 100 * 24 * 60 * 60 * 1000,
         name: 'John Doe',
         email: 'john@example.com',
         amount: 1000,

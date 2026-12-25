@@ -89,7 +89,7 @@ import { logDataExport } from '../../utils/securityLogger'
 // Types
 import type { Account, JournalEntry, TransactionStatus } from '../../types'
 import type { CompanyUser } from '../../types/database.types'
-import { UserRole, TransactionStatus as TxStatus } from '../../types/database.types'
+import { UserRole, TransactionStatus as TxStatus, AccountType, ContactType } from '../../types/database.types'
 import type { EncryptionContext } from '../../store/types'
 
 // ============================================================================
@@ -169,7 +169,7 @@ async function createTestAccount(
     companyId,
     name,
     accountNumber: `${Math.floor(Math.random() * 9000) + 1000}`,
-    type: 'asset',
+    type: AccountType.ASSET,
     subType: 'current-asset',
     parentAccountId: undefined,
     description: 'Test account for security testing',
@@ -385,7 +385,7 @@ describe('Integration: Complete User Journey with Cross-Company Access', () => {
     // Company B creates a contact
     const contactData = {
       companyId: companyB,
-      type: 'customer' as const,
+      type: ContactType.CUSTOMER,
       name: 'Secret Customer',
       email: 'secret@example.com',
       phone: '555-0100',

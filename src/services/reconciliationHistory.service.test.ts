@@ -37,7 +37,7 @@ import type {
   StatementTransaction,
 } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
-import type { EncryptionContext, EncryptionService } from '../store/types';
+import type { EncryptionContext, EncryptionService } from '../store/receipts';
 
 // =============================================================================
 // Test Utilities

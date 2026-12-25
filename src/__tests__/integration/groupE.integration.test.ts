@@ -15,6 +15,10 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { db } from '../../store/database';
 import { nanoid } from 'nanoid';
 
+// Types
+import { ContactType, AuditAction } from '../../types/database.types';
+import { CategoryType } from '../../db/schema/categories.schema';
+
 // Import services
 import { learnFromMatch, getReconciliationStreak } from '../../services/reconciliationHistory.service';
 import { createRecurringSchedule, getUpcomingRecurrences } from '../../services/recurrence.service';
@@ -120,7 +124,7 @@ describe('Group E Integration Tests', () => {
 
       expect(auditResult).toBeDefined();
       if (auditResult.success && (auditResult as any).data.length > 0) {
-        expect((auditResult as any).data[0].action).toBe('create');
+        expect((auditResult as any).data[0].action).toBe(AuditAction.CREATE);
         expect((auditResult as any).data[0].userId).toBe(testUserId);
       }
     });
@@ -196,7 +200,7 @@ describe('Group E Integration Tests', () => {
         id: nanoid(),
         company_id: testCompanyId,
         name: 'Office Supplies',
-        type: 'expense' as const,
+        type: CategoryType.EXPENSE,
         parent_id: null,
         description: null,
         color: null,
@@ -281,7 +285,7 @@ describe('Group E Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Test Customer',
         email: 'customer@example.com',
-        type: 'customer' as const,
+        type: ContactType.CUSTOMER,
         created: new Date(),
       };
 
@@ -367,7 +371,7 @@ describe('Group E Integration Tests', () => {
 
       expect(invoiceAuditResult).toBeDefined();
       if (invoiceAuditResult.success && (invoiceAuditResult as any).data && (invoiceAuditResult as any).data.length > 0) {
-        expect((invoiceAuditResult as any).data[0].action).toBe('create');
+        expect((invoiceAuditResult as any).data[0].action).toBe(AuditAction.CREATE);
       }
     });
   });
@@ -380,7 +384,7 @@ describe('Group E Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Test Vendor',
         email: 'vendor@example.com',
-        type: 'vendor' as const,
+        type: ContactType.VENDOR,
         created: new Date(),
       };
 
@@ -391,7 +395,7 @@ describe('Group E Integration Tests', () => {
         id: nanoid(),
         companyId: testCompanyId,
         name: 'Utilities',
-        type: 'expense' as const,
+        type: CategoryType.EXPENSE,
         created: new Date(),
       };
 
@@ -440,7 +444,7 @@ describe('Group E Integration Tests', () => {
 
       expect(billAuditResult).toBeDefined();
       if (billAuditResult.success && (billAuditResult as any).data && (billAuditResult as any).data.length > 0) {
-        expect((billAuditResult as any).data[0].action).toBe('create');
+        expect((billAuditResult as any).data[0].action).toBe(AuditAction.CREATE);
         expect((billAuditResult as any).data[0].entityId).toBe(bill.id);
       }
 
@@ -451,7 +455,7 @@ describe('Group E Integration Tests', () => {
       const updatedAuditResult = await queryAuditLogs({
         companyId: testCompanyId,
         entityType: 'bill',
-        action: 'update',
+        action: AuditAction.UPDATE,
       });
 
       expect(updatedAuditResult).toBeDefined();
@@ -469,7 +473,7 @@ describe('Group E Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Monthly Client',
         email: 'client@example.com',
-        type: 'customer' as const,
+        type: ContactType.CUSTOMER,
         created: new Date(),
       };
       await db.contacts.add(customer as any);
@@ -513,7 +517,7 @@ describe('Group E Integration Tests', () => {
         companyId: testCompanyId,
         name: 'Office Landlord',
         email: 'landlord@example.com',
-        type: 'vendor' as const,
+        type: ContactType.VENDOR,
         created: new Date(),
       };
       await db.contacts.add(vendor as any);
@@ -522,7 +526,7 @@ describe('Group E Integration Tests', () => {
         id: nanoid(),
         companyId: testCompanyId,
         name: 'Rent',
-        type: 'expense' as const,
+        type: CategoryType.EXPENSE,
         created: new Date(),
       };
       await db.categories.add(rentCategory as any);

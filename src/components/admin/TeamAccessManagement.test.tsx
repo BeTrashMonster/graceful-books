@@ -8,12 +8,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TeamAccessManagement } from './TeamAccessManagement'
-import { db } from '../../store/database'
-import type { UserEntity } from '../../store/types'
-import { UserRole } from '../../types/database.types'
+import { db } from '../../db/database'
+import { UserRole, type User } from '../../types/database.types'
 
 // Mock database
-vi.mock('../../store/database', () => ({
+vi.mock('../../db/database', () => ({
   db: {
     users: {
       where: vi.fn(),
@@ -21,65 +20,42 @@ vi.mock('../../store/database', () => ({
   },
 }))
 
-const mockUsers: UserEntity[] = [
+const mockUsers: Partial<User>[] = [
   {
     id: 'user-1',
-    companyId: 'company-1',
     email: 'admin@example.com',
     name: 'Alice Admin',
-    role: UserRole.ADMIN,
-    phase: 'organize',
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-    lastLoginAt: new Date('2024-01-15'),
-    _encrypted: { email: false, name: false },
-    deviceId: 'device-1',
-    versionVector: {},
-    lastModifiedAt: new Date(),
+    created_at: Date.parse('2024-01-01'),
+    updated_at: Date.parse('2024-01-01'),
+    deleted_at: null,
+    version_vector: {},
   },
   {
     id: 'user-2',
-    companyId: 'company-1',
     email: 'manager@example.com',
     name: 'Bob Manager',
-    role: UserRole.ADDED_USER,
-    phase: 'organize',
-    createdAt: new Date('2024-01-05'),
-    updatedAt: new Date('2024-01-05'),
-    lastLoginAt: new Date('2024-01-14'),
-    _encrypted: { email: false, name: false },
-    deviceId: 'device-1',
-    versionVector: {},
-    lastModifiedAt: new Date(),
+    created_at: Date.parse('2024-01-05'),
+    updated_at: Date.parse('2024-01-05'),
+    deleted_at: null,
+    version_vector: {},
   },
   {
     id: 'user-3',
-    companyId: 'company-1',
     email: 'bookkeeper@example.com',
     name: 'Carol Bookkeeper',
-    role: UserRole.ACCOUNTANT,
-    phase: 'stabilize',
-    createdAt: new Date('2024-01-10'),
-    updatedAt: new Date('2024-01-10'),
-    lastLoginAt: new Date('2024-01-12'),
-    _encrypted: { email: false, name: false },
-    deviceId: 'device-1',
-    versionVector: {},
-    lastModifiedAt: new Date(),
+    created_at: Date.parse('2024-01-10'),
+    updated_at: Date.parse('2024-01-10'),
+    deleted_at: null,
+    version_vector: {},
   },
   {
     id: 'user-4',
-    companyId: 'company-1',
     email: 'viewer@example.com',
     name: 'Dave Viewer',
-    role: UserRole.VIEW_ONLY,
-    phase: 'stabilize',
-    createdAt: new Date('2024-01-12'),
-    updatedAt: new Date('2024-01-12'),
-    _encrypted: { email: false, name: false },
-    deviceId: 'device-1',
-    versionVector: {},
-    lastModifiedAt: new Date(),
+    created_at: Date.parse('2024-01-12'),
+    updated_at: Date.parse('2024-01-12'),
+    deleted_at: null,
+    version_vector: {},
   },
 ]
 

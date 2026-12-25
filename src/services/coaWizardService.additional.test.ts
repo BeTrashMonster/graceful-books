@@ -20,7 +20,7 @@ import {
   getWizardSummary,
 } from './coaWizardService'
 import type { CoaWizardData } from '../types/wizard.types'
-import type { EncryptionContext } from '../store/types'
+import type { EncryptionContext } from '../store/receipts'
 import * as accountsStore from '../store/accounts'
 
 // Mock the accounts store

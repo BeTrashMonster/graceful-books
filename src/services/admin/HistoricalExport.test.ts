@@ -10,128 +10,115 @@ import {
   validateHistoricalExport,
   formatExportSummary,
 } from './HistoricalExport'
-import { db } from '../../store/database'
-import type {
-  UserEntity,
-  CompanyEntity,
-  TransactionEntity,
-  AccountEntity,
-  ContactEntity,
-} from '../../store/types'
-import { UserRole } from '../../types/database.types'
+import { db } from '../../db/database'
+import {
+  UserRole,
+  type User,
+  type Company,
+  type Transaction,
+  type Account,
+  type Contact,
+} from '../../types/database.types'
 
-const mockCompany: CompanyEntity = {
+const mockCompany: Partial<Company> = {
   id: 'company-1',
   name: 'Test Company Inc',
-  legalEntityType: 'llc',
-  fiscalYearEnd: { month: 12, day: 31 },
+  legal_name: 'Test Company Inc LLC',
+  fiscal_year_end: '12-31',
   currency: 'USD',
-  timezone: 'America/New_York',
   key_rotation_epoch: 0,
   created_at: Date.now(),
   updated_at: Date.now(),
-  deviceId: 'device-1',
-  versionVector: {},
-  lastModifiedAt: Date.now(),
+  deleted_at: null,
+  version_vector: {},
 }
 
-const mockRevokedUser: UserEntity = {
+const mockRevokedUser: Partial<User> = {
   id: 'revoked-user',
-  companyId: 'company-1',
   email: 'revoked@test.com',
   name: 'Revoked User',
-  role: UserRole.ACCOUNTANT,
-  phase: 'stabilize',
-  createdAt: new Date('2024-01-01'),
-  updatedAt: new Date('2024-01-01'),
-  _encrypted: { email: false, name: false },
-  deviceId: 'device-1',
-  versionVector: {},
-  lastModifiedAt: Date.now(),
+  created_at: Date.parse('2024-01-01'),
+  updated_at: Date.parse('2024-01-01'),
+  deleted_at: null,
+  version_vector: {},
 }
 
-const mockOtherUser: UserEntity = {
+const mockOtherUser: Partial<User> = {
   id: 'other-user',
-  companyId: 'company-1',
   email: 'other@test.com',
   name: 'Other User',
-  role: UserRole.ADDED_USER,
-  phase: 'organize',
-  createdAt: new Date('2024-01-01'),
-  updatedAt: new Date('2024-01-01'),
-  _encrypted: { email: false, name: false },
-  deviceId: 'device-1',
-  versionVector: {},
-  lastModifiedAt: Date.now(),
+  created_at: Date.parse('2024-01-01'),
+  updated_at: Date.parse('2024-01-01'),
+  deleted_at: null,
+  version_vector: {},
 }
 
-const mockTransactions: TransactionEntity[] = [
+const mockTransactions: Partial<Transaction>[] = [
   {
     id: 'txn-1',
-    companyId: 'company-1',
+    company_id: 'company-1',
     description: 'Transaction by revoked user',
-    date: new Date('2024-01-15'),
-    amount: 100,
-    status: 'pending',
-    createdBy: 'revoked-user',
-    lastModifiedAt: Date.now(),
-    deviceId: 'device-1',
-    versionVector: {},
+    transaction_date: Date.parse('2024-01-15'),
+    status: 'DRAFT' as any,
+    type: 'JOURNAL_ENTRY' as any,
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
+    version_vector: {},
   },
   {
     id: 'txn-2',
-    companyId: 'company-1',
+    company_id: 'company-1',
     description: 'Transaction by other user',
-    date: new Date('2024-01-16'),
-    amount: 200,
-    status: 'pending',
-    createdBy: 'other-user',
-    lastModifiedAt: Date.now(),
-    deviceId: 'device-1',
-    versionVector: {},
+    transaction_date: Date.parse('2024-01-16'),
+    status: 'DRAFT' as any,
+    type: 'JOURNAL_ENTRY' as any,
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
+    version_vector: {},
   },
   {
     id: 'txn-3',
-    companyId: 'company-1',
+    company_id: 'company-1',
     description: 'Transaction modified by revoked user',
-    date: new Date('2024-01-17'),
-    amount: 300,
-    status: 'pending',
-    createdBy: 'other-user',
-    lastModifiedBy: 'revoked-user',
-    lastModifiedAt: Date.now(),
-    deviceId: 'device-1',
-    versionVector: {},
+    transaction_date: Date.parse('2024-01-17'),
+    status: 'DRAFT' as any,
+    type: 'JOURNAL_ENTRY' as any,
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
+    version_vector: {},
   },
 ]
 
-const mockAccounts: AccountEntity[] = [
+const mockAccounts: Partial<Account>[] = [
   {
     id: 'account-1',
-    companyId: 'company-1',
+    company_id: 'company-1',
     name: 'Test Account',
-    type: 'asset',
-    code: '1000',
-    isActive: true,
-    balance: 1000,
-    createdBy: 'revoked-user',
-    lastModifiedAt: Date.now(),
-    deviceId: 'device-1',
-    versionVector: {},
+    type: 'ASSET' as any,
+    account_number: '1000',
+    active: true,
+    balance: '1000.00',
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
+    version_vector: {},
   },
 ]
 
-const mockContacts: ContactEntity[] = [
+const mockContacts: Partial<Contact>[] = [
   {
     id: 'contact-1',
-    companyId: 'company-1',
+    company_id: 'company-1',
     name: 'Test Contact',
-    type: 'customer',
-    isActive: true,
-    createdBy: 'revoked-user',
-    lastModifiedAt: Date.now(),
-    deviceId: 'device-1',
-    versionVector: {},
+    type: 'CUSTOMER' as any,
+    active: true,
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
+    version_vector: {},
   },
 ]
 
@@ -370,21 +357,16 @@ describe('HistoricalExport', () => {
 
     it('should include warning if no transactions found', async () => {
       // Create user with no transactions
-      const newUser: UserEntity = {
+      const newUser: Partial<User> = {
         id: 'new-user',
-        companyId: 'company-1',
         email: 'new@test.com',
         name: 'New User',
-        role: UserRole.VIEW_ONLY,
-        phase: 'stabilize',
-        createdAt: new Date('2024-01-01'),
-        updatedAt: new Date('2024-01-01'),
-        _encrypted: { email: false, name: false },
-        deviceId: 'device-1',
-        versionVector: {},
-        lastModifiedAt: Date.now(),
+        created_at: Date.parse('2024-01-01'),
+        updated_at: Date.parse('2024-01-01'),
+        deleted_at: null,
+        version_vector: {},
       }
-      await db.users.add(newUser)
+      await db.users.add(newUser as any)
 
       const result = await generateHistoricalExport({
         userId: 'new-user',

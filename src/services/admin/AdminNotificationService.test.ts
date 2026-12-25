@@ -13,12 +13,12 @@ import {
   type FailedRestorationNotificationData,
   type AuditChainTamperingNotificationData,
 } from './AdminNotificationService'
-import { db } from '../../store/database'
-import type { User } from '../../store/types'
+import { db } from '../../db/database'
+import type { User } from '../../types/database.types'
 import * as UserRevocationService from './UserRevocationService'
 
 // Mock database
-vi.mock('../../store/database', () => ({
+vi.mock('../../db/database', () => ({
   db: {
     users: {
       where: vi.fn(),
@@ -32,33 +32,36 @@ vi.mock('./UserRevocationService', () => ({
 }))
 
 describe('AdminNotificationService', () => {
-  const mockAdmins: User[] = [
+  const mockAdmins: Partial<User>[] = [
     {
       id: 'admin-1',
-      companyId: 'company-1',
       name: 'Admin One',
       email: 'admin1@company.com',
-      role: 'admin',
-      createdAt: new Date('2024-01-01'),
+      created_at: Date.parse('2024-01-01'),
+      updated_at: Date.parse('2024-01-01'),
+      deleted_at: null,
+      version_vector: {},
     },
     {
       id: 'admin-2',
-      companyId: 'company-1',
       name: 'Admin Two',
       email: 'admin2@company.com',
-      role: 'admin',
-      createdAt: new Date('2024-01-02'),
+      created_at: Date.parse('2024-01-02'),
+      updated_at: Date.parse('2024-01-02'),
+      deleted_at: null,
+      version_vector: {},
     },
   ]
 
-  const mockNonAdmins: User[] = [
+  const mockNonAdmins: Partial<User>[] = [
     {
       id: 'manager-1',
-      companyId: 'company-1',
       name: 'Manager One',
       email: 'manager@company.com',
-      role: 'manager',
-      createdAt: new Date('2024-01-03'),
+      created_at: Date.parse('2024-01-03'),
+      updated_at: Date.parse('2024-01-03'),
+      deleted_at: null,
+      version_vector: {},
     },
   ]
 
@@ -408,7 +411,7 @@ describe('AdminNotificationService', () => {
     })
 
     it('should handle users without emails', async () => {
-      const adminWithoutEmail = {
+      const adminWithoutEmail: Partial<User> = {
         ...mockAdmins[0],
         email: '',
       }

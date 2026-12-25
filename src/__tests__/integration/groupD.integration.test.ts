@@ -53,11 +53,12 @@ import { createAuditLog, queryAuditLogs } from '../../store/auditLogs'
 
 // Types
 import type { CoaWizardData } from '../../types/wizard.types'
-import type { JournalEntry, AccountType, Account } from '../../types'
+import type { JournalEntry } from '../../types'
 import type { EmailGenerationContext } from '../../types/email.types'
 import { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklistItems.schema'
 import { TutorialStatus } from '../../types/tutorial.types'
-import type { AuditLogEntity } from '../../store/types'
+import type { AuditLog, Account } from '../../types/database.types'
+import { AccountType, ContactType, AuditAction, AuditEntityType } from '../../types/database.types'
 
 // Templates
 import { getTemplateById } from '../../data/industryTemplates'
@@ -194,9 +195,9 @@ describe('Group D Integration Tests', () => {
 
       // STEP 2: Record transactions using the created accounts
       const accounts = accountsResult.data
-      const revenueAccount = accounts.find((a: Account) => a.type === 'income')
-      const expenseAccount = accounts.find((a: Account) => a.type === 'expense')
-      const assetAccount = accounts.find((a: Account) => a.type === 'asset')
+      const revenueAccount = accounts.find((a: Account) => a.type === AccountType.INCOME)
+      const expenseAccount = accounts.find((a: Account) => a.type === AccountType.EXPENSE)
+      const assetAccount = accounts.find((a: Account) => a.type === AccountType.ASSET)
 
       expect(revenueAccount).toBeDefined()
       expect(expenseAccount).toBeDefined()
@@ -282,8 +283,8 @@ describe('Group D Integration Tests', () => {
 
       // STEP 5: Verify audit trail was created (if audit logging is enabled)
       const auditLogsResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'account',
+        company_id: testCompanyId,
+        entity_type: AuditEntityType.ACCOUNT,
       })
       // Audit logging might not be fully implemented yet, so we just verify the call works
       expect(auditLogsResult).toBeDefined()
@@ -293,8 +294,8 @@ describe('Group D Integration Tests', () => {
 
       // Verify transaction audit logs (if available)
       const txnAuditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'transaction',
+        company_id: testCompanyId,
+        entity_type: AuditEntityType.TRANSACTION,
       })
       expect(txnAuditResult).toBeDefined()
       if (txnAuditResult.success) {
@@ -323,7 +324,7 @@ describe('Group D Integration Tests', () => {
       wizardData.customAccounts.push({
         name: 'Special Revenue Account',
         accountNumber: '9999',
-        type: 'income',
+        type: 'income', // Using string literal from types/index.ts AccountType
         description: 'Custom revenue account',
       })
 
@@ -343,7 +344,7 @@ describe('Group D Integration Tests', () => {
       const customAccount = accountsResult.data.find((a: Account) => a.name === 'Special Revenue Account')
       expect(customAccount).toBeDefined()
       expect(customAccount?.accountNumber).toBe('9999')
-      expect(customAccount?.type).toBe('income')
+      expect(customAccount?.type).toBe(AccountType.INCOME)
     })
   })
 
@@ -357,35 +358,38 @@ describe('Group D Integration Tests', () => {
     it('should reconcile bank statement with existing transactions', async () => {
       // STEP 1: Create accounts
       const bankAccount = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Business Checking',
-        accountNumber: '1000',
-        type: 'asset',
+        account_number: '1000',
+        type: AccountType.ASSET,
         description: 'Main business bank account',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       expect(bankAccount.success).toBe(true)
       if (!bankAccount.success) throw new Error(bankAccount.error.message)
       const accountId = bankAccount.data.id
 
       const revenueAccount = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Revenue',
-        accountNumber: '4000',
-        type: 'income',
+        account_number: '4000',
+        type: AccountType.INCOME,
         description: 'Revenue account',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       expect(revenueAccount.success).toBe(true)
       if (!revenueAccount.success) throw new Error(revenueAccount.error.message)
 
       const expenseAccount = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Office Expenses',
-        accountNumber: '5000',
-        type: 'expense',
+        account_number: '5000',
+        type: AccountType.EXPENSE,
         description: 'Office expense account',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       expect(expenseAccount.success).toBe(true)
       if (!expenseAccount.success) throw new Error(expenseAccount.error.message)
@@ -499,8 +503,8 @@ describe('Group D Integration Tests', () => {
       // Note: Audit logs would be created by the store layer, not the service
       // This is a placeholder for when that integration is complete
       const auditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'transaction',
+        company_id: testCompanyId,
+        entity_type: AuditEntityType.TRANSACTION,
       })
       expect(auditResult).toBeDefined()
     })
@@ -508,23 +512,25 @@ describe('Group D Integration Tests', () => {
     it('should handle unmatched transactions in reconciliation', async () => {
       // Create accounts
       const bankAccount = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Business Checking',
-        accountNumber: '1000',
-        type: 'asset',
+        account_number: '1000',
+        type: AccountType.ASSET,
         description: 'Main business bank account',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       if (!bankAccount.success) throw new Error(bankAccount.error.message)
       const accountId = bankAccount.data.id
 
       const revenueAccount = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Revenue',
-        accountNumber: '4000',
-        type: 'income',
+        account_number: '4000',
+        type: AccountType.INCOME,
         description: 'Revenue account',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       if (!revenueAccount.success) throw new Error(revenueAccount.error.message)
 
@@ -595,33 +601,34 @@ describe('Group D Integration Tests', () => {
     it('should create vendors and link them to expense transactions', async () => {
       // STEP 1: Create expense account
       const expenseAccount = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Office Expenses',
-        accountNumber: '6000',
-        type: 'expense',
+        account_number: '6000',
+        type: AccountType.EXPENSE,
         description: 'General office expenses',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       expect(expenseAccount.success).toBe(true)
 
       // STEP 2: Create vendors
       const vendor1 = await createContact({
-        companyId: testCompanyId,
-        type: 'vendor',
+        company_id: testCompanyId,
+        type: ContactType.VENDOR,
         name: 'Office Supply Co',
         email: 'orders@officesupply.com',
         phone: '555-0100',
-        isActive: true,
+        active: true,
       })
       expect(vendor1.success).toBe(true)
 
       const vendor2 = await createContact({
-        companyId: testCompanyId,
-        type: 'vendor',
+        company_id: testCompanyId,
+        type: ContactType.VENDOR,
         name: 'Tech Supplies Inc',
         email: 'sales@techsupplies.com',
         phone: '555-0200',
-        isActive: true,
+        active: true,
         is1099Eligible: true,
       })
       expect(vendor2.success).toBe(true)
@@ -684,7 +691,7 @@ describe('Group D Integration Tests', () => {
       // STEP 4: Query vendors
       const vendorsResult = await db.contacts
         .where('[companyId+type]')
-        .equals([testCompanyId, 'vendor'])
+        .equals([testCompanyId, ContactType.VENDOR])
         .toArray()
 
       expect(vendorsResult.length).toBe(2)
@@ -972,20 +979,22 @@ describe('Group D Integration Tests', () => {
       // STEP 1: Create accounts
       const accounts = [
         {
-          companyId: testCompanyId,
+          company_id: testCompanyId,
           name: 'Cash',
-          accountNumber: '1000',
-          type: 'asset' as AccountType,
+          account_number: '1000',
+          type: AccountType.ASSET,
           description: 'Cash account',
-          isActive: true,
+          active: true,
+          parent_id: null,
         },
         {
-          companyId: testCompanyId,
+          company_id: testCompanyId,
           name: 'Revenue',
-          accountNumber: '4000',
-          type: 'income' as AccountType,
+          account_number: '4000',
+          type: AccountType.INCOME,
           description: 'Revenue account',
-          isActive: true,
+          active: true,
+          parent_id: null,
         },
       ]
 
@@ -1016,19 +1025,20 @@ describe('Group D Integration Tests', () => {
     it('should handle database statistics correctly', async () => {
       // Create test data
       await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Test Account',
-        accountNumber: '1000',
-        type: 'asset',
+        account_number: '1000',
+        type: AccountType.ASSET,
         description: 'Test',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
 
       await createContact({
-        companyId: testCompanyId,
-        type: 'vendor',
+        company_id: testCompanyId,
+        type: ContactType.VENDOR,
         name: 'Test Vendor',
-        isActive: true,
+        active: true,
       })
 
       // Get statistics
@@ -1049,43 +1059,45 @@ describe('Group D Integration Tests', () => {
     it('should create audit logs for account and transaction operations', async () => {
       // STEP 1: Create account (should trigger audit log)
       const account = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Test Account',
-        accountNumber: '1000',
-        type: 'asset',
+        account_number: '1000',
+        type: AccountType.ASSET,
         description: 'Test account',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       expect(account.success).toBe(true)
       if (!account.success) throw new Error(account.error.message)
 
       // Create revenue account for offsetting
       const revenueAccount = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Revenue',
-        accountNumber: '4000',
-        type: 'income',
+        account_number: '4000',
+        type: AccountType.INCOME,
         description: 'Revenue account',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
       expect(revenueAccount.success).toBe(true)
       if (!revenueAccount.success) throw new Error(revenueAccount.error.message)
 
       // Manually create audit log (store layer would do this automatically)
       await createAuditLog({
-        companyId: testCompanyId,
-        entityType: 'account',
-        entityId: account.data.id,
-        userId: testUserId,
-        action: 'create',
-        beforeValues: undefined,
-        afterValues: JSON.stringify({
+        company_id: testCompanyId,
+        entity_type: AuditEntityType.ACCOUNT,
+        entity_id: account.data.id,
+        user_id: testUserId,
+        action: AuditAction.CREATE,
+        before_value: null,
+        after_value: JSON.stringify({
           name: account.data.name,
           type: account.data.type,
         }),
-        changedFields: ['name', 'type'],
-        ipAddress: undefined,
-        userAgent: undefined,
+        changed_fields: ['name', 'type'],
+        ip_address: null,
+        user_agent: null,
       })
 
       // STEP 2: Create transaction (should trigger audit log)
@@ -1101,41 +1113,41 @@ describe('Group D Integration Tests', () => {
       )
 
       await createAuditLog({
-        companyId: testCompanyId,
-        entityType: 'transaction',
-        entityId: transaction.id,
-        userId: testUserId,
-        action: 'create',
-        beforeValues: undefined,
-        afterValues: JSON.stringify({
+        company_id: testCompanyId,
+        entity_type: AuditEntityType.TRANSACTION,
+        entity_id: transaction.id,
+        user_id: testUserId,
+        action: AuditAction.CREATE,
+        before_value: null,
+        after_value: JSON.stringify({
           memo: transaction.memo,
           amount: 1000,
         }),
-        changedFields: ['memo', 'amount'],
-        ipAddress: undefined,
-        userAgent: undefined,
+        changed_fields: ['memo', 'amount'],
+        ip_address: null,
+        user_agent: null,
       })
 
       // STEP 3: Query audit logs (if audit logging is implemented)
-      const auditLogs = await queryAuditLogs({ companyId: testCompanyId })
+      const auditLogs = await queryAuditLogs({ company_id: testCompanyId })
       expect(auditLogs).toBeDefined()
 
       // Only verify audit log details if query succeeded
       if (auditLogs.success && auditLogs.data.length >= 2) {
         // STEP 4: Verify account audit log
         const accountAudit = auditLogs.data.find(
-          (log: AuditLogEntity) => log.entityType === 'account' && log.entityId === account.data.id
+          (log: AuditLog) => log.entity_type === AuditEntityType.ACCOUNT && log.entity_id === account.data.id
         )
         expect(accountAudit).toBeDefined()
-        expect(accountAudit?.action).toBe('create')
-        expect(accountAudit?.afterValues).toBeDefined()
+        expect(accountAudit?.action).toBe(AuditAction.CREATE)
+        expect(accountAudit?.after_value).toBeDefined()
 
         // STEP 5: Verify transaction audit log
         const txnAudit = auditLogs.data.find(
-          (log: AuditLogEntity) => log.entityType === 'transaction' && log.entityId === transaction.id
+          (log: AuditLog) => log.entity_type === AuditEntityType.TRANSACTION && log.entity_id === transaction.id
         )
         expect(txnAudit).toBeDefined()
-        expect(txnAudit?.action).toBe('create')
+        expect(txnAudit?.action).toBe(AuditAction.CREATE)
       }
 
       // STEP 6: Verify audit logs are immutable (no soft delete timestamp)
@@ -1163,8 +1175,8 @@ describe('Group D Integration Tests', () => {
       if (!accountsResult.success) throw new Error(accountsResult.error.message)
       const accounts = accountsResult.data
       const cashAccount = accounts.find((a: Account) => a.name.toLowerCase().includes('cash') || a.name.toLowerCase().includes('checking'))
-      const revenueAccount = accounts.find((a: Account) => a.type === 'income')
-      const expenseAccount = accounts.find((a: Account) => a.type === 'expense')
+      const revenueAccount = accounts.find((a: Account) => a.type === AccountType.INCOME)
+      const expenseAccount = accounts.find((a: Account) => a.type === AccountType.EXPENSE)
 
       expect(cashAccount).toBeDefined()
       expect(revenueAccount).toBeDefined()
@@ -1172,11 +1184,11 @@ describe('Group D Integration Tests', () => {
 
       // STEP 2: Create vendor (D5)
       const vendor = await createContact({
-        companyId: testCompanyId,
-        type: 'vendor',
+        company_id: testCompanyId,
+        type: ContactType.VENDOR,
         name: 'Acme Supplies',
         email: 'billing@acme.com',
-        isActive: true,
+        active: true,
       })
       expect(vendor.success).toBe(true)
       if (!vendor.success) throw new Error(vendor.error.message)
@@ -1263,7 +1275,7 @@ describe('Group D Integration Tests', () => {
       expect((balanceSheet as any).data.totalAssets).toBeGreaterThanOrEqual(0)
 
       // STEP 6: Verify audit trail exists for all operations (if implemented)
-      const auditLogs = await queryAuditLogs({ companyId: testCompanyId })
+      const auditLogs = await queryAuditLogs({ company_id: testCompanyId })
       expect(auditLogs).toBeDefined()
       // Audit logging might not be fully implemented, so only verify if successful
       if (auditLogs.success) {

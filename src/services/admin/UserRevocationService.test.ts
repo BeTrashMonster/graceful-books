@@ -10,9 +10,8 @@ import {
   verifyRevocationSecurity,
   getRevocationHistory,
 } from './UserRevocationService'
-import { db } from '../../store/database'
-import type { UserEntity, CompanyEntity } from '../../store/types'
-import { UserRole } from '../../types/database.types'
+import { db } from '../../db/database'
+import { UserRole, type User, type Company } from '../../types/database.types'
 import * as KeyRotationService from '../backup/KeyRotationService'
 
 // Mock the KeyRotationService
@@ -20,64 +19,47 @@ vi.mock('../backup/KeyRotationService', () => ({
   incrementKeyRotationEpoch: vi.fn(),
 }))
 
-const mockCompany: CompanyEntity = {
+const mockCompany: Partial<Company> = {
   id: 'company-1',
   name: 'Test Company',
-  legalEntityType: 'llc',
-  fiscalYearEnd: { month: 12, day: 31 },
+  legal_name: 'Test Company LLC',
+  fiscal_year_end: '12-31',
   currency: 'USD',
-  timezone: 'America/New_York',
   key_rotation_epoch: 0,
   created_at: Date.now(),
   updated_at: Date.now(),
-  deviceId: 'device-1',
-  versionVector: {},
-  lastModifiedAt: Date.now(),
+  deleted_at: null,
+  version_vector: {},
 }
 
-const mockAdminUser: UserEntity = {
+const mockAdminUser: Partial<User> = {
   id: 'admin-1',
-  companyId: 'company-1',
   email: 'admin@test.com',
   name: 'Admin User',
-  role: UserRole.ADMIN,
-  phase: 'organize',
-  createdAt: new Date('2024-01-01'),
-  updatedAt: new Date('2024-01-01'),
-  _encrypted: { email: false, name: false },
-  deviceId: 'device-1',
-  versionVector: {},
-  lastModifiedAt: Date.now(),
+  created_at: Date.parse('2024-01-01'),
+  updated_at: Date.parse('2024-01-01'),
+  deleted_at: null,
+  version_vector: {},
 }
 
-const mockUserToRevoke: UserEntity = {
+const mockUserToRevoke: Partial<User> = {
   id: 'user-to-revoke',
-  companyId: 'company-1',
   email: 'revoke@test.com',
   name: 'User To Revoke',
-  role: UserRole.ACCOUNTANT,
-  phase: 'stabilize',
-  createdAt: new Date('2024-01-01'),
-  updatedAt: new Date('2024-01-01'),
-  _encrypted: { email: false, name: false },
-  deviceId: 'device-1',
-  versionVector: {},
-  lastModifiedAt: Date.now(),
+  created_at: Date.parse('2024-01-01'),
+  updated_at: Date.parse('2024-01-01'),
+  deleted_at: null,
+  version_vector: {},
 }
 
-const mockRemainingUser: UserEntity = {
+const mockRemainingUser: Partial<User> = {
   id: 'remaining-user',
-  companyId: 'company-1',
   email: 'remaining@test.com',
   name: 'Remaining User',
-  role: UserRole.ADDED_USER,
-  phase: 'organize',
-  createdAt: new Date('2024-01-01'),
-  updatedAt: new Date('2024-01-01'),
-  _encrypted: { email: false, name: false },
-  deviceId: 'device-1',
-  versionVector: {},
-  lastModifiedAt: Date.now(),
+  created_at: Date.parse('2024-01-01'),
+  updated_at: Date.parse('2024-01-01'),
+  deleted_at: null,
+  version_vector: {},
 }
 
 describe('UserRevocationService', () => {
@@ -143,8 +125,8 @@ describe('UserRevocationService', () => {
       const revokedUser = await db.users.get('user-to-revoke')
       expect(revokedUser).toBeDefined()
       if (!revokedUser) return
-      expect(revokedUser.deletedAt).toBeDefined()
-      expect(revokedUser.deletedAt).toBeGreaterThan(0)
+      expect(revokedUser.deleted_at).toBeDefined()
+      expect(revokedUser.deleted_at).toBeGreaterThan(0)
     })
 
     it('should increment key rotation epoch', async () => {
@@ -270,29 +252,29 @@ describe('UserRevocationService', () => {
       await db.transactions.bulkAdd([
         {
           id: 'txn-1',
-          companyId: 'company-1',
+          company_id: 'company-1',
           description: 'Test Transaction',
-          date: new Date(),
-          amount: 100,
-          status: 'pending',
-          createdBy: 'user-1',
-          lastModifiedAt: Date.now(),
-          deviceId: 'device-1',
-          versionVector: {},
+          transaction_date: Date.now(),
+          status: 'DRAFT',
+          type: 'JOURNAL_ENTRY',
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
         {
           id: 'txn-2',
-          companyId: 'company-1',
+          company_id: 'company-1',
           description: 'Test Transaction 2',
-          date: new Date(),
-          amount: 200,
-          status: 'pending',
-          createdBy: 'user-1',
-          lastModifiedAt: Date.now(),
-          deviceId: 'device-1',
-          versionVector: {},
+          transaction_date: Date.now(),
+          status: 'DRAFT',
+          type: 'JOURNAL_ENTRY',
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
-      ])
+      ] as any)
 
       const result = await revokeUserAccess({
         userId: 'user-to-revoke',
@@ -356,7 +338,7 @@ describe('UserRevocationService', () => {
     it('should return false for revoked user', async () => {
       // Revoke user
       await db.users.update('user-to-revoke', {
-        deletedAt: Date.now(),
+        deleted_at: Date.now(),
       })
 
       const result = await verifyRevocationSecurity('user-to-revoke', 'company-1')
@@ -379,9 +361,9 @@ describe('UserRevocationService', () => {
       expect(result.reason).toContain('not found')
     })
 
-    it('should return false for user with deletedAt set', async () => {
+    it('should return false for user with deleted_at set', async () => {
       await db.users.update('user-to-revoke', {
-        deletedAt: Date.now(),
+        deleted_at: Date.now(),
       })
 
       const result = await verifyRevocationSecurity('user-to-revoke', 'company-1')
@@ -406,21 +388,16 @@ describe('UserRevocationService', () => {
       })
 
       // Add another user and revoke them
-      const anotherUser: UserEntity = {
+      const anotherUser: Partial<User> = {
         id: 'another-user',
-        companyId: 'company-1',
         email: 'another@test.com',
         name: 'Another User',
-        role: UserRole.ACCOUNTANT,
-        phase: 'stabilize',
-        createdAt: new Date('2024-01-01'),
-        updatedAt: new Date('2024-01-01'),
-        _encrypted: { email: false, name: false },
-        deviceId: 'device-1',
-        versionVector: {},
-        lastModifiedAt: Date.now(),
+        created_at: Date.parse('2024-01-01'),
+        updated_at: Date.parse('2024-01-01'),
+        deleted_at: null,
+        version_vector: {},
       }
-      await db.users.add(anotherUser)
+      await db.users.add(anotherUser as any)
 
       vi.mocked(KeyRotationService.incrementKeyRotationEpoch).mockResolvedValue({
         success: true,
@@ -467,21 +444,16 @@ describe('UserRevocationService', () => {
       await new Promise((resolve) => setTimeout(resolve, 10))
 
       // Second revocation
-      const anotherUser: UserEntity = {
+      const anotherUser: Partial<User> = {
         id: 'another-user',
-        companyId: 'company-1',
         email: 'another@test.com',
         name: 'Another User',
-        role: UserRole.ACCOUNTANT,
-        phase: 'stabilize',
-        createdAt: new Date('2024-01-01'),
-        updatedAt: new Date('2024-01-01'),
-        _encrypted: { email: false, name: false },
-        deviceId: 'device-1',
-        versionVector: {},
-        lastModifiedAt: Date.now(),
+        created_at: Date.parse('2024-01-01'),
+        updated_at: Date.parse('2024-01-01'),
+        deleted_at: null,
+        version_vector: {},
       }
-      await db.users.add(anotherUser)
+      await db.users.add(anotherUser as any)
 
       vi.mocked(KeyRotationService.incrementKeyRotationEpoch).mockResolvedValue({
         success: true,

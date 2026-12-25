@@ -8,11 +8,11 @@ import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { BackupPermissions } from './BackupPermissions'
-import { db } from '../../store/database'
-import type { User } from '../../store/types'
+import { db } from '../../db/database'
+import type { User } from '../../types/database.types'
 
 // Mock database
-vi.mock('../../store/database', () => ({
+vi.mock('../../db/database', () => ({
   db: {
     users: {
       where: vi.fn(),
@@ -50,38 +50,30 @@ vi.mock('../feedback/ErrorMessage', () => ({
 }))
 
 describe('BackupPermissions', () => {
-  const mockUsers: User[] = [
+  const mockUsers: Partial<User>[] = [
     {
       id: 'user-1',
-      companyId: 'company-1',
       name: 'Admin User',
       email: 'admin@company.com',
-      role: 'admin',
-      createdAt: new Date('2024-01-01'),
-      metadata: {
-        hasEmailBackupPermission: true,
-        emailBackupPermissionModified: Date.parse('2024-01-10T10:00:00Z'),
-      },
+      created_at: Date.parse('2024-01-01'),
+      updated_at: Date.parse('2024-01-01'),
+      deleted_at: null,
     },
     {
       id: 'user-2',
-      companyId: 'company-1',
       name: 'Manager User',
       email: 'manager@company.com',
-      role: 'manager',
-      createdAt: new Date('2024-01-02'),
-      metadata: {
-        hasEmailBackupPermission: false,
-      },
+      created_at: Date.parse('2024-01-02'),
+      updated_at: Date.parse('2024-01-02'),
+      deleted_at: null,
     },
     {
       id: 'user-3',
-      companyId: 'company-1',
       name: 'Bookkeeper User',
       email: 'bookkeeper@company.com',
-      role: 'bookkeeper',
-      createdAt: new Date('2024-01-03'),
-      metadata: {},
+      created_at: Date.parse('2024-01-03'),
+      updated_at: Date.parse('2024-01-03'),
+      deleted_at: null,
     },
   ]
 
