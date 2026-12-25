@@ -18,7 +18,7 @@ import { useProducts } from '../../hooks/useProducts'
 import { CatalogForm, type CatalogFormData } from './CatalogForm'
 import { Modal } from '../modals/Modal'
 import { Button } from '../core/Button'
-import type { Product } from '../../store/products'
+import type { Product } from '../../types/database.types'
 import styles from './WhatISell.module.css'
 
 type CatalogFilter = 'all' | 'product' | 'service'
@@ -41,21 +41,24 @@ type ModalState =
   | { type: 'delete'; item: Product }
 
 /**
- * Format price for display (prices stored as numbers, not cents in products)
+ * Format price for display (prices stored as strings in database)
  */
-function formatPrice(price: number): string {
+function formatPrice(price: string | number): string {
+  const numericPrice = typeof price === 'string' ? parseFloat(price) : price
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-  }).format(price)
+  }).format(numericPrice)
 }
 
 /**
  * Calculate gross margin
  */
-function getMargin(price: number, cost: number | undefined): string | null {
-  if (!cost || cost === 0 || price === 0) return null
-  const margin = ((price - cost) / price) * 100
+function getMargin(price: string | number, cost: string | null | undefined): string | null {
+  const numericPrice = typeof price === 'string' ? parseFloat(price) : price
+  const numericCost = cost ? (typeof cost === 'string' ? parseFloat(cost) : cost) : undefined
+  if (!numericCost || numericCost === 0 || numericPrice === 0) return null
+  const margin = ((numericPrice - numericCost) / numericPrice) * 100
   return `${margin.toFixed(0)}%`
 }
 
@@ -165,9 +168,11 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
   }
 
   // Calculate margin value for sorting (returns number or null)
-  const getMarginValue = (price: number, cost: number | undefined): number | null => {
-    if (!cost || cost === 0 || price === 0) return null
-    return ((price - cost) / price) * 100
+  const getMarginValue = (price: string | number, cost: string | null | undefined): number | null => {
+    const numericPrice = typeof price === 'string' ? parseFloat(price) : price
+    const numericCost = cost ? (typeof cost === 'string' ? parseFloat(cost) : cost) : undefined
+    if (!numericCost || numericCost === 0 || numericPrice === 0) return null
+    return ((numericPrice - numericCost) / numericPrice) * 100
   }
 
   // Sort items based on current sort state
@@ -186,16 +191,16 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
           comparison = a.type.localeCompare(b.type)
           break
         case 'price':
-          comparison = a.price - b.price
+          comparison = parseFloat(a.unit_price) - parseFloat(b.unit_price)
           break
         case 'cost':
-          const aCost = a.cost ?? -Infinity
-          const bCost = b.cost ?? -Infinity
+          const aCost = a.cost ? parseFloat(a.cost) : -Infinity
+          const bCost = b.cost ? parseFloat(b.cost) : -Infinity
           comparison = aCost - bCost
           break
         case 'margin':
-          const aMargin = getMarginValue(a.price, a.cost) ?? -Infinity
-          const bMargin = getMarginValue(b.price, b.cost) ?? -Infinity
+          const aMargin = getMarginValue(a.unit_price, a.cost) ?? -Infinity
+          const bMargin = getMarginValue(b.unit_price, b.cost) ?? -Infinity
           comparison = aMargin - bMargin
           break
       }
@@ -247,8 +252,8 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
     if (filter !== 'all') return null
 
     return {
-      products: filteredItems.filter((item) => item.type === 'product'),
-      services: filteredItems.filter((item) => item.type === 'service'),
+      products: filteredItems.filter((item) => item.type === 'PRODUCT'),
+      services: filteredItems.filter((item) => item.type === 'SERVICE'),
     }
   }, [filteredItems, filter])
 
@@ -323,7 +328,7 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
   const renderItemCard = (item: Product) => (
     <div
       key={item.id}
-      className={`${styles.itemCard} ${item.type === 'product' ? styles.itemCardProduct : styles.itemCardService}`}
+      className={`${styles.itemCard} ${item.type === 'PRODUCT' ? styles.itemCardProduct : styles.itemCardService}`}
       onClick={() => handleEdit(item)}
       role="button"
       tabIndex={0}
@@ -343,10 +348,10 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
         )}
       </div>
       <div className={styles.itemMeta}>
-        <span className={styles.itemPrice}>{formatPrice(item.price)}</span>
-        {item.cost !== undefined && (
+        <span className={styles.itemPrice}>{formatPrice(item.unit_price)}</span>
+        {item.cost !== null && (
           <span className={styles.itemMargin}>
-            {getMargin(item.price, item.cost)} margin
+            {getMargin(item.unit_price, item.cost)} margin
           </span>
         )}
         <div className={styles.itemTags}>
@@ -405,13 +410,13 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
               <div className={styles.listItemInfo}>
                 <span className={styles.listItemName}>{item.name}</span>
                 <div className={styles.listItemMeta}>
-                  <span className={`${styles.typeTag} ${item.type === 'product' ? styles.typeTagProduct : styles.typeTagService}`}>
-                    {item.type === 'product' ? 'Product' : 'Service'}
+                  <span className={`${styles.typeTag} ${item.type === 'PRODUCT' ? styles.typeTagProduct : styles.typeTagService}`}>
+                    {item.type === 'PRODUCT' ? 'Product' : 'Service'}
                   </span>
                   {item.sku && <span>{item.sku}</span>}
                 </div>
               </div>
-              <span className={styles.listItemPrice}>{formatPrice(item.price)}</span>
+              <span className={styles.listItemPrice}>{formatPrice(item.unit_price)}</span>
             </button>
           ))}
           {sortedItems.length === 0 && (
@@ -437,8 +442,8 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
       )
     }
 
-    const margin = selectedItem.type === 'product' && selectedItem.cost !== undefined
-      ? ((selectedItem.price - selectedItem.cost) / selectedItem.price * 100).toFixed(0)
+    const margin = selectedItem.type === 'PRODUCT' && selectedItem.cost !== null
+      ? (((parseFloat(selectedItem.unit_price) - parseFloat(selectedItem.cost)) / parseFloat(selectedItem.unit_price)) * 100).toFixed(0)
       : null
 
     return (
@@ -448,8 +453,8 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
           <div className={styles.detailHeaderLeft}>
             <div className={styles.detailHeaderTop}>
               <h2 className={styles.detailName}>{selectedItem.name}</h2>
-              <span className={`${styles.typeTag} ${selectedItem.type === 'product' ? styles.typeTagProduct : styles.typeTagService}`}>
-                {selectedItem.type === 'product' ? 'Product' : 'Service'}
+              <span className={`${styles.typeTag} ${selectedItem.type === 'PRODUCT' ? styles.typeTagProduct : styles.typeTagService}`}>
+                {selectedItem.type === 'PRODUCT' ? 'Product' : 'Service'}
               </span>
               <Button variant="outline" size="sm" onClick={() => handleEdit(selectedItem)} className={styles.editButton}>
                 Edit
@@ -462,9 +467,9 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
           <div className={styles.detailHeaderStats}>
             <div className={styles.detailStat}>
               <span className={styles.detailStatLabel}>Price</span>
-              <span className={styles.detailStatValue}>{formatPrice(selectedItem.price)}</span>
+              <span className={styles.detailStatValue}>{formatPrice(selectedItem.unit_price)}</span>
             </div>
-            {selectedItem.type === 'product' && selectedItem.cost !== undefined && (
+            {selectedItem.type === 'PRODUCT' && selectedItem.cost !== null && (
               <>
                 <div className={styles.detailStat}>
                   <span className={styles.detailStatLabel}>Cost</span>
@@ -491,7 +496,7 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
           </div>
           <div className={styles.detailInfoItem}>
             <span className={styles.detailInfoLabel}>Status</span>
-            <span className={styles.detailInfoValue}>{selectedItem.isActive ? 'Active' : 'Inactive'}</span>
+            <span className={styles.detailInfoValue}>{selectedItem.active ? 'Active' : 'Inactive'}</span>
           </div>
         </div>
 
@@ -499,7 +504,7 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
         <div className={styles.detailSection}>
           <h3 className={styles.detailSectionTitle}>Recent Invoices</h3>
           <div className={styles.detailSectionEmpty}>
-            No invoices yet for this {selectedItem.type}
+            No invoices yet for this {selectedItem.type === 'PRODUCT' ? 'product' : 'service'}
           </div>
         </div>
 

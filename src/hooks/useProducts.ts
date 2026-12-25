@@ -22,15 +22,16 @@ import {
   batchCreateProducts,
 } from '../store/products'
 import { useAuth } from '../contexts/AuthContext'
-import type { Product, DatabaseResult, BatchResult } from '../types/database.types'
+import type { Product } from '../types/database.types'
+import type { DatabaseResult, BatchResult } from '../store/receipts'
 
 /**
  * Product query options
  */
 export interface UseProductsOptions {
-  company_id?: string
-  type?: 'product' | 'service'
-  active?: boolean
+  companyId?: string
+  type?: 'PRODUCT' | 'SERVICE'
+  isActive?: boolean
   includeDeleted?: boolean
 }
 
@@ -109,23 +110,23 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
   const { companyId: authCompanyId } = useAuth()
 
   const {
-    company_id: optionsCompanyId,
+    companyId: optionsCompanyId,
     type,
-    active,
+    isActive,
     includeDeleted = false,
   } = options
 
-  // Use company_id from options if provided, otherwise use auth companyId
+  // Use companyId from options if provided, otherwise use auth companyId
   const company_id = optionsCompanyId || authCompanyId
 
   // Build filter object
   const filter = useMemo(
     () => ({
       type,
-      active,
+      active: isActive,
       includeDeleted,
     }),
-    [type, active, includeDeleted]
+    [type, isActive, includeDeleted]
   )
 
   // Use live query for real-time updates
@@ -142,12 +143,12 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
 
   // Split into products and services
   const products = useMemo(
-    () => (allItems || []).filter((item) => item.type === 'product'),
+    () => (allItems || []).filter((item) => item.type === 'PRODUCT'),
     [allItems]
   )
 
   const services = useMemo(
-    () => (allItems || []).filter((item) => item.type === 'service'),
+    () => (allItems || []).filter((item) => item.type === 'SERVICE'),
     [allItems]
   )
 

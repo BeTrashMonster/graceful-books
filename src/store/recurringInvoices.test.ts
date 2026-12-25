@@ -7,7 +7,17 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { db } from './database';
-import type { EncryptionService } from './types';
+
+/**
+ * Mock EncryptionService interface for testing
+ * Matches the interface used in the recurringInvoices.ts store
+ */
+interface EncryptionService {
+  encrypt: (data: string) => Promise<string>;
+  decrypt: (data: string) => Promise<string>;
+  encryptField: <T>(field: T) => Promise<string>;
+  decryptField: <T>(encrypted: string) => Promise<T>;
+}
 import {
   createRecurringInvoice,
   getRecurringInvoice,

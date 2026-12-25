@@ -9,7 +9,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { db, type DatabaseExport } from './index';
-import type { Account, Company, Contact, Product } from '../types/database.types';
+import type { Account, Company, Contact, Product, AccountType, ProductType, ContactType } from '../types/database.types';
 
 describe('db.importAllData', () => {
   // Helper to create a minimal valid DatabaseExport
@@ -57,25 +57,29 @@ describe('db.importAllData', () => {
       accounts: [
         {
           id: 'acc-1',
-          companyId: 'company-1',
-          accountNumber: '1000',
+          company_id: 'company-1',
+          account_number: '1000',
           name: 'Cash',
-          type: 'asset',
-          normalBalance: 'debit',
-          isActive: true,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          versionVector: { 'device-1': 1 },
+          type: 'ASSET' as AccountType,
+          balance: '0',
+          description: null,
+          parent_id: null,
+          active: true,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: { 'device-1': 1 },
         } as Partial<Account>,
       ],
       companies: [
         {
           id: 'company-1',
           name: 'Test Company',
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          versionVector: { 'device-1': 1 },
-        } as Partial<Account>,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: { 'device-1': 1 },
+        } as Partial<Company>,
       ],
     });
 
@@ -101,28 +105,34 @@ describe('db.importAllData', () => {
     // Seed database with existing data
     const existingAccount = {
       id: 'acc-1', // Same ID as backup - should be replaced
-      companyId: 'company-1',
-      accountNumber: '1000',
+      company_id: 'company-1',
+      account_number: '1000',
       name: 'OLD Cash Account',
-      type: 'asset',
-      normalBalance: 'debit',
-      isActive: true,
-      createdAt: Date.now() - 100000,
-      updatedAt: Date.now() - 100000,
-      versionVector: { 'device-1': 1 },
+      type: 'ASSET' as AccountType,
+      balance: '0',
+      description: null,
+      parent_id: null,
+      active: true,
+      created_at: Date.now() - 100000,
+      updated_at: Date.now() - 100000,
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
     };
 
     const existingOrphan = {
       id: 'acc-orphan', // NOT in backup - should be removed
-      companyId: 'company-1',
-      accountNumber: '9999',
+      company_id: 'company-1',
+      account_number: '9999',
       name: 'Orphan Account',
-      type: 'asset',
-      normalBalance: 'debit',
-      isActive: true,
-      createdAt: Date.now() - 100000,
-      updatedAt: Date.now() - 100000,
-      versionVector: { 'device-1': 1 },
+      type: 'ASSET' as AccountType,
+      balance: '0',
+      description: null,
+      parent_id: null,
+      active: true,
+      created_at: Date.now() - 100000,
+      updated_at: Date.now() - 100000,
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
     };
 
     await db.accounts.bulkAdd([existingAccount, existingOrphan] as Partial<Account>[]);
@@ -133,15 +143,18 @@ describe('db.importAllData', () => {
       accounts: [
         {
           id: 'acc-1', // Same ID as existing - tests duplicate handling
-          companyId: 'company-1',
-          accountNumber: '1000',
+          company_id: 'company-1',
+          account_number: '1000',
           name: 'NEW Cash Account', // Different name
-          type: 'asset',
-          normalBalance: 'debit',
-          isActive: true,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          versionVector: { 'device-1': 2 },
+          type: 'ASSET' as AccountType,
+          balance: '0',
+          description: null,
+          parent_id: null,
+          active: true,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: { 'device-1': 2 },
         } as Partial<Account>,
       ],
     });
@@ -165,33 +178,38 @@ describe('db.importAllData', () => {
     await db.companies.add({
       id: 'company-1',
       name: 'Old Company Name',
-      createdAt: Date.now() - 100000,
-      updatedAt: Date.now() - 100000,
-      versionVector: { 'device-1': 1 },
+      created_at: Date.now() - 100000,
+      updated_at: Date.now() - 100000,
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
     } as Partial<Company>);
 
     await db.accounts.add({
       id: 'acc-1',
-      companyId: 'company-1',
-      accountNumber: '1000',
+      company_id: 'company-1',
+      account_number: '1000',
       name: 'Old Account',
-      type: 'asset',
-      normalBalance: 'debit',
-      isActive: true,
-      createdAt: Date.now() - 100000,
-      updatedAt: Date.now() - 100000,
-      versionVector: { 'device-1': 1 },
-    } as Partial<Company>);
+      type: 'ASSET' as AccountType,
+      balance: '0',
+      description: null,
+      parent_id: null,
+      active: true,
+      created_at: Date.now() - 100000,
+      updated_at: Date.now() - 100000,
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
+    } as Partial<Account>);
 
     await db.contacts.add({
       id: 'contact-1',
-      companyId: 'company-1',
+      company_id: 'company-1',
       name: 'Old Contact',
-      type: 'customer',
-      createdAt: Date.now() - 100000,
-      updatedAt: Date.now() - 100000,
-      versionVector: { 'device-1': 1 },
-    } as Partial<Company>);
+      type: 'CUSTOMER' as ContactType,
+      created_at: Date.now() - 100000,
+      updated_at: Date.now() - 100000,
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
+    } as Partial<Contact>);
 
     // Backup with overlapping IDs but different data
     const backup = createBackupExport({
@@ -199,35 +217,40 @@ describe('db.importAllData', () => {
         {
           id: 'company-1', // Same ID
           name: 'New Company Name', // Different data
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          versionVector: { 'device-1': 2 },
-        } as Partial<Account>,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: { 'device-1': 2 },
+        } as Partial<Company>,
       ],
       accounts: [
         {
           id: 'acc-1', // Same ID
-          companyId: 'company-1',
-          accountNumber: '1000',
+          company_id: 'company-1',
+          account_number: '1000',
           name: 'New Account', // Different data
-          type: 'asset',
-          normalBalance: 'debit',
-          isActive: true,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          versionVector: { 'device-1': 2 },
+          type: 'ASSET' as AccountType,
+          balance: '0',
+          description: null,
+          parent_id: null,
+          active: true,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: { 'device-1': 2 },
         } as Partial<Account>,
       ],
       contacts: [
         {
           id: 'contact-new', // Different ID
-          companyId: 'company-1',
+          company_id: 'company-1',
           name: 'New Contact',
-          type: 'vendor',
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          versionVector: { 'device-1': 1 },
-        } as Partial<Account>,
+          type: 'VENDOR' as ContactType,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: { 'device-1': 1 },
+        } as Partial<Contact>,
       ],
     });
 
@@ -261,16 +284,19 @@ describe('db.importAllData', () => {
     // Seed some data
     await db.accounts.add({
       id: 'acc-existing',
-      companyId: 'company-1',
-      accountNumber: '1000',
+      company_id: 'company-1',
+      account_number: '1000',
       name: 'Existing Account',
-      type: 'asset',
-      normalBalance: 'debit',
-      isActive: true,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      versionVector: { 'device-1': 1 },
-    } as Partial<Company>);
+      type: 'ASSET' as AccountType,
+      balance: '0',
+      description: null,
+      parent_id: null,
+      active: true,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
+    } as Partial<Account>);
 
     const originalCount = await db.accounts.count();
     expect(originalCount).toBe(1);
@@ -331,36 +357,41 @@ describe('db.importAllData', () => {
     // Seed original data in THREE tables
     const originalAccount = {
       id: 'original-account',
-      companyId: 'company-1',
-      accountNumber: '1000',
+      company_id: 'company-1',
+      account_number: '1000',
       name: 'ORIGINAL Account - Must Survive',
-      type: 'asset',
-      normalBalance: 'debit',
-      isActive: true,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      versionVector: { 'device-1': 1 },
+      type: 'ASSET' as AccountType,
+      balance: '0',
+      description: null,
+      parent_id: null,
+      active: true,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
     } as Partial<Account>;
 
     const originalContact = {
       id: 'original-contact',
-      companyId: 'company-1',
+      company_id: 'company-1',
       name: 'ORIGINAL Contact - Must Survive',
-      type: 'vendor',
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      versionVector: { 'device-1': 1 },
+      type: 'VENDOR' as ContactType,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
     } as Partial<Contact>;
 
     const originalProduct = {
       id: 'original-product',
-      companyId: 'company-1',
+      company_id: 'company-1',
       name: 'ORIGINAL Product - Must Survive',
-      type: 'service',
-      price: 100,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      versionVector: { 'device-1': 1 },
+      type: 'SERVICE' as ProductType,
+      unit_price: '100',
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
     } as Partial<Product>;
 
     await db.accounts.add(originalAccount);
@@ -383,39 +414,44 @@ describe('db.importAllData', () => {
         accounts: [
           {
             id: 'backup-account',
-            companyId: 'company-1',
-            accountNumber: '2000',
+            company_id: 'company-1',
+            account_number: '2000',
             name: 'BACKUP Account',
-            type: 'liability',
-            normalBalance: 'credit',
-            isActive: true,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-            versionVector: { 'device-1': 1 },
+            type: 'LIABILITY' as AccountType,
+            balance: '0',
+            description: null,
+            parent_id: null,
+            active: true,
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            deleted_at: null,
+            version_vector: { 'device-1': 1 },
           } as Partial<Account>,
         ],
         contacts: [
           {
             id: 'backup-contact',
-            companyId: 'company-1',
+            company_id: 'company-1',
             name: 'BACKUP Contact',
-            type: 'customer',
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-            versionVector: { 'device-1': 1 },
-          } as Partial<Account>,
+            type: 'CUSTOMER' as ContactType,
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            deleted_at: null,
+            version_vector: { 'device-1': 1 },
+          } as Partial<Contact>,
         ],
         products: [
           {
             id: 'backup-product-1',
-            companyId: 'company-1',
+            company_id: 'company-1',
             name: 'BACKUP Product 1',
-            type: 'inventory',
-            price: 200,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-            versionVector: { 'device-1': 1 },
-          } as Partial<Account>,
+            type: 'PRODUCT' as ProductType,
+            unit_price: '200',
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            deleted_at: null,
+            version_vector: { 'device-1': 1 },
+          } as Partial<Product>,
           null as unknown, // INVALID - will cause bulkAdd to fail
         ],
       },
@@ -466,16 +502,19 @@ describe('db.importAllData', () => {
     // Seed original data
     await db.accounts.add({
       id: 'survivor-account',
-      companyId: 'company-1',
-      accountNumber: '3000',
+      company_id: 'company-1',
+      account_number: '3000',
       name: 'Survivor Account',
-      type: 'asset',
-      normalBalance: 'debit',
-      isActive: true,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      versionVector: { 'device-1': 1 },
-    } as Partial<Company>);
+      type: 'ASSET' as AccountType,
+      balance: '0',
+      description: null,
+      parent_id: null,
+      active: true,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      version_vector: { 'device-1': 1 },
+    } as Partial<Account>);
 
     // Verify it exists
     const before = await db.accounts.count();

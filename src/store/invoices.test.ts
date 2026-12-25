@@ -484,7 +484,7 @@ describe('Invoice Store', () => {
         lineItems,
       });
 
-      const result = await getInvoices({ company_id: testCompanyId });
+      const result = await getInvoices(testCompanyId);
 
       expect(result.success).toBe(true);
       if (result.success) {
@@ -527,8 +527,7 @@ describe('Invoice Store', () => {
         await sendInvoice(invoice1.data.id, testCompanyId, 'test@example.com');
 
         // Get only draft invoices
-        const draftResult = await getInvoices({
-          company_id: testCompanyId,
+        const draftResult = await getInvoices(testCompanyId, {
           status: 'DRAFT',
         });
 
@@ -539,8 +538,7 @@ describe('Invoice Store', () => {
         }
 
         // Get only sent invoices
-        const sentResult = await getInvoices({
-          company_id: testCompanyId,
+        const sentResult = await getInvoices(testCompanyId, {
           status: 'SENT',
         });
 

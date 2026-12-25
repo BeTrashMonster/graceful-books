@@ -6,8 +6,21 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { UserProfile, UserRole, BusinessPhase } from '../types';
-import type { EncryptionContext } from './types';
+import type { UserProfile, BusinessPhase } from '../types';
+import { UserRole } from '../types/database.types';
+
+/**
+ * Local EncryptionContext interface for test mocking
+ * Matches the interface defined in the users.ts store
+ */
+interface EncryptionContext {
+  companyId: string;
+  userId: string;
+  encryptionService: {
+    encrypt: (data: string) => Promise<string>;
+    decrypt: (data: string) => Promise<string>;
+  };
+}
 
 // Mock nanoid
 vi.mock('nanoid', () => ({
@@ -92,7 +105,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin' as UserRole,
+        role: UserRole.ADMIN,
         phase: 'organize' as BusinessPhase,
         passwordHash: 'hash123',
         salt: 'salt123',
@@ -133,7 +146,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'invalid-email',
         name: 'Test User',
-        role: 'admin' as UserRole,
+        role: UserRole.ADMIN,
         phase: 'organize' as BusinessPhase,
       };
 
@@ -151,7 +164,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin' as UserRole,
+        role: UserRole.ADMIN,
         phase: 'organize' as BusinessPhase,
       };
 
@@ -175,7 +188,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin' as UserRole,
+        role: UserRole.ADMIN,
         phase: 'organize' as BusinessPhase,
       };
 
@@ -204,7 +217,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin' as UserRole,
+        role: UserRole.ADMIN,
         phase: 'organize' as BusinessPhase,
       };
 
@@ -229,7 +242,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin' as UserRole,
+        role: UserRole.ADMIN,
         phase: 'organize' as BusinessPhase,
       };
 
@@ -265,7 +278,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'encrypted-test@example.com',
         name: 'encrypted-Test User',
-        role: 'admin',
+        role: UserRole.ADMIN,
         phase: 'organize',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -324,7 +337,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin',
+        role: UserRole.ADMIN,
         phase: 'organize',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -352,7 +365,7 @@ describe('Users Data Access Layer', () => {
           companyId: 'company-1',
           email: 'encrypted-test@example.com',
           name: 'encrypted-Test User',
-          role: 'admin',
+          role: UserRole.ADMIN,
           phase: 'organize',
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -439,7 +452,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'old@example.com',
         name: 'Old Name',
-        role: 'admin',
+        role: UserRole.ADMIN,
         phase: 'organize',
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2024-01-01'),
@@ -472,7 +485,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin',
+        role: UserRole.ADMIN,
         phase: 'organize',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -503,7 +516,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin',
+        role: UserRole.ADMIN,
         phase: 'organize',
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2024-01-01'),
@@ -549,7 +562,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'test@example.com',
         name: 'Test User',
-        role: 'admin',
+        role: UserRole.ADMIN,
         phase: 'organize',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -574,7 +587,7 @@ describe('Users Data Access Layer', () => {
         companyId: 'company-1',
         email: 'old@example.com',
         name: 'Test User',
-        role: 'admin',
+        role: UserRole.ADMIN,
         phase: 'organize',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -689,7 +702,7 @@ describe('Users Data Access Layer', () => {
       const existingUser = {
         id: 'user-1',
         companyId: 'company-1',
-        role: 'bookkeeper',
+        role: UserRole.ACCOUNTANT,
         deletedAt: undefined,
         versionVector: { 'device-1': 1 },
       };
@@ -716,7 +729,7 @@ describe('Users Data Access Layer', () => {
       const adminUser = {
         id: 'user-1',
         companyId: 'company-1',
-        role: 'admin',
+        role: UserRole.ADMIN,
         deletedAt: undefined,
         versionVector: { 'device-1': 1 },
       };
@@ -741,7 +754,7 @@ describe('Users Data Access Layer', () => {
       const existingUser = {
         id: 'user-1',
         companyId: 'company-1',
-        role: 'viewer',
+        role: UserRole.VIEW_ONLY,
         deletedAt: undefined,
         versionVector: { 'device-1': 3 },
       };
@@ -797,7 +810,7 @@ describe('Users Data Access Layer', () => {
           companyId: 'company-1',
           email: 'test1@example.com',
           name: 'User 1',
-          role: 'admin',
+          role: UserRole.ADMIN,
           phase: 'organize',
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -812,7 +825,7 @@ describe('Users Data Access Layer', () => {
           companyId: 'company-1',
           email: 'test2@example.com',
           name: 'User 2',
-          role: 'viewer',
+          role: UserRole.VIEW_ONLY,
           phase: 'stabilize',
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -848,7 +861,7 @@ describe('Users Data Access Layer', () => {
           companyId: 'company-1',
           email: 'encrypted-test@example.com',
           name: 'encrypted-Test User',
-          role: 'admin',
+          role: UserRole.ADMIN,
           phase: 'organize',
           createdAt: new Date(),
           updatedAt: new Date(),

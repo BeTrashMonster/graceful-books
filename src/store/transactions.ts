@@ -14,8 +14,37 @@ import { db } from './database'
 import type {
   Transaction,
   VersionVector,
+  TransactionStatus as DBTransactionStatus,
+  TransactionType as DBTransactionType,
 } from '../types/database.types'
 import type { JournalEntry, JournalEntryLine, TransactionStatus } from '../types'
+
+/**
+ * Convert application-level TransactionStatus to database enum
+ */
+function toDBStatus(status: TransactionStatus): DBTransactionStatus {
+  const map: Record<TransactionStatus, DBTransactionStatus> = {
+    'draft': 'DRAFT' as DBTransactionStatus,
+    'posted': 'POSTED' as DBTransactionStatus,
+    'void': 'VOID' as DBTransactionStatus,
+    'reconciled': 'RECONCILED' as DBTransactionStatus,
+  }
+  return map[status]
+}
+
+/**
+ * Convert database TransactionStatus enum to application-level status
+ */
+function fromDBStatus(status: DBTransactionStatus): TransactionStatus {
+  const statusStr = String(status).toUpperCase()
+  const map: Record<string, TransactionStatus> = {
+    'DRAFT': 'draft',
+    'POSTED': 'posted',
+    'VOID': 'void',
+    'RECONCILED': 'reconciled',
+  }
+  return map[statusStr] || 'draft'
+}
 
 /**
  * Database operation result types
@@ -51,7 +80,7 @@ interface TransactionFilter {
   accountId?: string
   includeDeleted?: boolean
 }
-import { requireCompanyOwnership, validateCompanyId } from '../utils/authorization'
+import { requireCompanyOwnership, validateCompanyId, type DatabaseError as AuthDatabaseError } from '../utils/authorization'
 import { fromCents } from '../utils/money'
 
 /**
@@ -121,46 +150,10 @@ function generateLinesHash(lines: JournalEntryLine[]): string {
 }
 
 /**
- * Convert JournalEntry to Transaction entity (adds CRDT fields)
- */
-function toTransaction(
-  transaction: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & {
-    id?: string
-    createdAt?: Date
-    updatedAt?: Date
-  }
-): Transaction & { lines: JournalEntryLine[]; linesHash: string; isBalanced: boolean; _encrypted: { memo: boolean; lines: boolean } } {
-  const now = Date.now()
-  const { isBalanced } = validateBalance(transaction.lines)
-
-  return {
-    id: transaction.id || nanoid(),
-    company_id: transaction.companyId,
-    transaction_date: transaction.date.getTime(),
-    date: transaction.date.getTime(),
-    reference: transaction.reference || null,
-    memo: transaction.memo || null,
-    status: transaction.status as unknown as import('../types/database.types').TransactionStatus,
-    type: (transaction.transactionType || 'JOURNAL_ENTRY') as unknown as import('../types/database.types').TransactionType,
-    transaction_number: transaction.reference || '',
-    description: transaction.memo || null,
-    lines: transaction.lines,
-    attachments: transaction.attachments || [],
-    created_at: transaction.createdAt ? transaction.createdAt.getTime() : now,
-    updated_at: now,
-    deleted_at: null,
-    version_vector: initVersionVector(),
-    linesHash: generateLinesHash(transaction.lines),
-    isBalanced,
-    _encrypted: {
-      memo: true,
-      lines: true,
-    },
-  }
-}
-
-/**
- * Extended Transaction type with additional fields used internally
+ * Extended Transaction type with additional fields used internally.
+ * This type adds application-level fields to the database Transaction type.
+ * Note: The `lines` field uses JournalEntryLine[] which is compatible with
+ * TransactionLineItem[] at runtime but requires explicit casting.
  */
 type ExtendedTransaction = Transaction & {
   lines: JournalEntryLine[]
@@ -183,6 +176,56 @@ type ExtendedTransaction = Transaction & {
 }
 
 /**
+ * Helper to cast Transaction to ExtendedTransaction safely.
+ * The database stores JournalEntryLine-compatible objects in the lines array.
+ */
+function asExtended(txn: Transaction): ExtendedTransaction {
+  return txn as unknown as ExtendedTransaction
+}
+
+/**
+ * Convert JournalEntry to Transaction entity (adds CRDT fields)
+ */
+function toTransaction(
+  transaction: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & {
+    id?: string
+    createdAt?: Date
+    updatedAt?: Date
+  }
+): ExtendedTransaction {
+  const now = Date.now()
+  const { isBalanced } = validateBalance(transaction.lines)
+
+  // Build the transaction object - use type assertion for lines since
+  // JournalEntryLine and TransactionLineItem are structurally compatible at runtime
+  const result = {
+    id: transaction.id || nanoid(),
+    company_id: transaction.companyId,
+    transaction_date: transaction.date.getTime(),
+    date: transaction.date.getTime(),
+    reference: transaction.reference || null,
+    memo: transaction.memo || null,
+    status: toDBStatus(transaction.status),
+    type: (transaction.transactionType ? transaction.transactionType.toUpperCase().replace(/-/g, '_') : 'JOURNAL_ENTRY') as DBTransactionType,
+    transaction_number: transaction.reference || '',
+    description: transaction.memo || null,
+    lines: transaction.lines as unknown as JournalEntryLine[],
+    attachments: transaction.attachments || [],
+    created_at: transaction.createdAt ? transaction.createdAt.getTime() : now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: initVersionVector(),
+    linesHash: generateLinesHash(transaction.lines),
+    isBalanced,
+    _encrypted: {
+      memo: true,
+      lines: true,
+    },
+  }
+  return result as unknown as ExtendedTransaction
+}
+
+/**
  * Convert Transaction entity to JournalEntry (removes CRDT fields)
  */
 function fromTransaction(entity: ExtendedTransaction): JournalEntry {
@@ -192,7 +235,7 @@ function fromTransaction(entity: ExtendedTransaction): JournalEntry {
     date: new Date(entity.transaction_date || entity.date || 0),
     reference: entity.reference || undefined,
     memo: entity.memo || undefined,
-    status: entity.status as unknown as TransactionStatus,
+    status: fromDBStatus(entity.status),
     lines: entity.lines,
     attachments: entity.attachments,
     createdBy: entity.createdBy,
@@ -200,7 +243,7 @@ function fromTransaction(entity: ExtendedTransaction): JournalEntry {
     updatedAt: new Date(entity.updated_at),
     deletedAt: entity.deleted_at ? new Date(entity.deleted_at) : undefined,
     // Additional transaction fields
-    transactionType: entity.transactionType,
+    transactionType: entity.transactionType as import('../types').TransactionType | undefined,
     vendorId: entity.vendorId,
     customerId: entity.customerId,
     checkNumber: entity.checkNumber,
@@ -305,11 +348,11 @@ export async function createTransaction(
           ? await encryptionService.encrypt(entity.memo)
           : undefined,
         lines: linesWithIds, // Lines array encrypted as JSON
-      }
+      } as unknown as ExtendedTransaction
     }
 
     // Store in database
-    await db.transactions.add(entity)
+    await db.transactions.add(entity as unknown as Transaction)
 
     // Return decrypted transaction
     const result = fromTransaction(entity)
@@ -348,7 +391,7 @@ export async function getTransaction(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(entity, companyId)
     if (!authCheck.authorized) {
-      return { success: false, error: authCheck.error }
+      return { success: false, error: (authCheck as { authorized: false; error: AuthDatabaseError }).error }
     }
 
     const authorizedEntity = authCheck.resource
@@ -412,7 +455,7 @@ export async function updateTransaction(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(existing, companyId)
     if (!authCheck.authorized) {
-      return { success: false, error: authCheck.error }
+      return { success: false, error: (authCheck as { authorized: false; error: AuthDatabaseError }).error }
     }
 
     const authorizedEntity = authCheck.resource
@@ -428,7 +471,9 @@ export async function updateTransaction(
     }
 
     // Only prevent updates to voided transactions (they've been reversed)
-    if (authorizedEntity.status === 'void') {
+    // Compare using string conversion to handle both enum and string values
+    const entityStatus = String(authorizedEntity.status).toLowerCase()
+    if (entityStatus === 'void') {
       return {
         success: false,
         error: {
@@ -439,7 +484,8 @@ export async function updateTransaction(
     }
 
     // If updating lines, validate balance
-    const newLines = updates.lines || authorizedEntity.lines
+    const extendedEntity = authorizedEntity as ExtendedTransaction
+    const newLines = updates.lines || extendedEntity.lines
     const { isBalanced, totalDebits, totalCredits } = validateBalance(newLines)
 
     if (!isBalanced) {
@@ -461,19 +507,28 @@ export async function updateTransaction(
       id: line.id || nanoid(),
     }))
 
-    const updated: ExtendedTransaction = {
+    // Convert date to timestamp if provided in updates
+    const dateTimestamp = updates.date ? updates.date.getTime() : authorizedEntity.transaction_date;
+
+    // Convert status to DB format if provided
+    const statusValue = updates.status ? toDBStatus(updates.status) : authorizedEntity.status;
+
+    const updated = {
       ...authorizedEntity,
       ...updates,
       lines: linesWithIds,
       id, // Ensure ID doesn't change
       company_id: authorizedEntity.company_id, // Ensure company_id doesn't change
-      createdBy: authorizedEntity.createdBy, // Preserve creator
+      createdBy: asExtended(authorizedEntity).createdBy, // Preserve creator
       created_at: authorizedEntity.created_at, // Preserve creation date
       updated_at: now.getTime(),
+      transaction_date: dateTimestamp,
+      date: dateTimestamp,
+      status: statusValue,
       version_vector: incrementVersionVector(authorizedEntity.version_vector),
       linesHash: generateLinesHash(linesWithIds),
       isBalanced,
-    }
+    } as unknown as ExtendedTransaction
 
     // Apply encryption if service provided
     if (context?.encryptionService) {
@@ -534,12 +589,14 @@ export async function postTransaction(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(existing, companyId)
     if (!authCheck.authorized) {
-      return { success: false, error: authCheck.error }
+      return { success: false, error: (authCheck as { authorized: false; error: AuthDatabaseError }).error }
     }
 
     const authorizedEntity = authCheck.resource
+    const extendedEntity = authorizedEntity as ExtendedTransaction
+    const entityStatus = String(authorizedEntity.status).toLowerCase()
 
-    if (authorizedEntity.status !== 'draft') {
+    if (entityStatus !== 'draft') {
       return {
         success: false,
         error: {
@@ -549,7 +606,7 @@ export async function postTransaction(
       }
     }
 
-    if (!authorizedEntity.isBalanced) {
+    if (!extendedEntity.isBalanced) {
       return {
         success: false,
         error: {
@@ -562,7 +619,7 @@ export async function postTransaction(
     const now = new Date()
 
     await db.transactions.update(id, {
-      status: 'posted' as TransactionStatus,
+      status: toDBStatus('posted'),
       updated_at: now.getTime(),
       version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
@@ -602,19 +659,20 @@ export async function voidTransaction(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(existing, companyId)
     if (!authCheck.authorized) {
-      return { success: false, error: authCheck.error }
+      return { success: false, error: (authCheck as { authorized: false; error: AuthDatabaseError }).error }
     }
 
     const authorizedEntity = authCheck.resource
+    const entityStatus = String(authorizedEntity.status).toLowerCase()
 
-    if (authorizedEntity.status === 'void') {
+    if (entityStatus === 'void') {
       return { success: true, data: fromTransaction(authorizedEntity as ExtendedTransaction) }
     }
 
     const now = new Date()
 
     await db.transactions.update(id, {
-      status: 'void' as TransactionStatus,
+      status: toDBStatus('void'),
       updated_at: now.getTime(),
       version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
@@ -658,8 +716,9 @@ export async function deleteTransaction(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(existing, companyId)
     if (!authCheck.authorized) {
-      console.error('[deleteTransaction] Authorization failed:', authCheck.error)
-      return { success: false, error: authCheck.error }
+      const authError = (authCheck as { authorized: false; error: AuthDatabaseError }).error
+      console.error('[deleteTransaction] Authorization failed:', authError)
+      return { success: false, error: authError }
     }
 
     const authorizedEntity = authCheck.resource
@@ -744,9 +803,11 @@ export async function queryTransactions(
     }
 
     if (filter?.accountId) {
-      query = query.and((txn) =>
-        txn.lines.some((line: JournalEntryLine) => line.accountId === filter.accountId)
-      )
+      query = query.and((txn) => {
+        const extTxn = asExtended(txn)
+        if (!extTxn.lines) return false
+        return extTxn.lines.some((line: JournalEntryLine) => line.accountId === filter.accountId)
+      })
     }
 
     // Filter out deleted unless explicitly requested
@@ -914,11 +975,12 @@ export async function markTransactionsConsolidated(
       }
 
       // Mark as consolidated (metadata update only - no accounting changes)
+      // Use type assertion since consolidatedIntoPaymentId is an extended field
       await db.transactions.update(txnId, {
         consolidatedIntoPaymentId: paymentId,
         updated_at: now.getTime(),
         version_vector: incrementVersionVector(authorizedEntity.version_vector),
-      })
+      } as Partial<Transaction & { consolidatedIntoPaymentId: string }>)
     }
 
     return { success: true, data: undefined }

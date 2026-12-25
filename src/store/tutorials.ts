@@ -15,7 +15,7 @@
 
 import { nanoid } from 'nanoid';
 import { db } from './database';
-import type { DatabaseResult } from './types';
+import type { DatabaseResult } from './receipts';
 import type {
   TutorialProgress,
   TutorialStats,
