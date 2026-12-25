@@ -9,6 +9,12 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Decimal from 'decimal.js';
 import { db } from '../../db';
 import { cpgIntegrationService } from './cpgIntegration.service';
+import {
+  AccountType,
+  ProductType,
+  ContactType,
+  ContactAccountType,
+} from '../../types/database.types';
 import type {
   Company,
   CPGCategory,
@@ -50,12 +56,21 @@ describe('CPGIntegrationService', () => {
     const company: Company = {
       id: testCompanyId,
       name: 'Test CPG Company',
+      legal_name: null,
       tax_id: null,
       address: null,
       phone: null,
       email: null,
-      fiscal_year_start_month: 1,
-      default_currency: 'USD',
+      fiscal_year_end: '12-31',
+      currency: 'USD',
+      settings: {
+        accounting_method: 'accrual',
+        multi_currency: false,
+        track_inventory: true,
+        auto_backup: false,
+        retention_period_days: 365,
+      },
+      key_rotation_epoch: 0,
       created_at: Date.now(),
       updated_at: Date.now(),
       deleted_at: null,
@@ -70,6 +85,9 @@ describe('CPGIntegrationService', () => {
       name: 'Oil',
       description: 'Olive oil',
       variants: ['8oz', '16oz'],
+      unit_of_measure: 'oz',
+      grams_per_cup: null,
+      is_distribution_category: false,
       sort_order: 1,
       active: true,
       created_at: Date.now(),
@@ -85,6 +103,9 @@ describe('CPGIntegrationService', () => {
       name: 'Bottle',
       description: 'Glass bottles',
       variants: ['8oz', '16oz'],
+      unit_of_measure: 'each',
+      grams_per_cup: null,
+      is_distribution_category: false,
       sort_order: 2,
       active: true,
       created_at: Date.now(),
@@ -98,7 +119,7 @@ describe('CPGIntegrationService', () => {
     cogsAccount = {
       id: 'acc-cogs',
       company_id: testCompanyId,
-      type: 'COGS',
+      type: AccountType.COGS,
       name: 'Cost of Goods Sold',
       account_number: '5000',
       balance: '0.00',
@@ -115,7 +136,7 @@ describe('CPGIntegrationService', () => {
     inventoryAccount = {
       id: 'acc-inventory',
       company_id: testCompanyId,
-      type: 'ASSET',
+      type: AccountType.ASSET,
       name: 'Inventory - Raw Materials',
       account_number: '1300',
       balance: '0.00',
@@ -132,7 +153,7 @@ describe('CPGIntegrationService', () => {
     apAccount = {
       id: 'acc-ap',
       company_id: testCompanyId,
-      type: 'LIABILITY',
+      type: AccountType.LIABILITY,
       name: 'Accounts Payable',
       account_number: '2000',
       balance: '0.00',
@@ -149,7 +170,7 @@ describe('CPGIntegrationService', () => {
     incomeAccount = {
       id: 'acc-income',
       company_id: testCompanyId,
-      type: 'INCOME',
+      type: AccountType.INCOME,
       name: 'Sales Revenue',
       account_number: '4000',
       balance: '10000.00',
@@ -167,7 +188,7 @@ describe('CPGIntegrationService', () => {
     oilProduct = {
       id: 'prod-oil',
       company_id: testCompanyId,
-      type: 'PRODUCT',
+      type: ProductType.PRODUCT,
       sku: 'OIL-001',
       name: 'Olive Oil',
       description: null,
@@ -187,7 +208,7 @@ describe('CPGIntegrationService', () => {
     bottleProduct8oz = {
       id: 'prod-bottle-8oz',
       company_id: testCompanyId,
-      type: 'PRODUCT',
+      type: ProductType.PRODUCT,
       sku: 'BOT-8OZ',
       name: '8oz Glass Bottle',
       description: null,
@@ -207,7 +228,7 @@ describe('CPGIntegrationService', () => {
     bottleProduct16oz = {
       id: 'prod-bottle-16oz',
       company_id: testCompanyId,
-      type: 'PRODUCT',
+      type: ProductType.PRODUCT,
       sku: 'BOT-16OZ',
       name: '16oz Glass Bottle',
       description: null,
@@ -297,7 +318,7 @@ describe('CPGIntegrationService', () => {
     vendor = {
       id: 'vendor-123',
       company_id: testCompanyId,
-      type: 'VENDOR',
+      type: ContactType.VENDOR,
       name: 'Oil Supplier Inc.',
       email: 'supplier@example.com',
       phone: null,
@@ -306,7 +327,7 @@ describe('CPGIntegrationService', () => {
       notes: null,
       balance: '0.00',
       parent_id: null,
-      account_type: 'STANDALONE',
+      account_type: ContactAccountType.STANDALONE,
       hierarchy_level: 0,
       active: true,
       created_at: Date.now(),
@@ -570,6 +591,9 @@ describe('CPGIntegrationService', () => {
         name: 'Box',
         description: 'Shipping boxes',
         variants: ['Small', 'Large'],
+        unit_of_measure: 'each',
+        grams_per_cup: null,
+        is_distribution_category: false,
         sort_order: 3,
         active: true,
         created_at: Date.now(),

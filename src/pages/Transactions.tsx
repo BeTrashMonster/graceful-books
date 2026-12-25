@@ -22,7 +22,8 @@ import { useVendors } from '../hooks/useVendors'
 import { useCustomers } from '../hooks/useCustomers'
 import { useAuth } from '../contexts/AuthContext'
 import { useFloatingCards } from '../contexts/FloatingCardsContext'
-import type { JournalEntry } from '../types'
+import type { JournalEntry, Account as LegacyAccount, Contact as LegacyContact } from '../types'
+import { AccountType } from '../types/database.types'
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns'
 
 type TransactionType = 'spent' | 'received' | 'transfer' | 'paid-credit' | null
@@ -101,13 +102,74 @@ export default function Transactions() {
 
   // Load accounts from database
   const { accounts, isLoading: accountsLoading } = useAccounts({
-    companyId: activeCompanyId,
-    isActive: true,
+    company_id: activeCompanyId,
+    active: true,
   })
 
   // Load vendors and customers for the activity table
-  const { vendors } = useVendors({ companyId: activeCompanyId })
-  const { customers } = useCustomers({ companyId: activeCompanyId })
+  const { vendors } = useVendors({ company_id: activeCompanyId })
+  const { customers } = useCustomers({ company_id: activeCompanyId })
+
+  // Convert database Account type to legacy Account type for components
+  const mapAccountTypeToLegacy = (type: AccountType): LegacyAccount['type'] => {
+    switch (type) {
+      case AccountType.ASSET: return 'asset'
+      case AccountType.LIABILITY: return 'liability'
+      case AccountType.EQUITY: return 'equity'
+      case AccountType.INCOME: return 'income'
+      case AccountType.EXPENSE: return 'expense'
+      case AccountType.COGS: return 'cost-of-goods-sold'
+      case AccountType.OTHER_INCOME: return 'other-income'
+      case AccountType.OTHER_EXPENSE: return 'other-expense'
+      default: return 'asset'
+    }
+  }
+
+  // Convert accounts to legacy format for components
+  const legacyAccounts: LegacyAccount[] = useMemo(() =>
+    accounts.map(a => ({
+      id: a.id,
+      companyId: a.company_id,
+      name: a.name,
+      accountNumber: a.account_number ?? undefined,
+      type: mapAccountTypeToLegacy(a.type),
+      subType: a.subType as LegacyAccount['subType'],
+      parentAccountId: a.parent_id ?? undefined,
+      description: a.description ?? undefined,
+      isActive: a.active,
+      balance: typeof a.balance === 'string' ? parseFloat(a.balance) || 0 : (a.balance as unknown as number),
+      createdAt: new Date(a.created_at),
+      updatedAt: new Date(a.updated_at),
+      deletedAt: a.deleted_at ? new Date(a.deleted_at) : undefined,
+    })),
+    [accounts]
+  )
+
+  // Convert vendors to legacy Contact format for components
+  // useVendors returns Vendor[] which is Contact[] from types/index.ts with camelCase properties
+  // Vendor is already LegacyContact compatible, so we can cast directly
+  const legacyVendors: LegacyContact[] = vendors as LegacyContact[]
+
+  // Convert customers to legacy Contact format for components
+  // useCustomers returns Contact[] from database.types.ts with snake_case properties
+  const legacyCustomers: LegacyContact[] = useMemo(() =>
+    customers.map(c => ({
+      id: c.id,
+      companyId: c.company_id,
+      type: 'customer' as const,
+      name: c.name,
+      email: c.email ?? undefined,
+      phone: c.phone ?? undefined,
+      address: c.address ? { line1: c.address, city: '', state: '', postalCode: '', country: '' } : undefined,
+      taxId: c.tax_id ?? undefined,
+      notes: c.notes ?? undefined,
+      isActive: c.active,
+      createdAt: new Date(c.created_at),
+      updatedAt: new Date(c.updated_at),
+      deletedAt: c.deleted_at ? new Date(c.deleted_at) : undefined,
+    })),
+    [customers]
+  )
 
   const [selectedType, setSelectedType] = useState<TransactionType>(null)
   const [selectedSecondaryAction, setSelectedSecondaryAction] = useState<SecondaryAction>(null)
@@ -145,18 +207,18 @@ export default function Transactions() {
     // Filter by account type
     const expenseAccountIds = new Set(
       accounts
-        .filter((a) => ['expense', 'cost-of-goods-sold', 'other-expense'].includes(a.type))
+        .filter((a) => [AccountType.EXPENSE, AccountType.COGS, AccountType.OTHER_EXPENSE].includes(a.type))
         .map((a) => a.id)
     )
     const incomeAccountIds = new Set(
-      accounts.filter((a) => ['income', 'other-income'].includes(a.type)).map((a) => a.id)
+      accounts.filter((a) => [AccountType.INCOME, AccountType.OTHER_INCOME].includes(a.type)).map((a) => a.id)
     )
     // Credit card accounts: liability accounts that are credit cards
     // Match by name patterns or account number convention (2xxx range for liabilities)
     const creditCardAccountIds = new Set(
       accounts
         .filter((a) => {
-          if (a.type !== 'liability') return false
+          if (a.type !== AccountType.LIABILITY) return false
           const nameLower = a.name.toLowerCase()
           // Check common credit card name patterns
           if (nameLower.includes('credit') ||
@@ -182,7 +244,7 @@ export default function Transactions() {
     const bankAccountIds = new Set(
       accounts
         .filter((a) => {
-          if (a.type !== 'asset') return false
+          if (a.type !== AccountType.ASSET) return false
           const nameLower = a.name.toLowerCase()
           // Check common bank account name patterns
           if (nameLower.includes('checking') ||
@@ -755,8 +817,8 @@ export default function Transactions() {
         {/* Recent Activity */}
         <RecentActivityTable
           transactions={transactions}
-          vendors={vendors}
-          customers={customers}
+          vendors={legacyVendors}
+          customers={legacyCustomers}
           onTransactionClick={handleTransactionClick}
           initialPageSize={10}
           showFilters={true}
@@ -809,7 +871,7 @@ export default function Transactions() {
           ) : selectedType === 'spent' ? (
             <ExpenseForm
               transaction={currentTransaction}
-              accounts={accounts}
+              accounts={legacyAccounts}
               companyId={activeCompanyId}
               onChange={handleTransactionChange}
               onSave={handleSave}
@@ -820,7 +882,7 @@ export default function Transactions() {
           ) : (
             <SimpleTransactionForm
               transaction={currentTransaction}
-              accounts={accounts}
+              accounts={legacyAccounts}
               onChange={handleTransactionChange}
               onSave={handleSave}
               onCancel={handleCancel}
@@ -874,7 +936,7 @@ export default function Transactions() {
           ) : (
             <TransactionForm
               transaction={currentTransaction}
-              accounts={accounts}
+              accounts={legacyAccounts}
               onChange={handleTransactionChange}
               onSave={handleSave}
               onCancel={handleCancel}
@@ -900,8 +962,8 @@ export default function Transactions() {
         >
           <BillPaidForm
             transactions={transactions}
-            accounts={accounts}
-            vendors={vendors}
+            accounts={legacyAccounts}
+            vendors={legacyVendors}
             companyId={activeCompanyId}
             userId={activeUserId}
             onSave={handleSaveBillPayments}
@@ -927,8 +989,8 @@ export default function Transactions() {
         >
           <InvoicePaidForm
             transactions={transactions}
-            accounts={accounts}
-            customers={customers}
+            accounts={legacyAccounts}
+            customers={legacyCustomers}
             companyId={activeCompanyId}
             userId={activeUserId}
             onSave={handleSaveBillPayments}

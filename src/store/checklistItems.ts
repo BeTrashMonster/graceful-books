@@ -14,7 +14,7 @@
 
 import { nanoid } from 'nanoid';
 import { db } from './database';
-import type { DatabaseResult, EncryptionContext } from '../types/database.types';
+import type { DatabaseResult, EncryptionContext } from './receipts';
 import type {
   ChecklistItem,
   GetChecklistItemsQuery,
@@ -570,7 +570,7 @@ export async function getChecklistStats(
   try {
     const itemsResult = await getChecklistItems({ user_id: userId }, context);
 
-    if (!itemsResult.success) {
+    if (!itemsResult.success || !itemsResult.data) {
       return itemsResult as DatabaseResult<never>;
     }
 

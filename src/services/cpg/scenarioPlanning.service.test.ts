@@ -48,8 +48,23 @@ const createFeeStructure = (fees: {
   return feeArray;
 };
 
+// Mock database type that includes _mockData for testing
+interface MockDBWithData {
+  cpgDistributors: {
+    where: ReturnType<typeof vi.fn>;
+    get: ReturnType<typeof vi.fn>;
+  };
+  cpgDistributionCalculations: {
+    where: ReturnType<typeof vi.fn>;
+  };
+  _mockData: {
+    distributors: CPGDistributor[];
+    calculations: CPGDistributionCalculation[];
+  };
+}
+
 // Mock database
-const createMockDB = () => {
+const createMockDB = (): MockDBWithData => {
   const mockDistributors: CPGDistributor[] = [];
   const mockCalculations: CPGDistributionCalculation[] = [];
 
@@ -81,12 +96,12 @@ const createMockDB = () => {
       distributors: mockDistributors,
       calculations: mockCalculations,
     },
-  } as unknown as TreasureChestDB;
+  };
 };
 
 describe('ScenarioPlanningService', () => {
   let service: ScenarioPlanningService;
-  let mockDB: ReturnType<typeof createMockDB>;
+  let mockDB: MockDBWithData;
 
   beforeEach(() => {
     mockDB = createMockDB();

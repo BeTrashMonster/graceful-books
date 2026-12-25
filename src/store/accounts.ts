@@ -10,16 +10,20 @@
 
 import { nanoid } from 'nanoid'
 import { db } from './database'
-import type {
-  AccountFilter,
-  DatabaseResult,
-  DatabaseError,
-  EncryptionContext,
-  VersionVector,
-  BatchResult,
-} from './types'
-import type { Account, AccountType } from '../types/database.types'
-import { requireCompanyOwnership, validateCompanyId } from '../utils/authorization'
+import type { DatabaseResult, DatabaseError, EncryptionContext, BatchResult } from './receipts'
+import type { Account, VersionVector } from '../types/database.types'
+import { AccountType } from '../types/database.types'
+import { requireCompanyOwnership, validateCompanyId, type DatabaseError as AuthDatabaseError } from '../utils/authorization'
+
+/**
+ * Account filter for queries
+ */
+interface AccountFilter {
+  type?: AccountType
+  active?: boolean
+  parent_id?: string | null
+  includeDeleted?: boolean
+}
 
 /**
  * Generate current device ID (stored in localStorage)
@@ -56,7 +60,7 @@ function incrementVersionVector(current: VersionVector): VersionVector {
  * Convert input to Account entity (adds CRDT fields)
  */
 function toAccount(
-  account: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & {
+  account: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'> & {
     id?: string
     created_at?: number
     updated_at?: number
@@ -213,7 +217,7 @@ export async function getAccount(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(entity, companyId)
     if (!authCheck.authorized) {
-      return { success: false, error: authCheck.error }
+      return { success: false, error: (authCheck as { authorized: false; error: AuthDatabaseError }).error }
     }
 
     const authorizedEntity = authCheck.resource
@@ -278,7 +282,7 @@ export async function updateAccount(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(existing, companyId)
     if (!authCheck.authorized) {
-      return { success: false, error: authCheck.error }
+      return { success: false, error: (authCheck as { authorized: false; error: AuthDatabaseError }).error }
     }
 
     const authorizedEntity = authCheck.resource
@@ -392,7 +396,7 @@ export async function deleteAccount(
     // SECURITY: Verify resource ownership before allowing access
     const authCheck = requireCompanyOwnership(existing, companyId)
     if (!authCheck.authorized) {
-      return { success: false, error: authCheck.error }
+      return { success: false, error: (authCheck as { authorized: false; error: AuthDatabaseError }).error }
     }
 
     const authorizedEntity = authCheck.resource
@@ -423,7 +427,7 @@ export async function deleteAccount(
       .filter((txn) => {
         return (
           !txn.deleted_at &&
-          txn.lines?.some((line) => line.account_id === id)
+          (txn.lines?.some((line) => line.account_id === id) === true)
         )
       })
       .count()
@@ -550,7 +554,7 @@ export async function getAccountsHierarchy(
     context
   )
 
-  if (!result.success) {
+  if (!result.success || !result.data) {
     return result
   }
 
@@ -616,13 +620,13 @@ export async function batchCreateAccounts(
   // All items validated - proceed with batch creation
   for (const account of accounts) {
     const result = await createAccount(account, context)
-    if (result.success) {
+    if (result.success && result.data) {
       successful.push(result.data)
     } else {
       const now = Date.now()
       failed.push({
         item: { ...account, id: '', created_at: now, updated_at: now, deleted_at: null, balance: '0', version_vector: {} },
-        error: result.error,
+        error: result.error!,
       })
     }
   }

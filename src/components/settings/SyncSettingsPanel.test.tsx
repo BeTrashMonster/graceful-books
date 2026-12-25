@@ -13,6 +13,15 @@ import {
   type SyncStatistics,
 } from '../../config/syncConfig'
 
+// Helper to get radio button by index (throws if not found)
+function getRadio(radios: HTMLElement[], index: number): HTMLElement {
+  const radio = radios[index]
+  if (!radio) {
+    throw new Error(`Radio button at index ${index} not found`)
+  }
+  return radio
+}
+
 // Helper to create default props
 function createDefaultProps(overrides?: Partial<SyncSettingsPanelProps>): SyncSettingsPanelProps {
   return {
@@ -34,6 +43,9 @@ function createTestStatistics(
     messagesSent: 0,
     messagesReceived: 0,
     pendingMessages: 0,
+    reconnectAttempt: 0,
+    bytesSent: 0,
+    bytesReceived: 0,
     lastSyncAt: undefined,
     ...overrides,
   }
@@ -179,8 +191,8 @@ describe('SyncSettingsPanel', () => {
       )
 
       const radios = screen.getAllByRole('radio')
-      expect(radios[0]).toBeChecked() // Audacious-hosted
-      expect(radios[1]).not.toBeChecked() // Self-hosted
+      expect(getRadio(radios, 0)).toBeChecked() // Audacious-hosted
+      expect(getRadio(radios, 1)).not.toBeChecked() // Self-hosted
     })
 
     it('should initialize with self-hosted when configured', () => {
@@ -193,8 +205,8 @@ describe('SyncSettingsPanel', () => {
       )
 
       const radios = screen.getAllByRole('radio')
-      expect(radios[0]).not.toBeChecked() // Audacious-hosted
-      expect(radios[1]).toBeChecked() // Self-hosted
+      expect(getRadio(radios, 0)).not.toBeChecked() // Audacious-hosted
+      expect(getRadio(radios, 1)).toBeChecked() // Self-hosted
     })
 
     it('should initialize with default relay URL', () => {
@@ -308,11 +320,11 @@ describe('SyncSettingsPanel', () => {
       )
 
       const radios = screen.getAllByRole('radio')
-      expect(radios[1]).toBeChecked()
+      expect(getRadio(radios, 1)).toBeChecked()
 
-      fireEvent.click(radios[0])
-      expect(radios[0]).toBeChecked()
-      expect(radios[1]).not.toBeChecked()
+      fireEvent.click(getRadio(radios, 0))
+      expect(getRadio(radios, 0)).toBeChecked()
+      expect(getRadio(radios, 1)).not.toBeChecked()
     })
 
     it('should select self-hosted when clicked', () => {
@@ -323,11 +335,11 @@ describe('SyncSettingsPanel', () => {
       )
 
       const radios = screen.getAllByRole('radio')
-      expect(radios[0]).toBeChecked()
+      expect(getRadio(radios, 0)).toBeChecked()
 
-      fireEvent.click(radios[1])
-      expect(radios[0]).not.toBeChecked()
-      expect(radios[1]).toBeChecked()
+      fireEvent.click(getRadio(radios, 1))
+      expect(getRadio(radios, 0)).not.toBeChecked()
+      expect(getRadio(radios, 1)).toBeChecked()
     })
 
     it('should reset URL to default when switching to Audacious-hosted', () => {
@@ -346,7 +358,7 @@ describe('SyncSettingsPanel', () => {
       expect(screen.getByDisplayValue('wss://custom.example.com')).toBeInTheDocument()
 
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[0])
+      fireEvent.click(getRadio(radios, 0))
 
       expect(screen.queryByDisplayValue('wss://custom.example.com')).not.toBeInTheDocument()
     })
@@ -359,7 +371,7 @@ describe('SyncSettingsPanel', () => {
       )
 
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       const input = screen.getByPlaceholderText('wss://your-relay.example.com')
       expect(input).toHaveValue('')
@@ -375,7 +387,7 @@ describe('SyncSettingsPanel', () => {
       expect(screen.queryByLabelText('Relay URL')).not.toBeInTheDocument()
 
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       expect(screen.getByLabelText('Relay URL')).toBeInTheDocument()
     })
@@ -390,7 +402,7 @@ describe('SyncSettingsPanel', () => {
       expect(screen.queryByText('Save Changes')).not.toBeInTheDocument()
 
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       expect(screen.getByText('Save Changes')).toBeInTheDocument()
     })
@@ -668,7 +680,7 @@ describe('SyncSettingsPanel', () => {
 
       // Switch to self-hosted and enter invalid URL
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       const input = screen.getByLabelText('Relay URL')
       fireEvent.change(input, { target: { value: 'http://insecure.com' } })
@@ -693,7 +705,7 @@ describe('SyncSettingsPanel', () => {
 
       // Switch to self-hosted without entering URL
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       const saveButton = screen.getByText('Save Changes')
       fireEvent.click(saveButton)
@@ -715,7 +727,7 @@ describe('SyncSettingsPanel', () => {
 
       // Switch to self-hosted
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       // Try to save without URL
       let saveButton = screen.getByText('Save Changes')
@@ -905,7 +917,7 @@ describe('SyncSettingsPanel', () => {
 
       // Switch to self-hosted without providing URL
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       const saveButton = screen.getByText('Save Changes')
       fireEvent.click(saveButton)
@@ -996,7 +1008,7 @@ describe('SyncSettingsPanel', () => {
 
       // Switch to self-hosted without providing URL
       const radios = screen.getAllByRole('radio')
-      fireEvent.click(radios[1])
+      fireEvent.click(getRadio(radios, 1))
 
       const saveButton = screen.getByText('Save Changes')
       fireEvent.click(saveButton)

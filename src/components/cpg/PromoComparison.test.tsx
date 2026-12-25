@@ -6,14 +6,18 @@ describe('PromoComparison', () => {
   const mockVariants: VariantComparisonData[] = [
     {
       variant: '8oz',
+      retailPrice: '10.00',
       withoutPromo: {
         cpu: '2.15',
+        grossProfit: '7.85',
         margin: '78.50',
         marginQuality: 'best',
       },
       withPromo: {
         cpu: '3.15',
         salesPromoCost: '1.00',
+        totalCost: '4.15',
+        grossProfit: '5.85',
         margin: '68.50',
         marginQuality: 'better',
       },
@@ -21,14 +25,18 @@ describe('PromoComparison', () => {
     },
     {
       variant: '16oz',
+      retailPrice: '12.00',
       withoutPromo: {
         cpu: '3.20',
+        grossProfit: '5.04',
         margin: '42.00',
         marginQuality: 'poor',
       },
       withPromo: {
         cpu: '4.20',
         salesPromoCost: '1.00',
+        totalCost: '5.20',
+        grossProfit: '3.84',
         margin: '32.00',
         marginQuality: 'poor',
       },
@@ -59,53 +67,57 @@ describe('PromoComparison', () => {
     });
   });
 
+  // Helper to get first variant with type assertion (array is known to have elements)
+  const getFirstVariant = () => mockVariants[0]!;
+  const getSecondVariant = () => mockVariants[1]!;
+
   describe('WITHOUT Promo Column', () => {
     it('displays CPU value', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getByText('$2.15')).toBeInTheDocument();
     });
 
     it('displays margin percentage', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getByText('78.50%')).toBeInTheDocument();
     });
 
     it('displays margin quality label', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getByText('(Best)')).toBeInTheDocument();
     });
   });
 
   describe('WITH Promo Column', () => {
     it('displays CPU w/ Promo value', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getByText('$3.15')).toBeInTheDocument();
     });
 
     it('displays Sales Promo Cost/Unit', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getByText('$1.00')).toBeInTheDocument();
     });
 
     it('displays margin w/ promo percentage', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getByText('68.50%')).toBeInTheDocument();
     });
 
     it('displays margin quality label for promo', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getByText('(Better)')).toBeInTheDocument();
     });
   });
 
   describe('Margin Difference Indicator', () => {
     it('displays margin impact label', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getAllByText(/Margin Impact/i)[0]).toBeInTheDocument();
     });
 
     it('displays negative margin difference with minus sign', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getAllByText('-10.00%')[0]).toBeInTheDocument();
     });
 
@@ -113,14 +125,18 @@ describe('PromoComparison', () => {
       const positiveVariant: VariantComparisonData[] = [
         {
           variant: '8oz',
+          retailPrice: '10.00',
           withoutPromo: {
             cpu: '2.15',
+            grossProfit: '6.85',
             margin: '68.50',
             marginQuality: 'better',
           },
           withPromo: {
             cpu: '2.00',
             salesPromoCost: '0.50',
+            totalCost: '2.50',
+            grossProfit: '7.50',
             margin: '78.50',
             marginQuality: 'best',
           },
@@ -135,21 +151,21 @@ describe('PromoComparison', () => {
 
   describe('Color Coding', () => {
     it('applies correct color class for poor margin', () => {
-      const { container } = render(<PromoComparison variants={[mockVariants[1]]} />);
+      const { container } = render(<PromoComparison variants={[getSecondVariant()]} />);
       const poorMarginElements = container.querySelectorAll('.marginPoor');
       expect(poorMarginElements.length).toBeGreaterThan(0);
     });
 
     it('applies correct color class for best margin', () => {
-      const { container } = render(<PromoComparison variants={[mockVariants[0]]} />);
+      const { container } = render(<PromoComparison variants={[getFirstVariant()]} />);
       const bestMarginElements = container.querySelectorAll('.marginBest');
       expect(bestMarginElements.length).toBeGreaterThan(0);
     });
 
     it('uses icons as visual indicators (not just color)', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       // Icons should be present (aria-hidden)
-      const { container } = render(<PromoComparison variants={[mockVariants[0]]} />);
+      const { container } = render(<PromoComparison variants={[getFirstVariant()]} />);
       const icons = container.querySelectorAll('[aria-hidden="true"]');
       expect(icons.length).toBeGreaterThan(0);
     });
@@ -171,12 +187,12 @@ describe('PromoComparison', () => {
 
   describe('Margin Quality Icons', () => {
     it('displays correct icon for poor margin', () => {
-      render(<PromoComparison variants={[mockVariants[1]]} />);
+      render(<PromoComparison variants={[getSecondVariant()]} />);
       expect(screen.getAllByText('⚠')[0]).toBeInTheDocument();
     });
 
     it('displays correct icon for best margin', () => {
-      render(<PromoComparison variants={[mockVariants[0]]} />);
+      render(<PromoComparison variants={[getFirstVariant()]} />);
       expect(screen.getAllByText('●')[0]).toBeInTheDocument();
     });
   });

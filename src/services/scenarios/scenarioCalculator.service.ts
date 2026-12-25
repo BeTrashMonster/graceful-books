@@ -52,7 +52,7 @@ export async function pullBaselineSnapshot(
   asOfDate: number = Date.now()
 ): Promise<Omit<ScenarioBaseline, 'id' | 'scenario_id'>> {
   const accountsResult = await queryAccounts(companyId);
-  if (!accountsResult.success) throw new Error('Failed to fetch accounts');
+  if (!accountsResult.success || !accountsResult.data) throw new Error('Failed to fetch accounts');
   const accounts = accountsResult.data;
 
   const transactionsResult = await queryTransactions(companyId);
@@ -115,7 +115,7 @@ export async function pullBaselineSnapshot(
 
   // Extract invoicing data (simplified - would integrate with invoices table in production)
   const arAccount = accounts.find(
-    (acc) => (acc.type === ('ASSET' as any) && acc.subType === ('accounts-receivable' as any)) || acc.accountNumber === '1200'
+    (acc) => (acc.type === ('ASSET' as any) && acc.subType === ('accounts-receivable' as any)) || acc.account_number === '1200'
   );
   const arBalance = arAccount ? new Decimal(arAccount.balance || 0) : new Decimal(0);
 
@@ -129,7 +129,7 @@ export async function pullBaselineSnapshot(
 
   // Extract vendor data
   const expenseAccounts = accounts.filter(
-    (acc) => acc.type === 'expense' || acc.type === 'cost-of-goods-sold' || acc.type === 'other-expense'
+    (acc) => acc.type === ('EXPENSE' as any) || acc.type === ('COGS' as any) || acc.type === ('OTHER_EXPENSE' as any)
   );
   const totalExpenses = expenseAccounts.reduce((sum, acc) => {
     return sum.plus(new Decimal(acc.balance || 0));

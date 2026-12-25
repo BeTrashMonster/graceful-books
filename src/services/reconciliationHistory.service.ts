@@ -17,7 +17,7 @@
  */
 
 import { nanoid } from 'nanoid';
-import { db } from '../db/database';
+import { db } from '../store/database';
 import { logger } from '../utils/logger';
 import { logCreate, logUpdate, logDelete } from '../store/auditLogs';
 import { AuditEntityType } from '../types/database.types';
@@ -220,29 +220,32 @@ export async function learnFromMatch(
     if (!pattern) {
       // Create new pattern
       const createResult = await createPattern(companyId, vendorName, userId, context);
-      if (!createResult.success) {
+      if (!createResult.success || !createResult.data) {
         return createResult;
       }
       pattern = createResult.data;
     }
 
+    // At this point pattern is guaranteed to exist
+    const existingPattern = pattern;
+
     // Update pattern based on this match
     const updatedDescriptionPatterns = addDescriptionPattern(
-      pattern.description_patterns,
+      existingPattern.description_patterns,
       systemTx.memo || systemTx.reference || ''
     );
 
     const updatedConfidence = updatePatternConfidence(
-      pattern.confidence,
+      existingPattern.confidence,
       matchSuccessful,
-      pattern.match_count
+      existingPattern.match_count
     );
 
     // Calculate amount range if we have enough data
     const historicalAmounts = [
       Math.abs(statementTx.amount),
-      ...(pattern.typical_amount_range
-        ? [pattern.typical_amount_range.min, pattern.typical_amount_range.max]
+      ...(existingPattern.typical_amount_range
+        ? [existingPattern.typical_amount_range.min, existingPattern.typical_amount_range.max]
         : []),
     ];
     const updatedAmountRange = calculateAmountRange(historicalAmounts);
@@ -254,14 +257,14 @@ export async function learnFromMatch(
 
     // Update pattern
     return updatePattern(
-      pattern.id,
+      existingPattern.id,
       {
         description_patterns: updatedDescriptionPatterns,
         typical_amount_range: updatedAmountRange,
         typical_day_of_month: updatedTypicalDay,
         confidence: updatedConfidence,
         last_matched_at: Date.now(),
-        match_count: pattern.match_count + 1,
+        match_count: existingPattern.match_count + 1,
       },
       userId,
       companyId,
@@ -687,7 +690,7 @@ export async function reopenReconciliation(
   try {
     const getResult = await getReconciliationRecord(recordId, context);
 
-    if (!getResult.success) {
+    if (!getResult.success || !getResult.data) {
       return getResult;
     }
 
@@ -775,7 +778,7 @@ export async function getUnreconciledTransactions(
         const hasAccount = tx.lines?.some(
           (line) => line.account_id === accountId && tx.status !== 'RECONCILED'
         );
-        return hasAccount;
+        return hasAccount === true;
       })
       .toArray();
 

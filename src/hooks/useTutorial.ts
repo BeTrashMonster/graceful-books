@@ -171,13 +171,13 @@ export function useTutorial(userId: string): UseTutorialReturn {
         // Start tutorial in store
         const result = await startTutorialStore(userId, tutorial);
         if (!result.success) {
-          throw new Error(result.error.message);
+          throw new Error(result.error?.message ?? 'Failed to start tutorial');
         }
 
         setState({
           isActive: true,
           tutorial,
-          currentStepIndex: result.data.current_step,
+          currentStepIndex: result.data?.current_step ?? 0,
           isLoading: false,
           error: null,
         });
@@ -208,7 +208,7 @@ export function useTutorial(userId: string): UseTutorialReturn {
         // Get existing progress
         const progressResult = await getTutorialProgress(userId, tutorialId);
         if (!progressResult.success) {
-          throw new Error(progressResult.error.message);
+          throw new Error(progressResult.error?.message ?? 'Failed to get tutorial progress');
         }
 
         const progress = progressResult.data;
@@ -248,7 +248,7 @@ export function useTutorial(userId: string): UseTutorialReturn {
     try {
       const result = await updateTutorialStep(userId, state.tutorial.id, nextStepIndex);
       if (!result.success) {
-        throw new Error(result.error.message);
+        throw new Error(result.error?.message ?? 'Failed to update tutorial step');
       }
 
       setState((prev) => ({
@@ -308,7 +308,7 @@ export function useTutorial(userId: string): UseTutorialReturn {
       try {
         const result = await skipTutorialStore(userId, state.tutorial.id, dontShowAgain);
         if (!result.success) {
-          throw new Error(result.error.message);
+          throw new Error(result.error?.message ?? 'Failed to skip tutorial');
         }
 
         setState({
@@ -346,7 +346,7 @@ export function useTutorial(userId: string): UseTutorialReturn {
 
       const result = await completeTutorialStore(userId, state.tutorial.id, badge);
       if (!result.success) {
-        throw new Error(result.error.message);
+        throw new Error(result.error?.message ?? 'Failed to complete tutorial');
       }
 
       setState({
@@ -384,10 +384,10 @@ export function useTutorial(userId: string): UseTutorialReturn {
     async (tutorialId: string): Promise<TutorialProgress | null> => {
       const result = await getTutorialProgress(userId, tutorialId);
       if (!result.success) {
-        console.error('Failed to get tutorial progress:', result.error.message);
+        console.error('Failed to get tutorial progress:', result.error?.message ?? 'Unknown error');
         return null;
       }
-      return result.data;
+      return result.data ?? null;
     },
     [userId]
   );
@@ -399,10 +399,10 @@ export function useTutorial(userId: string): UseTutorialReturn {
     async (tutorialId: string): Promise<boolean> => {
       const result = await shouldShowTutorialStore(userId, tutorialId);
       if (!result.success) {
-        console.error('Failed to check if tutorial should show:', result.error.message);
+        console.error('Failed to check if tutorial should show:', result.error?.message ?? 'Unknown error');
         return false;
       }
-      return result.data;
+      return result.data ?? false;
     },
     [userId]
   );
@@ -420,10 +420,10 @@ export function useTutorial(userId: string): UseTutorialReturn {
   const getTutorialStats = useCallback(async (): Promise<TutorialStats | null> => {
     const result = await getTutorialStatsStore(userId, allTutorials);
     if (!result.success) {
-      console.error('Failed to get tutorial stats:', result.error.message);
+      console.error('Failed to get tutorial stats:', result.error?.message ?? 'Unknown error');
       return null;
     }
-    return result.data;
+    return result.data ?? null;
   }, [userId]);
 
   /**
@@ -432,10 +432,10 @@ export function useTutorial(userId: string): UseTutorialReturn {
   const getBadges = useCallback(async (): Promise<TutorialBadge[]> => {
     const result = await getEarnedBadges(userId);
     if (!result.success) {
-      console.error('Failed to get badges:', result.error.message);
+      console.error('Failed to get badges:', result.error?.message ?? 'Unknown error');
       return [];
     }
-    return result.data;
+    return result.data ?? [];
   }, [userId]);
 
   return {

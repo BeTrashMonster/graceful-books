@@ -11,8 +11,9 @@ import {
   getRevocationHistory,
 } from './UserRevocationService'
 import { db } from '../../db/database'
-import { UserRole, type User, type Company } from '../../types/database.types'
+import type { User, Company, AuditAction } from '../../types/database.types'
 import * as KeyRotationService from '../backup/KeyRotationService'
+import { ErrorCode, ErrorCategory } from '../../utils/errors'
 
 // Mock the KeyRotationService
 vi.mock('../backup/KeyRotationService', () => ({
@@ -72,11 +73,10 @@ describe('UserRevocationService', () => {
     await db.accounts.clear()
     await db.contacts.clear()
     await db.invoices.clear()
-    await db.bills.clear()
 
     // Add test data
-    await db.companies.add(mockCompany)
-    await db.users.bulkAdd([mockAdminUser, mockUserToRevoke, mockRemainingUser])
+    await db.companies.add(mockCompany as Company)
+    await db.users.bulkAdd([mockAdminUser as User, mockUserToRevoke as User, mockRemainingUser as User])
 
     // Reset mocks
     vi.clearAllMocks()
@@ -164,9 +164,9 @@ describe('UserRevocationService', () => {
       expect(log).toBeDefined()
       if (!log) return
       expect(log.action).toBe('USER_REVOKED')
-      expect(log.userId).toBe('admin-1')
-      expect(log.entityId).toBe('user-to-revoke')
-      expect(log.entityType).toBe('user')
+      expect(log.user_id).toBe('admin-1')
+      expect(log.entity_id).toBe('user-to-revoke')
+      expect(log.entity_type).toBe('user')
     })
 
     it('should return error if user not found', async () => {
@@ -225,7 +225,8 @@ describe('UserRevocationService', () => {
       vi.mocked(KeyRotationService.incrementKeyRotationEpoch).mockResolvedValue({
         success: false,
         error: {
-          code: 'DATABASE_ERROR',
+          code: ErrorCode.DATABASE_ERROR,
+          category: ErrorCategory.DATABASE,
           message: 'Failed to increment epoch',
         },
       })
@@ -302,7 +303,7 @@ describe('UserRevocationService', () => {
       const log = auditLogs[0]
       expect(log).toBeDefined()
       if (!log) return
-      const afterValuesStr = log.afterValues
+      const afterValuesStr = log.after_value
       expect(afterValuesStr).toBeDefined()
       if (!afterValuesStr) return
       const afterValues = JSON.parse(afterValuesStr)
@@ -326,7 +327,7 @@ describe('UserRevocationService', () => {
       const log = auditLogs[0]
       expect(log).toBeDefined()
       if (!log) return
-      const afterValuesStr = log.afterValues
+      const afterValuesStr = log.after_value
       expect(afterValuesStr).toBeDefined()
       if (!afterValuesStr) return
       const afterValues = JSON.parse(afterValuesStr)
@@ -475,8 +476,8 @@ describe('UserRevocationService', () => {
       expect(second).toBeDefined()
       if (!first || !second) return
       // Most recent first
-      expect(first.entityId).toBe('another-user')
-      expect(second.entityId).toBe('user-to-revoke')
+      expect(first.entity_id).toBe('another-user')
+      expect(second.entity_id).toBe('user-to-revoke')
     })
 
     it('should only return USER_REVOKED events', async () => {
@@ -495,15 +496,22 @@ describe('UserRevocationService', () => {
       // Add a different type of audit log
       await db.auditLogs.add({
         id: 'audit-other',
-        companyId: 'company-1',
-        timestamp: new Date(),
-        userId: 'admin-1',
-        deviceId: 'device-1',
-        entityType: 'transaction',
-        entityId: 'txn-1',
-        action: 'TRANSACTION_CREATED',
-        _encrypted: { beforeValues: false, afterValues: false },
-      })
+        company_id: 'company-1',
+        timestamp: Date.now(),
+        user_id: 'admin-1',
+        device_id: 'device-1',
+        entity_type: 'TRANSACTION' as const,
+        entity_id: 'txn-1',
+        action: 'CREATE' as AuditAction,
+        before_value: null,
+        after_value: null,
+        changed_fields: [],
+        ip_address: null,
+        user_agent: null,
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+      } as any)
 
       const history = await getRevocationHistory('company-1')
 

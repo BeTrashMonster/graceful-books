@@ -149,7 +149,7 @@ describe('CPUTracker Integration Tests', () => {
 
   describe('Tab Navigation', () => {
     it('renders all three main tabs', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe('CPUTracker Integration Tests', () => {
 
     it('switches between tabs without errors', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -197,7 +197,7 @@ describe('CPUTracker Integration Tests', () => {
 
     it('maintains active tab state when switching', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -213,7 +213,7 @@ describe('CPUTracker Integration Tests', () => {
 
   describe('Products Tab Integration', () => {
     it('renders ProductsTab component correctly', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('heading', { name: /product costs/i })).toBeInTheDocument();
@@ -223,7 +223,7 @@ describe('CPUTracker Integration Tests', () => {
     });
 
     it('passes correct props to ProductsTab', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByTestId('cpu-display')).toBeInTheDocument();
@@ -237,7 +237,7 @@ describe('CPUTracker Integration Tests', () => {
   describe('Raw Materials Tab Integration', () => {
     it('renders RawMaterialsTab component correctly', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /raw materials/i })).toBeInTheDocument();
@@ -257,7 +257,7 @@ describe('CPUTracker Integration Tests', () => {
 
     it('passes callback functions to RawMaterialsTab', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /raw materials/i })).toBeInTheDocument();
@@ -285,7 +285,7 @@ describe('CPUTracker Integration Tests', () => {
   describe('Cost Intelligence Tab Integration', () => {
     it('renders CostIntelligenceTab component correctly', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /cost intelligence/i })).toBeInTheDocument();
@@ -301,7 +301,7 @@ describe('CPUTracker Integration Tests', () => {
 
     it('renders all four Cost Intelligence sub-tabs', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /cost intelligence/i })).toBeInTheDocument();
@@ -324,7 +324,7 @@ describe('CPUTracker Integration Tests', () => {
 
     it('switches between Cost Intelligence sub-tabs', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /cost intelligence/i })).toBeInTheDocument();
@@ -370,7 +370,7 @@ describe('CPUTracker Integration Tests', () => {
 
   describe('Data Flow and Event Handling', () => {
     it('listens for cpg-data-updated events', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -390,7 +390,7 @@ describe('CPUTracker Integration Tests', () => {
     });
 
     it('refreshes data when cpg-invoice-added event fires', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -407,7 +407,7 @@ describe('CPUTracker Integration Tests', () => {
     });
 
     it('refreshes data when cpg-category-added event fires', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -427,7 +427,7 @@ describe('CPUTracker Integration Tests', () => {
   describe('Modal Integration', () => {
     it('can open modals from Raw Materials tab', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /raw materials/i })).toBeInTheDocument();
@@ -449,7 +449,7 @@ describe('CPUTracker Integration Tests', () => {
 
     it('can open modals from Cost Intelligence tab', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /cost intelligence/i })).toBeInTheDocument();
@@ -470,7 +470,7 @@ describe('CPUTracker Integration Tests', () => {
 
   describe('Accessibility', () => {
     it('has proper ARIA roles and labels on all tabs', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -486,8 +486,9 @@ describe('CPUTracker Integration Tests', () => {
     });
 
     it('maintains keyboard navigation between tabs', async () => {
-      const _user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      // User setup available for future keyboard navigation tests
+      userEvent.setup();
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -506,7 +507,7 @@ describe('CPUTracker Integration Tests', () => {
   describe('Performance', () => {
     it('does not cause memory leaks when switching tabs repeatedly', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -541,7 +542,7 @@ describe('CPUTracker Integration Tests', () => {
 
   describe('Refactoring Verification', () => {
     it('maintains all original functionality after extraction', async () => {
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /products/i })).toBeInTheDocument();
@@ -561,7 +562,7 @@ describe('CPUTracker Integration Tests', () => {
 
     it('preserves all tab-specific features after extraction', async () => {
       const user = userEvent.setup();
-      render(<CPUTracker companyId="company-123" />);
+      render(<CPUTracker />);
 
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: /raw materials/i })).toBeInTheDocument();

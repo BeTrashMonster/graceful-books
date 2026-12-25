@@ -181,9 +181,27 @@ const createMockPromo = (
   version_vector: { 'device-1': 1 },
 });
 
+// Mock database type for testing - has sortBy on the mock chain
+interface MockTable<T> {
+  where: ReturnType<typeof vi.fn>;
+  between: ReturnType<typeof vi.fn>;
+  and: ReturnType<typeof vi.fn>;
+  equals: ReturnType<typeof vi.fn>;
+  sortBy: ReturnType<typeof vi.fn>;
+  toArray: ReturnType<typeof vi.fn>;
+  get: ReturnType<typeof vi.fn>;
+}
+
+interface MockDB {
+  cpgInvoices: MockTable<CPGInvoice>;
+  cpgDistributors: MockTable<CPGDistributor>;
+  cpgDistributionCalculations: MockTable<CPGDistributionCalculation>;
+  cpgSalesPromos: MockTable<CPGSalesPromo>;
+}
+
 describe('HistoricalAnalyticsService', () => {
   let service: HistoricalAnalyticsService;
-  let mockDb: TreasureChestDB;
+  let mockDb: MockDB;
 
   beforeEach(() => {
     // Create mock database
@@ -192,27 +210,41 @@ describe('HistoricalAnalyticsService', () => {
         where: vi.fn().mockReturnThis(),
         between: vi.fn().mockReturnThis(),
         and: vi.fn().mockReturnThis(),
+        equals: vi.fn().mockReturnThis(),
         sortBy: vi.fn().mockResolvedValue([]),
         toArray: vi.fn().mockResolvedValue([]),
+        get: vi.fn().mockResolvedValue(null),
       },
       cpgDistributors: {
+        where: vi.fn().mockReturnThis(),
+        between: vi.fn().mockReturnThis(),
+        and: vi.fn().mockReturnThis(),
+        equals: vi.fn().mockReturnThis(),
+        sortBy: vi.fn().mockResolvedValue([]),
+        toArray: vi.fn().mockResolvedValue([]),
         get: vi.fn().mockResolvedValue(null),
       },
       cpgDistributionCalculations: {
         where: vi.fn().mockReturnThis(),
-        equals: vi.fn().mockReturnThis(),
+        between: vi.fn().mockReturnThis(),
         and: vi.fn().mockReturnThis(),
+        equals: vi.fn().mockReturnThis(),
         sortBy: vi.fn().mockResolvedValue([]),
+        toArray: vi.fn().mockResolvedValue([]),
+        get: vi.fn().mockResolvedValue(null),
       },
       cpgSalesPromos: {
         where: vi.fn().mockReturnThis(),
-        equals: vi.fn().mockReturnThis(),
+        between: vi.fn().mockReturnThis(),
         and: vi.fn().mockReturnThis(),
+        equals: vi.fn().mockReturnThis(),
+        sortBy: vi.fn().mockResolvedValue([]),
         toArray: vi.fn().mockResolvedValue([]),
+        get: vi.fn().mockResolvedValue(null),
       },
-    } as any;
+    };
 
-    service = new HistoricalAnalyticsService(mockDb);
+    service = new HistoricalAnalyticsService(mockDb as unknown as TreasureChestDB);
   });
 
   describe('getCPUTrend', () => {
@@ -230,7 +262,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.variant).toBe('8oz');
       expect(result.data_points).toHaveLength(4);
@@ -290,7 +322,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.statistics.trend_direction).toBe('decreasing');
       expect(parseFloat(result.statistics.change_percentage)).toBeLessThan(0);
@@ -308,7 +340,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.statistics.trend_direction).toBe('stable');
     });
@@ -318,7 +350,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue([]);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.data_points).toHaveLength(0);
       expect(result.statistics.average_cpu).toBe('0.00');
@@ -335,7 +367,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.data_points).toHaveLength(1);
       expect(result.statistics.average_cpu).toBe('2.50');
@@ -378,7 +410,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', 'cat-oil', '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', 'cat-oil', '12mo');
 
       // Should only include invoice with cat-oil
       expect(result.data_points).toHaveLength(1);
@@ -518,7 +550,7 @@ describe('HistoricalAnalyticsService', () => {
       vi.mocked(mockDb.cpgDistributors.get).mockResolvedValue(mockDistributor);
       vi.mocked(mockDb.cpgDistributionCalculations.sortBy).mockResolvedValue(mockCalculations);
 
-      const result = await service.getDistributorCostTrend(companyId, distributorId, '1yr');
+      const result = await service.getDistributorCostTrend(companyId, distributorId, '12mo');
 
       expect(result.distributor_id).toBe(distributorId);
       expect(result.distributor_name).toBe('Test Distributor');
@@ -536,7 +568,7 @@ describe('HistoricalAnalyticsService', () => {
       vi.mocked(mockDb.cpgDistributors.get).mockResolvedValue(null);
 
       await expect(
-        service.getDistributorCostTrend(companyId, distributorId, '1yr')
+        service.getDistributorCostTrend(companyId, distributorId, '12mo')
       ).rejects.toThrow('Distributor not found');
     });
 
@@ -549,7 +581,7 @@ describe('HistoricalAnalyticsService', () => {
       vi.mocked(mockDb.cpgDistributors.get).mockResolvedValue(mockDistributor);
       vi.mocked(mockDb.cpgDistributionCalculations.sortBy).mockResolvedValue([]);
 
-      const result = await service.getDistributorCostTrend(companyId, distributorId, '1yr');
+      const result = await service.getDistributorCostTrend(companyId, distributorId, '12mo');
 
       expect(result.data_points).toHaveLength(0);
       expect(result.statistics.average_total_cost).toBe('0.00');
@@ -571,7 +603,7 @@ describe('HistoricalAnalyticsService', () => {
       vi.mocked(mockDb.cpgDistributors.get).mockResolvedValue(mockDistributor);
       vi.mocked(mockDb.cpgDistributionCalculations.sortBy).mockResolvedValue(mockCalculations);
 
-      const result = await service.getDistributorCostTrend(companyId, distributorId, '1yr');
+      const result = await service.getDistributorCostTrend(companyId, distributorId, '12mo');
 
       expect(result.statistics.trend_direction).toBe('decreasing');
       expect(parseFloat(result.statistics.change_percentage)).toBeLessThan(0);
@@ -591,7 +623,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgSalesPromos.toArray).mockResolvedValue(mockPromos);
 
-      const result = await service.analyzeTradeSpendROI(companyId, '1yr');
+      const result = await service.analyzeTradeSpendROI(companyId, '12mo');
 
       expect(result.total_promos_analyzed).toBe(3);
       expect(result.total_promo_cost).toBe('1000.00');
@@ -607,7 +639,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgSalesPromos.toArray).mockResolvedValue(mockPromos);
 
-      const result = await service.analyzeTradeSpendROI(companyId, '1yr');
+      const result = await service.analyzeTradeSpendROI(companyId, '12mo');
 
       expect(result.promos[0]?.margin_impact).toBe('-10.00'); // 68.50 - 78.50
       expect(result.average_margin_impact).toBe('-10.00');
@@ -618,7 +650,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgSalesPromos.toArray).mockResolvedValue([]);
 
-      const result = await service.analyzeTradeSpendROI(companyId, '1yr');
+      const result = await service.analyzeTradeSpendROI(companyId, '12mo');
 
       expect(result.total_promos_analyzed).toBe(0);
       expect(result.total_promo_cost).toBe('0.00');
@@ -659,7 +691,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.data_points).toHaveLength(2);
       expect(result.statistics.average_cpu).toBe('2.25');
@@ -675,7 +707,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.statistics.average_cpu).toBe('999999.99');
     });
@@ -688,7 +720,7 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
+      const result = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
 
       expect(result.statistics.average_cpu).toBe('0.01');
     });
@@ -707,8 +739,8 @@ describe('HistoricalAnalyticsService', () => {
 
       vi.mocked(mockDb.cpgInvoices.sortBy).mockResolvedValue(mockInvoices);
 
-      const result8oz = await service.getCPUTrend(companyId, '8oz', undefined, '1yr');
-      const result16oz = await service.getCPUTrend(companyId, '16oz', undefined, '1yr');
+      const result8oz = await service.getCPUTrend(companyId, '8oz', undefined, '12mo');
+      const result16oz = await service.getCPUTrend(companyId, '16oz', undefined, '12mo');
 
       expect(result8oz.data_points[0]?.cpu).toBe('2.00');
       expect(result16oz.data_points[0]?.cpu).toBe('3.50');

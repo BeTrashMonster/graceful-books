@@ -4,7 +4,7 @@
  * Tests for Profit & Loss statement entry functionality
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { PLEntryForm } from './PLEntryForm';
 
@@ -168,7 +168,7 @@ describe('PLEntryForm', () => {
       const removeButtons = screen.getAllByLabelText(/Remove line item/i);
       const initialCount = screen.getAllByLabelText(/Description/i).length;
 
-      fireEvent.click(removeButtons[0]);
+      fireEvent.click(removeButtons[0]!);
 
       await waitFor(() => {
         const updatedDescriptionInputs = screen.getAllByLabelText(/Description/i);
@@ -184,7 +184,7 @@ describe('PLEntryForm', () => {
       );
 
       const amountInputs = screen.getAllByLabelText(/Amount/i);
-      const revenueInput = amountInputs[0]; // First input is revenue
+      const revenueInput = amountInputs[0]!; // First input is revenue
 
       fireEvent.change(revenueInput, { target: { value: '1000' } });
 
@@ -202,10 +202,10 @@ describe('PLEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set revenue
-      fireEvent.change(amountInputs[0], { target: { value: '1000' } });
+      fireEvent.change(amountInputs[0]!, { target: { value: '1000' } });
 
       // Set COGS
-      fireEvent.change(amountInputs[1], { target: { value: '400' } });
+      fireEvent.change(amountInputs[1]!, { target: { value: '400' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Gross Profit:/i)).toBeInTheDocument();
@@ -221,13 +221,13 @@ describe('PLEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set revenue
-      fireEvent.change(amountInputs[0], { target: { value: '1000' } });
+      fireEvent.change(amountInputs[0]!, { target: { value: '1000' } });
 
       // Set COGS
-      fireEvent.change(amountInputs[1], { target: { value: '400' } });
+      fireEvent.change(amountInputs[1]!, { target: { value: '400' } });
 
       // Set expenses
-      fireEvent.change(amountInputs[2], { target: { value: '200' } });
+      fireEvent.change(amountInputs[2]!, { target: { value: '200' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Net Income \(Profit\):/i)).toBeInTheDocument();
@@ -243,9 +243,9 @@ describe('PLEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set profitable scenario
-      fireEvent.change(amountInputs[0], { target: { value: '1000' } });
-      fireEvent.change(amountInputs[1], { target: { value: '400' } });
-      fireEvent.change(amountInputs[2], { target: { value: '200' } });
+      fireEvent.change(amountInputs[0]!, { target: { value: '1000' } });
+      fireEvent.change(amountInputs[1]!, { target: { value: '400' } });
+      fireEvent.change(amountInputs[2]!, { target: { value: '200' } });
 
       await waitFor(() => {
         expect(
@@ -262,9 +262,9 @@ describe('PLEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set unprofitable scenario
-      fireEvent.change(amountInputs[0], { target: { value: '1000' } });
-      fireEvent.change(amountInputs[1], { target: { value: '800' } });
-      fireEvent.change(amountInputs[2], { target: { value: '300' } });
+      fireEvent.change(amountInputs[0]!, { target: { value: '1000' } });
+      fireEvent.change(amountInputs[1]!, { target: { value: '800' } });
+      fireEvent.change(amountInputs[2]!, { target: { value: '300' } });
 
       await waitFor(() => {
         expect(
@@ -320,7 +320,7 @@ describe('PLEntryForm', () => {
       const saveButton = screen.getByText('Save P&L Statement');
 
       // Set negative amount
-      fireEvent.change(amountInputs[0], { target: { value: '-100' } });
+      fireEvent.change(amountInputs[0]!, { target: { value: '-100' } });
       fireEvent.click(saveButton);
 
       await waitFor(() => {
@@ -339,7 +339,7 @@ describe('PLEntryForm', () => {
       const saveButton = screen.getByText('Save P&L Statement');
 
       // Fill in some data
-      fireEvent.change(amountInputs[0], { target: { value: '1000' } });
+      fireEvent.change(amountInputs[0]!, { target: { value: '1000' } });
 
       fireEvent.click(saveButton);
 

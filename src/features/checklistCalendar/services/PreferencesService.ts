@@ -209,11 +209,13 @@ export async function updatePreferences(
       return result;
     }
 
-    const existing = result.data;
+    const existing = result.data!;
     const now = Date.now();
 
     const updated: UserChecklistPreferences = {
-      ...existing,
+      id: existing.id,
+      user_id: existing.user_id,
+      company_id: existing.company_id,
       view_mode: input.viewMode ?? existing.view_mode,
       default_calendar_view:
         input.defaultCalendarView ?? existing.default_calendar_view,
@@ -228,7 +230,9 @@ export async function updatePreferences(
         input.reminderTime !== undefined
           ? input.reminderTime
           : existing.reminder_time,
+      created_at: existing.created_at,
       updated_at: now,
+      deleted_at: existing.deleted_at,
     };
 
     await db.userChecklistPreferences.put(updated);
@@ -274,7 +278,7 @@ export async function toggleViewMode(
     }
 
     const newMode: TaskViewMode =
-      result.data.view_mode === 'all' ? 'incomplete' : 'all';
+      result.data!.view_mode === 'all' ? 'incomplete' : 'all';
 
     const updateResult = await updatePreferences(userId, companyId, {
       viewMode: newMode,
@@ -357,9 +361,9 @@ export async function getPriorityColors(
     return {
       success: true,
       data: {
-        high: result.data.priority_color_high,
-        medium: result.data.priority_color_medium,
-        low: result.data.priority_color_low,
+        high: result.data!.priority_color_high,
+        medium: result.data!.priority_color_medium,
+        low: result.data!.priority_color_low,
       },
     };
   } catch (error) {
@@ -406,9 +410,9 @@ export async function updatePriorityColors(
     return {
       success: true,
       data: {
-        high: result.data.priority_color_high,
-        medium: result.data.priority_color_medium,
-        low: result.data.priority_color_low,
+        high: result.data!.priority_color_high,
+        medium: result.data!.priority_color_medium,
+        low: result.data!.priority_color_low,
       },
     };
   } catch (error) {

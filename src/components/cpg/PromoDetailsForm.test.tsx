@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { PromoDetailsForm } from './PromoDetailsForm';
 
 describe('PromoDetailsForm', () => {
+  const mockCompanyId = 'test-company-123';
   const mockSubmit = vi.fn();
   const availableVariants = ['8oz', '16oz', '32oz'];
   const latestCPUs = {
@@ -16,6 +17,7 @@ describe('PromoDetailsForm', () => {
     it('renders all form fields', () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -33,6 +35,7 @@ describe('PromoDetailsForm', () => {
     it('renders variant cards for all variants', () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -47,6 +50,7 @@ describe('PromoDetailsForm', () => {
     it('auto-populates base CPUs from latestCPUs prop', () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -62,6 +66,7 @@ describe('PromoDetailsForm', () => {
     it('renders submit button', () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -76,6 +81,7 @@ describe('PromoDetailsForm', () => {
     it('validates required promo name', async () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -94,6 +100,7 @@ describe('PromoDetailsForm', () => {
     it('validates required retailer name', async () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -113,6 +120,7 @@ describe('PromoDetailsForm', () => {
       const user = userEvent.setup();
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -135,6 +143,7 @@ describe('PromoDetailsForm', () => {
       const user = userEvent.setup();
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -157,13 +166,15 @@ describe('PromoDetailsForm', () => {
       const user = userEvent.setup();
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={['8oz']}
           latestCPUs={{ '8oz': '2.15' }}
           onSubmit={mockSubmit}
         />
       );
 
-      const retailPriceInput = screen.getAllByLabelText(/Retail Price/i)[0];
+      const retailPriceInputs = screen.getAllByLabelText(/Retail Price/i);
+      const retailPriceInput = retailPriceInputs[0]!;
       await user.type(retailPriceInput, '0');
 
       const submitButton = screen.getByRole('button', { name: /Analyze Promo/i });
@@ -179,13 +190,15 @@ describe('PromoDetailsForm', () => {
       const user = userEvent.setup();
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={['8oz']}
           latestCPUs={{ '8oz': '2.15' }}
           onSubmit={mockSubmit}
         />
       );
 
-      const unitsInput = screen.getAllByLabelText(/Units Available/i)[0];
+      const unitsInputs = screen.getAllByLabelText(/Units Available/i);
+      const unitsInput = unitsInputs[0]!;
       await user.type(unitsInput, '-5');
 
       const submitButton = screen.getByRole('button', { name: /Analyze Promo/i });
@@ -203,6 +216,7 @@ describe('PromoDetailsForm', () => {
       const user = userEvent.setup();
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={['8oz']}
           latestCPUs={{ '8oz': '2.15' }}
           onSubmit={mockSubmit}
@@ -213,8 +227,10 @@ describe('PromoDetailsForm', () => {
       await user.type(screen.getByLabelText(/Retailer Name/i), 'Whole Foods');
       await user.type(screen.getByLabelText(/Store Sale %/i), '20');
       await user.type(screen.getByLabelText(/Producer Payback %/i), '10');
-      await user.type(screen.getAllByLabelText(/Retail Price/i)[0], '10.00');
-      await user.type(screen.getAllByLabelText(/Units Available/i)[0], '100');
+      const retailPriceInputs = screen.getAllByLabelText(/Retail Price/i);
+      await user.type(retailPriceInputs[0]!, '10.00');
+      const unitsInputs = screen.getAllByLabelText(/Units Available/i);
+      await user.type(unitsInputs[0]!, '100');
 
       const submitButton = screen.getByRole('button', { name: /Analyze Promo/i });
       fireEvent.click(submitButton);
@@ -242,6 +258,7 @@ describe('PromoDetailsForm', () => {
       const user = userEvent.setup();
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={['8oz']}
           latestCPUs={{ '8oz': '2.15' }}
           onSubmit={mockSubmit}
@@ -270,6 +287,7 @@ describe('PromoDetailsForm', () => {
     it('disables submit button when loading', () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -284,6 +302,7 @@ describe('PromoDetailsForm', () => {
     it('shows loading indicator on submit button when loading', () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -307,6 +326,7 @@ describe('PromoDetailsForm', () => {
 
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}
@@ -325,6 +345,7 @@ describe('PromoDetailsForm', () => {
     it('displays helper text for key fields', () => {
       render(
         <PromoDetailsForm
+          companyId={mockCompanyId}
           availableVariants={availableVariants}
           latestCPUs={latestCPUs}
           onSubmit={mockSubmit}

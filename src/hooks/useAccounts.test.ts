@@ -7,7 +7,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { useAccounts } from './useAccounts'
-import type { Account } from '../types'
+import type { Account } from '../types/database.types'
+import { AccountType } from '../types/database.types'
 import * as accountStore from '../store/accounts'
 
 // Mock the account store
@@ -40,37 +41,48 @@ describe('useAccounts Hook', () => {
   const mockAccounts: Account[] = [
     {
       id: 'acc-1',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Cash',
-      accountNumber: '1000',
-      type: 'asset',
-      isActive: true,
-      balance: 10000,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
+      account_number: '1000',
+      type: AccountType.ASSET,
+      active: true,
+      balance: '10000',
+      parent_id: null,
+      description: null,
+      version_vector: {},
+      created_at: new Date('2024-01-01').getTime(),
+      updated_at: new Date('2024-01-01').getTime(),
+      deleted_at: null,
     },
     {
       id: 'acc-2',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Accounts Receivable',
-      accountNumber: '1200',
-      type: 'asset',
-      isActive: true,
-      balance: 5000,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
+      account_number: '1200',
+      type: AccountType.ASSET,
+      active: true,
+      balance: '5000',
+      parent_id: null,
+      description: null,
+      version_vector: {},
+      created_at: new Date('2024-01-01').getTime(),
+      updated_at: new Date('2024-01-01').getTime(),
+      deleted_at: null,
     },
     {
       id: 'acc-3',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Petty Cash',
-      accountNumber: '1010',
-      type: 'asset',
-      parentAccountId: 'acc-1',
-      isActive: true,
-      balance: 500,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
+      account_number: '1010',
+      type: AccountType.ASSET,
+      parent_id: 'acc-1',
+      active: true,
+      balance: '500',
+      description: null,
+      version_vector: {},
+      created_at: new Date('2024-01-01').getTime(),
+      updated_at: new Date('2024-01-01').getTime(),
+      deleted_at: null,
     },
   ]
 
@@ -93,8 +105,8 @@ describe('useAccounts Hook', () => {
     it('should accept query options', () => {
       const { result } = renderHook(() =>
         useAccounts({
-          companyId: mockCompanyId,
-          isActive: true,
+          company_id: mockCompanyId,
+          active: true,
         })
       )
 
@@ -104,20 +116,24 @@ describe('useAccounts Hook', () => {
 
   describe('create operation', () => {
     it('should create a new account', async () => {
-      const newAccount: Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'> = {
-        companyId: mockCompanyId,
+      const newAccount: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'> = {
+        company_id: mockCompanyId,
         name: 'New Account',
-        accountNumber: '2000',
-        type: 'liability',
-        isActive: true,
+        account_number: '2000',
+        type: AccountType.LIABILITY,
+        active: true,
+        parent_id: null,
+        description: null,
+        version_vector: {},
       }
 
       const createdAccount: Account = {
         ...newAccount,
         id: 'acc-new',
-        balance: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        balance: '0',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
       }
 
       vi.mocked(accountStore.createAccount).mockResolvedValue({
@@ -132,17 +148,21 @@ describe('useAccounts Hook', () => {
       expect(response.success).toBe(true)
       if (response.success) {
         expect(response.data.name).toBe('New Account')
-        expect(response.data.type).toBe('liability')
+        expect(response.data.type).toBe(AccountType.LIABILITY)
       }
       expect(accountStore.createAccount).toHaveBeenCalledWith(newAccount)
     })
 
     it('should handle create errors', async () => {
-      const newAccount: Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'> = {
-        companyId: mockCompanyId,
+      const newAccount: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'> = {
+        company_id: mockCompanyId,
         name: 'Invalid Account',
-        type: 'asset',
-        isActive: true,
+        account_number: null,
+        type: AccountType.ASSET,
+        active: true,
+        parent_id: null,
+        description: null,
+        version_vector: {},
       }
 
       vi.mocked(accountStore.createAccount).mockResolvedValue({
@@ -211,7 +231,7 @@ describe('useAccounts Hook', () => {
       const updatedAccount: Account = {
         ...mockAccounts[0]!,
         name: 'Updated Cash Account',
-        updatedAt: new Date(),
+        updated_at: Date.now(),
       }
 
       vi.mocked(accountStore.updateAccount).mockResolvedValue({
@@ -284,25 +304,33 @@ describe('useAccounts Hook', () => {
 
   describe('batch operations', () => {
     it('should batch create multiple accounts', async () => {
-      const newAccounts = [
+      const newAccounts: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'>[] = [
         {
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'Account 1',
-          type: 'asset' as const,
-          isActive: true,
+          account_number: null,
+          type: AccountType.ASSET,
+          active: true,
+          parent_id: null,
+          description: null,
+          version_vector: {},
         },
         {
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'Account 2',
-          type: 'liability' as const,
-          isActive: true,
+          account_number: null,
+          type: AccountType.LIABILITY,
+          active: true,
+          parent_id: null,
+          description: null,
+          version_vector: {},
         },
       ]
 
       vi.mocked(accountStore.batchCreateAccounts).mockResolvedValue({
         successful: [
-          { ...newAccounts[0]!, id: 'acc-4', balance: 0, createdAt: new Date(), updatedAt: new Date() },
-          { ...newAccounts[1]!, id: 'acc-5', balance: 0, createdAt: new Date(), updatedAt: new Date() },
+          { ...newAccounts[0]!, id: 'acc-4', balance: '0', created_at: Date.now(), updated_at: Date.now(), deleted_at: null },
+          { ...newAccounts[1]!, id: 'acc-5', balance: '0', created_at: Date.now(), updated_at: Date.now(), deleted_at: null },
         ],
         failed: [],
       })
@@ -316,28 +344,36 @@ describe('useAccounts Hook', () => {
     })
 
     it('should handle partial batch failures', async () => {
-      const newAccounts = [
+      const newAccounts: Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'>[] = [
         {
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'Valid Account',
-          type: 'asset' as const,
-          isActive: true,
+          account_number: null,
+          type: AccountType.ASSET,
+          active: true,
+          parent_id: null,
+          description: null,
+          version_vector: {},
         },
         {
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'Invalid Account',
-          type: 'asset' as const,
-          isActive: true,
+          account_number: null,
+          type: AccountType.ASSET,
+          active: true,
+          parent_id: null,
+          description: null,
+          version_vector: {},
         },
       ]
 
       vi.mocked(accountStore.batchCreateAccounts).mockResolvedValue({
         successful: [
-          { ...newAccounts[0]!, id: 'acc-6', balance: 0, createdAt: new Date(), updatedAt: new Date() },
+          { ...newAccounts[0]!, id: 'acc-6', balance: '0', created_at: Date.now(), updated_at: Date.now(), deleted_at: null },
         ],
         failed: [
           {
-            item: { ...newAccounts[1]!, id: '', balance: 0, createdAt: new Date(), updatedAt: new Date() },
+            item: { ...newAccounts[1]!, id: '', balance: '0', created_at: Date.now(), updated_at: Date.now(), deleted_at: null },
             error: { code: 'VALIDATION_ERROR', message: 'Validation failed' },
           },
         ],
@@ -359,7 +395,7 @@ describe('useAccounts Hook', () => {
         data: mockAccounts,
       })
 
-      const { result } = renderHook(() => useAccounts({ companyId: mockCompanyId }))
+      const { result } = renderHook(() => useAccounts({ company_id: mockCompanyId }))
 
       const response = await result.current.getHierarchy()
 
@@ -397,23 +433,33 @@ describe('useAccounts Hook', () => {
       const flatAccounts: Account[] = [
         {
           id: 'acc-1',
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'Root 1',
-          type: 'asset',
-          isActive: true,
-          balance: 0,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: null,
+          type: AccountType.ASSET,
+          active: true,
+          balance: '0',
+          parent_id: null,
+          description: null,
+          version_vector: {},
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
         },
         {
           id: 'acc-2',
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'Root 2',
-          type: 'liability',
-          isActive: true,
-          balance: 0,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: null,
+          type: AccountType.LIABILITY,
+          active: true,
+          balance: '0',
+          parent_id: null,
+          description: null,
+          version_vector: {},
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
         },
       ]
 
@@ -430,36 +476,48 @@ describe('useAccounts Hook', () => {
       const unsortedAccounts: Account[] = [
         {
           id: 'acc-3',
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'C Account',
-          accountNumber: '3000',
-          type: 'asset',
-          isActive: true,
-          balance: 0,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '3000',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '0',
+          parent_id: null,
+          description: null,
+          version_vector: {},
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
         },
         {
           id: 'acc-1',
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'A Account',
-          accountNumber: '1000',
-          type: 'asset',
-          isActive: true,
-          balance: 0,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '1000',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '0',
+          parent_id: null,
+          description: null,
+          version_vector: {},
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
         },
         {
           id: 'acc-2',
-          companyId: mockCompanyId,
+          company_id: mockCompanyId,
           name: 'B Account',
-          accountNumber: '2000',
-          type: 'asset',
-          isActive: true,
-          balance: 0,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '2000',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '0',
+          parent_id: null,
+          description: null,
+          version_vector: {},
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
         },
       ]
 
@@ -467,9 +525,9 @@ describe('useAccounts Hook', () => {
 
       const tree = result.current.buildTree(unsortedAccounts)
 
-      expect(tree[0]!.accountNumber).toBe('1000')
-      expect(tree[1]!.accountNumber).toBe('2000')
-      expect(tree[2]!.accountNumber).toBe('3000')
+      expect(tree[0]!.account_number).toBe('1000')
+      expect(tree[1]!.account_number).toBe('2000')
+      expect(tree[2]!.account_number).toBe('3000')
     })
   })
 
