@@ -182,7 +182,7 @@ const createMockPromo = (
 });
 
 // Mock database type for testing - has sortBy on the mock chain
-interface MockTable<T> {
+interface MockTable {
   where: ReturnType<typeof vi.fn>;
   between: ReturnType<typeof vi.fn>;
   and: ReturnType<typeof vi.fn>;
@@ -193,10 +193,10 @@ interface MockTable<T> {
 }
 
 interface MockDB {
-  cpgInvoices: MockTable<CPGInvoice>;
-  cpgDistributors: MockTable<CPGDistributor>;
-  cpgDistributionCalculations: MockTable<CPGDistributionCalculation>;
-  cpgSalesPromos: MockTable<CPGSalesPromo>;
+  cpgInvoices: MockTable;
+  cpgDistributors: MockTable;
+  cpgDistributionCalculations: MockTable;
+  cpgSalesPromos: MockTable;
 }
 
 describe('HistoricalAnalyticsService', () => {
@@ -613,7 +613,6 @@ describe('HistoricalAnalyticsService', () => {
   describe('analyzeTradeSpendROI', () => {
     it('should analyze trade spend ROI', async () => {
       const companyId = 'company-1';
-      const _now = Date.now();
 
       const mockPromos = [
         createMockPromo('promo-1', companyId, 'Summer Sale', '500.00', 'approved'),

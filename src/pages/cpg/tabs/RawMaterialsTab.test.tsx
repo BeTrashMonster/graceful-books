@@ -21,9 +21,9 @@ import RawMaterialsTab from './RawMaterialsTab';
 import type { CPGCategory, CPGInvoice } from '../../../db/schema/cpg.schema';
 
 const mockCategories: CPGCategory[] = [
-  { id: 'cat-1', company_id: 'company-123', name: 'Oils', created_at: Date.now(), updated_at: Date.now(), version_vector: {} },
-  { id: 'cat-2', company_id: 'company-123', name: 'Bottles', created_at: Date.now(), updated_at: Date.now(), version_vector: {} },
-  { id: 'cat-3', company_id: 'company-123', name: 'Labels', created_at: Date.now(), updated_at: Date.now(), version_vector: {} },
+  { id: 'cat-1', company_id: 'company-123', name: 'Oils', description: null, variants: null, unit_of_measure: 'oz', grams_per_cup: null, sort_order: 1, is_distribution_category: false, active: true, created_at: Date.now(), updated_at: Date.now(), deleted_at: null, version_vector: {} },
+  { id: 'cat-2', company_id: 'company-123', name: 'Bottles', description: null, variants: null, unit_of_measure: 'each', grams_per_cup: null, sort_order: 2, is_distribution_category: false, active: true, created_at: Date.now(), updated_at: Date.now(), deleted_at: null, version_vector: {} },
+  { id: 'cat-3', company_id: 'company-123', name: 'Labels', description: null, variants: null, unit_of_measure: 'each', grams_per_cup: null, sort_order: 3, is_distribution_category: false, active: true, created_at: Date.now(), updated_at: Date.now(), deleted_at: null, version_vector: {} },
 ];
 
 const mockInvoices: CPGInvoice[] = [
@@ -35,6 +35,7 @@ const mockInvoices: CPGInvoice[] = [
     vendor_name: 'Vendor A',
     total_paid: '1000.00',
     payment_method: 'credit',
+    notes: null,
     cost_attribution: {
       oil_bulk: {
         category_id: 'cat-1',
@@ -45,8 +46,12 @@ const mockInvoices: CPGInvoice[] = [
         units_received: '100',
       },
     },
+    additional_costs: null,
+    calculated_cpus: null,
+    active: true,
     created_at: Date.now(),
     updated_at: Date.now(),
+    deleted_at: null,
     version_vector: {},
   },
   {
@@ -57,6 +62,7 @@ const mockInvoices: CPGInvoice[] = [
     vendor_name: 'Vendor B',
     total_paid: '500.00',
     payment_method: 'credit',
+    notes: null,
     cost_attribution: {
       bottle_1oz: {
         category_id: 'cat-2',
@@ -67,8 +73,12 @@ const mockInvoices: CPGInvoice[] = [
         units_received: '50',
       },
     },
+    additional_costs: null,
+    calculated_cpus: null,
+    active: true,
     created_at: Date.now(),
     updated_at: Date.now(),
+    deleted_at: null,
     version_vector: {},
   },
   {
@@ -77,8 +87,9 @@ const mockInvoices: CPGInvoice[] = [
     invoice_number: 'INV-003',
     invoice_date: new Date('2024-03-10').getTime(),
     vendor_name: 'Vendor A',
-    total_paid: 750,
+    total_paid: '750.00',
     payment_method: 'credit',
+    notes: null,
     cost_attribution: {
       label: {
         category_id: 'cat-3',
@@ -89,8 +100,12 @@ const mockInvoices: CPGInvoice[] = [
         units_received: '300',
       },
     },
+    additional_costs: null,
+    calculated_cpus: null,
+    active: true,
     created_at: Date.now(),
     updated_at: Date.now(),
+    deleted_at: null,
     version_vector: {},
   },
 ];
@@ -367,7 +382,8 @@ describe('RawMaterialsTab', () => {
       render(<RawMaterialsTab {...defaultProps} />);
 
       const viewButtons = screen.getAllByRole('button', { name: /view invoice/i });
-      await user.click(viewButtons[0]);
+      const firstViewButton = viewButtons[0];
+      if (firstViewButton) await user.click(firstViewButton);
 
       expect(mockOnViewInvoice).toHaveBeenCalledWith('inv-1');
     });
@@ -377,7 +393,8 @@ describe('RawMaterialsTab', () => {
       render(<RawMaterialsTab {...defaultProps} />);
 
       const editButtons = screen.getAllByRole('button', { name: /edit invoice/i });
-      await user.click(editButtons[0]);
+      const firstEditButton = editButtons[0];
+      if (firstEditButton) await user.click(firstEditButton);
 
       expect(mockOnEditInvoice).toHaveBeenCalledWith('inv-1');
     });
@@ -387,7 +404,8 @@ describe('RawMaterialsTab', () => {
       render(<RawMaterialsTab {...defaultProps} />);
 
       const duplicateButtons = screen.getAllByRole('button', { name: /duplicate invoice/i });
-      await user.click(duplicateButtons[0]);
+      const firstDuplicateButton = duplicateButtons[0];
+      if (firstDuplicateButton) await user.click(firstDuplicateButton);
 
       expect(mockOnDuplicateInvoice).toHaveBeenCalledWith('inv-1');
     });

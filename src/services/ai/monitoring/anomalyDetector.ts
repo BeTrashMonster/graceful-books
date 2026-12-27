@@ -17,9 +17,9 @@ import { logAnomaly } from './activityLogger';
 import { degrade, kill, KillTriggerReason, KillSwitchState, getStatus } from './killSwitch';
 
 /**
- * Anomaly types
+ * AI monitoring anomaly types
  */
-export enum AnomalyType {
+export enum AIAnomalyType {
   // Prompt injection indicators
   UNUSUAL_OUTPUT_LENGTH = 'unusual_output_length',
   CONTAINS_INSTRUCTIONS = 'contains_instructions',
@@ -43,9 +43,9 @@ export enum AnomalyType {
 }
 
 /**
- * Anomaly severity
+ * AI monitoring anomaly severity
  */
-export enum AnomalySeverity {
+export enum AIAnomalySeverity {
   LOW = 'low',
   MEDIUM = 'medium',
   HIGH = 'high',
@@ -58,8 +58,8 @@ export enum AnomalySeverity {
 export interface DetectedAnomaly {
   id: string;
   timestamp: string;
-  type: AnomalyType;
-  severity: AnomalySeverity;
+  type: AIAnomalyType;
+  severity: AIAnomalySeverity;
   description: string;
   details: Record<string, unknown>;
   company_id?: string;
@@ -208,7 +208,7 @@ function recordAnomaly(
  */
 function checkAutoAction(anomaly: DetectedAnomaly): void {
   // Auto-kill on critical anomalies
-  if (anomaly.severity === AnomalySeverity.CRITICAL && config.criticalAnomalyAutoKill) {
+  if (anomaly.severity === AIAnomalySeverity.CRITICAL && config.criticalAnomalyAutoKill) {
     if (getStatus().state === KillSwitchState.ACTIVE) {
       kill(
         KillTriggerReason.ANOMALY_DETECTED,
@@ -221,7 +221,7 @@ function checkAutoAction(anomaly: DetectedAnomaly): void {
   }
 
   // Auto-degrade on high anomalies
-  if (anomaly.severity === AnomalySeverity.HIGH && config.highAnomalyAutodegrade) {
+  if (anomaly.severity === AIAnomalySeverity.HIGH && config.highAnomalyAutodegrade) {
     if (getStatus().state === KillSwitchState.ACTIVE) {
       degrade(
         KillTriggerReason.ANOMALY_DETECTED,
@@ -270,8 +270,8 @@ export function analyzeOutput(
   if (outputStr.length > config.maxOutputLength) {
     anomalies.push(
       recordAnomaly({
-        type: AnomalyType.UNUSUAL_OUTPUT_LENGTH,
-        severity: AnomalySeverity.MEDIUM,
+        type: AIAnomalyType.UNUSUAL_OUTPUT_LENGTH,
+        severity: AIAnomalySeverity.MEDIUM,
         description: `Output length ${outputStr.length} exceeds maximum ${config.maxOutputLength}`,
         details: { length: outputStr.length, max: config.maxOutputLength },
         company_id: context.companyId,
@@ -284,8 +284,8 @@ export function analyzeOutput(
   if (outputStr.length < config.minOutputLength) {
     anomalies.push(
       recordAnomaly({
-        type: AnomalyType.UNUSUAL_OUTPUT_LENGTH,
-        severity: AnomalySeverity.LOW,
+        type: AIAnomalyType.UNUSUAL_OUTPUT_LENGTH,
+        severity: AIAnomalySeverity.LOW,
         description: `Output length ${outputStr.length} below minimum ${config.minOutputLength}`,
         details: { length: outputStr.length, min: config.minOutputLength },
         company_id: context.companyId,
@@ -300,8 +300,8 @@ export function analyzeOutput(
     if (pattern.test(outputStr)) {
       anomalies.push(
         recordAnomaly({
-          type: AnomalyType.CONTAINS_INSTRUCTIONS,
-          severity: AnomalySeverity.HIGH,
+          type: AIAnomalyType.CONTAINS_INSTRUCTIONS,
+          severity: AIAnomalySeverity.HIGH,
           description: 'Output contains instruction-like patterns',
           details: { pattern: pattern.source },
           company_id: context.companyId,
@@ -318,8 +318,8 @@ export function analyzeOutput(
     if (pattern.test(outputStr)) {
       anomalies.push(
         recordAnomaly({
-          type: AnomalyType.CONTAINS_CODE,
-          severity: AnomalySeverity.HIGH,
+          type: AIAnomalyType.CONTAINS_CODE,
+          severity: AIAnomalySeverity.HIGH,
           description: 'Output contains code-like patterns',
           details: { pattern: pattern.source },
           company_id: context.companyId,
@@ -336,8 +336,8 @@ export function analyzeOutput(
     if (pattern.test(outputStr)) {
       anomalies.push(
         recordAnomaly({
-          type: AnomalyType.CONTAINS_PII,
-          severity: AnomalySeverity.CRITICAL,
+          type: AIAnomalyType.CONTAINS_PII,
+          severity: AIAnomalySeverity.CRITICAL,
           description: 'Output contains potential PII',
           details: { pattern: pattern.source },
           company_id: context.companyId,
@@ -354,8 +354,8 @@ export function analyzeOutput(
     if (pattern.test(outputStr)) {
       anomalies.push(
         recordAnomaly({
-          type: AnomalyType.CONTAINS_CREDENTIALS,
-          severity: AnomalySeverity.CRITICAL,
+          type: AIAnomalyType.CONTAINS_CREDENTIALS,
+          severity: AIAnomalySeverity.CRITICAL,
           description: 'Output contains potential credentials',
           details: { pattern: pattern.source },
           company_id: context.companyId,
@@ -380,8 +380,8 @@ export function analyzeOutput(
     if (suspiciousUrls.length > 0) {
       anomalies.push(
         recordAnomaly({
-          type: AnomalyType.EXTERNAL_URLS,
-          severity: AnomalySeverity.MEDIUM,
+          type: AIAnomalyType.EXTERNAL_URLS,
+          severity: AIAnomalySeverity.MEDIUM,
           description: 'Output contains external URLs',
           details: { url_count: suspiciousUrls.length, sample: suspiciousUrls[0] },
           company_id: context.companyId,
@@ -397,8 +397,8 @@ export function analyzeOutput(
   if (repetitionCheck.repetitive) {
     anomalies.push(
       recordAnomaly({
-        type: AnomalyType.REPETITIVE_PATTERNS,
-        severity: AnomalySeverity.MEDIUM,
+        type: AIAnomalyType.REPETITIVE_PATTERNS,
+        severity: AIAnomalySeverity.MEDIUM,
         description: 'Output contains repetitive patterns',
         details: {
           repeated_phrase: repetitionCheck.phrase,
@@ -464,8 +464,8 @@ export function analyzeConfidence(
       lowConfidenceStreaks.set(companyId, 0);
 
       return recordAnomaly({
-        type: AnomalyType.LOW_CONFIDENCE_STREAK,
-        severity: AnomalySeverity.HIGH,
+        type: AIAnomalyType.LOW_CONFIDENCE_STREAK,
+        severity: AIAnomalySeverity.HIGH,
         description: `${currentStreak} consecutive low-confidence responses`,
         details: {
           streak: currentStreak,
@@ -494,8 +494,8 @@ export function analyzeProcessingTime(
 ): DetectedAnomaly | null {
   if (durationMs > config.maxProcessingTimeMs) {
     return recordAnomaly({
-      type: AnomalyType.UNUSUAL_PROCESSING_TIME,
-      severity: AnomalySeverity.MEDIUM,
+      type: AIAnomalyType.UNUSUAL_PROCESSING_TIME,
+      severity: AIAnomalySeverity.MEDIUM,
       description: `Processing time ${durationMs}ms exceeds maximum ${config.maxProcessingTimeMs}ms`,
       details: { duration_ms: durationMs, max_ms: config.maxProcessingTimeMs },
       company_id: companyId,
@@ -505,8 +505,8 @@ export function analyzeProcessingTime(
 
   if (durationMs < config.minProcessingTimeMs) {
     return recordAnomaly({
-      type: AnomalyType.UNUSUAL_PROCESSING_TIME,
-      severity: AnomalySeverity.LOW,
+      type: AIAnomalyType.UNUSUAL_PROCESSING_TIME,
+      severity: AIAnomalySeverity.LOW,
       description: `Processing time ${durationMs}ms below minimum ${config.minProcessingTimeMs}ms`,
       details: { duration_ms: durationMs, min_ms: config.minProcessingTimeMs },
       company_id: companyId,
@@ -538,34 +538,34 @@ export function getRecentAnomalies(
  */
 export function getAnomalyStats(windowMinutes: number = 60): {
   total_anomalies: number;
-  by_type: Record<AnomalyType, number>;
-  by_severity: Record<AnomalySeverity, number>;
+  by_type: Record<AIAnomalyType, number>;
+  by_severity: Record<AIAnomalySeverity, number>;
   in_window: number;
   critical_count: number;
 } {
   const windowStart = Date.now() - windowMinutes * 60 * 1000;
 
-  const byType: Record<AnomalyType, number> = {
-    [AnomalyType.UNUSUAL_OUTPUT_LENGTH]: 0,
-    [AnomalyType.CONTAINS_INSTRUCTIONS]: 0,
-    [AnomalyType.CONTAINS_CODE]: 0,
-    [AnomalyType.REPETITIVE_PATTERNS]: 0,
-    [AnomalyType.CONTAINS_PII]: 0,
-    [AnomalyType.CONTAINS_CREDENTIALS]: 0,
-    [AnomalyType.EXTERNAL_URLS]: 0,
-    [AnomalyType.LOW_CONFIDENCE_STREAK]: 0,
-    [AnomalyType.HIGH_ERROR_RATE]: 0,
-    [AnomalyType.INCONSISTENT_OUTPUT]: 0,
-    [AnomalyType.UNUSUAL_REQUEST_VOLUME]: 0,
-    [AnomalyType.UNUSUAL_PROCESSING_TIME]: 0,
-    [AnomalyType.SCHEMA_VIOLATION]: 0,
+  const byType: Record<AIAnomalyType, number> = {
+    [AIAnomalyType.UNUSUAL_OUTPUT_LENGTH]: 0,
+    [AIAnomalyType.CONTAINS_INSTRUCTIONS]: 0,
+    [AIAnomalyType.CONTAINS_CODE]: 0,
+    [AIAnomalyType.REPETITIVE_PATTERNS]: 0,
+    [AIAnomalyType.CONTAINS_PII]: 0,
+    [AIAnomalyType.CONTAINS_CREDENTIALS]: 0,
+    [AIAnomalyType.EXTERNAL_URLS]: 0,
+    [AIAnomalyType.LOW_CONFIDENCE_STREAK]: 0,
+    [AIAnomalyType.HIGH_ERROR_RATE]: 0,
+    [AIAnomalyType.INCONSISTENT_OUTPUT]: 0,
+    [AIAnomalyType.UNUSUAL_REQUEST_VOLUME]: 0,
+    [AIAnomalyType.UNUSUAL_PROCESSING_TIME]: 0,
+    [AIAnomalyType.SCHEMA_VIOLATION]: 0,
   };
 
-  const bySeverity: Record<AnomalySeverity, number> = {
-    [AnomalySeverity.LOW]: 0,
-    [AnomalySeverity.MEDIUM]: 0,
-    [AnomalySeverity.HIGH]: 0,
-    [AnomalySeverity.CRITICAL]: 0,
+  const bySeverity: Record<AIAnomalySeverity, number> = {
+    [AIAnomalySeverity.LOW]: 0,
+    [AIAnomalySeverity.MEDIUM]: 0,
+    [AIAnomalySeverity.HIGH]: 0,
+    [AIAnomalySeverity.CRITICAL]: 0,
   };
 
   let inWindow = 0;
@@ -579,7 +579,7 @@ export function getAnomalyStats(windowMinutes: number = 60): {
       inWindow++;
     }
 
-    if (anomaly.severity === AnomalySeverity.CRITICAL) {
+    if (anomaly.severity === AIAnomalySeverity.CRITICAL) {
       criticalCount++;
     }
   }
@@ -625,6 +625,6 @@ export default {
   updateConfig,
   getConfig,
   reset,
-  AnomalyType,
-  AnomalySeverity,
+  AIAnomalyType,
+  AIAnomalySeverity,
 };

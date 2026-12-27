@@ -28,6 +28,7 @@ import {
   getPeriodOptions,
 } from '../../utils/dateRanges'
 import type { Account } from '../../types'
+import { AccountType } from '../../types'
 import type { AccountTreeNode } from '../../hooks/useAccounts'
 import styles from './AccountList.module.css'
 
@@ -136,12 +137,12 @@ export const AccountList: FC<AccountListProps> = ({
     return getDateRangeForPeriod(selectedPeriod, customDateRange)
   }, [selectedPeriod, customDateRange])
 
-  // Derive companyId from accounts (they all share the same companyId)
+  // Derive company_id from accounts (they all share the same company_id)
   const firstAccount = accounts[0]
-  const companyId = firstAccount?.companyId
+  const company_id = firstAccount?.company_id
 
   // Get balances: Balance Sheet uses account.balance, Income Statement calculates from transactions
-  const calculatedBalances = useAccountBalances(accounts, dateRange, companyId)
+  const calculatedBalances = useAccountBalances(accounts, dateRange, company_id)
 
   // Merge calculated balances with accounts
   // For parent accounts, calculate balance as sum of sub-accounts
@@ -152,16 +153,16 @@ export const AccountList: FC<AccountListProps> = ({
 
     // Build parent-children mapping
     accounts.forEach((account) => {
-      if (account.parentAccountId) {
-        const siblings = childrenByParent.get(account.parentAccountId) || []
+      if (account.parent_id) {
+        const siblings = childrenByParent.get(account.parent_id) || []
         siblings.push(account.id)
-        childrenByParent.set(account.parentAccountId, siblings)
+        childrenByParent.set(account.parent_id, siblings)
       }
     })
 
     // Calculate balances for all accounts
     accounts.forEach((account) => {
-      accountBalances.set(account.id, calculatedBalances.get(account.id) ?? account.balance)
+      accountBalances.set(account.id, calculatedBalances.get(account.id) ?? parseFloat(account.balance))
     })
 
     // For parent accounts (accounts that have children), replace balance with sum of children
@@ -172,13 +173,16 @@ export const AccountList: FC<AccountListProps> = ({
       accountBalances.set(parentId, childrenTotal)
     })
 
-    return accounts.map((account) => ({
-      ...account,
-      balance: accountBalances.get(account.id) ?? account.balance,
-    }))
+    return accounts.map((account) => {
+      const numBalance = accountBalances.get(account.id)
+      return {
+        ...account,
+        balance: numBalance !== undefined ? numBalance.toFixed(2) : account.balance,
+      }
+    })
   }, [accounts, calculatedBalances])
 
-  const handleViewRegister = (account: Account) => {
+  const handleViewRegister = (account: { id: string }) => {
     navigate(`/accounts/${account.id}/register`)
   }
 
@@ -192,7 +196,7 @@ export const AccountList: FC<AccountListProps> = ({
       filtered = filtered.filter(
         (acc) =>
           acc.name.toLowerCase().includes(term) ||
-          acc.accountNumber?.toLowerCase().includes(term) ||
+          acc.account_number?.toLowerCase().includes(term) ||
           acc.description?.toLowerCase().includes(term)
       )
     }
@@ -204,9 +208,9 @@ export const AccountList: FC<AccountListProps> = ({
 
     // Status filter
     if (filterStatus === 'active') {
-      filtered = filtered.filter((acc) => acc.isActive)
+      filtered = filtered.filter((acc) => acc.active)
     } else if (filterStatus === 'inactive') {
-      filtered = filtered.filter((acc) => !acc.isActive)
+      filtered = filtered.filter((acc) => !acc.active)
     }
 
     // Sort
@@ -215,14 +219,14 @@ export const AccountList: FC<AccountListProps> = ({
         case 'name':
           return a.name.localeCompare(b.name)
         case 'number':
-          if (a.accountNumber && b.accountNumber) {
-            return a.accountNumber.localeCompare(b.accountNumber)
+          if (a.account_number && b.account_number) {
+            return a.account_number.localeCompare(b.account_number)
           }
           return a.name.localeCompare(b.name)
         case 'type':
           return a.type.localeCompare(b.type)
         case 'balance':
-          return b.balance - a.balance
+          return parseFloat(String(b.balance)) - parseFloat(String(a.balance))
         default:
           return 0
       }
@@ -233,14 +237,14 @@ export const AccountList: FC<AccountListProps> = ({
 
   const typeOptions: SelectOption[] = [
     { value: 'all', label: 'All Types' },
-    { value: 'asset', label: 'Assets' },
-    { value: 'liability', label: 'Liabilities' },
-    { value: 'equity', label: 'Equity' },
-    { value: 'income', label: 'Income' },
-    { value: 'expense', label: 'Expenses' },
-    { value: 'cost-of-goods-sold', label: 'COGS' },
-    { value: 'other-income', label: 'Other Income' },
-    { value: 'other-expense', label: 'Other Expenses' },
+    { value: AccountType.ASSET, label: 'Assets' },
+    { value: AccountType.LIABILITY, label: 'Liabilities' },
+    { value: AccountType.EQUITY, label: 'Equity' },
+    { value: AccountType.INCOME, label: 'Income' },
+    { value: AccountType.EXPENSE, label: 'Expenses' },
+    { value: AccountType.COGS, label: 'COGS' },
+    { value: AccountType.OTHER_INCOME, label: 'Other Income' },
+    { value: AccountType.OTHER_EXPENSE, label: 'Other Expenses' },
   ]
 
   const statusOptions: SelectOption[] = [
@@ -388,28 +392,28 @@ export const AccountList: FC<AccountListProps> = ({
           {viewMode === 'card' ? (
             <div className={styles.sectionsContainer}>
               {/* Group accounts by type */}
-              {(['asset', 'liability', 'equity', 'income', 'cost-of-goods-sold', 'expense', 'other-income', 'other-expense'] as const)
+              {([AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY, AccountType.INCOME, AccountType.COGS, AccountType.EXPENSE, AccountType.OTHER_INCOME, AccountType.OTHER_EXPENSE] as const)
                 .map((accountType) => {
                   const typeAccounts = filteredAccounts.filter(
-                    (acc) => acc.type === accountType && !acc.parentAccountId
+                    (acc) => acc.type === accountType && !acc.parent_id
                   )
                   if (typeAccounts.length === 0) return null
 
-                  const sectionLabels: Record<string, string> = {
-                    'asset': 'Assets',
-                    'liability': 'Liabilities',
-                    'equity': 'Equity',
-                    'income': 'Income',
-                    'expense': 'Expenses',
-                    'cost-of-goods-sold': 'Cost of Goods Sold',
-                    'other-income': 'Other Income',
-                    'other-expense': 'Other Expenses',
+                  const sectionLabels: Record<AccountType, string> = {
+                    [AccountType.ASSET]: 'Assets',
+                    [AccountType.LIABILITY]: 'Liabilities',
+                    [AccountType.EQUITY]: 'Equity',
+                    [AccountType.INCOME]: 'Income',
+                    [AccountType.EXPENSE]: 'Expenses',
+                    [AccountType.COGS]: 'Cost of Goods Sold',
+                    [AccountType.OTHER_INCOME]: 'Other Income',
+                    [AccountType.OTHER_EXPENSE]: 'Other Expenses',
                   }
 
                   // Get custom color or use default based on account type
-                  const defaultColorIndex: Record<string, number> = {
-                    'asset': 0, 'liability': 1, 'equity': 2, 'income': 3,
-                    'cost-of-goods-sold': 4, 'expense': 5, 'other-income': 6, 'other-expense': 5,
+                  const defaultColorIndex: Record<AccountType, number> = {
+                    [AccountType.ASSET]: 0, [AccountType.LIABILITY]: 1, [AccountType.EQUITY]: 2, [AccountType.INCOME]: 3,
+                    [AccountType.COGS]: 4, [AccountType.EXPENSE]: 5, [AccountType.OTHER_INCOME]: 6, [AccountType.OTHER_EXPENSE]: 5,
                   }
                   const colorIndex = sectionColors[accountType] ?? defaultColorIndex[accountType] ?? 0
                   const defaultTheme = { header: '#1e3a5f', card: '#e8f2fc', border: '#a8c8ed' }
@@ -458,7 +462,7 @@ export const AccountList: FC<AccountListProps> = ({
                       <div className={styles.cardGrid}>
                         {typeAccounts.map((account) => {
                           const children = filteredAccounts.filter(
-                            (child) => child.parentAccountId === account.id
+                            (child) => child.parent_id === account.id
                           )
                           return (
                             <AccountCard

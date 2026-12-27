@@ -72,9 +72,9 @@ describe('Portal and Payment Integration', () => {
       const tokenResult = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
       expect(tokenResult.success).toBe(true);
       if (!tokenResult.success) throw new Error('Expected success');
-      expect(tokenResult.data.token).toHaveLength(64);
+      expect(tokenResult.data!.token).toHaveLength(64);
 
-      const portalToken = tokenResult.data;
+      const portalToken = tokenResult.data!;
 
       // Step 2: Customer validates token
       const validateResult = await validateToken(portalToken.token, mockIp);

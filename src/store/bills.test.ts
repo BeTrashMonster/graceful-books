@@ -48,8 +48,6 @@ const mockEncryptionService = {
 };
 
 const mockContext: EncryptionContext = {
-  companyId: 'test-company',
-  userId: 'test-user',
   encryptionService: mockEncryptionService as any,
 };
 

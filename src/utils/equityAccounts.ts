@@ -9,6 +9,7 @@
  * that would not have issued stock.
  */
 
+import { AccountType } from '../types'
 import type { EntityType, Owner, Account } from '../types'
 
 /**
@@ -23,30 +24,30 @@ export function generateEquityAccounts(
   entityType: EntityType,
   owners: Owner[],
   companyId: string
-): Omit<Account, 'id' | 'balance' | 'createdAt' | 'updatedAt' | 'deletedAt'>[] {
-  const accounts: Omit<Account, 'id' | 'balance' | 'createdAt' | 'updatedAt' | 'deletedAt'>[] = []
+): Omit<Account, 'id' | 'balance' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector' | 'parent_id'>[] {
+  const accounts: Omit<Account, 'id' | 'balance' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector' | 'parent_id'>[] = []
   let accountNumber = 3000
 
   switch (entityType) {
     case 'sole-proprietorship':
       // Sole proprietorship uses Owner's Capital and Owner's Draw
       accounts.push({
-        companyId,
+        company_id: companyId,
         name: "Owner's Capital",
-        accountNumber: String(accountNumber),
-        type: 'equity',
+        account_number: String(accountNumber),
+        type: AccountType.EQUITY,
         description: 'Capital invested by the owner',
-        isActive: true,
+        active: true,
       })
       accountNumber += 100
 
       accounts.push({
-        companyId,
+        company_id: companyId,
         name: "Owner's Draw",
-        accountNumber: String(accountNumber),
-        type: 'equity',
+        account_number: String(accountNumber),
+        type: AccountType.EQUITY,
         description: 'Money withdrawn by owner for personal use',
-        isActive: true,
+        active: true,
       })
       accountNumber += 100
 
@@ -54,23 +55,23 @@ export function generateEquityAccounts(
       // Use owner name if available, otherwise generic
       if (owners.length > 0 && owners[0]) {
         accounts.push({
-          companyId,
+          company_id: companyId,
           name: `${owners[0].name} - Flex Account (${owners[0].ownershipPercentage}%)`,
-          accountNumber: String(accountNumber),
-          type: 'equity',
+          account_number: String(accountNumber),
+          type: AccountType.EQUITY,
           subType: 'flex-account',
           description: `Tracks when ${owners[0].name} uses personal funds for business or business funds for personal use`,
-          isActive: true,
+          active: true,
         })
       } else {
         accounts.push({
-          companyId,
+          company_id: companyId,
           name: "Owner's Flex Account",
-          accountNumber: String(accountNumber),
-          type: 'equity',
+          account_number: String(accountNumber),
+          type: AccountType.EQUITY,
           subType: 'flex-account',
           description: 'Tracks when personal funds are used for business or business funds for personal use',
-          isActive: true,
+          active: true,
         })
       }
       accountNumber += 100
@@ -79,22 +80,22 @@ export function generateEquityAccounts(
     case 'single-member-llc':
       // Single-member LLC uses Member's Capital and Member's Draw
       accounts.push({
-        companyId,
+        company_id: companyId,
         name: "Member's Capital",
-        accountNumber: String(accountNumber),
-        type: 'equity',
+        account_number: String(accountNumber),
+        type: AccountType.EQUITY,
         description: 'Capital invested by the member',
-        isActive: true,
+        active: true,
       })
       accountNumber += 100
 
       accounts.push({
-        companyId,
+        company_id: companyId,
         name: "Member's Draw",
-        accountNumber: String(accountNumber),
-        type: 'equity',
+        account_number: String(accountNumber),
+        type: AccountType.EQUITY,
         description: 'Money withdrawn by member for personal use',
-        isActive: true,
+        active: true,
       })
       accountNumber += 100
 
@@ -102,23 +103,23 @@ export function generateEquityAccounts(
       // Use owner name if available, otherwise generic
       if (owners.length > 0 && owners[0]) {
         accounts.push({
-          companyId,
+          company_id: companyId,
           name: `${owners[0].name} - Flex Account (${owners[0].ownershipPercentage}%)`,
-          accountNumber: String(accountNumber),
-          type: 'equity',
+          account_number: String(accountNumber),
+          type: AccountType.EQUITY,
           subType: 'flex-account',
           description: `Tracks when ${owners[0].name} uses personal funds for business or business funds for personal use`,
-          isActive: true,
+          active: true,
         })
       } else {
         accounts.push({
-          companyId,
+          company_id: companyId,
           name: "Member's Flex Account",
-          accountNumber: String(accountNumber),
-          type: 'equity',
+          account_number: String(accountNumber),
+          type: AccountType.EQUITY,
           subType: 'flex-account',
           description: 'Tracks when personal funds are used for business or business funds for personal use',
-          isActive: true,
+          active: true,
         })
       }
       accountNumber += 100
@@ -131,12 +132,12 @@ export function generateEquityAccounts(
 
       owners.forEach((owner, _index) => {
         accounts.push({
-          companyId,
+          company_id: companyId,
           name: `${owner.name} - ${capitalLabel} Capital (${owner.ownershipPercentage}%)`,
-          accountNumber: String(accountNumber),
-          type: 'equity',
+          account_number: String(accountNumber),
+          type: AccountType.EQUITY,
           description: `${capitalLabel} capital account for ${owner.name} (${owner.ownershipPercentage}% ownership)`,
-          isActive: true,
+          active: true,
         })
         accountNumber += 10 // Use increments of 10 to allow for future additions
       })
@@ -145,12 +146,12 @@ export function generateEquityAccounts(
       accountNumber = 3100
       owners.forEach((owner, _index) => {
         accounts.push({
-          companyId,
+          company_id: companyId,
           name: `${owner.name} - ${capitalLabel} Distributions (${owner.ownershipPercentage}%)`,
-          accountNumber: String(accountNumber),
-          type: 'equity',
+          account_number: String(accountNumber),
+          type: AccountType.EQUITY,
           description: `Distributions to ${owner.name}`,
-          isActive: true,
+          active: true,
         })
         accountNumber += 10
       })
@@ -159,13 +160,13 @@ export function generateEquityAccounts(
       accountNumber = 3200
       owners.forEach((owner, _index) => {
         accounts.push({
-          companyId,
+          company_id: companyId,
           name: `${owner.name} - Flex Account (${owner.ownershipPercentage}%)`,
-          accountNumber: String(accountNumber),
-          type: 'equity',
+          account_number: String(accountNumber),
+          type: AccountType.EQUITY,
           subType: 'flex-account',
           description: `Tracks when ${owner.name} uses personal funds for business or business funds for personal use`,
-          isActive: true,
+          active: true,
         })
         accountNumber += 10
       })
@@ -176,12 +177,12 @@ export function generateEquityAccounts(
       // C-Corp and S-Corp use ONLY Retained Earnings
       // NO Common Stock - this software targets small businesses without stock issuance
       accounts.push({
-        companyId,
+        company_id: companyId,
         name: 'Retained Earnings',
-        accountNumber: '3900',
-        type: 'equity',
+        account_number: '3900',
+        type: AccountType.EQUITY,
         description: 'Accumulated earnings retained in the corporation',
-        isActive: true,
+        active: true,
       })
       break
   }
@@ -189,12 +190,12 @@ export function generateEquityAccounts(
   // All entity types get Retained Earnings (unless already added for corps)
   if (entityType !== 'c-corp' && entityType !== 's-corp') {
     accounts.push({
-      companyId,
+      company_id: companyId,
       name: 'Retained Earnings',
-      accountNumber: '3900',
-      type: 'equity',
+      account_number: '3900',
+      type: AccountType.EQUITY,
       description: 'Accumulated profits retained in the business',
-      isActive: true,
+      active: true,
     })
   }
 

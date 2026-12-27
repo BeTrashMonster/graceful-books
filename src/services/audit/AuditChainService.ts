@@ -233,7 +233,7 @@ export async function getBackupSyncAuditLogs(
 
   // Filter to only backup/sync actions
   const backupSyncLogs = result.logs.filter((log) =>
-    backupSyncActions.includes(log.action as BackupAuditEventType)
+    backupSyncActions.includes(log.action as unknown as BackupAuditEventType)
   )
 
   return {

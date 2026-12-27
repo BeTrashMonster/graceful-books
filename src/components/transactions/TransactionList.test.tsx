@@ -6,6 +6,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { TransactionList } from './TransactionList'
 import type { JournalEntry } from '../../types'
+import { TransactionStatus } from '../../types'
 
 describe('TransactionList', () => {
   const mockTransactions: JournalEntry[] = [
@@ -15,7 +16,7 @@ describe('TransactionList', () => {
       date: new Date('2026-01-10'),
       reference: 'INV-001',
       memo: 'Test transaction',
-      status: 'posted',
+      status: TransactionStatus.POSTED,
       lines: [
         { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
         { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },

@@ -40,7 +40,7 @@ import {
   queryContacts,
 } from '../../store/contacts'
 import { nanoid } from 'nanoid'
-import { AccountType, ContactType } from '../../types/database.types'
+import { AccountType, ContactType, TransactionStatus } from '../../types/database.types'
 import type { Account, Contact } from '../../types/database.types'
 import type { JournalEntry } from '../../types'
 
@@ -236,7 +236,7 @@ describe('Injection Prevention Security Tests', () => {
         date: new Date(),
         reference: 'TXN-001',
         memo: SQL_INJECTION_PAYLOADS.UNION_SELECT,
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [
           {
             id: nanoid(),
@@ -273,7 +273,7 @@ describe('Injection Prevention Security Tests', () => {
         date: new Date(),
         reference: 'TXN-002',
         memo: 'Regular transaction',
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [
           {
             id: nanoid(),
@@ -306,7 +306,7 @@ describe('Injection Prevention Security Tests', () => {
         date: new Date(),
         reference: SQL_INJECTION_PAYLOADS.BOOLEAN_TRUE,
         memo: 'Test',
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [
           {
             id: nanoid(),
@@ -346,9 +346,9 @@ describe('Injection Prevention Security Tests', () => {
         name: SQL_INJECTION_PAYLOADS.DROP_TABLE,
         email: 'test@example.com',
         phone: '555-0000',
-        address: { line1: '123 Test St', city: 'Test City', state: 'TS', postalCode: '12345', country: 'US' },
+        address: '123 Test St, Test City, TS 12345',
         tax_id: null,
-        is1099Eligible: false,
+        is_1099_eligible: false,
         notes: 'Test contact',
         active: true,
       })
@@ -372,7 +372,7 @@ describe('Injection Prevention Security Tests', () => {
         phone: null,
         address: null,
         tax_id: null,
-        is1099Eligible: false,
+        is_1099_eligible: false,
         notes: SQL_INJECTION_PAYLOADS.NOSQL_WHERE,
         active: true,
       })
@@ -390,9 +390,9 @@ describe('Injection Prevention Security Tests', () => {
         name: 'Customer',
         email: 'customer@example.com',
         phone: null,
-        address: { line1: SQL_INJECTION_PAYLOADS.SPECIAL_CHARS, city: 'Test', state: 'TS', postalCode: '12345', country: 'US' },
+        address: SQL_INJECTION_PAYLOADS.SPECIAL_CHARS + ', Test, TS 12345',
         tax_id: null,
-        is1099Eligible: false,
+        is_1099_eligible: false,
         notes: null,
         active: true,
       })
@@ -424,7 +424,7 @@ describe('Injection Prevention Security Tests', () => {
 
       // Try to inject through filter - this should not bypass the filter
       const result = await queryAccounts(testCompanyId, {
-        isActive: true,
+        active: true,
       })
 
       expect(result.success).toBe(true)
@@ -441,7 +441,7 @@ describe('Injection Prevention Security Tests', () => {
         date: new Date(),
         reference: 'TXN-FILTER',
         memo: 'Test',
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [
           {
             id: nanoid(),
@@ -464,13 +464,13 @@ describe('Injection Prevention Security Tests', () => {
 
       // Query with legitimate filter
       const result = await queryTransactions(testCompanyId, {
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
       })
 
       expect(result.success).toBe(true)
       if (result.success && result.data) {
         // All returned transactions should be draft status
-        expect(result.data.every((txn: JournalEntry) => txn.status === 'draft')).toBe(true)
+        expect(result.data.every((txn: JournalEntry) => txn.status === TransactionStatus.DRAFT)).toBe(true)
       }
     })
 
@@ -484,7 +484,7 @@ describe('Injection Prevention Security Tests', () => {
         phone: null,
         address: null,
         tax_id: null,
-        is1099Eligible: false,
+        is_1099_eligible: false,
         notes: null,
         active: true,
       })
@@ -535,7 +535,7 @@ describe('Injection Prevention Security Tests', () => {
         phone: null,
         address: null,
         tax_id: null,
-        is1099Eligible: false,
+        is_1099_eligible: false,
         notes: null,
         active: true,
       })
@@ -553,7 +553,7 @@ describe('Injection Prevention Security Tests', () => {
         date: new Date(),
         reference: SQL_INJECTION_PAYLOADS.NOSQL_WHERE,
         memo: 'Test',
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [
           {
             id: nanoid(),
@@ -615,7 +615,7 @@ describe('Injection Prevention Security Tests', () => {
         phone: null,
         address: null,
         tax_id: null,
-        is1099Eligible: false,
+        is_1099_eligible: false,
         notes: SQL_INJECTION_PAYLOADS.FUNCTION_CONSTRUCTOR,
         active: true,
       })
@@ -634,7 +634,7 @@ describe('Injection Prevention Security Tests', () => {
         date: new Date(),
         reference: 'TXN-SCRIPT',
         memo: SQL_INJECTION_PAYLOADS.SCRIPT_TAG,
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [
           {
             id: nanoid(),
@@ -695,7 +695,7 @@ describe('Injection Prevention Security Tests', () => {
         phone: null,
         address: null,
         tax_id: null,
-        is1099Eligible: false,
+        is_1099_eligible: false,
         notes: null,
         active: true,
       })

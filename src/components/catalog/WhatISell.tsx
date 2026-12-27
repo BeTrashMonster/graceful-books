@@ -19,6 +19,50 @@ import { CatalogForm, type CatalogFormData } from './CatalogForm'
 import { Modal } from '../modals/Modal'
 import { Button } from '../core/Button'
 import type { Product } from '../../types/database.types'
+import { ProductType } from '../../types/database.types'
+
+/**
+ * Map CatalogFormData to Product format for database operations
+ */
+function mapFormToProduct(
+  data: CatalogFormData,
+  companyId: string
+): Omit<Product, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> {
+  return {
+    company_id: companyId,
+    type: data.type === 'product' ? ProductType.PRODUCT : ProductType.SERVICE,
+    name: data.name,
+    sku: data.sku || null,
+    description: data.description || null,
+    unit_price: data.price.toString(),
+    cost: data.cost?.toString() || null,
+    income_account_id: data.incomeAccountId || null,
+    expense_account_id: data.expenseAccountId || null,
+    taxable: data.taxable,
+    active: data.isActive,
+    version_vector: {},
+  }
+}
+
+/**
+ * Map CatalogFormData to partial Product for update operations
+ */
+function mapFormToProductUpdate(
+  data: CatalogFormData
+): Partial<Omit<Product, 'id' | 'company_id' | 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'>> {
+  return {
+    type: data.type === 'product' ? ProductType.PRODUCT : ProductType.SERVICE,
+    name: data.name,
+    sku: data.sku || null,
+    description: data.description || null,
+    unit_price: data.price.toString(),
+    cost: data.cost?.toString() || null,
+    income_account_id: data.incomeAccountId || null,
+    expense_account_id: data.expenseAccountId || null,
+    taxable: data.taxable,
+    active: data.isActive,
+  }
+}
 import styles from './WhatISell.module.css'
 
 type CatalogFilter = 'all' | 'product' | 'service'
@@ -276,23 +320,22 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
 
     try {
       if (modalState.type === 'create') {
-        const result = await create({
-          companyId,
-          ...data,
-        })
+        const productData = mapFormToProduct(data, companyId)
+        const result = await create(productData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          alert(`We couldn't add that item. ${result.error.message}`)
+          alert(`We couldn't add that item. ${result.error!.message}`)
         }
       } else if (modalState.type === 'edit') {
-        const result = await update(modalState.item.id, data)
+        const updateData = mapFormToProductUpdate(data)
+        const result = await update(modalState.item.id, updateData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          alert(`We couldn't save those changes. ${result.error.message}`)
+          alert(`We couldn't save those changes. ${result.error!.message}`)
         }
       }
     } catch (error) {
@@ -314,7 +357,7 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
       if (result.success) {
         handleCloseModal()
       } else {
-        alert(`We couldn't remove that item. ${result.error.message}`)
+        alert(`We couldn't remove that item. ${result.error!.message}`)
       }
     } catch (error) {
       console.error('Error deleting item:', error)
@@ -850,7 +893,7 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
           title={
             modalState.type === 'create'
               ? 'Add to Catalog'
-              : `Edit ${modalState.item.type === 'product' ? 'Product' : 'Service'}`
+              : `Edit ${modalState.item.type === 'PRODUCT' ? 'Product' : 'Service'}`
           }
           headerStyle={{
             background: 'linear-gradient(135deg, #4b006e 0%, #6b21a8 100%)',

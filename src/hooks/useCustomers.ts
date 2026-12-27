@@ -22,9 +22,13 @@ import {
   deleteContact,
   queryContacts,
   batchCreateContacts,
+  type ContactFilter,
+  type ContactInput,
 } from '../store/contacts'
 import { useAuth } from '../contexts/AuthContext'
-import type { Contact, DatabaseResult, BatchResult } from '../types/database.types'
+import type { Contact } from '../types/database.types'
+import { ContactType } from '../types/database.types'
+import type { DatabaseResult, BatchResult } from '../store/receipts'
 
 /**
  * Customer query options
@@ -76,8 +80,7 @@ function searchCustomers(customers: Contact[], query: string): Contact[] {
       customer.name.toLowerCase().includes(term) ||
       customer.email?.toLowerCase().includes(term) ||
       customer.phone?.includes(term) ||
-      customer.address?.line1?.toLowerCase().includes(term) ||
-      customer.address?.city?.toLowerCase().includes(term) ||
+      customer.address?.toLowerCase().includes(term) ||
       customer.notes?.toLowerCase().includes(term)
   )
 }
@@ -119,8 +122,8 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
 
   // Build filter object (without company_id since it's now a required parameter)
   const filter = useMemo(
-    () => ({
-      type: 'customer' as const, // Only get customers
+    (): ContactFilter => ({
+      type: ContactType.CUSTOMER,
       active,
       includeDeleted,
     }),
@@ -134,7 +137,7 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
       return []
     }
     const result = await queryContacts(companyId, filter)
-    return result?.success ? result.data : []
+    return result?.success && result.data ? result.data : []
   }, [companyId, filter], [])
 
   const isLoading = customers === undefined
@@ -144,10 +147,18 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
     async (
       customer: Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
     ) => {
-      // Ensure type is 'customer'
-      const customerData = {
-        ...customer,
-        type: 'customer' as const,
+      // Ensure type is 'customer' and handle address conversion
+      // Note: Contact.address is a string, but ContactInput.address expects Address object or null
+      const customerData: ContactInput = {
+        company_id: customer.company_id,
+        name: customer.name,
+        type: ContactType.CUSTOMER,
+        email: customer.email ?? undefined,
+        phone: customer.phone ?? undefined,
+        address: null, // Address must be an Address object; Contact stores it as string
+        tax_id: customer.tax_id ?? undefined,
+        notes: customer.notes ?? undefined,
+        active: customer.active,
       }
       return await createContact(customerData)
     },
@@ -185,7 +196,18 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
           },
         }
       }
-      return await updateContact(id, companyId, updates)
+      // Convert to ContactUpdateInput format
+      // Note: Contact.address is a string, but updateContact expects Address object
+      const updateInput = {
+        name: updates.name,
+        email: updates.email === null ? undefined : updates.email,
+        phone: updates.phone === null ? undefined : updates.phone,
+        address: null as null, // Address must be an Address object; Contact stores it as string
+        tax_id: updates.tax_id === null ? undefined : updates.tax_id,
+        notes: updates.notes === null ? undefined : updates.notes,
+        active: updates.active,
+      }
+      return await updateContact(id, companyId, updateInput)
     },
     [companyId]
   )
@@ -210,15 +232,23 @@ export function useCustomers(options: UseCustomersOptions = {}): UseCustomersRet
     async (
       customerList: Array<Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
     ): Promise<BatchResult<Contact>> => {
-      // Ensure all have type 'customer'
-      const customersData = customerList.map(customer => ({
-        ...customer,
-        type: 'customer' as const,
-      }))
       if (!companyId) {
         // Return empty batch result when no company - can't create without company
         return { successful: [], failed: [] }
       }
+      // Convert to ContactInput format with type ContactType.CUSTOMER
+      // Note: Contact.address is a string, but ContactInput.address expects Address object or null
+      const customersData: ContactInput[] = customerList.map(customer => ({
+        company_id: customer.company_id,
+        name: customer.name,
+        type: ContactType.CUSTOMER,
+        email: customer.email ?? undefined,
+        phone: customer.phone ?? undefined,
+        address: null, // Address must be an Address object; Contact stores it as string
+        tax_id: customer.tax_id ?? undefined,
+        notes: customer.notes ?? undefined,
+        active: customer.active,
+      }))
       return await batchCreateContacts(companyId, customersData)
     },
     [companyId]

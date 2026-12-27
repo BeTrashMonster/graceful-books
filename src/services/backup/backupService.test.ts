@@ -126,9 +126,9 @@ describe('BackupService', () => {
     vi.clearAllMocks();
 
     // Setup default mock implementations
-    vi.mocked(db.exportAllData).mockResolvedValue(mockDbExport);
+    vi.mocked(db.exportAllData).mockResolvedValue(mockDbExport as any);
     vi.mocked(db.getStatistics).mockResolvedValue(mockStats);
-    vi.mocked(db.importAllData).mockResolvedValue(undefined);
+    vi.mocked(db.importAllData).mockResolvedValue(undefined as any);
   });
 
   afterEach(() => {

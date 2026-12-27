@@ -1,12 +1,18 @@
 /**
- * Products API Service
+ * Subscription Products API Service
  *
- * Handles fetching available products and pricing
+ * Handles fetching available Graceful Books subscription products and pricing.
+ * NOTE: This is for Graceful Books billing/subscriptions, NOT user inventory products.
+ * User inventory products use the Product type from database.types.ts.
  */
 
 import { api } from './api';
 
-export interface Product {
+/**
+ * Represents a Graceful Books subscription product (e.g., "Graceful Books Pro").
+ * NOT to be confused with user inventory Product in database.types.ts.
+ */
+export interface SubscriptionProduct {
   id: string; // UUID from database
   name: string;
   slug: string;
@@ -19,9 +25,9 @@ export interface Product {
 }
 
 /**
- * Get all active products
+ * Get all active subscription products
  */
-export async function getProducts(): Promise<Product[]> {
+export async function getSubscriptionProducts(): Promise<SubscriptionProduct[]> {
   const response = await api.get<{ data: any[] }>('/products');
   // Convert price_usd from string to number (PostgreSQL returns DECIMAL as string)
   return response.data.map(product => ({
@@ -31,9 +37,9 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 /**
- * Get a specific product by slug
+ * Get a specific subscription product by slug
  */
-export async function getProductBySlug(slug: string): Promise<Product> {
+export async function getSubscriptionProductBySlug(slug: string): Promise<SubscriptionProduct> {
   const response = await api.get<{ data: any }>(`/products/${slug}`);
   // Convert price_usd from string to number (PostgreSQL returns DECIMAL as string)
   return {

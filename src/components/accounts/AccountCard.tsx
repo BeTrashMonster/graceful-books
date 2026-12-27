@@ -153,7 +153,7 @@ export const AccountCard: FC<AccountCardProps> = ({
       className={clsx(
         styles.accountCard,
         styles[variant],
-        !account.isActive && styles.inactive,
+        !account.active && styles.inactive,
         onClick && styles.clickable,
         className
       )}
@@ -175,14 +175,14 @@ export const AccountCard: FC<AccountCardProps> = ({
       <div className={styles.header}>
         <div className={styles.titleSection}>
           <h3 className={styles.accountName}>
-            {account.accountNumber && (
-              <span className={styles.accountNumber} aria-label="Account number">
-                {account.accountNumber}
+            {account.account_number && (
+              <span className={styles.account_number} aria-label="Account number">
+                {account.account_number}
               </span>
             )}
-            {account.accountNumber && <span className={styles.separator}>·</span>}
+            {account.account_number && <span className={styles.separator}>·</span>}
             {account.name}
-            {!account.isActive && (
+            {!account.active && (
               <span className={styles.inactiveBadge} aria-label="Inactive account">
                 Inactive
               </span>
@@ -191,7 +191,7 @@ export const AccountCard: FC<AccountCardProps> = ({
         </div>
         <div className={styles.balanceSection}>
           <span className={styles.balance} aria-label="Current balance">
-            {formatBalance(account.balance)}
+            {formatBalance(parseFloat(account.balance))}
           </span>
         </div>
       </div>
@@ -201,16 +201,16 @@ export const AccountCard: FC<AccountCardProps> = ({
           {subAccounts.map((subAccount) => (
             <div key={subAccount.id} className={styles.subAccountRow}>
               <div className={styles.subAccountInfo}>
-                {subAccount.accountNumber && (
-                  <span className={styles.subAccountNumber}>{subAccount.accountNumber}</span>
+                {subAccount.account_number && (
+                  <span className={styles.subAccountNumber}>{subAccount.account_number}</span>
                 )}
                 <span className={styles.subAccountName}>{subAccount.name}</span>
-                {!subAccount.isActive && (
+                {!subAccount.active && (
                   <span className={styles.inactiveBadge}>Inactive</span>
                 )}
               </div>
               <div className={styles.subAccountBalance}>
-                {formatBalance(subAccount.balance)}
+                {formatBalance(parseFloat(subAccount.balance))}
               </div>
               {showActions && (
                 <div className={styles.subAccountActions}>
@@ -282,7 +282,7 @@ export const AccountCard: FC<AccountCardProps> = ({
                   >
                     <span className={styles.editMenuIcon}>📄</span>
                     <span className={styles.editMenuText}>
-                      {sub.accountNumber && <small>{sub.accountNumber} · </small>}
+                      {sub.account_number && <small>{sub.account_number} · </small>}
                       {sub.name}
                     </span>
                   </button>

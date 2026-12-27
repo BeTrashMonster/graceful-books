@@ -415,9 +415,12 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // All zeros should balance
-      fireEvent.change(amountInputs[0], { target: { value: '0' } });
-      fireEvent.change(amountInputs[2], { target: { value: '0' } });
-      fireEvent.change(amountInputs[4], { target: { value: '0' } });
+      const input0 = amountInputs[0];
+      const input2 = amountInputs[2];
+      const input4 = amountInputs[4];
+      if (input0) fireEvent.change(input0, { target: { value: '0' } });
+      if (input2) fireEvent.change(input2, { target: { value: '0' } });
+      if (input4) fireEvent.change(input4, { target: { value: '0' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Balance Sheet is Balanced!/i)).toBeInTheDocument();
@@ -432,9 +435,12 @@ describe('BalanceSheetEntryForm', () => {
       const amountInputs = screen.getAllByLabelText(/Amount/i);
 
       // Set decimal amounts that balance
-      fireEvent.change(amountInputs[0], { target: { value: '1000.50' } });
-      fireEvent.change(amountInputs[2], { target: { value: '600.25' } });
-      fireEvent.change(amountInputs[4], { target: { value: '400.25' } });
+      const input0 = amountInputs[0];
+      const input2 = amountInputs[2];
+      const input4 = amountInputs[4];
+      if (input0) fireEvent.change(input0, { target: { value: '1000.50' } });
+      if (input2) fireEvent.change(input2, { target: { value: '600.25' } });
+      if (input4) fireEvent.change(input4, { target: { value: '400.25' } });
 
       await waitFor(() => {
         expect(screen.getByText(/Balance Sheet is Balanced!/i)).toBeInTheDocument();

@@ -327,9 +327,9 @@ describe('BackupLocationSetup', () => {
     })
 
     it('should have proper ARIA labels for icons', () => {
-      render(<BackupLocationSetup isOnboarding={true} />)
-
-      const icons = screen.getAllByLabelText('', { hidden: true })
+      // Query icons that have aria-hidden="true" using container query
+      const { container } = render(<BackupLocationSetup isOnboarding={true} />)
+      const icons = container.querySelectorAll('[aria-hidden="true"]')
       icons.forEach(icon => {
         expect(icon).toHaveAttribute('aria-hidden', 'true')
       })

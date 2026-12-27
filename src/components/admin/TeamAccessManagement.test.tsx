@@ -9,7 +9,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TeamAccessManagement } from './TeamAccessManagement'
 import { db } from '../../db/database'
-import { UserRole, type User } from '../../types/database.types'
+import type { User } from '../../types/database.types'
 
 // Mock database
 vi.mock('../../db/database', () => ({
@@ -74,7 +74,7 @@ describe('TeamAccessManagement', () => {
           ),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
 
       render(
         <TeamAccessManagement companyId="company-1" isAdmin={true} />
@@ -92,7 +92,7 @@ describe('TeamAccessManagement', () => {
           toArray: vi.fn().mockResolvedValue(mockUsers),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
     })
 
     it('should display all users for the company', async () => {
@@ -174,7 +174,7 @@ describe('TeamAccessManagement', () => {
           toArray: vi.fn().mockResolvedValue(mockUsers),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
     })
 
     it('should show revoke button for non-admin users when user is admin', async () => {
@@ -223,7 +223,7 @@ describe('TeamAccessManagement', () => {
           toArray: vi.fn().mockResolvedValue(mockUsers),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
     })
 
     it('should open revocation modal when revoke button clicked', async () => {
@@ -376,7 +376,7 @@ describe('TeamAccessManagement', () => {
           toArray: vi.fn().mockResolvedValue(mockUsers),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
     })
 
     it('should call onUserRevoked when confirm button clicked', async () => {
@@ -450,7 +450,7 @@ describe('TeamAccessManagement', () => {
       const user = userEvent.setup()
       const onUserRevoked = vi.fn(
         () => new Promise((resolve) => setTimeout(resolve, 1000))
-      )
+      ) as any
 
       render(
         <TeamAccessManagement
@@ -509,7 +509,7 @@ describe('TeamAccessManagement', () => {
           toArray: vi.fn().mockResolvedValue([]),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
 
       render(
         <TeamAccessManagement companyId="company-1" isAdmin={true} />
@@ -532,7 +532,7 @@ describe('TeamAccessManagement', () => {
           toArray: vi.fn().mockRejectedValue(new Error('Database error')),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
 
       render(
         <TeamAccessManagement companyId="company-1" isAdmin={true} />
@@ -561,7 +561,7 @@ describe('TeamAccessManagement', () => {
           }),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
 
       render(
         <TeamAccessManagement companyId="company-1" isAdmin={true} />
@@ -589,7 +589,7 @@ describe('TeamAccessManagement', () => {
           toArray: vi.fn().mockResolvedValue(mockUsers),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
     })
 
     it('should have accessible table structure', async () => {
@@ -628,7 +628,7 @@ describe('TeamAccessManagement', () => {
           ),
         })),
       }))
-      vi.mocked(db.users.where).mockImplementation(mockWhere)
+      vi.mocked(db.users.where).mockImplementation(mockWhere as any)
 
       render(
         <TeamAccessManagement companyId="company-1" isAdmin={true} />

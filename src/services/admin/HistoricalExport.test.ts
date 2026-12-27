@@ -11,13 +11,12 @@ import {
   formatExportSummary,
 } from './HistoricalExport'
 import { db } from '../../db/database'
-import {
-  UserRole,
-  type User,
-  type Company,
-  type Transaction,
-  type Account,
-  type Contact,
+import type {
+  User,
+  Company,
+  Transaction,
+  Account,
+  Contact,
 } from '../../types/database.types'
 
 const mockCompany: Partial<Company> = {
@@ -131,15 +130,14 @@ describe('HistoricalExport', () => {
     await db.accounts.clear()
     await db.contacts.clear()
     await db.invoices.clear()
-    await db.bills.clear()
     await db.auditLogs.clear()
 
     // Add test data
-    await db.companies.add(mockCompany)
-    await db.users.bulkAdd([mockRevokedUser, mockOtherUser])
-    await db.transactions.bulkAdd(mockTransactions)
-    await db.accounts.bulkAdd(mockAccounts)
-    await db.contacts.bulkAdd(mockContacts)
+    await db.companies.add(mockCompany as any)
+    await db.users.bulkAdd([mockRevokedUser, mockOtherUser] as any[])
+    await db.transactions.bulkAdd(mockTransactions as any[])
+    await db.accounts.bulkAdd(mockAccounts as any[])
+    await db.contacts.bulkAdd(mockContacts as any[])
   })
 
   afterEach(async () => {
@@ -149,7 +147,6 @@ describe('HistoricalExport', () => {
     await db.accounts.clear()
     await db.contacts.clear()
     await db.invoices.clear()
-    await db.bills.clear()
     await db.auditLogs.clear()
   })
 
@@ -231,7 +228,7 @@ describe('HistoricalExport', () => {
 
       expect(result.success).toBe(true)
       expect(result.data?.contacts.length).toBe(1)
-      expect(result.data?.contacts[0]?.createdBy).toBe('revoked-user')
+      expect((result.data?.contacts[0] as any)?.createdBy).toBe('revoked-user')
     })
 
     it('should include all data when includeAllData is true', async () => {

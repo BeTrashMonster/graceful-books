@@ -56,40 +56,27 @@ interface BatchResult<T> {
 /**
  * Convert application Vendor to database ContactInput
  */
-function vendorToContactInput(vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>): ContactInput {
+function vendorToContactInput(vendor: Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>): ContactInput {
   return {
-    company_id: vendor.companyId,
+    company_id: vendor.company_id,
     type: ContactType.VENDOR,
     name: vendor.name,
     email: vendor.email ?? null,
     phone: vendor.phone ?? null,
     address: vendor.address ?? null, // Address type matches ContactInput
-    tax_id: vendor.taxId ?? null,
-    is1099Eligible: vendor.is1099Eligible,
+    tax_id: vendor.tax_id ?? null,
+    is_1099_eligible: vendor.is_1099_eligible,
     notes: vendor.notes ?? null,
-    active: vendor.isActive ?? true,
+    active: vendor.active ?? true,
   }
 }
 
 /**
  * Convert database Contact to application Vendor
+ * Since Vendor = Contact, this just returns the contact directly
  */
 function contactToVendor(contact: Contact): Vendor {
-  return {
-    id: contact.id,
-    companyId: contact.company_id,
-    type: contact.type === ContactType.VENDOR ? 'vendor' : contact.type === ContactType.BOTH ? 'both' : 'customer',
-    name: contact.name,
-    email: contact.email ?? undefined,
-    phone: contact.phone ?? undefined,
-    address: contact.address ? JSON.parse(contact.address) : undefined,
-    taxId: contact.tax_id ?? undefined,
-    notes: contact.notes ?? undefined,
-    isActive: contact.active,
-    createdAt: new Date(contact.created_at),
-    updatedAt: new Date(contact.updated_at),
-    deletedAt: contact.deleted_at ? new Date(contact.deleted_at) : undefined,
-  }
+  return contact
 }
 
 /**
@@ -114,18 +101,18 @@ export interface UseVendorsReturn {
 
   // CRUD Operations
   create: (
-    vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+    vendor: Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
   ) => Promise<DatabaseResult<Vendor>>
   get: (id: string) => Promise<DatabaseResult<Vendor>>
   update: (
     id: string,
-    updates: Partial<Omit<Vendor, 'id' | 'companyId' | 'createdAt'>>
+    updates: Partial<Omit<Vendor, 'id' | 'company_id' | 'created_at'>>
   ) => Promise<DatabaseResult<Vendor>>
   remove: (id: string) => Promise<DatabaseResult<void>>
 
   // Batch Operations
   batchCreate: (
-    vendors: Array<Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+    vendors: Array<Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
   ) => Promise<BatchResult<Vendor>>
 
   // Utility
@@ -146,8 +133,7 @@ function searchVendors(vendors: Vendor[], query: string): Vendor[] {
       vendor.name.toLowerCase().includes(term) ||
       vendor.email?.toLowerCase().includes(term) ||
       vendor.phone?.includes(term) ||
-      vendor.address?.line1?.toLowerCase().includes(term) ||
-      vendor.address?.city?.toLowerCase().includes(term) ||
+      vendor.address?.toLowerCase().includes(term) ||
       vendor.notes?.toLowerCase().includes(term)
   )
 }
@@ -346,7 +332,7 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   // Create vendor
   const create = useCallback(
     async (
-      vendor: Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+      vendor: Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>
     ): Promise<DatabaseResult<Vendor>> => {
       // Convert to database input format
       const vendorData = vendorToContactInput(vendor)
@@ -388,7 +374,7 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   const update = useCallback(
     async (
       id: string,
-      updates: Partial<Omit<Vendor, 'id' | 'companyId' | 'createdAt'>>
+      updates: Partial<Omit<Vendor, 'id' | 'company_id' | 'created_at'>>
     ): Promise<DatabaseResult<Vendor>> => {
       // SECURITY: Require companyId for authorization
       if (!companyId) {
@@ -406,9 +392,9 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
         name?: string
         email?: string | null
         phone?: string | null
-        address?: { line1: string; line2?: string; city: string; state: string; postalCode: string; country: string } | null
+        address?: string | null
         tax_id?: string | null
-        is1099Eligible?: boolean
+        is_1099_eligible?: boolean
         notes?: string | null
         active?: boolean
       } = {}
@@ -416,10 +402,10 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
       if (updates.email !== undefined) dbUpdates.email = updates.email ?? null
       if (updates.phone !== undefined) dbUpdates.phone = updates.phone ?? null
       if (updates.address !== undefined) dbUpdates.address = updates.address ?? null
-      if (updates.taxId !== undefined) dbUpdates.tax_id = updates.taxId ?? null
-      if (updates.is1099Eligible !== undefined) dbUpdates.is1099Eligible = updates.is1099Eligible
+      if (updates.tax_id !== undefined) dbUpdates.tax_id = updates.tax_id ?? null
+      if (updates.is_1099_eligible !== undefined) dbUpdates.is_1099_eligible = updates.is_1099_eligible
       if (updates.notes !== undefined) dbUpdates.notes = updates.notes ?? null
-      if (updates.isActive !== undefined) dbUpdates.active = updates.isActive
+      if (updates.active !== undefined) dbUpdates.active = updates.active
 
       const result = await updateContact(id, companyId, dbUpdates)
       if (result.success && result.data) {
@@ -451,7 +437,7 @@ export function useVendors(options: UseVendorsOptions = {}): UseVendorsReturn {
   // Batch create vendors
   const batchCreate = useCallback(
     async (
-      vendorList: Array<Omit<Vendor, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>>
+      vendorList: Array<Omit<Vendor, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>>
     ): Promise<BatchResult<Vendor>> => {
       if (!companyId) {
         // Return empty batch result when no company - can't create without company

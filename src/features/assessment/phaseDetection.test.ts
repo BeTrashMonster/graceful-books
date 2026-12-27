@@ -19,7 +19,7 @@ import type { AssessmentAnswer } from './types';
 import {
   BusinessPhase,
   FinancialLiteracyLevel,
-  BusinessType,
+  LegalEntityType,
   RevenueRange,
 } from './types';
 
@@ -93,7 +93,7 @@ describe('Phase Detection', () => {
           'business_structure',
           {
             questionId: 'business_structure',
-            value: BusinessType.LLC,
+            value: LegalEntityType.LLC,
             answeredAt: Date.now(),
           },
         ],
@@ -121,7 +121,7 @@ describe('Phase Detection', () => {
 
       const metadata = extractBusinessMetadata(answers);
 
-      expect(metadata.businessType).toBe(BusinessType.LLC);
+      expect(metadata.businessType).toBe(LegalEntityType.LLC);
       expect(metadata.revenueRange).toBe(RevenueRange.ONE_HUNDRED_TO_500K);
       expect(metadata.hasEmployees).toBe(true);
       expect(metadata.hasSalesTax).toBe(true);
@@ -132,7 +132,7 @@ describe('Phase Detection', () => {
       const answers = new Map<string, AssessmentAnswer>();
       const metadata = extractBusinessMetadata(answers);
 
-      expect(metadata.businessType).toBe(BusinessType.SOLE_PROPRIETOR);
+      expect(metadata.businessType).toBe(LegalEntityType.SOLE_PROPRIETOR);
       expect(metadata.revenueRange).toBe(RevenueRange.ZERO_TO_25K);
       expect(metadata.hasEmployees).toBe(false);
       expect(metadata.hasSalesTax).toBe(false);
@@ -143,7 +143,7 @@ describe('Phase Detection', () => {
   describe('determineRecommendedFeatures', () => {
     it('should include core features for everyone', () => {
       const metadata = {
-        businessType: BusinessType.SOLE_PROPRIETOR,
+        businessType: LegalEntityType.SOLE_PROPRIETOR,
         revenueRange: RevenueRange.ZERO_TO_25K,
         hasEmployees: false,
         hasSalesTax: false,
@@ -163,7 +163,7 @@ describe('Phase Detection', () => {
 
     it('should add beginner features for beginner literacy', () => {
       const metadata = {
-        businessType: BusinessType.SOLE_PROPRIETOR,
+        businessType: LegalEntityType.SOLE_PROPRIETOR,
         revenueRange: RevenueRange.ZERO_TO_25K,
         hasEmployees: false,
         hasSalesTax: false,
@@ -183,7 +183,7 @@ describe('Phase Detection', () => {
 
     it('should add inventory features when business has inventory', () => {
       const metadata = {
-        businessType: BusinessType.LLC,
+        businessType: LegalEntityType.LLC,
         revenueRange: RevenueRange.ONE_HUNDRED_TO_500K,
         hasEmployees: false,
         hasSalesTax: false,
@@ -203,7 +203,7 @@ describe('Phase Detection', () => {
 
     it('should add payroll features when business has employees', () => {
       const metadata = {
-        businessType: BusinessType.S_CORP,
+        businessType: LegalEntityType.S_CORP,
         revenueRange: RevenueRange.FIVE_HUNDRED_K_TO_1M,
         hasEmployees: true,
         hasSalesTax: false,
@@ -224,7 +224,7 @@ describe('Phase Detection', () => {
   describe('determineRecommendedChecklists', () => {
     it('should always include onboarding basics', () => {
       const metadata = {
-        businessType: BusinessType.SOLE_PROPRIETOR,
+        businessType: LegalEntityType.SOLE_PROPRIETOR,
         revenueRange: RevenueRange.ZERO_TO_25K,
         hasEmployees: false,
         hasSalesTax: false,
@@ -245,7 +245,7 @@ describe('Phase Detection', () => {
 
     it('should add phase-specific checklists', () => {
       const metadata = {
-        businessType: BusinessType.LLC,
+        businessType: LegalEntityType.LLC,
         revenueRange: RevenueRange.ONE_HUNDRED_TO_500K,
         hasEmployees: false,
         hasSalesTax: false,
@@ -267,7 +267,7 @@ describe('Phase Detection', () => {
 
     it('should add goal-based checklists', () => {
       const metadata = {
-        businessType: BusinessType.SOLE_PROPRIETOR,
+        businessType: LegalEntityType.SOLE_PROPRIETOR,
         revenueRange: RevenueRange.ZERO_TO_25K,
         hasEmployees: false,
         hasSalesTax: false,
@@ -328,7 +328,7 @@ describe('Phase Detection', () => {
           'business_structure',
           {
             questionId: 'business_structure',
-            value: BusinessType.SOLE_PROPRIETOR,
+            value: LegalEntityType.SOLE_PROPRIETOR,
             answeredAt: Date.now(),
           },
         ],
@@ -346,7 +346,7 @@ describe('Phase Detection', () => {
 
       expect(results.phase).toBe(BusinessPhase.STABILIZE);
       expect(results.literacyLevel).toBe(FinancialLiteracyLevel.BEGINNER);
-      expect(results.businessType).toBe(BusinessType.SOLE_PROPRIETOR);
+      expect(results.businessType).toBe(LegalEntityType.SOLE_PROPRIETOR);
       expect(results.revenueRange).toBe(RevenueRange.ZERO_TO_25K);
       expect(results.phaseConfidence).toBeGreaterThan(0);
       expect(results.literacyConfidence).toBeGreaterThan(0);

@@ -21,7 +21,7 @@ import {
   autocompleteTags,
   createAndAddTag,
 } from './tags';
-import { EntityType } from '../db/schema/tags.schema';
+import { EntityType, type TagStatistics, type Tag } from '../db/schema/tags.schema';
 
 describe('Tags Store', () => {
   const companyId = nanoid();
@@ -745,12 +745,12 @@ describe('Tags Store', () => {
       if (result.success) {
         expect(result.data.length).toBe(2);
 
-        const popularStats = result.data.find((s) => s.tag_name === 'popular');
+        const popularStats = result.data.find((s: TagStatistics) => s.tag_name === 'popular');
         expect(popularStats?.usage_count).toBe(3);
         expect(popularStats?.entity_counts[EntityType.TRANSACTION]).toBe(2);
         expect(popularStats?.entity_counts[EntityType.ACCOUNT]).toBe(1);
 
-        const rareStats = result.data.find((s) => s.tag_name === 'rare');
+        const rareStats = result.data.find((s: TagStatistics) => s.tag_name === 'rare');
         expect(rareStats?.usage_count).toBe(1);
       }
     });
@@ -786,7 +786,7 @@ describe('Tags Store', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.length).toBe(2);
-        expect(result.data.every((t) => t.name.includes('import'))).toBe(true);
+        expect(result.data.every((t: Tag) => t.name.includes('import'))).toBe(true);
       }
     });
 

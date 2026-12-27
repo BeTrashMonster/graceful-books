@@ -251,13 +251,13 @@ export async function getRetentionStatistics(
 
   try {
     const tables = [
-      { name: 'accounts', type: 'ACCOUNT' as RetentionEntityType, field: 'companyId' },
-      { name: 'transactions', type: 'TRANSACTION' as RetentionEntityType, field: 'companyId' },
-      { name: 'contacts', type: 'CONTACT' as RetentionEntityType, field: 'companyId' },
-      { name: 'products', type: 'PRODUCT' as RetentionEntityType, field: 'companyId' },
-      { name: 'invoices', type: 'INVOICE' as RetentionEntityType, field: 'companyId' },
-      { name: 'bills', type: 'BILL' as RetentionEntityType, field: 'companyId' },
-      { name: 'receipts', type: 'RECEIPT' as RetentionEntityType, field: 'companyId' },
+      { name: 'accounts', type: 'ACCOUNT' as RetentionEntityType, field: 'company_id' },
+      { name: 'transactions', type: 'TRANSACTION' as RetentionEntityType, field: 'company_id' },
+      { name: 'contacts', type: 'CONTACT' as RetentionEntityType, field: 'company_id' },
+      { name: 'products', type: 'PRODUCT' as RetentionEntityType, field: 'company_id' },
+      { name: 'invoices', type: 'INVOICE' as RetentionEntityType, field: 'company_id' },
+      { name: 'bills', type: 'BILL' as RetentionEntityType, field: 'company_id' },
+      { name: 'receipts', type: 'RECEIPT' as RetentionEntityType, field: 'company_id' },
     ];
 
     const stats: RetentionStatistics = {
@@ -281,7 +281,7 @@ export async function getRetentionStatistics(
       const softDeleted = await dbTable
         .where(table.field)
         .equals(companyId)
-        .and((record: any) => record.deletedAt !== null && record.deletedAt !== undefined)
+        .and((record: any) => record.deleted_at !== null && record.deleted_at !== undefined)
         .toArray();
 
       let eligible = 0;
@@ -289,7 +289,7 @@ export async function getRetentionStatistics(
 
       for (const record of softDeleted) {
         const canPurge = isEligibleForPurge(
-          record.deletedAt,
+          record.deleted_at,
           table.type,
           retentionDays,
           enforceMinimum
@@ -316,7 +316,7 @@ export async function getRetentionStatistics(
             retentionDays,
             enforceMinimum
           );
-          const age = Date.now() - record.deletedAt;
+          const age = Date.now() - record.deleted_at;
           const daysUntilEligible = Math.ceil(
             (effectiveRetention * 24 * 60 * 60 * 1000 - age) / (24 * 60 * 60 * 1000)
           );
@@ -599,14 +599,14 @@ export async function autoPurgeCompany(
 
   try {
     const tables = [
-      { name: 'accounts', type: 'ACCOUNT' as RetentionEntityType, field: 'companyId' },
-      { name: 'transactions', type: 'TRANSACTION' as RetentionEntityType, field: 'companyId' },
-      { name: 'contacts', type: 'CONTACT' as RetentionEntityType, field: 'companyId' },
-      { name: 'products', type: 'PRODUCT' as RetentionEntityType, field: 'companyId' },
+      { name: 'accounts', type: 'ACCOUNT' as RetentionEntityType, field: 'company_id' },
+      { name: 'transactions', type: 'TRANSACTION' as RetentionEntityType, field: 'company_id' },
+      { name: 'contacts', type: 'CONTACT' as RetentionEntityType, field: 'company_id' },
+      { name: 'products', type: 'PRODUCT' as RetentionEntityType, field: 'company_id' },
       { name: 'invoices', type: 'INVOICE' as RetentionEntityType, field: 'company_id' },
       { name: 'bills', type: 'BILL' as RetentionEntityType, field: 'company_id' },
-      { name: 'receipts', type: 'RECEIPT' as RetentionEntityType, field: 'companyId' },
-      { name: 'reconciliations', type: 'RECONCILIATION' as RetentionEntityType, field: 'companyId' },
+      { name: 'receipts', type: 'RECEIPT' as RetentionEntityType, field: 'company_id' },
+      { name: 'reconciliations', type: 'RECONCILIATION' as RetentionEntityType, field: 'company_id' },
       { name: 'categories', type: 'CATEGORY' as RetentionEntityType, field: 'company_id' },
       { name: 'tags', type: 'TAG' as RetentionEntityType, field: 'company_id' },
     ];
@@ -621,7 +621,7 @@ export async function autoPurgeCompany(
       const softDeleted = await dbTable
         .where(table.field)
         .equals(companyId)
-        .and((record: any) => record.deletedAt !== null && record.deletedAt !== undefined)
+        .and((record: any) => record.deleted_at !== null && record.deleted_at !== undefined)
         .limit(config.batch_size)
         .toArray();
 
@@ -629,7 +629,7 @@ export async function autoPurgeCompany(
         result.total_processed++;
 
         const eligible = isEligibleForPurge(
-          record.deletedAt,
+          record.deleted_at,
           table.type,
           retentionDays,
           enforceMinimum
@@ -730,27 +730,27 @@ export async function getDeletionLogs(
         .equals([companyId, options.entityType]);
     }
 
-    let logs = await query.toArray();
+    let logs: DeletionLog[] = await query.toArray();
 
     // Apply filters
     if (options.entityId) {
-      logs = logs.filter((log) => log.entity_id === options.entityId);
+      logs = logs.filter((log: DeletionLog) => log.entity_id === options.entityId);
     }
 
     if (options.deletedBy) {
-      logs = logs.filter((log) => log.deleted_by === options.deletedBy);
+      logs = logs.filter((log: DeletionLog) => log.deleted_by === options.deletedBy);
     }
 
     if (options.dateFrom) {
-      logs = logs.filter((log) => log.hard_deleted_at >= options.dateFrom!);
+      logs = logs.filter((log: DeletionLog) => log.hard_deleted_at >= options.dateFrom!);
     }
 
     if (options.dateTo) {
-      logs = logs.filter((log) => log.hard_deleted_at <= options.dateTo!);
+      logs = logs.filter((log: DeletionLog) => log.hard_deleted_at <= options.dateTo!);
     }
 
     // Sort by deletion time (newest first)
-    logs.sort((a, b) => b.hard_deleted_at - a.hard_deleted_at);
+    logs.sort((a: DeletionLog, b: DeletionLog) => b.hard_deleted_at - a.hard_deleted_at);
 
     // Apply pagination
     if (options.offset) {

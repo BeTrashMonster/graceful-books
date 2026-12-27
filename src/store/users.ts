@@ -440,7 +440,7 @@ export async function updateUser(
       if (updates.email !== existing.email) {
         const duplicate = await usersTable
           .where('[company_id+email]')
-          .equals([existing.company_id, updates.email])
+          .equals([existing.company_id ?? '', updates.email])
           .and((u) => u.id !== id && !u.deleted_at)
           .first()
 
@@ -622,7 +622,7 @@ export async function deleteUser(
     // Check if this is the last admin user in the company
     const adminCount = await usersTable
       .where('company_id')
-      .equals(existing.company_id)
+      .equals(existing.company_id ?? '')
       .and((u) => u.role === UserRole.ADMIN && !u.deleted_at)
       .count()
 

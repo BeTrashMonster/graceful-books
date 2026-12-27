@@ -592,7 +592,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-1',
-        type: syncSecurity.SyncOperationType.UPDATE,
+        type: syncSecurity.SyncSecurityOperationType.UPDATE,
         resource: 'transaction',
         resourceId: 'txn-1',
         author: userId,
@@ -618,7 +618,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-2',
-        type: syncSecurity.SyncOperationType.CREATE,
+        type: syncSecurity.SyncSecurityOperationType.CREATE,
         resource: 'transaction',
         resourceId: 'txn-2',
         author: userId,
@@ -647,7 +647,7 @@ describe('Phase 2: Sync Security Validation', () => {
     it('blocks operations from quarantined devices', () => {
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-3',
-        type: syncSecurity.SyncOperationType.UPDATE,
+        type: syncSecurity.SyncSecurityOperationType.UPDATE,
         resource: 'account',
         resourceId: 'acc-1',
         author: 'user-new',
@@ -671,7 +671,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-4',
-        type: syncSecurity.SyncOperationType.CREATE,
+        type: syncSecurity.SyncSecurityOperationType.CREATE,
         resource: 'transaction',
         resourceId: 'txn-4',
         author: userId,
@@ -694,7 +694,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-5',
-        type: syncSecurity.SyncOperationType.DELETE,
+        type: syncSecurity.SyncSecurityOperationType.DELETE,
         resource: 'account',
         resourceId: 'acc-2',
         author: 'viewer-user',
@@ -716,7 +716,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-6',
-        type: syncSecurity.SyncOperationType.DELETE,
+        type: syncSecurity.SyncSecurityOperationType.DELETE,
         resource: 'account',
         resourceId: 'acc-3',
         author: 'admin-user',
@@ -739,7 +739,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-bulk',
-        type: syncSecurity.SyncOperationType.BULK_UPDATE,
+        type: syncSecurity.SyncSecurityOperationType.BULK_UPDATE,
         resource: 'transaction',
         resourceId: 'batch-1',
         author: 'bulk-user',
@@ -763,7 +763,7 @@ describe('Phase 2: Sync Security Validation', () => {
 
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-pending',
-        type: syncSecurity.SyncOperationType.BULK_DELETE,
+        type: syncSecurity.SyncSecurityOperationType.BULK_DELETE,
         resource: 'transaction',
         resourceId: 'batch-2',
         author: 'pending-user',
@@ -785,7 +785,7 @@ describe('Phase 2: Sync Security Validation', () => {
     it('detects bulk operations as suspicious', () => {
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-suspicious',
-        type: syncSecurity.SyncOperationType.DELETE,
+        type: syncSecurity.SyncSecurityOperationType.DELETE,
         resource: 'transaction',
         resourceId: 'txn-suspicious',
         author: 'new-device-user',
@@ -807,7 +807,7 @@ describe('Phase 2: Sync Security Validation', () => {
     it('detects bulk operations as anomalous', () => {
       const operation: import('../../services/sync/SyncSecurity').SyncOperation = {
         id: 'op-bulk-anom',
-        type: syncSecurity.SyncOperationType.BULK_UPDATE,
+        type: syncSecurity.SyncSecurityOperationType.BULK_UPDATE,
         resource: 'contact',
         resourceId: 'batch-anom',
         author: 'bulk-anom-user',

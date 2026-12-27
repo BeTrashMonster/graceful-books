@@ -60,8 +60,8 @@ export {
   updateConfig as updateAnomalyConfig,
   getConfig as getAnomalyConfig,
   reset as resetAnomalyDetector,
-  AnomalyType,
-  AnomalySeverity,
+  AIAnomalyType,
+  AIAnomalySeverity,
   type DetectedAnomaly,
 } from './anomalyDetector';
 

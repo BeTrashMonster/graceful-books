@@ -172,7 +172,7 @@ describe('SecurityLogger', () => {
 
     it('should return null on error without throwing', async () => {
       const brokenDb = {
-        audit_logs: {
+        auditLogs: {
           add: vi.fn(async () => {
             throw new Error('Database error')
           }),

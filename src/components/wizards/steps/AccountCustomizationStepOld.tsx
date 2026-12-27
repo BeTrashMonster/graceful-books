@@ -16,6 +16,7 @@ import { Button } from '../../core/Button'
 import { Input } from '../../forms/Input'
 import { Checkbox } from '../../forms/Checkbox'
 import type { IndustryTemplate, AccountCustomization } from '../../../types/wizard.types'
+import { AccountType } from '../../../types'
 import styles from './AccountCustomizationStep.module.css'
 
 export interface AccountCustomizationStepProps {
@@ -111,33 +112,33 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
       if (!templateAccount) return
 
       // Part 1: Bank accounts (checking/savings/cash)
-      if (templateAccount.type === 'asset' &&
+      if (templateAccount.type === AccountType.ASSET &&
           (templateAccount.name.toLowerCase().includes('checking') ||
            templateAccount.name.toLowerCase().includes('savings') ||
            templateAccount.name.toLowerCase().includes('cash'))) {
         part1.push({ customization, index })
       }
       // Part 2: Other assets
-      else if (templateAccount.type === 'asset') {
+      else if (templateAccount.type === AccountType.ASSET) {
         part2.push({ customization, index })
       }
       // Part 3: Credit cards
-      else if (templateAccount.type === 'liability' &&
+      else if (templateAccount.type === AccountType.LIABILITY &&
                templateAccount.name.toLowerCase().includes('credit')) {
         part3.push({ customization, index })
       }
       // Part 4: Loans
-      else if (templateAccount.type === 'liability') {
+      else if (templateAccount.type === AccountType.LIABILITY) {
         part4.push({ customization, index })
       }
       // Part 5: Income
-      else if (templateAccount.type === 'income' || templateAccount.type === 'other-income') {
+      else if (templateAccount.type === AccountType.INCOME || templateAccount.type === AccountType.OTHER_INCOME) {
         part5.push({ customization, index })
       }
       // Part 6: Expenses
-      else if (templateAccount.type === 'expense' ||
-               templateAccount.type === 'cost-of-goods-sold' ||
-               templateAccount.type === 'other-expense') {
+      else if (templateAccount.type === AccountType.EXPENSE ||
+               templateAccount.type === AccountType.COGS ||
+               templateAccount.type === AccountType.OTHER_EXPENSE) {
         part6.push({ customization, index })
       }
     })

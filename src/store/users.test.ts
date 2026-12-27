@@ -6,7 +6,8 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { UserProfile, BusinessPhase } from '../types';
+import type { UserProfile } from '../types';
+import { BusinessPhase } from '../types';
 import { UserRole } from '../types/database.types';
 
 /**
@@ -106,7 +107,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize' as BusinessPhase,
+        phase: BusinessPhase.ORGANIZE,
         passwordHash: 'hash123',
         salt: 'salt123',
         encryptedMasterKey: 'encrypted-key',
@@ -132,7 +133,7 @@ describe('Users Data Access Layer', () => {
 
       expect(result.success).toBe(true);
       // createUser returns encrypted data when encryption context is provided
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.email).toBe('encrypted-test@example.com');
         expect(result.data.name).toBe('encrypted-Test User');
       }
@@ -147,7 +148,7 @@ describe('Users Data Access Layer', () => {
         email: 'invalid-email',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize' as BusinessPhase,
+        phase: BusinessPhase.ORGANIZE,
       };
 
       const result = await createUser(userData);
@@ -165,7 +166,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize' as BusinessPhase,
+        phase: BusinessPhase.ORGANIZE,
       };
 
       (db.users.where as any).mockReturnValue({
@@ -189,7 +190,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize' as BusinessPhase,
+        phase: BusinessPhase.ORGANIZE,
       };
 
       (db.users.where as any).mockReturnValue({
@@ -218,7 +219,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize' as BusinessPhase,
+        phase: BusinessPhase.ORGANIZE,
       };
 
       (db.users.where as any).mockReturnValue({
@@ -243,7 +244,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize' as BusinessPhase,
+        phase: BusinessPhase.ORGANIZE,
       };
 
       (db.users.where as any).mockReturnValue({
@@ -279,7 +280,7 @@ describe('Users Data Access Layer', () => {
         email: 'encrypted-test@example.com',
         name: 'encrypted-Test User',
         role: UserRole.ADMIN,
-        phase: 'organize',
+        phase: BusinessPhase.ORGANIZE,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: undefined,
@@ -338,7 +339,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize',
+        phase: BusinessPhase.ORGANIZE,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: undefined,
@@ -366,7 +367,7 @@ describe('Users Data Access Layer', () => {
           email: 'encrypted-test@example.com',
           name: 'encrypted-Test User',
           role: UserRole.ADMIN,
-          phase: 'organize',
+          phase: BusinessPhase.ORGANIZE,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: undefined,
@@ -453,7 +454,7 @@ describe('Users Data Access Layer', () => {
         email: 'old@example.com',
         name: 'Old Name',
         role: UserRole.ADMIN,
-        phase: 'organize',
+        phase: BusinessPhase.ORGANIZE,
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2024-01-01'),
         deletedAt: undefined,
@@ -468,14 +469,14 @@ describe('Users Data Access Layer', () => {
 
       const updates = {
         name: 'New Name',
-        phase: 'build' as BusinessPhase,
+        phase: BusinessPhase.BUILD,
       };
 
       const result = await updateUser('user-1', updates);
 
       expect(result.success).toBe(true);
       expect((result as any).data.name).toBe('New Name');
-      expect((result as any).data.phase).toBe('build');
+      expect((result as any).data.phase).toBe(BusinessPhase.BUILD);
       expect(db.users.put).toHaveBeenCalled();
     });
 
@@ -486,7 +487,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize',
+        phase: BusinessPhase.ORGANIZE,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: undefined,
@@ -517,7 +518,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize',
+        phase: BusinessPhase.ORGANIZE,
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2024-01-01'),
         deletedAt: undefined,
@@ -563,7 +564,7 @@ describe('Users Data Access Layer', () => {
         email: 'test@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize',
+        phase: BusinessPhase.ORGANIZE,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: undefined,
@@ -588,7 +589,7 @@ describe('Users Data Access Layer', () => {
         email: 'old@example.com',
         name: 'Test User',
         role: UserRole.ADMIN,
-        phase: 'organize',
+        phase: BusinessPhase.ORGANIZE,
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: undefined,
@@ -811,7 +812,7 @@ describe('Users Data Access Layer', () => {
           email: 'test1@example.com',
           name: 'User 1',
           role: UserRole.ADMIN,
-          phase: 'organize',
+          phase: BusinessPhase.ORGANIZE,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: undefined,
@@ -826,7 +827,7 @@ describe('Users Data Access Layer', () => {
           email: 'test2@example.com',
           name: 'User 2',
           role: UserRole.VIEW_ONLY,
-          phase: 'stabilize',
+          phase: BusinessPhase.STABILIZE,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: undefined,
@@ -862,7 +863,7 @@ describe('Users Data Access Layer', () => {
           email: 'encrypted-test@example.com',
           name: 'encrypted-Test User',
           role: UserRole.ADMIN,
-          phase: 'organize',
+          phase: BusinessPhase.ORGANIZE,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: undefined,

@@ -25,15 +25,95 @@ import { useVendors } from '../hooks/useVendors'
 import { useAuth } from '../contexts/AuthContext'
 import { useTabPinning } from '../hooks/useTabPinning'
 import { PAGE_IDS, TAB_IDS } from '../db/schema/tabPreferences.schema'
-import { VendorForm, type VendorFormData } from '../components/vendors/VendorForm'
+import { VendorForm } from '../components/vendors/VendorForm'
 import { VendorBills } from '../components/vendors/VendorBills'
 import { VendorReceipts } from '../components/vendors/VendorReceipts'
 import { VendorInsights } from '../components/vendors/VendorInsights'
 import { Modal } from '../components/modals/Modal'
 import { Button } from '../components/core/Button'
 import { PinIcon } from '../components/common/PinIcon'
-import type { Vendor } from '../types/vendor.types'
+import type { Vendor, VendorFormData } from '../types/vendor.types'
+import type { Contact } from '../types/database.types'
+import { ContactType, ContactAccountType } from '../types/database.types'
 import styles from './Vendors.module.css'
+
+/**
+ * Map VendorFormData to Contact format for database operations
+ */
+function mapFormToContact(
+  data: VendorFormData,
+  companyId: string
+): Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> {
+  // Format address as a single string if provided
+  const addressString = data.address
+    ? [
+        data.address.line1,
+        data.address.line2,
+        `${data.address.city}, ${data.address.state} ${data.address.postalCode}`,
+        data.address.country,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : null
+
+  return {
+    company_id: companyId,
+    type: ContactType.VENDOR,
+    name: data.name,
+    email: data.email || null,
+    phone: data.phone || null,
+    address: addressString,
+    tax_id: data.taxId || null,
+    notes: data.notes || null,
+    active: data.isActive,
+    balance: '0',
+    version_vector: {},
+    parent_id: data.parentId || null,
+    account_type: data.accountType === 'parent'
+      ? ContactAccountType.PARENT
+      : data.accountType === 'child'
+        ? ContactAccountType.CHILD
+        : ContactAccountType.STANDALONE,
+    hierarchy_level: data.hierarchyLevel || 0,
+  }
+}
+
+/**
+ * Map VendorFormData to partial Contact for update operations
+ */
+function mapFormToContactUpdate(
+  data: VendorFormData
+): Partial<Omit<Contact, 'id' | 'company_id' | 'created_at'>> {
+  // Format address as a single string if provided
+  const addressString = data.address
+    ? [
+        data.address.line1,
+        data.address.line2,
+        `${data.address.city}, ${data.address.state} ${data.address.postalCode}`,
+        data.address.country,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : null
+
+  return {
+    type: ContactType.VENDOR,
+    name: data.name,
+    email: data.email || null,
+    phone: data.phone || null,
+    address: addressString,
+    tax_id: data.taxId || null,
+    notes: data.notes || null,
+    active: data.isActive,
+    parent_id: data.parentId || null,
+    account_type: data.accountType === 'parent'
+      ? ContactAccountType.PARENT
+      : data.accountType === 'child'
+        ? ContactAccountType.CHILD
+        : ContactAccountType.STANDALONE,
+    hierarchy_level: data.hierarchyLevel || 0,
+  }
+}
 
 type VendorTab = 'vendor-center' | 'bills' | 'receipts'
 
@@ -165,7 +245,7 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
     update,
     remove,
     checkDuplicates,
-  } = useVendors({ companyId, isActive: undefined, includeDeleted: false })
+  } = useVendors({ company_id: companyId, active: undefined, includeDeleted: false })
 
   const [modalState, setModalState] = useState<ModalState>({ type: 'closed' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -220,25 +300,23 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
           return
         }
 
-        const result = await create({
-          companyId,
-          type: 'vendor',
-          ...data,
-        })
+        const contactData = mapFormToContact(data, companyId)
+        const result = await create(contactData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          const errorMessage = 'error' in result ? result.error.message : 'Unknown error'
+          const errorMessage = result.error ? result.error.message : 'Unknown error'
           alert(`We couldn't add that vendor. ${errorMessage}`)
         }
       } else if (modalState.type === 'edit') {
-        const result = await update(modalState.vendor.id, data)
+        const updateData = mapFormToContactUpdate(data)
+        const result = await update(modalState.vendor.id, updateData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          const errorMessage = 'error' in result ? result.error.message : 'Unknown error'
+          const errorMessage = result.error ? result.error.message : 'Unknown error'
           alert(`We couldn't save those changes. ${errorMessage}`)
         }
       }
@@ -261,7 +339,7 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
       if (result.success) {
         handleCloseModal()
       } else {
-        const errorMessage = 'error' in result ? result.error.message : 'Unknown error'
+        const errorMessage = result.error ? result.error.message : 'Unknown error'
         alert(`We couldn't remove that vendor. ${errorMessage}`)
       }
     } catch (error) {

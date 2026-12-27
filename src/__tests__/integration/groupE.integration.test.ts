@@ -108,8 +108,8 @@ describe('Group E Integration Tests', () => {
       // Learn pattern from match (E1)
       const patternResult = await learnFromMatch(
         testCompanyId,
-        statementEntry,
-        transaction,
+        statementEntry as any,
+        transaction as any,
         true,
         testUserId
       );
@@ -118,8 +118,8 @@ describe('Group E Integration Tests', () => {
 
       // Verify audit log was created (E7) - if audit logging is implemented
       const auditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'reconciliation_pattern',
+        company_id: testCompanyId,
+        entity_type: 'RECONCILIATION_PATTERN' as any,
       });
 
       expect(auditResult).toBeDefined();
@@ -182,8 +182,8 @@ describe('Group E Integration Tests', () => {
 
       // Verify audit logs for each reconciliation (E7) - if implemented
       const auditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'reconciliation_pattern',
+        company_id: testCompanyId,
+        entity_type: 'RECONCILIATION_PATTERN' as any,
       });
 
       expect(auditResult).toBeDefined();
@@ -311,7 +311,7 @@ describe('Group E Integration Tests', () => {
 
       // Add template to database if table exists
       if (db.invoiceTemplates) {
-        await db.invoiceTemplates.add(template);
+        await db.invoiceTemplates.add(template as any);
       }
 
       // Create recurring invoice schedule (E4)
@@ -355,8 +355,8 @@ describe('Group E Integration Tests', () => {
 
       // Verify audit logs captured template creation and invoice generation (E7) - if implemented
       const templateAuditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'invoice_template',
+        company_id: testCompanyId,
+        entity_type: 'INVOICE_TEMPLATE' as any,
       });
 
       expect(templateAuditResult).toBeDefined();
@@ -365,8 +365,8 @@ describe('Group E Integration Tests', () => {
       }
 
       const invoiceAuditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'invoice',
+        company_id: testCompanyId,
+        entity_type: 'INVOICE' as any,
       });
 
       expect(invoiceAuditResult).toBeDefined();
@@ -438,8 +438,8 @@ describe('Group E Integration Tests', () => {
 
       // Verify audit log captured bill creation (E7) - if implemented
       const billAuditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'bill',
+        company_id: testCompanyId,
+        entity_type: 'BILL' as any,
       });
 
       expect(billAuditResult).toBeDefined();
@@ -453,8 +453,8 @@ describe('Group E Integration Tests', () => {
 
       // Verify audit log captured update (E7) - if implemented
       const updatedAuditResult = await queryAuditLogs({
-        companyId: testCompanyId,
-        entityType: 'bill',
+        company_id: testCompanyId,
+        entity_type: 'BILL' as any,
         action: AuditAction.UPDATE,
       });
 
@@ -489,7 +489,7 @@ describe('Group E Integration Tests', () => {
       };
       // Add template to database if table exists
       if (db.invoiceTemplates) {
-        await db.invoiceTemplates.add(template);
+        await db.invoiceTemplates.add(template as any);
       }
 
       const recurringInvoice = await createRecurringInvoice({
@@ -578,7 +578,7 @@ describe('Group E Integration Tests', () => {
 
       // 4. Verify all actions logged in audit trail (E7) - if implemented
       const allAuditLogs = await queryAuditLogs({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
       });
 
       expect(allAuditLogs).toBeDefined();

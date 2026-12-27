@@ -52,7 +52,7 @@ export function StartProcedureModal({
     async function loadTasks() {
       setLoadingTasks(true);
       const result = await getProcedureTemplateTasks(template.id);
-      if (result.success) {
+      if (result.success && result.data) {
         setTasks(result.data);
         // Select all tasks by default
         setSelectedTaskIds(new Set(result.data.map((t) => t.id)));

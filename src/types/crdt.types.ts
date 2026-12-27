@@ -55,6 +55,17 @@ export enum ResolutionStrategy {
   REMOTE_WINS = 'remote_wins', // Always prefer remote
 }
 
+/**
+ * Merge strategy for conflict resolution
+ * Used by conflict resolution UI and services
+ */
+export enum MergeStrategy {
+  AUTO = 'AUTO', // Automatic resolution using CRDT rules
+  MANUAL = 'MANUAL', // Manual user resolution
+  LOCAL_WINS = 'LOCAL_WINS', // Always prefer local changes
+  REMOTE_WINS = 'REMOTE_WINS', // Always prefer remote changes
+}
+
 // ============================================================================
 // Conflict Detection
 // ============================================================================

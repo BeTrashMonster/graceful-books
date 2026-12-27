@@ -7,7 +7,7 @@
  */
 
 import React, { useState } from 'react'
-import type { BusinessType } from '../../types/runway.types'
+import type { RevenueModelType } from '../../types/runway.types'
 import { calculateActionPlan } from '../../services/runway/scenarioModeler.service'
 import './EmergencyFundRecommendations.css'
 
@@ -16,8 +16,8 @@ interface EmergencyFundRecommendationsProps {
   currentRevenue: number
   currentExpenses: number
   currentRunway: number | null
-  selectedBusinessType?: BusinessType
-  onBusinessTypeChange?: (type: BusinessType) => void
+  selectedRevenueModelType?: RevenueModelType
+  onRevenueModelTypeChange?: (type: RevenueModelType) => void
 }
 
 export const EmergencyFundRecommendations: React.FC<EmergencyFundRecommendationsProps> = ({
@@ -25,14 +25,14 @@ export const EmergencyFundRecommendations: React.FC<EmergencyFundRecommendations
   currentRevenue,
   currentExpenses,
   currentRunway,
-  selectedBusinessType = 'other',
-  onBusinessTypeChange,
+  selectedRevenueModelType = 'other',
+  onRevenueModelTypeChange,
 }) => {
-  const [businessType, setBusinessType] = useState<BusinessType>(selectedBusinessType)
+  const [businessType, setRevenueModelType] = useState<RevenueModelType>(selectedRevenueModelType)
   const [customTarget, setCustomTarget] = useState<number | null>(null)
 
   // Business type recommendations
-  const getRecommendedMonths = (type: BusinessType): { min: number; max: number } => {
+  const getRecommendedMonths = (type: RevenueModelType): { min: number; max: number } => {
     switch (type) {
       case 'service-recurring':
         return { min: 3, max: 6 }
@@ -51,7 +51,7 @@ export const EmergencyFundRecommendations: React.FC<EmergencyFundRecommendations
     }
   }
 
-  const getRationale = (type: BusinessType): string => {
+  const getRationale = (type: RevenueModelType): string => {
     switch (type) {
       case 'service-recurring':
         return 'Service businesses with recurring revenue have predictable cash flow, allowing for a smaller emergency fund.'
@@ -70,7 +70,7 @@ export const EmergencyFundRecommendations: React.FC<EmergencyFundRecommendations
     }
   }
 
-  const getBusinessTypeLabel = (type: BusinessType): string => {
+  const getRevenueModelTypeLabel = (type: RevenueModelType): string => {
     switch (type) {
       case 'service-recurring':
         return 'Service Business (Recurring Revenue)'
@@ -102,10 +102,10 @@ export const EmergencyFundRecommendations: React.FC<EmergencyFundRecommendations
     targetMonths
   )
 
-  const handleBusinessTypeChange = (type: BusinessType) => {
-    setBusinessType(type)
+  const handleRevenueModelTypeChange = (type: RevenueModelType) => {
+    setRevenueModelType(type)
     setCustomTarget(null) // Reset custom target when type changes
-    onBusinessTypeChange?.(type)
+    onRevenueModelTypeChange?.(type)
   }
 
   const handleCustomTargetChange = (value: number) => {
@@ -129,17 +129,17 @@ export const EmergencyFundRecommendations: React.FC<EmergencyFundRecommendations
           id="business-type"
           className="business-type-select"
           value={businessType}
-          onChange={(e) => handleBusinessTypeChange(e.target.value as BusinessType)}
+          onChange={(e) => handleRevenueModelTypeChange(e.target.value as RevenueModelType)}
         >
-          <option value="service-recurring">{getBusinessTypeLabel('service-recurring')}</option>
-          <option value="service-project">{getBusinessTypeLabel('service-project')}</option>
-          <option value="product">{getBusinessTypeLabel('product')}</option>
-          <option value="seasonal">{getBusinessTypeLabel('seasonal')}</option>
-          <option value="high-growth-startup">{getBusinessTypeLabel('high-growth-startup')}</option>
+          <option value="service-recurring">{getRevenueModelTypeLabel('service-recurring')}</option>
+          <option value="service-project">{getRevenueModelTypeLabel('service-project')}</option>
+          <option value="product">{getRevenueModelTypeLabel('product')}</option>
+          <option value="seasonal">{getRevenueModelTypeLabel('seasonal')}</option>
+          <option value="high-growth-startup">{getRevenueModelTypeLabel('high-growth-startup')}</option>
           <option value="bootstrapped-solopreneur">
-            {getBusinessTypeLabel('bootstrapped-solopreneur')}
+            {getRevenueModelTypeLabel('bootstrapped-solopreneur')}
           </option>
-          <option value="other">{getBusinessTypeLabel('other')}</option>
+          <option value="other">{getRevenueModelTypeLabel('other')}</option>
         </select>
       </div>
 
@@ -149,7 +149,7 @@ export const EmergencyFundRecommendations: React.FC<EmergencyFundRecommendations
           <h3 className="card-title">Recommended Runway Target</h3>
 
           <div className="recommended-range">
-            <span className="range-label">For {getBusinessTypeLabel(businessType)}:</span>
+            <span className="range-label">For {getRevenueModelTypeLabel(businessType)}:</span>
             <span className="range-value">
               {recommended.min}-{recommended.max} months
             </span>

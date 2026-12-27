@@ -15,7 +15,7 @@ import {
   validateAssessmentResults,
 } from './selectionRules';
 import { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklistItems.schema';
-import { BusinessType } from './types';
+import { BusinessModelType } from './types';
 import type { ChecklistItemTemplate, AssessmentResults, FinancialLiteracyLevel } from './types';
 
 describe('selectionRules', () => {
@@ -23,7 +23,7 @@ describe('selectionRules', () => {
     userId: 'user-123',
     companyId: 'company-123',
     phase: ChecklistPhase.STABILIZE,
-    businessType: BusinessType.FREELANCER,
+    businessType: BusinessModelType.FREELANCER,
     literacyLevel: 2,
     hasEmployees: false,
     hasInventory: false,
@@ -78,7 +78,7 @@ describe('selectionRules', () => {
       const template: ChecklistItemTemplate = {
         ...baseTemplate,
         selectionRules: {
-          businessTypes: [BusinessType.PRODUCT_BUSINESS],
+          businessTypes: [BusinessModelType.PRODUCT_BUSINESS],
         },
       };
 
@@ -89,7 +89,7 @@ describe('selectionRules', () => {
       const template: ChecklistItemTemplate = {
         ...baseTemplate,
         selectionRules: {
-          businessTypes: [BusinessType.FREELANCER, BusinessType.CONSULTANT],
+          businessTypes: [BusinessModelType.FREELANCER, BusinessModelType.CONSULTANT],
         },
       };
 
@@ -240,7 +240,7 @@ describe('selectionRules', () => {
         ...baseTemplate,
         customization: {
           titleVariants: {
-            [BusinessType.FREELANCER]: 'Freelancer-specific title',
+            [BusinessModelType.FREELANCER]: 'Freelancer-specific title',
           },
         },
       };
@@ -254,7 +254,7 @@ describe('selectionRules', () => {
         ...baseTemplate,
         customization: {
           titleVariants: {
-            [BusinessType.PRODUCT_BUSINESS]: 'Product business title',
+            [BusinessModelType.PRODUCT_BUSINESS]: 'Product business title',
           },
         },
       };
@@ -278,7 +278,7 @@ describe('selectionRules', () => {
             2: 'Literacy level 2 description',
           },
           descriptionVariants: {
-            [BusinessType.FREELANCER]: 'Freelancer description',
+            [BusinessModelType.FREELANCER]: 'Freelancer description',
           },
         },
       };
@@ -295,7 +295,7 @@ describe('selectionRules', () => {
             4: 'Literacy level 4 description',
           },
           descriptionVariants: {
-            [BusinessType.FREELANCER]: 'Freelancer description',
+            [BusinessModelType.FREELANCER]: 'Freelancer description',
           },
         },
       };
@@ -312,7 +312,7 @@ describe('selectionRules', () => {
             5: 'Literacy level 5 description',
           },
           descriptionVariants: {
-            [BusinessType.PRODUCT_BUSINESS]: 'Product business description',
+            [BusinessModelType.PRODUCT_BUSINESS]: 'Product business description',
           },
         },
       };
@@ -328,10 +328,10 @@ describe('selectionRules', () => {
         ...baseTemplate,
         customization: {
           titleVariants: {
-            [BusinessType.FREELANCER]: 'Custom title',
+            [BusinessModelType.FREELANCER]: 'Custom title',
           },
           descriptionVariants: {
-            [BusinessType.FREELANCER]: 'Custom description',
+            [BusinessModelType.FREELANCER]: 'Custom description',
           },
         },
       };

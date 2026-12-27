@@ -8,6 +8,7 @@
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { JournalEntry } from '../../types'
+import { TransactionStatus } from '../../types'
 
 export interface InvoiceExportFilters {
   viewMode: 'outstanding' | 'all'
@@ -85,8 +86,8 @@ class InvoicesExportService {
    * Get invoice status
    */
   private getInvoiceStatus(invoice: JournalEntry, paidAmount: number): string {
-    if (invoice.status === 'void') return 'Voided'
-    if (invoice.status === 'reconciled') return 'Paid'
+    if (invoice.status === TransactionStatus.VOID) return 'Voided'
+    if (invoice.status === TransactionStatus.RECONCILED) return 'Paid'
 
     // Invoices use credit lines for the income amount
     const invoiceAmount = invoice.lines.reduce((sum, l) => sum + (l.credit || 0), 0)

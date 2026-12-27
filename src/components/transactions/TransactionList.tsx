@@ -8,6 +8,7 @@
 
 import { format } from 'date-fns'
 import type { JournalEntry } from '../../types'
+import { TransactionStatus } from '../../types'
 
 export interface TransactionListProps {
   transactions: JournalEntry[]
@@ -43,13 +44,13 @@ export function TransactionList({
     return rawAmount
   }
 
-  const getStatusColor = (status: string): string => {
+  const getStatusColor = (status: TransactionStatus): string => {
     switch (status) {
-      case 'posted':
+      case TransactionStatus.POSTED:
         return 'var(--color-success, #10b981)'
-      case 'draft':
+      case TransactionStatus.DRAFT:
         return 'var(--color-warning, #f59e0b)'
-      case 'void':
+      case TransactionStatus.VOID:
         return 'var(--color-error, #dc2626)'
       default:
         return 'var(--color-text-secondary, #6b7280)'
@@ -171,7 +172,7 @@ export function TransactionList({
                   style={{ padding: '0.75rem', textAlign: 'center' }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {transaction.status === 'draft' && (
+                  {transaction.status === TransactionStatus.DRAFT && (
                     <button
                       onClick={() => onDelete(transaction.id)}
                       style={{

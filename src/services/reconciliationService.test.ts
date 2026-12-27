@@ -15,6 +15,7 @@ import {
 import { MatchConfidence } from '../types/reconciliation.types';
 import type { ParsedStatement, TransactionMatch } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
+import { TransactionStatus } from '../types';
 
 describe('reconciliationService', () => {
   const mockStatement: ParsedStatement = {
@@ -251,7 +252,7 @@ describe('reconciliationService', () => {
           id: 'txn-1',
           companyId: 'company-123',
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             {
               id: 'line-1',

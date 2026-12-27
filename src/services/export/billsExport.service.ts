@@ -8,6 +8,7 @@
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { JournalEntry } from '../../types'
+import { TransactionStatus } from '../../types'
 
 export interface BillExportFilters {
   viewMode: 'outstanding' | 'all'
@@ -85,8 +86,8 @@ class BillsExportService {
    * Get bill status
    */
   private getBillStatus(bill: JournalEntry, paidAmount: number): string {
-    if (bill.status === 'void') return 'Voided'
-    if (bill.status === 'reconciled') return 'Paid'
+    if (bill.status === TransactionStatus.VOID) return 'Voided'
+    if (bill.status === TransactionStatus.RECONCILED) return 'Paid'
 
     const billAmount = bill.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
     if (paidAmount >= billAmount - 0.01) return 'Paid'

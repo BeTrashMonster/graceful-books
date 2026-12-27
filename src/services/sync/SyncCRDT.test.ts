@@ -4,7 +4,7 @@
  * Comprehensive tests for conflict detection and resolution.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import {
   SyncCRDT,
   createSyncCRDT,

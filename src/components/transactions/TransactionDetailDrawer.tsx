@@ -13,13 +13,15 @@ import { useTransactions } from '../../hooks/useTransactions'
 import { useAccounts } from '../../hooks/useAccounts'
 import { useVendors } from '../../hooks/useVendors'
 import { useCustomers } from '../../hooks/useCustomers'
-import type { JournalEntry, Account } from '../../types'
+import type { JournalEntry, Account as LegacyAccount } from '../../types'
+import type { Account } from '../../types/database.types'
+import { AccountType, TransactionStatus } from '../../types/database.types'
 import styles from './TransactionDetailDrawer.module.css'
 
 /**
  * Balance sheet account types for reconciliation warnings
  */
-const BALANCE_SHEET_TYPES: Account['type'][] = ['asset', 'liability', 'equity']
+const BALANCE_SHEET_TYPES: Account['type'][] = [AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY]
 
 export interface TransactionDetailDrawerProps {
   /**
@@ -81,9 +83,9 @@ export const TransactionDetailDrawer: FC<TransactionDetailDrawerProps> = ({
   } = useTransactions()
 
   // Load related data
-  const { accounts } = useAccounts({ companyId })
-  const { vendors } = useVendors({ companyId })
-  const { customers } = useCustomers({ companyId })
+  const { accounts } = useAccounts({ company_id: companyId })
+  const { vendors } = useVendors({ company_id: companyId })
+  const { customers } = useCustomers({ company_id: companyId })
 
   // Load transaction when drawer opens
   useEffect(() => {
@@ -116,7 +118,7 @@ export const TransactionDetailDrawer: FC<TransactionDetailDrawerProps> = ({
   // Check if has reconciled balance sheet lines
   const hasReconciledBalanceSheetLines = useMemo(() => {
     if (!currentTransaction) return false
-    if (currentTransaction.status !== 'reconciled') return false
+    if (currentTransaction.status !== TransactionStatus.RECONCILED) return false
     return currentTransaction.lines.some(line => {
       if (!line.isLocked) return false
       const account = accounts.find(a => a.id === line.accountId)
@@ -277,7 +279,7 @@ export const TransactionDetailDrawer: FC<TransactionDetailDrawerProps> = ({
         {!isLoading && !error && currentTransaction && mode === 'view' && (
           <TransactionDetailView
             transaction={currentTransaction}
-            accounts={accounts}
+            accounts={accounts as unknown as LegacyAccount[]}
             vendorName={vendorName}
             customerName={customerName}
             runningBalance={runningBalance}
@@ -292,7 +294,7 @@ export const TransactionDetailDrawer: FC<TransactionDetailDrawerProps> = ({
         {!isLoading && !error && currentTransaction && mode === 'edit' && (
           <TransactionDetailEdit
             transaction={currentTransaction}
-            accounts={accounts}
+            accounts={accounts as unknown as LegacyAccount[]}
             onSave={handleSave}
             onCancel={handleCancelEdit}
             isLoading={actionInProgress}

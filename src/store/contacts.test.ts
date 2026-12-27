@@ -116,15 +116,9 @@ describe('Contacts Store - Vendor Management', () => {
     name: 'Test Vendor',
     email: 'vendor@example.com',
     phone: '555-1234',
-    address: {
-      line1: '123 Main St',
-      city: 'Test City',
-      state: 'TS',
-      postalCode: '12345',
-      country: 'US',
-    },
+    address: '123 Main St, Test City, TS 12345, US',
     tax_id: '12-3456789',
-    is1099Eligible: true,
+    is_1099_eligible: true,
     notes: 'Test notes',
     active: true,
     ...overrides,
@@ -803,7 +797,7 @@ describe('Contacts Store - Vendor Management', () => {
     it('should handle 1099 eligible vendors', async () => {
       // Note: is1099Eligible is an input field that may be used for internal tracking
       // but is not persisted to the Contact entity in the database schema
-      const vendor = createMockVendor({ is1099Eligible: true })
+      const vendor = createMockVendor({ is_1099_eligible: true })
 
       vi.mocked(db.contacts.add).mockResolvedValue('vendor-123')
 
@@ -842,13 +836,7 @@ describe('Contacts Store - Vendor Management', () => {
 
     it('should handle international addresses', async () => {
       const vendor = createMockVendor({
-        address: {
-          line1: '1-2-3 Shibuya',
-          city: 'Tokyo',
-          state: 'Tokyo',
-          postalCode: '150-0002',
-          country: 'JP',
-        },
+        address: '1-2-3 Shibuya, Tokyo, Tokyo 150-0002, JP',
       })
 
       vi.mocked(db.contacts.add).mockResolvedValue('vendor-123')
@@ -874,7 +862,7 @@ describe('Contacts Store - Vendor Management', () => {
         address: undefined,
         tax_id: undefined,
         notes: undefined,
-        is1099Eligible: false,
+        is_1099_eligible: false,
       })
 
       vi.mocked(db.contacts.add).mockResolvedValue('vendor-123')

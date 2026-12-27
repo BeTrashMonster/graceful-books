@@ -412,7 +412,7 @@ describe('Lock File Integrity', () => {
       );
 
       // Most packages should have resolved URL
-      const withResolved = packages.filter(([, pkg]: [string, Record<string, unknown>]) => pkg.resolved);
+      const withResolved = packages.filter(([, pkg]) => (pkg as Record<string, unknown>).resolved);
       expect(withResolved.length / packages.length).toBeGreaterThan(0.8);
     });
   });

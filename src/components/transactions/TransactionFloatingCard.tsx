@@ -10,7 +10,8 @@
 
 import { type FC, useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
-import type { JournalEntry, Account, TransactionType } from '../../types'
+import { TransactionType, TransactionStatus, AccountType } from '../../types'
+import type { JournalEntry, Account } from '../../types'
 import { formatDate } from '../../utils/formatting'
 import { formatMoney } from '../../utils/money'
 import { Button } from '../core/Button'
@@ -21,12 +22,12 @@ import styles from './TransactionFloatingCard.module.css'
 /**
  * Transaction types that show vendor
  */
-const VENDOR_TYPES: TransactionType[] = ['expense', 'check', 'bill', 'bill-payment']
+const VENDOR_TYPES: TransactionType[] = [TransactionType.EXPENSE, TransactionType.BILL, TransactionType.PAYMENT]
 
 /**
  * Transaction types that show customer
  */
-const CUSTOMER_TYPES: TransactionType[] = ['income', 'deposit', 'invoice', 'invoice-payment']
+const CUSTOMER_TYPES: TransactionType[] = [TransactionType.INVOICE, TransactionType.PAYMENT]
 
 /**
  * Holding/middleman account patterns
@@ -69,7 +70,7 @@ function isHoldingAccount(account: Account): boolean {
  */
 function isMoneyAccount(account: Account): boolean {
   // Assets that aren't holding accounts are usually money accounts
-  if (account.type === 'asset') {
+  if (account.type === AccountType.ASSET) {
     const nameLower = account.name.toLowerCase()
     // Check if it matches money patterns
     if (MONEY_ACCOUNT_PATTERNS.some(p => nameLower.includes(p))) {
@@ -83,7 +84,7 @@ function isMoneyAccount(account: Account): boolean {
     return !isHoldingAccount(account)
   }
   // Credit cards are liabilities but still money accounts
-  if (account.type === 'liability') {
+  if (account.type === AccountType.LIABILITY) {
     const nameLower = account.name.toLowerCase()
     return nameLower.includes('credit card') || nameLower.includes('credit-card') || /\d{4}$/.test(account.name)
   }
@@ -294,30 +295,30 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
 
   const showVendor = transaction.transactionType && VENDOR_TYPES.includes(transaction.transactionType)
   const showCustomer = transaction.transactionType && CUSTOMER_TYPES.includes(transaction.transactionType)
-  const isVoided = transaction.status === 'void'
-  const canVoid = transaction.status === 'posted'
+  const isVoided = transaction.status === TransactionStatus.VOID
+  const canVoid = transaction.status === TransactionStatus.POSTED
   const canEdit = !isVoided
 
   // Check if this is an unpaid bill that can be paid
-  const isBill = transaction.transactionType === 'bill'
+  const isBill = transaction.transactionType === TransactionType.BILL
   const amountDue = totalAmount - paidAmount
   const canPayBill = isBill && !isVoided && amountDue > 1 // More than 1 cent remaining
 
   // Get user-friendly labels based on transaction type
   const getMoneyLabel = () => {
     switch (transaction.transactionType) {
-      case 'expense':
-      case 'check':
-      case 'bill-payment':
+      case TransactionType.EXPENSE:
+      case TransactionType.CHECK:
+      case TransactionType.BILL_PAYMENT:
         return 'Paid From'
-      case 'income':
-      case 'deposit':
-      case 'invoice-payment':
+      case TransactionType.INCOME:
+      case TransactionType.DEPOSIT:
+      case TransactionType.INVOICE_PAYMENT:
         return 'Deposited To'
-      case 'transfer':
+      case TransactionType.TRANSFER:
         return 'From Account'
-      case 'credit-card-payment':
-      case 'liability-payment':
+      case TransactionType.CREDIT_CARD_PAYMENT:
+      case TransactionType.LIABILITY_PAYMENT:
         return 'Paid From'
       default:
         return 'Account'
@@ -330,13 +331,13 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
 
     const holdingType = holdingAccounts[0]?.holdingType
     switch (transaction.transactionType) {
-      case 'bill':
+      case TransactionType.BILL:
         return 'Creates Obligation'
-      case 'bill-payment':
+      case TransactionType.BILL_PAYMENT:
         return 'Pays Off Bills'
-      case 'invoice':
+      case TransactionType.INVOICE:
         return 'Awaiting Payment'
-      case 'invoice-payment':
+      case TransactionType.INVOICE_PAYMENT:
         return 'From Invoices'
       default:
         if (holdingType === 'ap') return 'Accounts Payable'
@@ -348,15 +349,15 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
 
   const getCategoryLabel = () => {
     switch (transaction.transactionType) {
-      case 'expense':
-      case 'check':
-      case 'bill':
-      case 'bill-payment':
+      case TransactionType.EXPENSE:
+      case TransactionType.CHECK:
+      case TransactionType.BILL:
+      case TransactionType.BILL_PAYMENT:
         return 'For'
-      case 'income':
-      case 'deposit':
-      case 'invoice':
-      case 'invoice-payment':
+      case TransactionType.INCOME:
+      case TransactionType.DEPOSIT:
+      case TransactionType.INVOICE:
+      case TransactionType.INVOICE_PAYMENT:
         return 'From'
       default:
         return 'Category'
@@ -369,7 +370,7 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
 
     switch (holdingType) {
       case 'ap':
-        if (transaction.transactionType === 'bill-payment') {
+        if (transaction.transactionType === TransactionType.BILL_PAYMENT) {
           // For bill payments, show linked bill info
           const linkedId = transaction.linkedTransactionId
           if (linkedBillInfo?.reference) {
@@ -378,12 +379,12 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
           // No reference - just say "View Bill"
           return { text: 'View Bill', linkedId: linkedId || linkedBillInfo?.id }
         }
-        return { text: transaction.transactionType === 'bill' ? 'Bill pending payment' : 'From bill' }
+        return { text: transaction.transactionType === TransactionType.BILL ? 'Bill pending payment' : 'From bill' }
       case 'ar':
-        if (transaction.transactionType === 'invoice-payment') {
+        if (transaction.transactionType === TransactionType.INVOICE_PAYMENT) {
           return { text: 'View Invoice', linkedId: transaction.linkedTransactionId }
         }
-        return { text: transaction.transactionType === 'invoice' ? 'Invoice pending payment' : 'From invoice' }
+        return { text: transaction.transactionType === TransactionType.INVOICE ? 'Invoice pending payment' : 'From invoice' }
       case 'undeposited':
         return { text: 'Awaiting deposit' }
       default:
@@ -529,7 +530,7 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
             )}
 
             {/* Payment Status for Bill Payments */}
-            {transaction.transactionType === 'bill-payment' && linkedBillInfo && !isVoided && (
+            {transaction.transactionType === TransactionType.BILL_PAYMENT && linkedBillInfo && !isVoided && (
               <div className={styles.paymentStatusSection}>
                 <div className={styles.paymentStatusHeader}>Bill Status</div>
                 {linkedBillInfo.billAmount !== undefined && (
@@ -604,7 +605,7 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                   <div key={idx} className={styles.lineItem}>
                     <div className={styles.lineAccountWrapper}>
                       <span className={styles.lineAccount}>
-                        {item.account.accountNumber && `${item.account.accountNumber} - `}
+                        {item.account.account_number && `${item.account.account_number} - `}
                         {item.account.name}
                       </span>
                     </div>
@@ -631,7 +632,7 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                     <div key={idx} className={styles.lineItem}>
                       <div className={styles.lineAccountWrapper}>
                         <span className={styles.lineAccount}>
-                          {item.account.accountNumber && `${item.account.accountNumber} - `}
+                          {item.account.account_number && `${item.account.account_number} - `}
                           {item.account.name}
                         </span>
                         {detail && (
@@ -674,7 +675,7 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                   <div key={idx} className={styles.lineItem}>
                     <div className={styles.lineAccountWrapper}>
                       <span className={styles.lineAccount}>
-                        {item.account.accountNumber && `${item.account.accountNumber} - `}
+                        {item.account.account_number && `${item.account.account_number} - `}
                         {item.account.name}
                       </span>
                     </div>
@@ -708,7 +709,7 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
                   <div key={idx} className={styles.lineItem}>
                     <div className={styles.lineAccountWrapper}>
                       <span className={styles.lineAccount}>
-                        {item.account.accountNumber && `${item.account.accountNumber} - `}
+                        {item.account.account_number && `${item.account.account_number} - `}
                         {item.account.name}
                       </span>
                       {item.memo && (

@@ -19,9 +19,9 @@ import { createAuditLog } from '../../db/schema/audit.schema'
 import { UserRole } from '../../types'
 
 /**
- * Notification types
+ * Admin security alert types
  */
-export enum NotificationType {
+export enum AdminAlertType {
   KEY_ROTATION = 'KEY_ROTATION',
   FAILED_RESTORATION = 'FAILED_RESTORATION',
   AUDIT_CHAIN_TAMPERING = 'AUDIT_CHAIN_TAMPERING',

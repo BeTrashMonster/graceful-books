@@ -11,6 +11,7 @@ import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
 import { useVendors } from '../../hooks/useVendors'
 import type { Vendor } from '../../types/vendor.types'
+import { ContactType, ContactAccountType } from '../../types'
 import styles from './VendorModal.module.css'
 
 export interface VendorModalProps {
@@ -93,7 +94,7 @@ export function VendorModal({
   companyId,
   initialName = '',
 }: VendorModalProps) {
-  const { create } = useVendors({ companyId })
+  const { create } = useVendors({ company_id: companyId })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -123,31 +124,36 @@ export function VendorModal({
     setError(null)
 
     try {
+      // Serialize address to string format
+      const addressParts = [
+        addressLine1.trim(),
+        addressLine2.trim(),
+        city.trim() && state ? `${city.trim()}, ${state}` : (city.trim() || state || ''),
+        postalCode.trim(),
+      ].filter(Boolean)
+      const addressString = addressParts.length > 0 ? addressParts.join(', ') : null
+
       const vendorData = {
-        companyId,
-        type: 'vendor' as const,
+        company_id: companyId,
+        type: ContactType.VENDOR,
         name: name.trim(),
-        email: email.trim() || undefined,
-        phone: phone.trim() || undefined,
-        address: addressLine1.trim()
-          ? {
-              line1: addressLine1.trim(),
-              line2: addressLine2.trim() || undefined,
-              city: city.trim(),
-              state: state,
-              postalCode: postalCode.trim(),
-              country: 'US',
-            }
-          : undefined,
-        taxId: taxId.trim() || undefined,
-        is1099Eligible,
-        notes: notes.trim() || undefined,
-        isActive: true,
+        email: email.trim() || null,
+        phone: phone.trim() || null,
+        address: addressString,
+        tax_id: taxId.trim() || null,
+        is_1099_eligible: is1099Eligible,
+        notes: notes.trim() || null,
+        active: true,
+        balance: '0.00',
+        version_vector: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       const result = await create(vendorData)
 
-      if (result.success) {
+      if (result.success && result.data) {
         onSave(result.data)
         handleClose()
       } else {

@@ -65,12 +65,12 @@ export default function CustomerPortal() {
         return;
       }
 
-      setPortalToken(result.data.token);
-      setInvoice(result.data.invoice);
+      setPortalToken(result.data?.token ?? null);
+      setInvoice(result.data?.invoice ?? null);
 
       // Parse line items
       try {
-        const items: InvoiceLineItem[] = JSON.parse(result.data.invoice.line_items);
+        const items: InvoiceLineItem[] = JSON.parse(result.data?.invoice?.line_items ?? '[]');
         setLineItems(items);
       } catch {
         setLineItems([]);

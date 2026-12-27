@@ -39,6 +39,37 @@ function maskTaxId(taxId: string): string {
   return maskedPortion + last4
 }
 
+/**
+ * Parse address string into form object structure
+ */
+function parseAddressString(address: string | null): VendorFormData['address'] {
+  if (!address) return undefined
+  // Simple parsing - treat the entire string as line1
+  return {
+    line1: address,
+    line2: '',
+    city: '',
+    state: '',
+    postalCode: '',
+    country: 'US',
+  }
+}
+
+/**
+ * Serialize form address object to string for database storage
+ */
+export function serializeAddress(address: VendorFormData['address']): string | null {
+  if (!address) return null
+  const parts = [
+    address.line1,
+    address.line2,
+    address.city && address.state ? `${address.city}, ${address.state}` : (address.city || address.state || ''),
+    address.postalCode,
+    address.country,
+  ].filter(Boolean)
+  return parts.join(', ') || null
+}
+
 export interface VendorFormProps {
   /**
    * Vendor to edit (undefined for create mode)
@@ -192,15 +223,15 @@ export const VendorForm: FC<VendorFormProps> = ({
     name: vendor?.name || '',
     email: vendor?.email || '',
     phone: vendor?.phone || '',
-    address: vendor?.address,
-    taxId: vendor?.taxId || '',
-    is1099Eligible: vendor?.is1099Eligible ?? false,
+    address: parseAddressString(vendor?.address ?? null),
+    taxId: vendor?.tax_id || '',
+    is1099Eligible: vendor?.is_1099_eligible ?? false,
     notes: vendor?.notes || '',
-    isActive: vendor?.isActive ?? true,
+    isActive: vendor?.active ?? true,
     // G3: Hierarchical Contacts fields - maintain backwards compatibility
-    parentId: vendor?.parentId || null,
-    accountType: vendor?.accountType || 'standalone',
-    hierarchyLevel: vendor?.hierarchyLevel || 0,
+    parentId: vendor?.parent_id || null,
+    accountType: vendor?.account_type || 'standalone',
+    hierarchyLevel: vendor?.hierarchy_level || 0,
   })
 
   const [errors, setErrors] = useState<ValidationErrors>({})
@@ -399,24 +430,24 @@ export const VendorForm: FC<VendorFormProps> = ({
             disabled={isSubmitting}
           />
 
-          <div className={styles.taxIdSection}>
+          <div className={styles.tax_idSection}>
             <Input
               label="Tax ID / EIN"
               value={
-                isEditMode && vendor?.taxId && !showFullTaxId
+                isEditMode && vendor?.tax_id && !showFullTaxId
                   ? maskTaxId(formData.taxId || '')
                   : formData.taxId
               }
               onChange={(e) => {
                 // If editing existing and showing masked, don't allow changes until revealed
-                if (isEditMode && vendor?.taxId && !showFullTaxId) return
+                if (isEditMode && vendor?.tax_id && !showFullTaxId) return
                 updateField('taxId', e.target.value)
               }}
               fullWidth
               placeholder="XX-XXXXXXX"
-              disabled={isSubmitting || (isEditMode && !!vendor?.taxId && !showFullTaxId)}
+              disabled={isSubmitting || (isEditMode && !!vendor?.tax_id && !showFullTaxId)}
             />
-            {isEditMode && vendor?.taxId && (
+            {isEditMode && vendor?.tax_id && (
               <Button
                 type="button"
                 variant="outline"

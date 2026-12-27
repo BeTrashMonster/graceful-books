@@ -87,10 +87,10 @@ import { BackupService } from '../../services/backup/backupService'
 import { logDataExport } from '../../utils/securityLogger'
 
 // Types
-import type { Account, JournalEntry, TransactionStatus } from '../../types'
-import type { CompanyUser } from '../../types/database.types'
+import type { JournalEntry } from '../../types'
+import type { CompanyUser, Account } from '../../types/database.types'
 import { UserRole, TransactionStatus as TxStatus, AccountType, ContactType } from '../../types/database.types'
-import type { EncryptionContext } from '../../store/types'
+import type { EncryptionContext } from '../../store/receipts'
 
 // ============================================================================
 // Test Fixtures and Helpers
@@ -144,13 +144,9 @@ function createMockCompanyUser(
  */
 function createMockEncryptionContext(): EncryptionContext {
   return {
-    companyId: nanoid(),
-    userId: nanoid(),
     encryptionService: {
       encrypt: async (data: string) => data, // Pass-through for testing
       decrypt: async (data: string) => data, // Pass-through for testing
-      encryptField: async <T>(field: T) => JSON.stringify(field),
-      decryptField: async <T>(encrypted: string) => JSON.parse(encrypted) as T,
     },
   }
 }
@@ -164,25 +160,25 @@ async function createTestAccount(
 ): Promise<Account> {
   const accountData: Omit<
     Account,
-    'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'
+    'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance' | 'version_vector'
   > = {
-    companyId,
+    company_id: companyId,
     name,
-    accountNumber: `${Math.floor(Math.random() * 9000) + 1000}`,
+    account_number: `${Math.floor(Math.random() * 9000) + 1000}`,
     type: AccountType.ASSET,
     subType: 'current-asset',
-    parentAccountId: undefined,
+    parent_id: null,
     description: 'Test account for security testing',
-    isActive: true,
+    active: true,
   }
 
   const result = await createAccount(accountData, createMockEncryptionContext())
 
   if (!result.success) {
-    throw new Error(`Failed to create test account: ${result.error.message}`)
+    throw new Error(`Failed to create test account: ${result.error?.message || 'Unknown error'}`)
   }
 
-  return result.data
+  return result.data!
 }
 
 /**
@@ -204,7 +200,7 @@ async function createTestTransaction(
     date: new Date(),
     reference: `TEST-${Date.now()}`,
     memo: 'Test transaction for security testing',
-    status: 'draft' as TransactionStatus,
+    status: TxStatus.DRAFT,
     lines: [
       {
         id: nanoid(),
@@ -228,10 +224,10 @@ async function createTestTransaction(
   const result = await createTransaction(transactionData, createMockEncryptionContext())
 
   if (!result.success) {
-    throw new Error(`Failed to create test transaction: ${result.error.message}`)
+    throw new Error(`Failed to create test transaction: ${result.error?.message || 'Unknown error'}`)
   }
 
-  return result.data
+  return result.data!
 }
 
 /**
@@ -262,7 +258,7 @@ describe('Integration: Complete User Journey with Cross-Company Access', () => {
   it('should prevent Company A user from accessing Company B accounts throughout workflow', async () => {
     // Company B creates an account
     const companyBAccount = await createTestAccount(companyB, 'Company B Cash Account')
-    expect(companyBAccount.companyId).toBe(companyB)
+    expect(companyBAccount.company_id).toBe(companyB)
 
     // Company A tries to read Company B's account
     const readResult = await getAccount(
@@ -272,7 +268,7 @@ describe('Integration: Complete User Journey with Cross-Company Access', () => {
     )
 
     expect(readResult.success).toBe(false)
-    if (!readResult.success) {
+    if (!readResult.success && readResult.error) {
       expect(readResult.error.code).toBe('NOT_FOUND')
       expect(readResult.error.message).not.toContain(companyB)
       expect(readResult.error.message).not.toContain('permission')
@@ -384,19 +380,15 @@ describe('Integration: Complete User Journey with Cross-Company Access', () => {
 
     // Company B creates a contact
     const contactData = {
-      companyId: companyB,
+      company_id: companyB,
       type: ContactType.CUSTOMER,
       name: 'Secret Customer',
       email: 'secret@example.com',
       phone: '555-0100',
-      address: '123 Secret St',
-      city: 'Secretville',
-      state: 'CA',
-      zip: '90210',
-      country: 'US',
-      taxId: '12-3456789',
+      address: '123 Secret St, Secretville, CA 90210',
+      tax_id: '12-3456789',
       notes: 'Confidential notes',
-      isActive: true,
+      active: true,
     }
 
     const createResult = await createContact(contactData, encryptionCtx)
@@ -441,7 +433,7 @@ describe('Integration: Complete User Journey with Cross-Company Access', () => {
     // In real implementation, getProduct would use requireCompanyOwnership
     const mockProduct = {
       id: testProductId,
-      companyId: companyB,
+      company_id: companyB,
       name: 'Secret Product',
     }
 
@@ -821,7 +813,8 @@ describe('Integration: Privilege Escalation Prevention', () => {
     expect(checkPermission(ownerInCompanyA, 'update', 'account')).toBe(true)
 
     // But company ownership check prevents access
-    const ownershipCheck = requireCompanyOwnership(companyBAccount, companyA)
+    // Note: companyBAccount uses company_id (snake_case) as per database.types.ts
+    const ownershipCheck = requireCompanyOwnership({ company_id: companyBAccount.company_id }, companyA)
     expect(ownershipCheck.authorized).toBe(false)
   })
 })
@@ -876,7 +869,7 @@ describe.skip('Integration: Session Hijacking Prevention', () => {
       activeSessions
     )
 
-    expect(tamperedValidation.valid).toBe(false)
+    expect(tamperedValidation.isValid).toBe(false)
     expect(tamperedValidation.reason).toBeDefined()
   })
 

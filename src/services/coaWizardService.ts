@@ -10,15 +10,16 @@
 import { batchCreateAccounts } from '../store/accounts'
 import { getTemplateById } from '../data/industryTemplates'
 import type { CoaWizardData, AccountCustomization, TemplateAccount } from '../types/wizard.types'
-import type { Account, AccountType } from '../types'
-import type { EncryptionContext } from '../crypto/types'
+import { AccountType } from '../types'
+import type { Account as DBAccount } from '../types/database.types'
+import type { EncryptionContext } from '../store/receipts'
 import { logger } from '../utils/logger'
 
 export interface CreateAccountsFromWizardResult {
   success: boolean
   accountsCreated: number
   errors?: string[]
-  createdAccounts?: Account[]
+  createdAccounts?: DBAccount[]
 }
 
 /**
@@ -45,7 +46,7 @@ export async function createAccountsFromWizard(
     }
 
     // Determine which accounts to create
-    const accountsToCreate: Array<Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance' | 'version_vector'>> = []
+    const accountsToCreate: Array<Omit<DBAccount, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance' | 'version_vector'>> = []
 
     // Create accounts from template
     for (const templateAccount of template.accounts) {
@@ -61,15 +62,15 @@ export async function createAccountsFromWizard(
 
       // Use customized values if available, otherwise use template defaults
       const accountName = customization?.name || templateAccount.name
-      const accountNumber = customization?.accountNumber || templateAccount.accountNumber
+      const accountNum = customization?.accountNumber || templateAccount.accountNumber
       const description = customization?.description || templateAccount.description
 
       accountsToCreate.push({
         company_id: companyId,
         name: accountName,
-        account_number: accountNumber,
+        account_number: accountNum || null,
         type: templateAccount.type,
-        description,
+        description: description || null,
         active: true,
         parent_id: null,
       })
@@ -80,9 +81,9 @@ export async function createAccountsFromWizard(
       accountsToCreate.push({
         company_id: companyId,
         name: customAccount.name,
-        account_number: customAccount.accountNumber,
+        account_number: customAccount.accountNumber || null,
         type: customAccount.type,
-        description: customAccount.description,
+        description: customAccount.description || null,
         active: true,
         parent_id: null,
       })
@@ -156,14 +157,14 @@ export function getAccountCountsByType(
   const template = getTemplateById(wizardData.selectedTemplateId || '')
 
   const counts: Record<AccountType, number> = {
-    asset: 0,
-    liability: 0,
-    equity: 0,
-    income: 0,
-    expense: 0,
-    'cost-of-goods-sold': 0,
-    'other-income': 0,
-    'other-expense': 0,
+    [AccountType.ASSET]: 0,
+    [AccountType.LIABILITY]: 0,
+    [AccountType.EQUITY]: 0,
+    [AccountType.INCOME]: 0,
+    [AccountType.EXPENSE]: 0,
+    [AccountType.COGS]: 0,
+    [AccountType.OTHER_INCOME]: 0,
+    [AccountType.OTHER_EXPENSE]: 0,
   }
 
   if (!template) {
@@ -249,14 +250,14 @@ export function getWizardSummary(wizardData: CoaWizardData): {
   const counts = getAccountCountsByType(wizardData)
 
   const typeDescriptions: Record<AccountType, string> = {
-    asset: 'Things your business owns',
-    liability: 'Money your business owes',
-    equity: "Your ownership stake",
-    income: 'Money coming in',
-    expense: 'Operating costs',
-    'cost-of-goods-sold': 'Direct costs of sales',
-    'other-income': 'Non-operating income',
-    'other-expense': 'Non-operating expenses',
+    [AccountType.ASSET]: 'Things your business owns',
+    [AccountType.LIABILITY]: 'Money your business owes',
+    [AccountType.EQUITY]: "Your ownership stake",
+    [AccountType.INCOME]: 'Money coming in',
+    [AccountType.EXPENSE]: 'Operating costs',
+    [AccountType.COGS]: 'Direct costs of sales',
+    [AccountType.OTHER_INCOME]: 'Non-operating income',
+    [AccountType.OTHER_EXPENSE]: 'Non-operating expenses',
   }
 
   const breakdown = Object.entries(counts)

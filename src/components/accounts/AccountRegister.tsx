@@ -17,7 +17,8 @@ import { Input } from '../forms/Input'
 import { useTransactions, type TransactionFilter } from '../../hooks/useTransactions'
 import { useVendors } from '../../hooks/useVendors'
 import { useFloatingCards } from '../../contexts/FloatingCardsContext'
-import type { Account, TransactionType } from '../../types'
+import type { Account } from '../../types'
+import { TransactionType, TransactionStatus, AccountType } from '../../types'
 import { formatDate } from '../../utils/formatting'
 import { formatMoney, fromCents } from '../../utils/money'
 import styles from './AccountRegister.module.css'
@@ -60,19 +61,22 @@ function getTransactionTypeLabel(type?: TransactionType): string {
   if (!type) return 'Journal Entry'
 
   const labels: Record<TransactionType, string> = {
-    'expense': 'Expense',
-    'check': 'Check',
-    'bill': 'Bill',
-    'bill-payment': 'Bill Payment',
-    'income': 'Income',
-    'deposit': 'Deposit',
-    'invoice': 'Invoice',
-    'invoice-payment': 'Invoice Payment',
-    'transfer': 'Transfer',
-    'credit-card-payment': 'CC Payment',
-    'liability-payment': 'Liability Payment',
-    'journal-entry': 'Journal Entry',
-    'opening-balance': 'Opening Balance',
+    [TransactionType.EXPENSE]: 'Expense',
+    [TransactionType.CHECK]: 'Check',
+    [TransactionType.BILL]: 'Bill',
+    [TransactionType.PAYMENT]: 'Payment',
+    [TransactionType.DEPOSIT]: 'Deposit',
+    [TransactionType.INVOICE]: 'Invoice',
+    [TransactionType.TRANSFER]: 'Transfer',
+    [TransactionType.CREDIT_CARD_PAYMENT]: 'CC Payment',
+    [TransactionType.LIABILITY_PAYMENT]: 'Liability Payment',
+    [TransactionType.JOURNAL_ENTRY]: 'Journal Entry',
+    [TransactionType.CREDIT_NOTE]: 'Credit Note',
+    [TransactionType.ADJUSTMENT]: 'Adjustment',
+    [TransactionType.BARTER]: 'Barter/Trade',
+    [TransactionType.INCOME]: 'Income',
+    [TransactionType.INVOICE_PAYMENT]: 'Invoice Payment',
+    [TransactionType.BILL_PAYMENT]: 'Bill Payment',
   }
 
   return labels[type] || type
@@ -88,7 +92,7 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
 }) => {
   const navigate = useNavigate()
   const { transactions, isLoading, loadTransactions } = useTransactions()
-  const { vendors } = useVendors({ companyId })
+  const { vendors } = useVendors({ company_id: companyId })
   const { toggleCard, isCardOpen, subscribeToChanges, isStarred, toggleStar } = useFloatingCards()
 
   // Build vendor lookup map
@@ -143,7 +147,7 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
 
     // Filter to include posted, reconciled, and voided transactions
     const filtered = transactions.filter(t =>
-      t.status === 'posted' || t.status === 'reconciled' || t.status === 'void'
+      t.status === TransactionStatus.POSTED || t.status === TransactionStatus.RECONCILED || t.status === TransactionStatus.VOID
     )
 
     // Sort transactions by date
@@ -168,7 +172,7 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
         if (line.memo) memos.push(line.memo)
       })
 
-      const isVoided = transaction.status === 'void'
+      const isVoided = transaction.status === TransactionStatus.VOID
 
       // Only update running balance for non-voided transactions
       // Voided transactions don't affect the balance
@@ -176,7 +180,7 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
         // Update running balance based on account type
         // Assets and Expenses increase with debits
         // Liabilities, Equity, and Income increase with credits
-        if (['asset', 'expense', 'cost-of-goods-sold', 'other-expense'].includes(account.type)) {
+        if ([AccountType.ASSET, AccountType.EXPENSE, AccountType.COGS, AccountType.OTHER_EXPENSE].includes(account.type)) {
           runningBalance += totalDebit - totalCredit
         } else {
           runningBalance += totalCredit - totalDebit
@@ -193,7 +197,7 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
         debit: totalDebit,
         credit: totalCredit,
         balance: runningBalance,
-        isReconciled: transaction.status === 'reconciled',
+        isReconciled: transaction.status === TransactionStatus.RECONCILED,
         isVoided,
       })
     })
@@ -236,10 +240,10 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
   const getColumnLabels = () => {
     // Normal debit balance accounts: Assets and Expenses
     const isDebitNormal = [
-      'asset',
-      'expense',
-      'cost-of-goods-sold',
-      'other-expense',
+      AccountType.ASSET,
+      AccountType.EXPENSE,
+      AccountType.COGS,
+      AccountType.OTHER_EXPENSE,
     ].includes(account.type)
 
     if (isDebitNormal) {
@@ -280,7 +284,7 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `${account.accountNumber || account.name.replace(/\s+/g, '_')}_register.csv`
+    link.download = `${account.account_number || account.name.replace(/\s+/g, '_')}_register.csv`
     link.click()
     URL.revokeObjectURL(url)
   }
@@ -299,15 +303,15 @@ export const AccountRegister: FC<AccountRegisterProps> = ({
           </Button>
           <div className={styles.accountInfo}>
             <h1 className={styles.accountName}>
-              {account.accountNumber && (
-                <span className={styles.accountNumber}>{account.accountNumber}</span>
+              {account.account_number && (
+                <span className={styles.account_number}>{account.account_number}</span>
               )}
               {account.name}
               {isParentAccount && (
                 <span className={styles.rollupBadge}>Roll-up View</span>
               )}
             </h1>
-            <p className={styles.accountType}>{account.type}</p>
+            <p className={styles.account_type}>{account.type}</p>
             {isParentAccount && (
               <p className={styles.childAccountsList}>
                 Includes: {childAccounts.map(c => c.name).join(', ')}

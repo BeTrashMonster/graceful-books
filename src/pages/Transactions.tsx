@@ -23,7 +23,7 @@ import { useCustomers } from '../hooks/useCustomers'
 import { useAuth } from '../contexts/AuthContext'
 import { useFloatingCards } from '../contexts/FloatingCardsContext'
 import type { JournalEntry, Account as LegacyAccount, Contact as LegacyContact } from '../types'
-import { AccountType } from '../types/database.types'
+import { AccountType, TransactionStatus } from '../types/database.types'
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns'
 
 type TransactionType = 'spent' | 'received' | 'transfer' | 'paid-credit' | null
@@ -110,38 +110,18 @@ export default function Transactions() {
   const { vendors } = useVendors({ company_id: activeCompanyId })
   const { customers } = useCustomers({ company_id: activeCompanyId })
 
-  // Convert database Account type to legacy Account type for components
-  const mapAccountTypeToLegacy = (type: AccountType): LegacyAccount['type'] => {
-    switch (type) {
-      case AccountType.ASSET: return 'asset'
-      case AccountType.LIABILITY: return 'liability'
-      case AccountType.EQUITY: return 'equity'
-      case AccountType.INCOME: return 'income'
-      case AccountType.EXPENSE: return 'expense'
-      case AccountType.COGS: return 'cost-of-goods-sold'
-      case AccountType.OTHER_INCOME: return 'other-income'
-      case AccountType.OTHER_EXPENSE: return 'other-expense'
-      default: return 'asset'
-    }
-  }
+  // Map database Account type to legacy Account type for components
+  // Since both use AccountType enum values, this is now an identity function
+  const mapAccountTypeToLegacy = (type: AccountType): AccountType => type
 
   // Convert accounts to legacy format for components
+  // Note: LegacyAccount is now same as database Account type with snake_case
   const legacyAccounts: LegacyAccount[] = useMemo(() =>
     accounts.map(a => ({
-      id: a.id,
-      companyId: a.company_id,
-      name: a.name,
-      accountNumber: a.account_number ?? undefined,
+      ...a,
+      // Ensure type is correctly mapped
       type: mapAccountTypeToLegacy(a.type),
-      subType: a.subType as LegacyAccount['subType'],
-      parentAccountId: a.parent_id ?? undefined,
-      description: a.description ?? undefined,
-      isActive: a.active,
-      balance: typeof a.balance === 'string' ? parseFloat(a.balance) || 0 : (a.balance as unknown as number),
-      createdAt: new Date(a.created_at),
-      updatedAt: new Date(a.updated_at),
-      deletedAt: a.deleted_at ? new Date(a.deleted_at) : undefined,
-    })),
+    })) as LegacyAccount[],
     [accounts]
   )
 
@@ -151,23 +131,9 @@ export default function Transactions() {
   const legacyVendors: LegacyContact[] = vendors as LegacyContact[]
 
   // Convert customers to legacy Contact format for components
-  // useCustomers returns Contact[] from database.types.ts with snake_case properties
+  // Note: LegacyContact is now same as database Contact type with snake_case
   const legacyCustomers: LegacyContact[] = useMemo(() =>
-    customers.map(c => ({
-      id: c.id,
-      companyId: c.company_id,
-      type: 'customer' as const,
-      name: c.name,
-      email: c.email ?? undefined,
-      phone: c.phone ?? undefined,
-      address: c.address ? { line1: c.address, city: '', state: '', postalCode: '', country: '' } : undefined,
-      taxId: c.tax_id ?? undefined,
-      notes: c.notes ?? undefined,
-      isActive: c.active,
-      createdAt: new Date(c.created_at),
-      updatedAt: new Date(c.updated_at),
-      deletedAt: c.deleted_at ? new Date(c.deleted_at) : undefined,
-    })),
+    customers as LegacyContact[],
     [customers]
   )
 
@@ -345,7 +311,7 @@ export default function Transactions() {
     // Calculate credit card balance from transactions
     // For liability accounts: credits increase balance (charges), debits decrease (payments)
     let creditCardBalance = 0
-    const postedTransactions = transactions.filter((txn) => txn.status === 'posted' || txn.status === 'reconciled')
+    const postedTransactions = transactions.filter((txn) => txn.status === TransactionStatus.POSTED || txn.status === TransactionStatus.RECONCILED)
 
     postedTransactions.forEach((txn) => {
       txn.lines.forEach((line) => {

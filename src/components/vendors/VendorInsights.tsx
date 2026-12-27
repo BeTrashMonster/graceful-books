@@ -21,6 +21,7 @@ import { useAccounts } from '../../hooks/useAccounts'
 import { useFloatingCards } from '../../contexts/FloatingCardsContext'
 import type { Vendor } from '../../types/vendor.types'
 import type { JournalEntry } from '../../types'
+import { AccountType, TransactionType, TransactionStatus } from '../../types'
 import { formatMoney } from '../../utils/money'
 import styles from './VendorInsights.module.css'
 
@@ -81,7 +82,7 @@ interface GroupBreakdown {
   percentageOfCount: number
 }
 
-type TransactionType = 'expense' | 'bill' | 'bill-payment' | 'check' | 'journal-entry'
+// TransactionType is now imported from types
 
 interface TransactionClassification {
   name: string
@@ -126,16 +127,18 @@ type SortDirection = 'asc' | 'desc'
  */
 function formatTransactionType(type: TransactionType): string {
   switch (type) {
-    case 'expense':
+    case TransactionType.EXPENSE:
       return 'Expense'
-    case 'bill':
+    case TransactionType.BILL:
       return 'Bill'
-    case 'bill-payment':
+    case TransactionType.BILL_PAYMENT:
       return 'Payment'
-    case 'check':
+    case TransactionType.CHECK:
       return 'Check'
-    case 'journal-entry':
+    case TransactionType.JOURNAL_ENTRY:
       return 'Journal Entry'
+    default:
+      return String(type)
   }
 }
 
@@ -299,7 +302,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
 
   // Load real transactions from database
   const { transactions: rawTransactions, loadTransactions } = useTransactions()
-  const { accounts } = useAccounts({ companyId, isActive: true })
+  const { accounts } = useAccounts({ company_id: companyId, active: true })
 
   // Load transactions on mount
   useEffect(() => {
@@ -308,8 +311,8 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
 
   // DEBUG: Log Check 1234 and related payments
   useEffect(() => {
-    const check1234 = rawTransactions.find(t => t.reference === '1234' && t.transactionType === 'check')
-    const payment1325 = rawTransactions.find(t => t.reference === '1325' && t.transactionType === 'bill-payment')
+    const check1234 = rawTransactions.find(t => t.reference === '1234' && t.transactionType === TransactionType.CHECK)
+    const payment1325 = rawTransactions.find(t => t.reference === '1325' && t.transactionType === TransactionType.BILL_PAYMENT)
 
     if (check1234 || payment1325) {
       console.log('=== CHECK 1234 & PAYMENT DEBUG ===')
@@ -385,10 +388,11 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
     // Filter to only vendor-related transactions (those with vendorId)
     // Show: bills, expenses, checks, AND bill-payments
     // Exclude voided transactions AND consolidated transactions - they're shown in the payment breakdown
+    const vendorTypes = [TransactionType.EXPENSE, TransactionType.BILL, TransactionType.CHECK, TransactionType.BILL_PAYMENT]
     const vendorTransactions = rawTransactions.filter(
       (txn) => txn.vendorId &&
-        ['expense', 'bill', 'check', 'bill-payment'].includes(txn.transactionType || '') &&
-        txn.status !== 'void' &&
+        txn.transactionType && vendorTypes.includes(txn.transactionType) &&
+        txn.status !== TransactionStatus.VOID &&
         !txn.consolidatedIntoPaymentId  // Don't show separately - shown in payment dropdown
     )
 
@@ -396,7 +400,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
     // Handles both single linkedTransactionId and multiple linkedTransactionIds
     const billPaymentsByBillId = new Map<string, JournalEntry[]>()
     rawTransactions
-      .filter((txn) => txn.transactionType === 'bill-payment')
+      .filter((txn) => txn.transactionType === TransactionType.BILL_PAYMENT)
       .forEach((payment) => {
         // Handle multiple linked bills
         const linkedIds = payment.linkedTransactionIds ||
@@ -410,18 +414,18 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
       })
 
     return vendorTransactions.map((txn) => {
-      const txnType = (txn.transactionType || 'expense') as TransactionType
+      const txnType = (txn.transactionType || TransactionType.EXPENSE) as TransactionType
 
       // For bill-payments, amount is from credits (money leaving bank)
       // For everything else, amount is from debits
-      const totalAmount = txnType === 'bill-payment'
+      const totalAmount = txnType === TransactionType.BILL_PAYMENT
         ? txn.lines.reduce((sum, line) => sum + line.credit, 0)
         : txn.lines.reduce((sum, line) => sum + line.debit, 0)
 
       // Build classifications from line items
       let classifications: TransactionClassification[] = []
 
-      if (txnType === 'bill-payment') {
+      if (txnType === TransactionType.BILL_PAYMENT) {
         // For bill-payments, show where the money went
         const apAmount = txn.lines
           .filter((line) => line.debit > 0 && accountMap.get(line.accountId)?.name === 'Accounts Payable')
@@ -462,7 +466,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
             }
           })
           // For bills, filter out Accounts Payable - show the expense categories instead
-          .filter((cls) => txnType !== 'bill' || cls.name !== 'Accounts Payable')
+          .filter((cls) => txnType !== TransactionType.BILL || cls.name !== 'Accounts Payable')
       }
 
       // Determine payment status
@@ -473,7 +477,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
       const dueDate = txn.dueDate || new Date(txn.date.getTime() + 30 * 24 * 60 * 60 * 1000)
       let paymentDetails: PaymentDetail[] = []
 
-      if (txnType === 'bill') {
+      if (txnType === TransactionType.BILL) {
         // Check for payments linked to this bill
         const payments = billPaymentsByBillId.get(txn.id) || []
         paymentDetails = payments.map((p) => ({
@@ -502,7 +506,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
             daysLate = Math.floor((todayStart.getTime() - dueDateStart.getTime()) / (24 * 60 * 60 * 1000))
           }
         }
-      } else if (txnType === 'bill-payment') {
+      } else if (txnType === TransactionType.BILL_PAYMENT) {
         // Bill-payments are money out - always "paid"
         amountPaid = totalAmount
         amountDue = 0
@@ -517,7 +521,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
       // Check if this payment is linked to bills (will show in bill dropdown)
       const linkedBillIds = txn.linkedTransactionIds ||
         (txn.linkedTransactionId ? [txn.linkedTransactionId] : [])
-      const isLinkedToBills = txnType === 'bill-payment' && linkedBillIds.length > 0
+      const isLinkedToBills = txnType === TransactionType.BILL_PAYMENT && linkedBillIds.length > 0
 
       return {
         id: txn.id,
@@ -553,7 +557,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
   const voidedTransactionMap = useMemo(() => {
     const map = new Map<string, { vendorId: string; amount: number }>()
     rawTransactions
-      .filter((txn) => txn.status === 'void' && txn.vendorId)
+      .filter((txn) => txn.status === TransactionStatus.VOID && txn.vendorId)
       .forEach((txn) => {
         const amount = txn.lines.reduce((sum, line) => sum + line.debit, 0)
         map.set(txn.id, { vendorId: txn.vendorId!, amount })
@@ -573,7 +577,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
 
     // Look at all bill-payments with voidTransactionIds
     rawTransactions
-      .filter((txn) => txn.transactionType === 'bill-payment' && txn.voidTransactionIds && txn.voidTransactionIds.length > 0)
+      .filter((txn) => txn.transactionType === TransactionType.BILL_PAYMENT && txn.voidTransactionIds && txn.voidTransactionIds.length > 0)
       .forEach((payment) => {
         const paymentVendorId = payment.vendorId
         if (!paymentVendorId) return
@@ -606,7 +610,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
   const expenseAccountIds = useMemo(() => {
     const ids = new Set<string>()
     accounts.forEach((acc) => {
-      if (acc.type === 'expense' || acc.type === 'cost-of-goods-sold') {
+      if (acc.type === AccountType.EXPENSE || acc.type === AccountType.COGS) {
         ids.add(acc.id)
       }
     })
@@ -636,11 +640,12 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
       // Bills, Expenses, Checks for this vendor
       // Exclude voided expenses/checks - they're captured in bill-payment expense debits
       // Include voided bills - they still represent amounts owed
+      const billExpenseCheckTypes = [TransactionType.BILL, TransactionType.EXPENSE, TransactionType.CHECK]
       const billsExpensesChecks = rawTransactions.filter(
         (txn) => txn.vendorId === vendor.id &&
-          ['bill', 'expense', 'check'].includes(txn.transactionType || '') &&
+          txn.transactionType && billExpenseCheckTypes.includes(txn.transactionType) &&
           isInDateRange(txn) &&
-          (txn.transactionType === 'bill' || txn.status !== 'void')
+          (txn.transactionType === TransactionType.BILL || txn.status !== TransactionStatus.VOID)
       )
       const billExpenseCheckTotal = billsExpensesChecks.reduce(
         (sum, txn) => sum + txn.lines.reduce((ls, l) => ls + l.debit, 0),
@@ -651,8 +656,8 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
       // (these are expenses added directly to the payment, like the $24 Software + Subscriptions)
       const billPaymentsForVendor = rawTransactions.filter(
         (txn) => txn.vendorId === vendor.id &&
-          txn.transactionType === 'bill-payment' &&
-          txn.status !== 'void' &&
+          txn.transactionType === TransactionType.BILL_PAYMENT &&
+          txn.status !== TransactionStatus.VOID &&
           isInDateRange(txn)
       )
       const expenseDebitsInPayments = billPaymentsForVendor.reduce((sum, payment) => {
@@ -678,10 +683,11 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
         0
       )
 
+      const expenseCheckTypes = [TransactionType.EXPENSE, TransactionType.CHECK]
       const nonVoidedExpensesAndChecks = rawTransactions.filter(
         (txn) => txn.vendorId === vendor.id &&
-          ['expense', 'check'].includes(txn.transactionType || '') &&
-          txn.status !== 'void' &&
+          txn.transactionType && expenseCheckTypes.includes(txn.transactionType) &&
+          txn.status !== TransactionStatus.VOID &&
           !txn.consolidatedIntoPaymentId &&  // Exclude consolidated - already counted in payment
           isInDateRange(txn)
       )
@@ -696,13 +702,13 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
       // STILL OWE: Unpaid portions of bills
       // ========================================
       const bills = billsExpensesChecks.filter(
-        (txn) => txn.transactionType === 'bill' && txn.status !== 'void'
+        (txn) => txn.transactionType === TransactionType.BILL && txn.status !== TransactionStatus.VOID
       )
 
       // Track how much has been paid on each bill via A/P debits in payments
       const paidPerBill = new Map<string, number>()
       rawTransactions
-        .filter((txn) => txn.transactionType === 'bill-payment' && txn.status !== 'void')
+        .filter((txn) => txn.transactionType === TransactionType.BILL_PAYMENT && txn.status !== TransactionStatus.VOID)
         .forEach((payment) => {
           const linkedIds = payment.linkedTransactionIds ||
             (payment.linkedTransactionId ? [payment.linkedTransactionId] : [])
@@ -748,7 +754,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
       // Transaction count (all types for this vendor, excluding voided)
       const allVendorTxns = rawTransactions.filter(
         (txn) => txn.vendorId === vendor.id &&
-          txn.status !== 'void' &&
+          txn.status !== TransactionStatus.VOID &&
           isInDateRange(txn)
       )
       const lastTxn = allVendorTxns.sort((a, b) => b.date.getTime() - a.date.getTime())[0]
@@ -766,7 +772,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
         overdueAmount,
         transactionCount: allVendorTxns.length,
         lastTransactionDate: lastTxn?.date || null,
-        is1099Eligible: vendor.is1099Eligible ?? false,
+        is1099Eligible: vendor.is_1099_eligible ?? false,
         crossVendorPaidAmount: crossAmounts.paidForOthers,
         consolidatedOutAmount: crossAmounts.consolidatedOut,
       }
@@ -1389,17 +1395,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                         <div className={styles.contactDetailCompact}>
                           <span className={styles.contactDetailLabel}>Address</span>
                           <span className={styles.contactDetailValue}>
-                            {typeof selectedVendorFull.address === 'string'
-                              ? selectedVendorFull.address
-                              : [
-                                  selectedVendorFull.address.line1,
-                                  selectedVendorFull.address.line2,
-                                  [
-                                    selectedVendorFull.address.city,
-                                    selectedVendorFull.address.state,
-                                    selectedVendorFull.address.postalCode
-                                  ].filter(Boolean).join(', ')
-                                ].filter(Boolean).join(', ')}
+                            {selectedVendorFull.address}
                           </span>
                         </div>
                       )}
@@ -1686,7 +1682,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                     </div>
                     {sortedVendorTransactions.slice(0, 10).map((txn) => {
                       const isExpanded = expandedTxnIds.has(txn.id)
-                      const isPayment = txn.type === 'bill-payment'
+                      const isPayment = txn.type === TransactionType.BILL_PAYMENT
 
                       // For payments, build the breakdown of what it paid
                       const paymentBreakdownItems: Array<{
@@ -1785,9 +1781,9 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                               const expenseAccount = expenseLine ? accountMap.get(expenseLine.accountId) : null
 
                               // Determine what type of transaction this was
-                              const typeLabel = consolidated.transactionType === 'check' ? 'Check' :
-                                               consolidated.transactionType === 'expense' ? 'Expense' :
-                                               consolidated.transactionType === 'bill' ? 'Bill' : 'Transaction'
+                              const typeLabel = consolidated.transactionType === TransactionType.CHECK ? 'Check' :
+                                               consolidated.transactionType === TransactionType.EXPENSE ? 'Expense' :
+                                               consolidated.transactionType === TransactionType.BILL ? 'Bill' : 'Transaction'
 
                               paymentBreakdownItems.push({
                                 type: 'consolidated',
@@ -1912,12 +1908,12 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                             </span>
                             <span className={styles.transactionType}>
                               {formatTransactionType(txn.type)}
-                              {txn.type === 'bill' && (
+                              {txn.type === TransactionType.BILL && (
                                 <span className={`${styles.billStatusBadge} ${styles[`billStatus${txn.status.charAt(0).toUpperCase() + txn.status.slice(1)}`]}`}>
                                   {getStatusLabel(txn.status)}
                                 </span>
                               )}
-                              {txn.type === 'bill-payment' && (
+                              {txn.type === TransactionType.BILL_PAYMENT && (
                                 <span className={`${styles.billStatusBadge} ${styles.paymentBadge}`}>
                                   Money Out
                                 </span>
@@ -1938,7 +1934,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                                   style={{ backgroundColor: cls.color }}
                                   title={`${cls.name}: ${formatMoney(cls.amount)}`}
                                 >
-                                  {txn.type === 'bill-payment'
+                                  {txn.type === TransactionType.BILL_PAYMENT
                                     ? `${cls.name} ${formatMoney(cls.amount)}`
                                     : cls.name
                                   }
@@ -1947,7 +1943,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                             </span>
                             <span className={styles.transactionAmount}>
                               {formatMoney(txn.amount)}
-                              {txn.type === 'bill' && txn.amountDue > 0 && (
+                              {txn.type === TransactionType.BILL && txn.amountDue > 0 && (
                                 <span className={styles.amountDue}>
                                   {formatMoney(txn.amountDue)} remaining
                                 </span>

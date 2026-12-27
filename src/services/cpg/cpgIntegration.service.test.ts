@@ -462,8 +462,8 @@ describe('CPGIntegrationService', () => {
       // CPU 8oz: (500 + 50) / 100 = 5.50
       // CPU 16oz: (400 + 40) / 50 = 8.80
 
-      expect(parseFloat(cpgInvoice.calculated_cpus!['8oz'])).toBeCloseTo(5.5, 2);
-      expect(parseFloat(cpgInvoice.calculated_cpus!['16oz'])).toBeCloseTo(8.8, 2);
+      expect(parseFloat(cpgInvoice.calculated_cpus!['8oz']!)).toBeCloseTo(5.5, 2);
+      expect(parseFloat(cpgInvoice.calculated_cpus!['16oz']!)).toBeCloseTo(8.8, 2);
     });
 
     it('should handle units purchased vs received discrepancy', async () => {
@@ -488,7 +488,7 @@ describe('CPGIntegrationService', () => {
       const cpgInvoice = result.data!.cpgInvoice;
       // CPU should be based on units received, not purchased
       // CPU = 500 / 98 = 5.10
-      expect(parseFloat(cpgInvoice.calculated_cpus!['8oz'])).toBeCloseTo(5.1, 2);
+      expect(parseFloat(cpgInvoice.calculated_cpus!['8oz']!)).toBeCloseTo(5.1, 2);
     });
 
     it('should fail if product links are missing', async () => {

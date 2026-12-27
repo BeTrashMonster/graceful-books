@@ -83,18 +83,25 @@ export async function verifyRestoredData(
   let healthScore = 100
 
   try {
-    // Get database statistics
-    const dbStats = await db.getStats()
+    // Get database statistics by counting each table
+    const [users, companies, transactions, accounts, contacts, invoices] = await Promise.all([
+      db.users.count(),
+      db.companies.count(),
+      db.transactions.count(),
+      db.accounts.count(),
+      db.contacts.count(),
+      db.invoices?.count() ?? Promise.resolve(0),
+    ])
 
     // Map to expected summary format
     const stats = {
-      users: dbStats.users,
-      companies: dbStats.companies,
-      transactions: dbStats.transactions,
-      accounts: dbStats.accounts,
-      contacts: dbStats.contacts,
-      invoices: 0, // Count invoices if available
-      bills: 0, // Count bills if available
+      users,
+      companies,
+      transactions,
+      accounts,
+      contacts,
+      invoices,
+      bills: 0, // Bills table not yet available in TreasureChestDB
     }
 
     // Check if any data was restored
@@ -207,13 +214,13 @@ async function verifyRelationships(warnings: string[], errors: string[]): Promis
     // Check transactions have valid accounts
     const transactions = await db.transactions.limit(10).toArray()
     for (const txn of transactions) {
-      if (txn.lineItems) {
-        for (const lineItem of txn.lineItems) {
-          if (lineItem.accountId) {
-            const account = await db.accounts.get(lineItem.accountId)
+      if (txn.lines) {
+        for (const lineItem of txn.lines) {
+          if (lineItem.account_id) {
+            const account = await db.accounts.get(lineItem.account_id)
             if (!account) {
               warnings.push(
-                `Transaction ${txn.id} references non-existent account ${lineItem.accountId}`
+                `Transaction ${txn.id} references non-existent account ${lineItem.account_id}`
               )
             }
           }
@@ -224,10 +231,10 @@ async function verifyRelationships(warnings: string[], errors: string[]): Promis
     // Check contacts have valid companies
     const contacts = await db.contacts.limit(10).toArray()
     for (const contact of contacts) {
-      if (contact.companyId) {
-        const company = await db.companies.get(contact.companyId)
+      if (contact.company_id) {
+        const company = await db.companies.get(contact.company_id)
         if (!company) {
-          warnings.push(`Contact ${contact.id} references non-existent company ${contact.companyId}`)
+          warnings.push(`Contact ${contact.id} references non-existent company ${contact.company_id}`)
         }
       }
     }
@@ -242,13 +249,13 @@ async function verifyRelationships(warnings: string[], errors: string[]): Promis
 async function verifyNoOrphans(warnings: string[], errors: string[]): Promise<void> {
   try {
     // Check for accounts without companies
-    const orphanedAccounts = await db.accounts.where('companyId').equals('').count()
+    const orphanedAccounts = await db.accounts.where('company_id').equals('').count()
     if (orphanedAccounts > 0) {
       warnings.push(`Found ${orphanedAccounts} accounts without a company`)
     }
 
     // Check for transactions without companies
-    const orphanedTransactions = await db.transactions.where('companyId').equals('').count()
+    const orphanedTransactions = await db.transactions.where('company_id').equals('').count()
     if (orphanedTransactions > 0) {
       warnings.push(`Found ${orphanedTransactions} transactions without a company`)
     }

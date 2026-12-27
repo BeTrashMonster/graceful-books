@@ -7,6 +7,7 @@
 
 import { type FC, useMemo } from 'react'
 import clsx from 'clsx'
+import { AccountType } from '../../types'
 import type { JournalEntryLine, Account } from '../../types'
 import { formatCurrency } from '../../utils/formatting'
 import styles from './TransactionLineItemsTable.module.css'
@@ -14,7 +15,7 @@ import styles from './TransactionLineItemsTable.module.css'
 /**
  * Balance sheet account types that can be reconciled
  */
-const BALANCE_SHEET_TYPES: Account['type'][] = ['asset', 'liability', 'equity']
+const BALANCE_SHEET_TYPES: AccountType[] = [AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY]
 
 export interface TransactionLineItemsTableProps {
   /**
@@ -80,8 +81,8 @@ export const TransactionLineItemsTable: FC<TransactionLineItemsTableProps> = ({
   const getAccountName = (accountId: string): string => {
     const account = getAccount(accountId)
     if (!account) return 'Unknown Account'
-    return account.accountNumber
-      ? `${account.accountNumber} - ${account.name}`
+    return account.account_number
+      ? `${account.account_number} - ${account.name}`
       : account.name
   }
 
@@ -135,7 +136,7 @@ export const TransactionLineItemsTable: FC<TransactionLineItemsTableProps> = ({
                     {getAccountName(line.accountId)}
                   </span>
                   {account && (
-                    <span className={styles.accountType}>
+                    <span className={styles.account_type}>
                       {account.type}
                     </span>
                   )}

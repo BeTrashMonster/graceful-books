@@ -15,6 +15,7 @@ import {
   getBalanceSheetEducation,
 } from './balanceSheet'
 import type { Account } from '../../types'
+import { AccountType, TransactionStatus } from '../../types'
 
 describe('Balance Sheet Calculation Service', () => {
   const testCompanyId = 'test-company-001'
@@ -30,7 +31,7 @@ describe('Balance Sheet Calculation Service', () => {
 
   describe('calculateAccountBalance', () => {
     it('should calculate zero balance for account with no transactions', async () => {
-      const account = await createTestAccount('Cash', 'asset', testCompanyId)
+      const account = await createTestAccount('Cash', AccountType.ASSET, testCompanyId)
       const balance = await calculateAccountBalance(
         account.id,
         new Date(),
@@ -41,8 +42,8 @@ describe('Balance Sheet Calculation Service', () => {
     })
 
     it('should calculate correct balance for asset account with debits and credits', async () => {
-      const cashAccount = await createTestAccount('Cash', 'asset', testCompanyId)
-      const revenueAccount = await createTestAccount('Revenue', 'income', testCompanyId)
+      const cashAccount = await createTestAccount('Cash', AccountType.ASSET, testCompanyId)
+      const revenueAccount = await createTestAccount('Revenue', AccountType.INCOME, testCompanyId)
 
       // Create transaction: Debit Cash $1000, Credit Revenue $1000
       await createTransaction({
@@ -50,7 +51,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-15'),
         reference: 'INV-001',
         memo: 'Test sale',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           {
             id: 'line-cash',
@@ -81,10 +82,10 @@ describe('Balance Sheet Calculation Service', () => {
     })
 
     it('should calculate correct balance for liability account', async () => {
-      const cashAccount = await createTestAccount('Cash', 'asset', testCompanyId)
+      const cashAccount = await createTestAccount('Cash', AccountType.ASSET, testCompanyId)
       const loanAccount = await createTestAccount(
         'Bank Loan',
-        'liability',
+        AccountType.LIABILITY,
         testCompanyId
       )
 
@@ -94,7 +95,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-15'),
         reference: 'LOAN-001',
         memo: 'Bank loan',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           {
             id: 'line-cash',
@@ -125,8 +126,8 @@ describe('Balance Sheet Calculation Service', () => {
     })
 
     it('should only include transactions up to as-of date', async () => {
-      const cashAccount = await createTestAccount('Cash', 'asset', testCompanyId)
-      const revenueAccount = await createTestAccount('Revenue', 'income', testCompanyId)
+      const cashAccount = await createTestAccount('Cash', AccountType.ASSET, testCompanyId)
+      const revenueAccount = await createTestAccount('Revenue', AccountType.INCOME, testCompanyId)
 
       // Transaction 1: January 15
       await createTransaction({
@@ -134,7 +135,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-15'),
         reference: 'INV-001',
         memo: 'January sale',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           {
             id: 'line-cash',
@@ -161,7 +162,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-02-15'),
         reference: 'INV-002',
         memo: 'February sale',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           {
             id: 'line-cash',
@@ -223,23 +224,23 @@ describe('Balance Sheet Calculation Service', () => {
 
     it('should generate balanced balance sheet with transactions', async () => {
       // Create accounts
-      const cashAccount = await createTestAccount('Cash', 'asset', testCompanyId)
+      const cashAccount = await createTestAccount('Cash', AccountType.ASSET, testCompanyId)
       const arAccount = await createTestAccount(
         'Accounts Receivable',
-        'asset',
+        AccountType.ASSET,
         testCompanyId
       )
       const loanAccount = await createTestAccount(
         'Bank Loan',
-        'liability',
+        AccountType.LIABILITY,
         testCompanyId
       )
       const equityAccount = await createTestAccount(
         "Owner's Equity",
-        'equity',
+        AccountType.EQUITY,
         testCompanyId
       )
-      const revenueAccount = await createTestAccount('Revenue', 'income', testCompanyId)
+      const revenueAccount = await createTestAccount('Revenue', AccountType.INCOME, testCompanyId)
 
       // Create transactions
       // 1. Owner investment: Debit Cash $10,000, Credit Equity $10,000
@@ -248,7 +249,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-01'),
         reference: 'EQUITY-001',
         memo: 'Initial investment',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           { id: 'line-cash', accountId:cashAccount.id, debit: 10000, credit: 0, memo: 'Cash' },
           { id: 'line-equity', accountId:equityAccount.id, debit: 0, credit: 10000, memo: 'Investment' },
@@ -263,7 +264,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-15'),
         reference: 'LOAN-001',
         memo: 'Bank loan',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           { id: 'line-cash', accountId:cashAccount.id, debit: 5000, credit: 0, memo: 'Cash' },
           { id: 'line-loan', accountId:loanAccount.id, debit: 0, credit: 5000, memo: 'Loan' },
@@ -278,7 +279,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-02-01'),
         reference: 'INV-001',
         memo: 'Sale on account',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           { id: 'line-ar', accountId:arAccount.id, debit: 3000, credit: 0, memo: 'AR' },
           { id: 'line-revenue', accountId:revenueAccount.id, debit: 0, credit: 3000, memo: 'Revenue' },
@@ -313,15 +314,15 @@ describe('Balance Sheet Calculation Service', () => {
     })
 
     it('should exclude zero-balance accounts when requested', async () => {
-      const cashAccount = await createTestAccount('Cash', 'asset', testCompanyId)
+      const cashAccount = await createTestAccount('Cash', AccountType.ASSET, testCompanyId)
       const arAccount = await createTestAccount(
         'Accounts Receivable',
-        'asset',
+        AccountType.ASSET,
         testCompanyId
       )
       const equityAccount = await createTestAccount(
         "Owner's Equity",
-        'equity',
+        AccountType.EQUITY,
         testCompanyId
       )
 
@@ -331,7 +332,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-01'),
         reference: 'EQUITY-001',
         memo: 'Initial investment',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           { id: 'line-cash', accountId:cashAccount.id, debit: 10000, credit: 0, memo: 'Cash' },
           { id: 'line-equity', accountId:equityAccount.id, debit: 0, credit: 10000, memo: 'Investment' },
@@ -363,15 +364,15 @@ describe('Balance Sheet Calculation Service', () => {
     })
 
     it('should include zero-balance accounts when requested', async () => {
-      const cashAccount = await createTestAccount('Cash', 'asset', testCompanyId)
+      const cashAccount = await createTestAccount('Cash', AccountType.ASSET, testCompanyId)
       const arAccount = await createTestAccount(
         'Accounts Receivable',
-        'asset',
+        AccountType.ASSET,
         testCompanyId
       )
       const equityAccount = await createTestAccount(
         "Owner's Equity",
-        'equity',
+        AccountType.EQUITY,
         testCompanyId
       )
 
@@ -380,7 +381,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-01'),
         reference: 'EQUITY-001',
         memo: 'Initial investment',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           { id: 'line-cash', accountId:cashAccount.id, debit: 10000, credit: 0, memo: 'Cash' },
           { id: 'line-equity', accountId:equityAccount.id, debit: 0, credit: 10000, memo: 'Investment' },
@@ -406,22 +407,22 @@ describe('Balance Sheet Calculation Service', () => {
     })
 
     it('should handle hierarchical accounts correctly', async () => {
-      const bankAccount = await createTestAccount('Bank Accounts', 'asset', testCompanyId)
+      const bankAccount = await createTestAccount('Bank Accounts', AccountType.ASSET, testCompanyId)
       const checkingAccount = await createTestAccount(
         'Checking',
-        'asset',
+        AccountType.ASSET,
         testCompanyId,
         bankAccount.id
       )
       const savingsAccount = await createTestAccount(
         'Savings',
-        'asset',
+        AccountType.ASSET,
         testCompanyId,
         bankAccount.id
       )
       const equityAccount = await createTestAccount(
         "Owner's Equity",
-        'equity',
+        AccountType.EQUITY,
         testCompanyId
       )
 
@@ -431,7 +432,7 @@ describe('Balance Sheet Calculation Service', () => {
         date: new Date('2024-01-01'),
         reference: 'EQUITY-001',
         memo: 'Initial investment',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           { id: 'line-checking', accountId:checkingAccount.id, debit: 5000, credit: 0, memo: 'Checking' },
           { id: 'line-savings', accountId:savingsAccount.id, debit: 3000, credit: 0, memo: 'Savings' },
@@ -496,19 +497,19 @@ async function createTestAccount(
   parentAccountId?: string
 ): Promise<Account> {
   const result = await createAccount({
-    companyId,
+    company_id: companyId,
     name,
-    accountNumber: undefined,
+    account_number: null,
     type,
-    subType: undefined,
-    parentAccountId,
-    description: undefined,
-    isActive: true,
+    subType: null,
+    parent_id: parentAccountId ?? null,
+    description: null,
+    active: true,
   })
 
   if (!result.success) {
     throw new Error(`Failed to create test account: ${result.error?.message}`)
   }
 
-  return result.data
+  return result.data!
 }

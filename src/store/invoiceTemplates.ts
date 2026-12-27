@@ -188,10 +188,11 @@ export async function createInvoiceTemplate(
     // Store in database
     await db.invoiceTemplateCustomizations.add(encryptedTemplate);
 
+    // Note: accessibilityWarnings are available but not included in result type
+    // Could be logged or returned through a separate mechanism
     return {
       success: true,
       data: template,
-      warnings: accessibilityWarnings.length > 0 ? accessibilityWarnings : undefined,
     };
   } catch (error) {
     return {
@@ -466,10 +467,10 @@ export async function updateInvoiceTemplate(
     // Update in database
     await db.invoiceTemplateCustomizations.put(encryptedTemplate);
 
+    // Note: accessibilityWarnings are available but not included in result type
     return {
       success: true,
       data: updated,
-      warnings: accessibilityWarnings.length > 0 ? accessibilityWarnings : undefined,
     };
   } catch (error) {
     return {

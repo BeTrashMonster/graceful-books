@@ -7,7 +7,7 @@
 
 import { type FC } from 'react'
 import clsx from 'clsx'
-import type { TransactionStatus } from '../../types'
+import { TransactionStatus } from '../../types'
 import styles from './TransactionStatusBadge.module.css'
 
 export interface TransactionStatusBadgeProps {
@@ -29,10 +29,10 @@ export interface TransactionStatusBadgeProps {
  * Maps status to display text
  */
 const STATUS_LABELS: Record<TransactionStatus, string> = {
-  draft: 'Draft',
-  posted: 'Posted',
-  void: 'Void',
-  reconciled: 'Reconciled',
+  [TransactionStatus.DRAFT]: 'Draft',
+  [TransactionStatus.POSTED]: 'Posted',
+  [TransactionStatus.VOID]: 'Void',
+  [TransactionStatus.RECONCILED]: 'Reconciled',
 }
 
 /**

@@ -14,7 +14,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { generateProfitLossReport } from './profitLoss'
 import type { ProfitLossOptions } from '../../types/reports.types'
-import type { Account, JournalEntry } from '../../types'
+import type { JournalEntry } from '../../types'
+import type { Account as DBAccount } from '../../types/database.types'
+import { AccountType, TransactionStatus } from '../../types/database.types'
 
 // Mock the database
 vi.mock('../../store/database', () => ({
@@ -31,51 +33,68 @@ vi.mock('../../store/transactions', () => ({
 
 describe('Profit & Loss Report Service', () => {
   const mockCompanyId = 'test-company-123'
+  const now = Date.now()
 
-  const mockAccounts: Account[] = [
+  const mockAccounts: DBAccount[] = [
     {
       id: 'acc-revenue-1',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Sales Revenue',
-      accountNumber: '4000',
-      type: 'income',
-      isActive: true,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '4000',
+      type: AccountType.INCOME,
+      active: true,
+      balance: '0',
+      parent_id: null,
+      description: null,
+      created_at: now,
+      updated_at: now,
+      deleted_at: null,
+      version_vector: {},
     },
     {
       id: 'acc-cogs-1',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Cost of Goods Sold',
-      accountNumber: '5000',
-      type: 'cost-of-goods-sold',
-      isActive: true,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '5000',
+      type: AccountType.COGS,
+      active: true,
+      balance: '0',
+      parent_id: null,
+      description: null,
+      created_at: now,
+      updated_at: now,
+      deleted_at: null,
+      version_vector: {},
     },
     {
       id: 'acc-expense-1',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Rent Expense',
-      accountNumber: '6000',
-      type: 'expense',
-      isActive: true,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '6000',
+      type: AccountType.EXPENSE,
+      active: true,
+      balance: '0',
+      parent_id: null,
+      description: null,
+      created_at: now,
+      updated_at: now,
+      deleted_at: null,
+      version_vector: {},
     },
     {
       id: 'acc-expense-2',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Utilities Expense',
-      accountNumber: '6100',
-      type: 'expense',
-      isActive: true,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '6100',
+      type: AccountType.EXPENSE,
+      active: true,
+      balance: '0',
+      parent_id: null,
+      description: null,
+      created_at: now,
+      updated_at: now,
+      deleted_at: null,
+      version_vector: {},
     },
   ]
 
@@ -90,7 +109,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 1000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 1000, credit: 0 },
@@ -136,7 +155,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 10000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 10000, credit: 0 },
@@ -149,7 +168,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-12'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-cogs-1', debit: 4000, credit: 0 },
             { id: 'line-4', accountId: 'acc-inventory', debit: 0, credit: 4000 },
@@ -196,7 +215,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 10000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 10000, credit: 0 },
@@ -209,7 +228,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-expense-1', debit: 2000, credit: 0 },
             { id: 'line-4', accountId: 'acc-cash', debit: 0, credit: 2000 },
@@ -222,7 +241,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-3',
           companyId: mockCompanyId,
           date: new Date('2024-01-20'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-5', accountId: 'acc-expense-2', debit: 500, credit: 0 },
             { id: 'line-6', accountId: 'acc-cash', debit: 0, credit: 500 },
@@ -269,7 +288,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 1000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 1000, credit: 0 },
@@ -282,7 +301,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-expense-1', debit: 3000, credit: 0 },
             { id: 'line-4', accountId: 'acc-cash', debit: 0, credit: 3000 },
@@ -331,7 +350,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 99.99 },
             { id: 'line-2', accountId: 'acc-cash', debit: 99.99, credit: 0 },
@@ -344,7 +363,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-11'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-revenue-1', debit: 0, credit: 0.01 },
             { id: 'line-4', accountId: 'acc-cash', debit: 0.01, credit: 0 },
@@ -390,7 +409,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 1234567.89 },
             { id: 'line-2', accountId: 'acc-cash', debit: 1234567.89, credit: 0 },
@@ -403,7 +422,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-expense-1', debit: 987654.32, credit: 0 },
             { id: 'line-4', accountId: 'acc-cash', debit: 0, credit: 987654.32 },
@@ -451,7 +470,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2023-12-31'), // Before range
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 1000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 1000, credit: 0 },
@@ -464,7 +483,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'), // Within range
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-revenue-1', debit: 0, credit: 2000 },
             { id: 'line-4', accountId: 'acc-cash', debit: 2000, credit: 0 },
@@ -477,7 +496,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-3',
           companyId: mockCompanyId,
           date: new Date('2024-02-01'), // After range
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-5', accountId: 'acc-revenue-1', debit: 0, credit: 3000 },
             { id: 'line-6', accountId: 'acc-cash', debit: 3000, credit: 0 },
@@ -522,7 +541,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 1000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 1000, credit: 0 },
@@ -535,7 +554,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'draft', // Should be skipped
+          status: TransactionStatus.DRAFT, // Should be skipped
           lines: [
             { id: 'line-3', accountId: 'acc-revenue-1', debit: 0, credit: 2000 },
             { id: 'line-4', accountId: 'acc-cash', debit: 2000, credit: 0 },
@@ -582,7 +601,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 5000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 5000, credit: 0 },
@@ -627,7 +646,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 3000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 3000, credit: 0 },
@@ -705,7 +724,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 10000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 10000, credit: 0 },
@@ -719,7 +738,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2023-12-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-revenue-1', debit: 0, credit: 8000 },
             { id: 'line-4', accountId: 'acc-cash', debit: 8000, credit: 0 },
@@ -773,7 +792,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 12000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 12000, credit: 0 },
@@ -786,7 +805,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2023-12-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-revenue-1', debit: 0, credit: 10000 },
             { id: 'line-4', accountId: 'acc-cash', debit: 10000, credit: 0 },
@@ -837,7 +856,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 6000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 6000, credit: 0 },
@@ -850,7 +869,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2023-12-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-revenue-1', debit: 0, credit: 10000 },
             { id: 'line-4', accountId: 'acc-cash', debit: 10000, credit: 0 },
@@ -902,7 +921,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 10000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 10000, credit: 0 },
@@ -915,7 +934,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-16'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-cogs-1', debit: 4000, credit: 0 },
             { id: 'line-4', accountId: 'acc-inventory', debit: 0, credit: 4000 },
@@ -929,7 +948,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-3',
           companyId: mockCompanyId,
           date: new Date('2023-12-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-5', accountId: 'acc-revenue-1', debit: 0, credit: 8000 },
             { id: 'line-6', accountId: 'acc-cash', debit: 8000, credit: 0 },
@@ -942,7 +961,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-4',
           companyId: mockCompanyId,
           date: new Date('2023-12-16'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-7', accountId: 'acc-cogs-1', debit: 3000, credit: 0 },
             { id: 'line-8', accountId: 'acc-inventory', debit: 0, credit: 3000 },
@@ -996,7 +1015,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 5000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 5000, credit: 0 },
@@ -1166,16 +1185,20 @@ describe('Profit & Loss Report Service', () => {
 
   describe('Other Income and Expenses', () => {
     it('should include other income section when present', async () => {
-      const otherIncomeAccount: Account = {
+      const otherIncomeAccount: DBAccount = {
         id: 'acc-other-income',
-        companyId: mockCompanyId,
+        company_id: mockCompanyId,
         name: 'Interest Income',
-        accountNumber: '7000',
-        type: 'other-income',
-        isActive: true,
-        balance: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        account_number: '7000',
+        type: AccountType.OTHER_INCOME,
+        active: true,
+        balance: '0',
+        parent_id: null,
+        description: null,
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+        version_vector: {},
       }
 
       const mockTransactions: JournalEntry[] = [
@@ -1183,7 +1206,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-other-income', debit: 0, credit: 500 },
             { id: 'line-2', accountId: 'acc-cash', debit: 500, credit: 0 },
@@ -1223,16 +1246,20 @@ describe('Profit & Loss Report Service', () => {
     })
 
     it('should include other expenses section when present', async () => {
-      const otherExpenseAccount: Account = {
+      const otherExpenseAccount: DBAccount = {
         id: 'acc-other-expense',
-        companyId: mockCompanyId,
+        company_id: mockCompanyId,
         name: 'Interest Expense',
-        accountNumber: '8000',
-        type: 'other-expense',
-        isActive: true,
-        balance: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        account_number: '8000',
+        type: AccountType.OTHER_EXPENSE,
+        active: true,
+        balance: '0',
+        parent_id: null,
+        description: null,
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+        version_vector: {},
       }
 
       const mockTransactions: JournalEntry[] = [
@@ -1240,7 +1267,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-other-expense', debit: 300, credit: 0 },
             { id: 'line-2', accountId: 'acc-cash', debit: 0, credit: 300 },
@@ -1280,26 +1307,36 @@ describe('Profit & Loss Report Service', () => {
     })
 
     it('should calculate net income including other income and expenses', async () => {
-      const otherIncomeAccount: Account = {
+      const otherIncomeAccount: DBAccount = {
         id: 'acc-other-income',
-        companyId: mockCompanyId,
+        company_id: mockCompanyId,
         name: 'Interest Income',
-        type: 'other-income',
-        isActive: true,
-        balance: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        account_number: null,
+        type: AccountType.OTHER_INCOME,
+        active: true,
+        balance: '0',
+        parent_id: null,
+        description: null,
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+        version_vector: {},
       }
 
-      const otherExpenseAccount: Account = {
+      const otherExpenseAccount: DBAccount = {
         id: 'acc-other-expense',
-        companyId: mockCompanyId,
+        company_id: mockCompanyId,
         name: 'Interest Expense',
-        type: 'other-expense',
-        isActive: true,
-        balance: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        account_number: null,
+        type: AccountType.OTHER_EXPENSE,
+        active: true,
+        balance: '0',
+        parent_id: null,
+        description: null,
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+        version_vector: {},
       }
 
       const mockTransactions: JournalEntry[] = [
@@ -1307,7 +1344,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-1',
           companyId: mockCompanyId,
           date: new Date('2024-01-10'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-1', accountId: 'acc-revenue-1', debit: 0, credit: 10000 },
             { id: 'line-2', accountId: 'acc-cash', debit: 10000, credit: 0 },
@@ -1320,7 +1357,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-2',
           companyId: mockCompanyId,
           date: new Date('2024-01-15'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-3', accountId: 'acc-expense-1', debit: 3000, credit: 0 },
             { id: 'line-4', accountId: 'acc-cash', debit: 0, credit: 3000 },
@@ -1333,7 +1370,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-3',
           companyId: mockCompanyId,
           date: new Date('2024-01-20'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-5', accountId: 'acc-other-income', debit: 0, credit: 500 },
             { id: 'line-6', accountId: 'acc-cash', debit: 500, credit: 0 },
@@ -1346,7 +1383,7 @@ describe('Profit & Loss Report Service', () => {
           id: 'txn-4',
           companyId: mockCompanyId,
           date: new Date('2024-01-25'),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'line-7', accountId: 'acc-other-expense', debit: 200, credit: 0 },
             { id: 'line-8', accountId: 'acc-cash', debit: 0, credit: 200 },

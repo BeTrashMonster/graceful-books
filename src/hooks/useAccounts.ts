@@ -24,7 +24,8 @@ import {
   batchCreateAccounts,
 } from '../store/accounts'
 import { useAuth } from '../contexts/AuthContext'
-import type { Account, DatabaseResult, BatchResult } from '../types/database.types'
+import type { Account } from '../types/database.types'
+import type { DatabaseResult, BatchResult } from '../store/receipts'
 
 /**
  * Account query options
@@ -44,16 +45,16 @@ export interface AccountTreeNode {
   id: string
   company_id: string
   name: string
-  account_number?: string
+  account_number?: string | null
   type: Account['type']
-  sub_type?: Account['sub_type']
-  parent_id?: string
-  description?: string
+  subType?: string | null
+  parent_id?: string | null
+  description?: string | null
   active: boolean
-  balance: number
-  created_at: Date
-  updated_at: Date
-  deleted_at?: Date
+  balance: string
+  created_at: number
+  updated_at: number
+  deleted_at?: number | null
   children: AccountTreeNode[]
   level: number
   path: string[]
@@ -172,7 +173,7 @@ function buildAccountTree(accounts: Account[]): AccountTreeNode[] {
  * ```
  */
 export function useAccounts(options: UseAccountsOptions = {}): UseAccountsReturn {
-  const { company_id: authCompanyId } = useAuth()
+  const { companyId: authCompanyId } = useAuth()
 
   const {
     company_id: optionsCompanyId,

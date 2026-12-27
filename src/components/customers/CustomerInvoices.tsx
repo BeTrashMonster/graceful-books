@@ -27,6 +27,7 @@ import { useCustomers } from '../../hooks/useCustomers'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFloatingCards } from '../../contexts/FloatingCardsContext'
 import type { JournalEntry } from '../../types'
+import { TransactionStatus, TransactionType } from '../../types'
 import { formatMoney } from '../../utils/money'
 import styles from './CustomerInvoices.module.css'
 
@@ -112,8 +113,8 @@ function getInvoiceDueDate(invoice: JournalEntry): Date | null {
  * Check if an invoice is overdue (due date is BEFORE today, not equal to today)
  */
 function isInvoiceOverdue(invoice: JournalEntry): boolean {
-  if (invoice.status === 'reconciled') return false // Paid
-  if (invoice.status === 'void') return false // Voided
+  if (invoice.status === TransactionStatus.RECONCILED) return false // Paid
+  if (invoice.status === TransactionStatus.VOID) return false // Voided
   const dueDate = getInvoiceDueDate(invoice)
   if (!dueDate) return false
   return dueDate < getToday()
@@ -123,8 +124,8 @@ function isInvoiceOverdue(invoice: JournalEntry): boolean {
  * Check if an invoice is due within a certain number of days (from today)
  */
 function isInvoiceDueWithinDays(invoice: JournalEntry, days: number): boolean {
-  if (invoice.status === 'reconciled') return false // Paid
-  if (invoice.status === 'void') return false // Voided
+  if (invoice.status === TransactionStatus.RECONCILED) return false // Paid
+  if (invoice.status === TransactionStatus.VOID) return false // Voided
   const dueDate = getInvoiceDueDate(invoice)
   if (!dueDate) return false
 
@@ -140,8 +141,8 @@ function isInvoiceDueWithinDays(invoice: JournalEntry, days: number): boolean {
  * Check if an invoice is due by a specific date
  */
 function isInvoiceDueByDate(invoice: JournalEntry, byDate: Date): boolean {
-  if (invoice.status === 'reconciled') return false // Paid
-  if (invoice.status === 'void') return false // Voided
+  if (invoice.status === TransactionStatus.RECONCILED) return false // Paid
+  if (invoice.status === TransactionStatus.VOID) return false // Voided
   const dueDate = getInvoiceDueDate(invoice)
   if (!dueDate) return false
 
@@ -154,8 +155,8 @@ function isInvoiceDueByDate(invoice: JournalEntry, byDate: Date): boolean {
  * Get invoice status for display
  */
 function getInvoiceStatus(invoice: JournalEntry, paidAmount?: number): string {
-  if (invoice.status === 'void') return 'Voided'
-  if (invoice.status === 'reconciled') return 'Paid'
+  if (invoice.status === TransactionStatus.VOID) return 'Voided'
+  if (invoice.status === TransactionStatus.RECONCILED) return 'Paid'
 
   // Check payment status based on actual payments
   if (paidAmount !== undefined && paidAmount > 0) {
@@ -228,10 +229,10 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
   // Hooks
   const { transactions, isLoading, loadTransactions, createNewTransaction } = useTransactions()
   const { accounts, isLoading: accountsLoading } = useAccounts({
-    companyId,
-    isActive: true,
+    company_id: companyId,
+    active: true,
   })
-  const { customers } = useCustomers({ companyId })
+  const { customers } = useCustomers({ company_id: companyId })
   const { toggleCard, isCardOpen, isStarred, toggleStar, subscribeToChanges } = useFloatingCards()
 
   // Load transactions on mount
@@ -265,7 +266,7 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
   const invoiceTransactions = useMemo(() => {
     return transactions.filter((txn) => {
       // Filter by transaction type
-      if (txn.transactionType !== 'invoice' && txn.transactionType !== 'invoice-payment') {
+      if (txn.transactionType !== TransactionType.INVOICE && txn.transactionType !== TransactionType.INVOICE_PAYMENT) {
         return false
       }
       // Filter by customer if specified
@@ -278,11 +279,11 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
 
   // Separate invoices and payments
   const invoices = useMemo(() => {
-    return invoiceTransactions.filter((txn) => txn.transactionType === 'invoice')
+    return invoiceTransactions.filter((txn) => txn.transactionType === TransactionType.INVOICE)
   }, [invoiceTransactions])
 
   const payments = useMemo(() => {
-    return invoiceTransactions.filter((txn) => txn.transactionType === 'invoice-payment')
+    return invoiceTransactions.filter((txn) => txn.transactionType === TransactionType.INVOICE_PAYMENT)
   }, [invoiceTransactions])
 
   // Calculate how much has been paid for each invoice
@@ -858,7 +859,7 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
                 const starred = isStarred(invoice.id)
                 const paidAmount = paidAmountsMap.get(invoice.id) || 0
                 const status = getInvoiceStatus(invoice, paidAmount)
-                const isVoided = invoice.status === 'void'
+                const isVoided = invoice.status === TransactionStatus.VOID
                 const amount = invoice.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
                 const dueAmount = Math.max(0, amount - paidAmount)
 
@@ -970,7 +971,7 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
               {filteredPayments.map((payment) => {
                 const isOpen = isCardOpen(payment.id)
                 const starred = isStarred(payment.id)
-                const isVoided = payment.status === 'void'
+                const isVoided = payment.status === TransactionStatus.VOID
                 const amount = payment.lines.reduce((sum, l) => sum + (l.credit || 0), 0)
                 const linkedInvoices = linkedInvoicesMap.get(payment.id) || []
                 const hasLinkedInvoices = linkedInvoices.length > 0

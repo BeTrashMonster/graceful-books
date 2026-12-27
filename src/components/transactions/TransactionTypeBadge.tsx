@@ -6,7 +6,7 @@
 
 import { type FC } from 'react'
 import clsx from 'clsx'
-import type { TransactionType } from '../../types'
+import { TransactionType } from '../../types'
 import styles from './TransactionTypeBadge.module.css'
 
 export interface TransactionTypeBadgeProps {
@@ -28,19 +28,22 @@ export interface TransactionTypeBadgeProps {
  * Maps transaction type to plain English labels
  */
 const TYPE_LABELS: Record<TransactionType, string> = {
-  expense: 'Expense',
-  check: 'Check',
-  bill: 'Bill',
-  'bill-payment': 'Bill Payment',
-  income: 'Income',
-  deposit: 'Deposit',
-  invoice: 'Invoice',
-  'invoice-payment': 'Invoice Payment',
-  transfer: 'Transfer',
-  'credit-card-payment': 'Credit Card Payment',
-  'liability-payment': 'Liability Payment',
-  'journal-entry': 'Journal Entry',
-  'opening-balance': 'Opening Balance',
+  [TransactionType.EXPENSE]: 'Expense',
+  [TransactionType.CHECK]: 'Check',
+  [TransactionType.BILL]: 'Bill',
+  [TransactionType.PAYMENT]: 'Payment',
+  [TransactionType.DEPOSIT]: 'Deposit',
+  [TransactionType.INVOICE]: 'Invoice',
+  [TransactionType.TRANSFER]: 'Transfer',
+  [TransactionType.CREDIT_CARD_PAYMENT]: 'Credit Card Payment',
+  [TransactionType.LIABILITY_PAYMENT]: 'Liability Payment',
+  [TransactionType.JOURNAL_ENTRY]: 'Journal Entry',
+  [TransactionType.CREDIT_NOTE]: 'Credit Note',
+  [TransactionType.ADJUSTMENT]: 'Adjustment',
+  [TransactionType.BARTER]: 'Barter/Trade',
+  [TransactionType.INCOME]: 'Income',
+  [TransactionType.INVOICE_PAYMENT]: 'Invoice Payment',
+  [TransactionType.BILL_PAYMENT]: 'Bill Payment',
 }
 
 /**
@@ -50,19 +53,22 @@ const TYPE_LABELS: Record<TransactionType, string> = {
 type ColorCategory = 'rust' | 'green' | 'blue' | 'purple' | 'neutral' | 'rustOutlined' | 'greenOutlined' | 'purpleOutlined'
 
 const TYPE_COLORS: Record<TransactionType, ColorCategory> = {
-  expense: 'rust',
-  check: 'rust',
-  bill: 'rust',
-  'bill-payment': 'rustOutlined',  // Outlined to distinguish from bill
-  income: 'green',
-  deposit: 'green',
-  invoice: 'green',
-  'invoice-payment': 'greenOutlined',  // Outlined to distinguish from invoice
-  transfer: 'blue',
-  'credit-card-payment': 'purpleOutlined',  // Outlined payment style
-  'liability-payment': 'purpleOutlined',  // Outlined payment style
-  'journal-entry': 'neutral',
-  'opening-balance': 'neutral',
+  [TransactionType.EXPENSE]: 'rust',
+  [TransactionType.CHECK]: 'rust',
+  [TransactionType.BILL]: 'rust',
+  [TransactionType.PAYMENT]: 'rustOutlined',  // Outlined payment style
+  [TransactionType.DEPOSIT]: 'green',
+  [TransactionType.INVOICE]: 'green',
+  [TransactionType.TRANSFER]: 'blue',
+  [TransactionType.CREDIT_CARD_PAYMENT]: 'purpleOutlined',  // Outlined payment style
+  [TransactionType.LIABILITY_PAYMENT]: 'purpleOutlined',  // Outlined payment style
+  [TransactionType.JOURNAL_ENTRY]: 'neutral',
+  [TransactionType.CREDIT_NOTE]: 'greenOutlined',  // Credit note is like income
+  [TransactionType.ADJUSTMENT]: 'neutral',
+  [TransactionType.BARTER]: 'blue',  // Barter is exchange
+  [TransactionType.INCOME]: 'green',  // Income is green like deposit
+  [TransactionType.INVOICE_PAYMENT]: 'greenOutlined',  // Payment received
+  [TransactionType.BILL_PAYMENT]: 'rustOutlined',  // Payment made
 }
 
 /**

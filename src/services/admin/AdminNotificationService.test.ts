@@ -15,7 +15,12 @@ import {
 } from './AdminNotificationService'
 import { db } from '../../db/database'
 import type { User } from '../../types/database.types'
-import * as UserRevocationService from './UserRevocationService'
+import * as UserRevocationServiceModule from './UserRevocationService'
+
+// Type alias for mocking - the test mocks createRevocationAuditLog which may not exist in production code
+const UserRevocationService = UserRevocationServiceModule as typeof UserRevocationServiceModule & {
+  createRevocationAuditLog: ReturnType<typeof vi.fn>
+}
 
 // Mock database
 vi.mock('../../db/database', () => ({

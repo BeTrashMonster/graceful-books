@@ -17,33 +17,23 @@ import type {
   TransactionStatus as DBTransactionStatus,
   TransactionType as DBTransactionType,
 } from '../types/database.types'
-import type { JournalEntry, JournalEntryLine, TransactionStatus } from '../types'
+import type { JournalEntry, JournalEntryLine } from '../types'
+import { TransactionStatus } from '../types'
 
 /**
  * Convert application-level TransactionStatus to database enum
+ * Since both are now the same enum, this is effectively an identity function
  */
 function toDBStatus(status: TransactionStatus): DBTransactionStatus {
-  const map: Record<TransactionStatus, DBTransactionStatus> = {
-    'draft': 'DRAFT' as DBTransactionStatus,
-    'posted': 'POSTED' as DBTransactionStatus,
-    'void': 'VOID' as DBTransactionStatus,
-    'reconciled': 'RECONCILED' as DBTransactionStatus,
-  }
-  return map[status]
+  return status as unknown as DBTransactionStatus
 }
 
 /**
  * Convert database TransactionStatus enum to application-level status
+ * Since both are now the same enum, this is effectively an identity function
  */
 function fromDBStatus(status: DBTransactionStatus): TransactionStatus {
-  const statusStr = String(status).toUpperCase()
-  const map: Record<string, TransactionStatus> = {
-    'DRAFT': 'draft',
-    'POSTED': 'posted',
-    'VOID': 'void',
-    'RECONCILED': 'reconciled',
-  }
-  return map[statusStr] || 'draft'
+  return status as unknown as TransactionStatus
 }
 
 /**
@@ -238,7 +228,7 @@ function fromTransaction(entity: ExtendedTransaction): JournalEntry {
     status: fromDBStatus(entity.status),
     lines: entity.lines,
     attachments: entity.attachments,
-    createdBy: entity.createdBy,
+    createdBy: entity.createdBy ?? '',
     createdAt: new Date(entity.created_at),
     updatedAt: new Date(entity.updated_at),
     deletedAt: entity.deleted_at ? new Date(entity.deleted_at) : undefined,
@@ -415,7 +405,7 @@ export async function getTransaction(
         ...authorizedEntity,
         memo: authorizedEntity.memo
           ? await encryptionService.decrypt(authorizedEntity.memo)
-          : undefined,
+          : null,
       }
     }
 
@@ -536,7 +526,7 @@ export async function updateTransaction(
       if (updates.memo !== undefined) {
         updated.memo = updates.memo
           ? await encryptionService.encrypt(updates.memo)
-          : undefined
+          : null
       }
     }
 
@@ -551,7 +541,7 @@ export async function updateTransaction(
         ...updated,
         memo: updated.memo
           ? await encryptionService.decrypt(updated.memo)
-          : undefined,
+          : null,
       }
     }
 
@@ -619,7 +609,7 @@ export async function postTransaction(
     const now = new Date()
 
     await db.transactions.update(id, {
-      status: toDBStatus('posted'),
+      status: toDBStatus(TransactionStatus.POSTED),
       updated_at: now.getTime(),
       version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
@@ -672,7 +662,7 @@ export async function voidTransaction(
     const now = new Date()
 
     await db.transactions.update(id, {
-      status: toDBStatus('void'),
+      status: toDBStatus(TransactionStatus.VOID),
       updated_at: now.getTime(),
       version_vector: incrementVersionVector(authorizedEntity.version_vector),
     })
@@ -826,7 +816,7 @@ export async function queryTransactions(
           ...entity,
           memo: entity.memo
             ? await encryptionService.decrypt(entity.memo)
-            : undefined,
+            : null,
         }))
       )
     }
@@ -915,7 +905,7 @@ export async function batchCreateTransactions(
   for (const transaction of transactions) {
     const result = await createTransaction(transaction, context)
     if (result.success) {
-      successful.push(result.data)
+      successful.push(result.data!)
     } else {
       failed.push({
         item: {
@@ -924,7 +914,7 @@ export async function batchCreateTransactions(
           createdAt: new Date(),
           updatedAt: new Date(),
         },
-        error: result.error,
+        error: result.error!,
       })
     }
   }

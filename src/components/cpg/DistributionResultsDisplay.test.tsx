@@ -22,13 +22,13 @@ const mockResults: DistributionCostResult = {
     },
   },
   feeBreakdown: [
-    { feeName: 'Pallet Cost', feeAmount: '81.00' },
-    { feeName: 'Warehouse Services', feeAmount: '25.00' },
-    { feeName: 'Pallet Build', feeAmount: '25.00' },
-    { feeName: 'Floor Space - Full Day', feeAmount: '100.00' },
-    { feeName: 'Truck Transfer - Zone 1', feeAmount: '100.00' },
-    { feeName: 'Floor Space - Half Day', feeAmount: '50.00' },
-    { feeName: 'Custom Fee - Special Handling', feeAmount: '25.00' },
+    { feeId: 'fee-1', feeName: 'Pallet Cost', feeAmount: '81.00' },
+    { feeId: 'fee-2', feeName: 'Warehouse Services', feeAmount: '25.00' },
+    { feeId: 'fee-3', feeName: 'Pallet Build', feeAmount: '25.00' },
+    { feeId: 'fee-4', feeName: 'Floor Space - Full Day', feeAmount: '100.00' },
+    { feeId: 'fee-5', feeName: 'Truck Transfer - Zone 1', feeAmount: '100.00' },
+    { feeId: 'fee-6', feeName: 'Floor Space - Half Day', feeAmount: '50.00' },
+    { feeId: 'fee-7', feeName: 'Custom Fee - Special Handling', feeAmount: '25.00' },
   ],
 };
 

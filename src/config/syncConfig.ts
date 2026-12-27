@@ -24,6 +24,8 @@
  * - TLS required for all connections
  */
 
+import { SyncOperationType } from '../sync/syncQueue'
+
 /**
  * Sync relay configuration
  */
@@ -122,14 +124,8 @@ export enum SyncPayloadType {
   ERROR = 'ERROR',
 }
 
-/**
- * Sync operation type
- */
-export enum SyncOperationType {
-  CREATE = 'CREATE',
-  UPDATE = 'UPDATE',
-  DELETE = 'DELETE',
-}
+// Re-export SyncOperationType from canonical source
+export { SyncOperationType } from '../sync/syncQueue';
 
 /**
  * Encrypted sync payload

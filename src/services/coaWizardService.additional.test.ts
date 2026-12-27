@@ -20,6 +20,7 @@ import {
   getWizardSummary,
 } from './coaWizardService'
 import type { CoaWizardData } from '../types/wizard.types'
+import { AccountType } from '../types'
 import * as accountsStore from '../store/accounts'
 
 // Mock encryption context for testing (simplified from full crypto/types definition)
@@ -129,7 +130,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       const manyCustomAccounts = Array.from({ length: 100 }, (_, i) => ({
         name: `Custom Account ${i}`,
         accountNumber: `9${String(i).padStart(3, '0')}`,
-        type: 'expense' as const,
+        type: AccountType.EXPENSE,
         description: `Custom expense account number ${i}`,
       }))
 
@@ -163,7 +164,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         customizations: [],
         customAccounts: Array.from({ length: 50 }, (_, i) => ({
           name: `Account ${i}`,
-          type: 'expense' as const,
+          type: AccountType.EXPENSE,
         })),
       }
 
@@ -199,7 +200,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         customAccounts: [
           {
             name: '   ', // Only whitespace
-            type: 'asset',
+            type: AccountType.ASSET,
           },
         ],
       }
@@ -217,7 +218,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         customAccounts: [
           {
             name: 'A', // Single character is technically valid
-            type: 'asset',
+            type: AccountType.ASSET,
           },
         ],
       }
@@ -271,7 +272,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         customAccounts: [
           {
             name: 'My Custom Account',
-            type: 'asset',
+            type: AccountType.ASSET,
           },
         ],
       }
@@ -308,17 +309,17 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         selectedTemplateId: 'freelancer',
         customizations: [],
         customAccounts: [
-          { name: 'Custom Asset', type: 'asset' },
-          { name: 'Custom Asset 2', type: 'asset' },
-          { name: 'Custom Expense', type: 'expense' },
+          { name: 'Custom Asset', type: AccountType.ASSET },
+          { name: 'Custom Asset 2', type: AccountType.ASSET },
+          { name: 'Custom Expense', type: AccountType.EXPENSE },
         ],
       }
 
       const counts = getAccountCountsByType(wizardData)
 
       // Should include both template and custom accounts
-      expect(counts.asset).toBeGreaterThanOrEqual(2)
-      expect(counts.expense).toBeGreaterThanOrEqual(1)
+      expect(counts[AccountType.ASSET]).toBeGreaterThanOrEqual(2)
+      expect(counts[AccountType.EXPENSE]).toBeGreaterThanOrEqual(1)
     })
   })
 
@@ -373,8 +374,8 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         selectedTemplateId: 'freelancer',
         customizations: someExcluded,
         customAccounts: [
-          { name: 'Custom 1', type: 'asset' },
-          { name: 'Custom 2', type: 'income' },
+          { name: 'Custom 1', type: AccountType.ASSET },
+          { name: 'Custom 2', type: AccountType.INCOME },
         ],
       }
 
@@ -477,7 +478,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         customAccounts: [
           {
             name: '', // Invalid: empty name
-            type: 'asset',
+            type: AccountType.ASSET,
           },
           {
             name: 'Valid Name',
@@ -485,7 +486,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
           },
           {
             name: '  ', // Invalid: whitespace only
-            type: 'expense',
+            type: AccountType.EXPENSE,
           },
         ],
       }
@@ -595,7 +596,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       const wizardData: CoaWizardData = {
         selectedTemplateId: 'freelancer',
         customizations: [],
-        customAccounts: [{ name: 'Custom', type: 'asset' }],
+        customAccounts: [{ name: 'Custom', type: AccountType.ASSET }],
       }
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({

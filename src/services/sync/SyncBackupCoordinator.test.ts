@@ -87,7 +87,7 @@ describe('SyncBackupCoordinator', () => {
       expect(backupBefore!.status).toBe(OperationStatus.RUNNING)
 
       // Request sync (should pause backup)
-      const _syncOp = coordinator.requestSync()!
+      coordinator.requestSync()
 
       const backupAfter = coordinator.getOperation(backupOp)
       expect(backupAfter!.status).toBe(OperationStatus.PAUSED)
@@ -317,8 +317,8 @@ describe('SyncBackupCoordinator', () => {
   describe('getOperationsByType', () => {
     it('should return operations by type', () => {
       const sync1 = coordinator.requestSync()!
-      const _sync2 = coordinator.requestSync()!
-      const _backup1 = coordinator.requestBackup()!
+      coordinator.requestSync()
+      coordinator.requestBackup()
 
       coordinator.startOperation(sync1)
 

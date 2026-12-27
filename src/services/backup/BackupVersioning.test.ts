@@ -293,7 +293,7 @@ describe('BackupVersioning', () => {
     });
 
     it('should classify most recent backups as rolling', () => {
-      const recent = backups[0];
+      const recent = backups[0]!;
       const type = classifyBackupType(recent, backups);
       expect(type).toBe(BackupFileType.ROLLING);
     });
@@ -431,7 +431,7 @@ describe('BackupVersioning', () => {
         if (metadata) backups.push(metadata);
       }
 
-      const _result = analyzeBackupRetention(backups);
+      analyzeBackupRetention(backups);
 
       // All metadata objects should be updated with shouldRetain status
       // Check that at most 1 daily snapshot is kept for that specific day

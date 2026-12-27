@@ -18,7 +18,7 @@ import { ReceiptUpload } from '../receipts/ReceiptUpload'
 import { ReceiptGallery } from '../receipts/ReceiptGallery'
 import { ReceiptViewer } from '../receipts/ReceiptViewer'
 import { ReceiptLinkModal, type Transaction } from '../receipts/ReceiptLinkModal'
-import type { Receipt } from '../../types'
+import type { Receipt, ReceiptMimeType } from '../../types'
 import {
   uploadReceipt,
   getReceipts,
@@ -59,7 +59,7 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
     setIsLoading(true)
     try {
       const result = await getReceipts(companyId)
-      if (result.success) {
+      if (result.success && result.data) {
         setReceipts(result.data)
       }
     } catch (error) {
@@ -104,10 +104,10 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
       const result = await uploadReceipt(
         file,
         {
-          companyId,
-          fileName: file.name,
-          mimeType: file.type as any,
-          fileSize: file.size,
+          company_id: companyId,
+          file_name: file.name,
+          mime_type: file.type as ReceiptMimeType,
+          file_size: file.size,
         }
       )
 
@@ -119,7 +119,7 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
         setTimeout(() => setUploadSuccess(undefined), 5000)
       } else {
         setUploadError(
-          result.error.message ||
+          result.error?.message ||
             "We couldn't upload that receipt. Please check the file and try again."
         )
       }

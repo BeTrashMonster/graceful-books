@@ -9,6 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { matchTransactions, getMatchStatistics } from './transactionMatcher';
 import type { StatementTransaction } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
+import { TransactionStatus } from '../types';
 
 describe('transactionMatcher', () => {
   const accountId = 'test-account-123';
@@ -30,7 +31,7 @@ describe('transactionMatcher', () => {
     id: 'txn-' + Math.random(),
     companyId: 'company-123',
     date: new Date(),
-    status: 'posted',
+    status: TransactionStatus.POSTED,
     lines: [
       {
         id: 'line-1',
@@ -526,7 +527,7 @@ describe('transactionMatcher', () => {
       const systemTxns = [
         createJournalEntry({
           date,
-          status: 'reconciled',
+          status: TransactionStatus.RECONCILED,
           lines: [
             { id: 'l1', accountId, debit: 10.0, credit: 0 },
             { id: 'l2', accountId: 'other', debit: 0, credit: 10.0 },

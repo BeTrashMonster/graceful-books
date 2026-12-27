@@ -130,11 +130,11 @@ describe('V1 Derived Key Migration', () => {
       expect(result.data?.transactions).toHaveLength(EXPECTED_BACKUP_DATA.transactions.length);
 
       // Verify each transaction
-      const transactions = result.data?.transactions as typeof EXPECTED_BACKUP_DATA.transactions;
-      expect(transactions[0].id).toBe('v1-txn-1');
-      expect(transactions[0].amount).toBe(100.00);
-      expect(transactions[1].id).toBe('v1-txn-2');
-      expect(transactions[2].id).toBe('v1-txn-3');
+      const transactions = result.data?.transactions as Array<{ id: string; amount: number; description: string; date: string }>;
+      expect(transactions?.[0]?.id).toBe('v1-txn-1');
+      expect(transactions?.[0]?.amount).toBe(100.00);
+      expect(transactions?.[1]?.id).toBe('v1-txn-2');
+      expect(transactions?.[2]?.id).toBe('v1-txn-3');
     });
 
     it('should restore all account data correctly', async () => {
@@ -145,9 +145,9 @@ describe('V1 Derived Key Migration', () => {
       expect(result.success).toBe(true);
       expect(result.data?.accounts).toHaveLength(EXPECTED_BACKUP_DATA.accounts.length);
 
-      const accounts = result.data?.accounts as typeof EXPECTED_BACKUP_DATA.accounts;
-      expect(accounts[0].name).toBe('Business Checking');
-      expect(accounts[0].balance).toBe(5000.00);
+      const accounts = result.data?.accounts as Array<{ id: string; name: string; balance: number; type: string }>;
+      expect(accounts?.[0]?.name).toBe('Business Checking');
+      expect(accounts?.[0]?.balance).toBe(5000.00);
     });
 
     it('should restore preferences correctly', async () => {
@@ -156,7 +156,7 @@ describe('V1 Derived Key Migration', () => {
       const result = await restoreBackupBundle(fixtureBundle, derivedPassword);
 
       expect(result.success).toBe(true);
-      expect(result.data?.preferences).toMatchObject(EXPECTED_BACKUP_DATA.preferences);
+      expect(result.data?.preferences).toMatchObject(EXPECTED_BACKUP_DATA.preferences as object);
     });
 
     it('should fail restoration with wrong password', async () => {

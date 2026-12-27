@@ -143,12 +143,12 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
 
   // Split into products and services
   const products = useMemo(
-    () => (allItems || []).filter((item) => item.type === 'PRODUCT'),
+    () => (allItems || []).filter((item: Product) => item.type === 'PRODUCT'),
     [allItems]
   )
 
   const services = useMemo(
-    () => (allItems || []).filter((item) => item.type === 'SERVICE'),
+    () => (allItems || []).filter((item: Product) => item.type === 'SERVICE'),
     [allItems]
   )
 
@@ -222,7 +222,7 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
         return {
           successful: [],
           failed: items.map((item) => ({
-            item: { ...item, id: '', created_at: Date.now(), updated_at: Date.now() },
+            item: { ...item, id: '', created_at: Date.now(), updated_at: Date.now(), deleted_at: null },
             error: {
               code: 'VALIDATION_ERROR' as const,
               message: 'Not authenticated - company_id required',

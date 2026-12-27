@@ -348,7 +348,7 @@ export function AuditLogTimeline({
                                 {formatAction(log.action as AuditAction)}
                               </span>
                               <span className="text-gray-600">
-                                {formatEntityType(log.entityType as AuditEntityType)}
+                                {formatEntityType(log.entity_type as AuditEntityType)}
                               </span>
                               <span className="text-gray-400 text-xs">
                                 {new Date(log.timestamp).toLocaleTimeString()}
@@ -363,9 +363,9 @@ export function AuditLogTimeline({
                               </button>
                             )}
                           </div>
-                          {(log.changedFields?.length ?? 0) > 0 && (
+                          {(log.changed_fields?.length ?? 0) > 0 && (
                             <div className="mt-1 text-xs text-gray-500">
-                              Changed: {log.changedFields!.join(', ')}
+                              Changed: {log.changed_fields!.join(', ')}
                             </div>
                           )}
                         </div>

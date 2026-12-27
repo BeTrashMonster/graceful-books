@@ -266,7 +266,7 @@ describe('Sync Integration Tests', () => {
 
       // Verify version progression
       expect(updated.metadata.versionVector['device-1']).toBeGreaterThan(
-        record.metadata.versionVector['device-1']
+        record.metadata.versionVector['device-1']!
       )
       expect(updated.metadata.versionVector['device-1']).toBe(2)
     })
@@ -274,11 +274,11 @@ describe('Sync Integration Tests', () => {
     it('should preserve changes across version increments', () => {
       const crdt = createSyncCRDT()
 
-      const changes = []
+      const changes: VersionedRecord<any>[] = []
 
       // Simulate multiple edits
       for (let i = 1; i <= 5; i++) {
-        const prevVector = i === 1 ? undefined : changes[i - 2].metadata.versionVector
+        const prevVector = i === 1 ? undefined : changes[i - 2]!.metadata.versionVector
 
         const record = crdt.createVersionedRecord(
           'txn-1',
@@ -292,8 +292,8 @@ describe('Sync Integration Tests', () => {
       }
 
       // Verify version progression
-      expect(changes[4].metadata.versionVector['device-1']).toBe(5)
-      expect(changes[4].data.amount).toBe('150.00')
+      expect(changes[4]!.metadata.versionVector['device-1']).toBe(5)
+      expect(changes[4]!.data.amount).toBe('150.00')
     })
   })
 
@@ -500,7 +500,7 @@ describe('Sync Integration Tests', () => {
       // Resolve conflicts between consecutive records
       const startResolve = Date.now()
       for (let i = 0; i < 99; i++) {
-        crdt.resolve(records[i], records[i + 1])
+        crdt.resolve(records[i]!, records[i + 1]!)
       }
       const resolveTime = Date.now() - startResolve
 

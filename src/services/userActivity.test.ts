@@ -16,7 +16,7 @@ import {
   getUserActivitySummary,
 } from './userActivity'
 import { setAuditContext, clearAuditContext } from './audit'
-import type { AuditLog, AuditAction, AuditEntityType } from '../types/database.types'
+import type { AuditAction, AuditEntityType } from '../types/database.types'
 
 // Mock database
 const createMockDb = () => {

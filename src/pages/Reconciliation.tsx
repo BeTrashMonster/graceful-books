@@ -45,12 +45,12 @@ export default function Reconciliation() {
           return;
         }
 
-        const account = accountResult.data;
+        const account = accountResult.data!;
         setAccountName(account.name || 'Unknown Account');
-        setCompanyId(account.companyId);
+        setCompanyId(account.company_id);
 
         // Check if this is the first reconciliation
-        const hasCompleted = await hasCompletedReconciliation(account.companyId);
+        const hasCompleted = await hasCompletedReconciliation(account.company_id);
         setIsFirstReconciliation(!hasCompleted);
 
         setIsLoading(false);

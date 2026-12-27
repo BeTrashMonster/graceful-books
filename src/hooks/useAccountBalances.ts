@@ -10,7 +10,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import Decimal from 'decimal.js'
 import { db } from '../store/database'
 import { useAuth } from '../contexts/AuthContext'
-import type { Account } from '../types'
+import type { Account, Transaction } from '../types/database.types'
+import { TransactionStatus, AccountType } from '../types/database.types'
 import type { DateRange } from '../utils/dateRanges'
 
 /**
@@ -19,8 +20,8 @@ import type { DateRange } from '../utils/dateRanges'
  */
 function isRetainedEarningsAccount(account: Account): boolean {
   return (
-    account.type === 'equity' &&
-    (account.name === 'Retained Earnings' || account.accountNumber === '3900')
+    account.type === AccountType.EQUITY &&
+    (account.name === 'Retained Earnings' || account.account_number === '3900')
   )
 }
 
@@ -45,14 +46,14 @@ export function useAccountBalances(
       }
 
       const txns = await db.transactions
-        .where('companyId')
+        .where('company_id')
         .equals(companyId)
         .toArray()
 
       // Filter to posted/reconciled and not deleted
-      return txns.filter(txn =>
-        !txn.deletedAt &&
-        (txn.status === 'posted' || txn.status === 'reconciled')
+      return txns.filter((txn: Transaction) =>
+        !txn.deleted_at &&
+        (txn.status === TransactionStatus.POSTED || txn.status === TransactionStatus.RECONCILED)
       )
     },
     [companyId],
@@ -74,10 +75,8 @@ export function useAccountBalances(
       const endTime = dateRange.endDate.getTime()
 
       for (const transaction of transactions) {
-        const txnDate = transaction.date instanceof Date
-          ? transaction.date
-          : new Date(transaction.date)
-        const txnTime = txnDate.getTime()
+        // transaction_date is a Unix timestamp in milliseconds
+        const txnTime = transaction.transaction_date || transaction.date || 0
 
         // Include all transactions from beginning of time up to end date
         if (txnTime <= endTime) {
@@ -85,23 +84,24 @@ export function useAccountBalances(
           const isOpeningBalance = transaction.reference === 'OPENING'
           const divisor = isOpeningBalance ? 100 : 1
 
-          for (const line of transaction.lines) {
+          const lines = transaction.lines || []
+          for (const line of lines) {
             // Find the account for this line
-            const lineAccount = accounts.find(a => a.id === line.accountId)
+            const lineAccount = accounts.find(a => a.id === line.account_id)
             if (!lineAccount) continue
 
             const debit = new Decimal(line.debit || 0).dividedBy(divisor)
             const credit = new Decimal(line.credit || 0).dividedBy(divisor)
 
             // Revenue increases Retained Earnings (credits are positive for income)
-            if (lineAccount.type === 'income' || lineAccount.type === 'other-income') {
+            if (lineAccount.type === AccountType.INCOME || lineAccount.type === AccountType.OTHER_INCOME) {
               retainedEarningsBalance = retainedEarningsBalance.plus(credit).minus(debit)
             }
             // Expenses decrease Retained Earnings (debits are positive for expenses)
             else if (
-              lineAccount.type === 'expense' ||
-              lineAccount.type === 'cost-of-goods-sold' ||
-              lineAccount.type === 'other-expense'
+              lineAccount.type === AccountType.EXPENSE ||
+              lineAccount.type === AccountType.COGS ||
+              lineAccount.type === AccountType.OTHER_EXPENSE
             ) {
               retainedEarningsBalance = retainedEarningsBalance.minus(debit).plus(credit)
             }
@@ -120,33 +120,31 @@ export function useAccountBalances(
 
         if (transactions && transactions.length > 0) {
           for (const transaction of transactions) {
-            // Handle date comparison - transaction.date could be Date or string
-            const txnDate = transaction.date instanceof Date
-              ? transaction.date
-              : new Date(transaction.date)
+            // transaction_date is a Unix timestamp in milliseconds
+            const txnTime = transaction.transaction_date || transaction.date || 0
 
             // Check if transaction is within the date range
             const startTime = dateRange.startDate.getTime()
             const endTime = dateRange.endDate.getTime()
-            const txnTime = txnDate.getTime()
 
             if (txnTime >= startTime && txnTime <= endTime) {
               // Opening Balance transactions are stored in cents, others in dollars
               const isOpeningBalance = transaction.reference === 'OPENING'
               const divisor = isOpeningBalance ? 100 : 1
 
-              for (const line of transaction.lines) {
-                if (line.accountId === account.id) {
+              const lines = transaction.lines || []
+              for (const line of lines) {
+                if (line.account_id === account.id) {
                   const debit = new Decimal(line.debit || 0).dividedBy(divisor)
                   const credit = new Decimal(line.credit || 0).dividedBy(divisor)
 
                   // Assets and Expenses: debits increase, credits decrease
                   // Liabilities, Equity, and Income: credits increase, debits decrease
                   if (
-                    account.type === 'asset' ||
-                    account.type === 'expense' ||
-                    account.type === 'cost-of-goods-sold' ||
-                    account.type === 'other-expense'
+                    account.type === AccountType.ASSET ||
+                    account.type === AccountType.EXPENSE ||
+                    account.type === AccountType.COGS ||
+                    account.type === AccountType.OTHER_EXPENSE
                   ) {
                     balance = balance.plus(debit).minus(credit)
                   } else {

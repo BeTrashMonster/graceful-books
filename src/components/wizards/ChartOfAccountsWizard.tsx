@@ -15,7 +15,8 @@ import { type FC, useState, useEffect, useCallback } from 'react'
 import { Button } from '../core/Button'
 import { Modal } from '../modals/Modal'
 import type { WizardState, CoaWizardData, AccountCustomization, TemplateAccount } from '../../types/wizard.types'
-import type { Account } from '../../types'
+import type { Account as DbAccount } from '../../types/database.types'
+import { AccountType } from '../../types/database.types'
 import {
   initializeWizardState,
   restoreWizardState,
@@ -66,7 +67,7 @@ export interface ChartOfAccountsWizardProps {
   /**
    * Called when wizard is completed
    */
-  onComplete: (accounts: Account[]) => void
+  onComplete: (accounts: DbAccount[]) => void
 
   /**
    * Called when wizard is cancelled
@@ -134,7 +135,7 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [createdAccounts, setCreatedAccounts] = useState<Account[]>([])
+  const [createdAccounts, setCreatedAccounts] = useState<DbAccount[]>([])
 
   const currentStepIndex = wizardState.steps.findIndex(
     (s) => s.id === wizardState.currentStepId
@@ -187,7 +188,7 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
     // Initialize customizations with default accounts
     // EXCLUDE equity accounts - they'll be auto-generated based on entity type
     const customizations: AccountCustomization[] = template.accounts
-      .filter((account: TemplateAccount) => account.type !== 'equity')
+      .filter((account: TemplateAccount) => account.type !== AccountType.EQUITY)
       .map((account: TemplateAccount) => ({
         templateAccountName: account.name,
         name: account.name,
@@ -241,7 +242,9 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
       }
 
       // Build accounts to create from customizations
-      const accountsToCreate: Omit<Account, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'balance'>[] = []
+      // Using DbAccount type (snake_case) as that's what batchCreateAccounts expects
+      type AccountInput = Omit<DbAccount, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance' | 'version_vector'>
+      const accountsToCreate: AccountInput[] = []
 
       // Add customized template accounts
       data.customizations
@@ -267,12 +270,13 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
           }
 
           accountsToCreate.push({
-            companyId,
+            company_id: companyId,
             name: customization.name,
-            accountNumber: customization.accountNumber,
-            type,
-            description: customization.description || templateDescription,
-            isActive: true,
+            account_number: customization.accountNumber || null,
+            type: type,
+            description: customization.description || templateDescription || null,
+            active: true,
+            parent_id: null,
           })
         })
 
@@ -280,39 +284,54 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
       if (data.customAccounts) {
         data.customAccounts.forEach((account) => {
           accountsToCreate.push({
-            companyId,
+            company_id: companyId,
             name: account.name,
-            accountNumber: account.accountNumber,
+            account_number: account.accountNumber || null,
             type: account.type,
-            description: account.description,
-            isActive: true,
+            description: account.description || null,
+            active: true,
+            parent_id: null,
           })
         })
       }
 
       // Generate and add equity accounts based on entity type
+      // These are returned in camelCase format, so we need to map to snake_case
       const entityConfig = getEntityConfig(companyId)
-      const equityAccounts = generateEquityAccounts(
+      const equityAccountsCamelCase = generateEquityAccounts(
         entityConfig.entityType,
         entityConfig.owners,
         companyId
       )
-      accountsToCreate.push(...equityAccounts)
+      // Map camelCase equity accounts to snake_case format
+      equityAccountsCamelCase.forEach((acc) => {
+        accountsToCreate.push({
+          company_id: acc.company_id,
+          name: acc.name,
+          account_number: acc.account_number || null,
+          type: acc.type,
+          subType: acc.subType || null,
+          description: acc.description || null,
+          active: acc.active,
+          parent_id: null,
+        })
+      })
 
       // Add "Ask Future Me" expense account - used as offset for opening balances
       // This account starts with "A" so it appears first in P&L, making it easy to find
       accountsToCreate.push({
-        companyId,
+        company_id: companyId,
         name: 'Ask Future Me',
-        accountNumber: '6000',
-        type: 'expense',
+        account_number: '6000',
+        type: AccountType.EXPENSE,
         description: 'Temporary holding account for transactions that need to be categorized. Review and move these to the correct accounts.',
-        isActive: true,
+        active: true,
+        parent_id: null,
       })
 
       // Sort accounts alphabetically within each type for clean organization
-      // Order by: type, then name
-      const typeOrder = ['asset', 'liability', 'equity', 'income', 'expense', 'cost-of-goods-sold', 'other-income', 'other-expense']
+      // Order by: type, then name (using enum values)
+      const typeOrder = [AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY, AccountType.INCOME, AccountType.EXPENSE, AccountType.COGS, AccountType.OTHER_INCOME, AccountType.OTHER_EXPENSE]
       accountsToCreate.sort((a, b) => {
         const typeIndexA = typeOrder.indexOf(a.type)
         const typeIndexB = typeOrder.indexOf(b.type)
@@ -417,6 +436,8 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
               askFutureMeAccount: { id: askFutureMeAccount.id, name: askFutureMeAccount.name },
             })
 
+            // askFutureMeAccount is already in the correct snake_case format
+            // Just use it directly for journal entry generation
             const journalEntries = generateOpeningBalanceJournalEntries(
               openingBalances,
               askFutureMeAccount,
@@ -439,8 +460,8 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
             // Update account balances to reflect opening balances
             // This ensures the account.balance field matches the journal entries
             for (const item of openingBalances) {
-              // Convert cents to dollars for the balance field
-              const balanceInDollars = item.amount / 100
+              // Convert cents to dollars for the balance field (stored as string)
+              const balanceInDollars = (item.amount / 100).toString()
               console.log(`Updating account ${item.accountName} balance to ${balanceInDollars}`)
               const updateResult = await updateAccount(item.accountId, companyId, {
                 balance: balanceInDollars,

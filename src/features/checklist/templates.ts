@@ -12,7 +12,7 @@
 
 import { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklistItems.schema';
 import type { ChecklistItemTemplate } from './types';
-import { BusinessType } from './types';
+import { BusinessModelType } from './types';
 
 /**
  * STABILIZE PHASE TEMPLATES
@@ -211,8 +211,8 @@ const ORGANIZE_TEMPLATES: ChecklistItemTemplate[] = [
     },
     customization: {
       titleVariants: {
-        [BusinessType.SERVICE_PROVIDER]: 'Set up your service catalog',
-        [BusinessType.CONSULTANT]: 'Create your service offerings list',
+        [BusinessModelType.SERVICE_PROVIDER]: 'Set up your service catalog',
+        [BusinessModelType.CONSULTANT]: 'Create your service offerings list',
       },
     },
   },

@@ -14,7 +14,12 @@ import {
 import { db } from '../../store/database'
 import * as BackupTestingHelpers from './BackupTestingHelpers'
 import * as BackupTestNotificationService from '../admin/BackupTestNotificationService'
-import * as UserRevocationService from '../admin/UserRevocationService'
+import * as UserRevocationServiceModule from '../admin/UserRevocationService'
+
+// Type alias for mocking - the test mocks createRevocationAuditLog which may not exist in production code
+const UserRevocationService = UserRevocationServiceModule as typeof UserRevocationServiceModule & {
+  createRevocationAuditLog: ReturnType<typeof vi.fn>
+}
 
 // Mock database
 vi.mock('../../store/database', () => ({
@@ -98,13 +103,13 @@ describe('AutomatedBackupTesting', () => {
     } as any)
 
     // Mock transaction/account lookups for validation
-    vi.mocked(db.transactions.get).mockImplementation(async (id: string) => {
-      const txn = mockBackupData.data.transactions.find((t) => t.id === id)
+    vi.mocked(db.transactions.get as any).mockImplementation(async (id: unknown) => {
+      const txn = mockBackupData.data.transactions.find((t) => t.id === id as string)
       return txn || null
-    })
+    });
 
-    vi.mocked(db.accounts.get).mockImplementation(async (id: string) => {
-      const acc = mockBackupData.data.accounts.find((a) => a.id === id)
+    vi.mocked(db.accounts.get as any).mockImplementation(async (id: unknown) => {
+      const acc = mockBackupData.data.accounts.find((a) => a.id === id as string)
       return acc || null
     })
 

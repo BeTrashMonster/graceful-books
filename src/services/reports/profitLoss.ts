@@ -22,6 +22,16 @@ import type {
   DateRange,
 } from '../../types/reports.types'
 import type { Account, JournalEntry, AccountingMethod } from '../../types'
+import type { Account as DBAccount } from '../../types/database.types'
+import { TransactionStatus } from '../../types/database.types'
+import { AccountType } from '../../types/database.types'
+
+/**
+ * Convert database Account - identity function since types are the same
+ */
+function toAppAccount(dbAccount: DBAccount): Account {
+  return dbAccount as Account
+}
 
 // Configure Decimal.js for currency (2 decimal places)
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP })
@@ -52,7 +62,7 @@ function calculateAccountBalance(
     }
 
     // Skip if not posted (unless draft is specifically needed)
-    if (transaction.status !== 'posted' && transaction.status !== 'reconciled') {
+    if (transaction.status !== TransactionStatus.POSTED && transaction.status !== TransactionStatus.RECONCILED) {
       continue
     }
 
@@ -63,15 +73,15 @@ function calculateAccountBalance(
       // For income and revenue accounts, credits increase balance
       // For expense accounts, debits increase balance
       if (
-        account.type === 'income' ||
-        account.type === 'other-income'
+        account.type === AccountType.INCOME ||
+        account.type === AccountType.OTHER_INCOME
       ) {
         // Income: credits are positive, debits are negative
         balance = balance.plus(new Decimal(line.credit)).minus(new Decimal(line.debit))
       } else if (
-        account.type === 'expense' ||
-        account.type === 'cost-of-goods-sold' ||
-        account.type === 'other-expense'
+        account.type === AccountType.EXPENSE ||
+        account.type === AccountType.COGS ||
+        account.type === AccountType.OTHER_EXPENSE
       ) {
         // Expenses: debits are positive, credits are negative
         balance = balance.plus(new Decimal(line.debit)).minus(new Decimal(line.credit))
@@ -107,7 +117,7 @@ async function generatePLSection(
 
   // Filter accounts by type
   const filteredAccounts = accounts.filter(
-    (account) => accountTypes.includes(account.type) && account.isActive
+    (account) => accountTypes.includes(account.type) && account.active
   )
 
   // Calculate balance for each account
@@ -121,7 +131,7 @@ async function generatePLSection(
 
     const lineItem: PLLineItem = {
       accountId: account.id,
-      accountNumber: account.accountNumber,
+      accountNumber: account.account_number ?? undefined,
       accountName: account.name,
       amount: amount.toNumber(),
     }
@@ -190,10 +200,11 @@ export async function generateProfitLossReport(
 
   // Fetch all accounts for the company
   const accountsResult = await queryAccounts(companyId, { includeDeleted: false })
-  if (!accountsResult.success) {
-    throw new Error(`Failed to fetch accounts: ${accountsResult.error.message}`)
+  if (!accountsResult.success || !accountsResult.data) {
+    throw new Error(`Failed to fetch accounts: ${accountsResult.error?.message || 'Unknown error'}`)
   }
-  const accounts = accountsResult.data
+  // Convert database accounts to application accounts
+  const accounts = accountsResult.data.map(toAppAccount)
 
   // Fetch all transactions for the date range (and comparison if applicable)
   const startDate = comparisonPeriod?.enabled && comparisonPeriod.startDate
@@ -207,15 +218,15 @@ export async function generateProfitLossReport(
   })
 
   if (!transactionsResult.success) {
-    throw new Error(`Failed to fetch transactions: ${transactionsResult.error.message}`)
+    throw new Error(`Failed to fetch transactions: ${transactionsResult.error?.message || 'Unknown error'}`)
   }
-  const transactions = transactionsResult.data
+  const transactions = transactionsResult.data ?? []
 
   // Generate Revenue section
   const revenueData = await generatePLSection(
     accounts,
     transactions,
-    ['income'],
+    [AccountType.INCOME],
     dateRange,
     accountingMethod,
     comparisonPeriod?.enabled && comparisonPeriod.startDate && comparisonPeriod.endDate
@@ -239,7 +250,7 @@ export async function generateProfitLossReport(
   const cogsData = await generatePLSection(
     accounts,
     transactions,
-    ['cost-of-goods-sold'],
+    [AccountType.COGS],
     dateRange,
     accountingMethod,
     comparisonPeriod?.enabled && comparisonPeriod.startDate && comparisonPeriod.endDate
@@ -294,7 +305,7 @@ export async function generateProfitLossReport(
   const expensesData = await generatePLSection(
     accounts,
     transactions,
-    ['expense'],
+    [AccountType.EXPENSE],
     dateRange,
     accountingMethod,
     comparisonPeriod?.enabled && comparisonPeriod.startDate && comparisonPeriod.endDate
@@ -353,7 +364,7 @@ export async function generateProfitLossReport(
   const otherIncomeData = await generatePLSection(
     accounts,
     transactions,
-    ['other-income'],
+    [AccountType.OTHER_INCOME],
     dateRange,
     accountingMethod,
     comparisonPeriod?.enabled && comparisonPeriod.startDate && comparisonPeriod.endDate
@@ -376,7 +387,7 @@ export async function generateProfitLossReport(
   const otherExpensesData = await generatePLSection(
     accounts,
     transactions,
-    ['other-expense'],
+    [AccountType.OTHER_EXPENSE],
     dateRange,
     accountingMethod,
     comparisonPeriod?.enabled && comparisonPeriod.startDate && comparisonPeriod.endDate

@@ -39,12 +39,6 @@ vi.mock('../../db/database', () => ({
       toArray: vi.fn(),
       put: vi.fn(),
     },
-    bills: {
-      get: vi.fn(),
-      where: vi.fn(),
-      toArray: vi.fn(),
-      put: vi.fn(),
-    },
     receipts: {
       get: vi.fn(),
       where: vi.fn(),
@@ -60,9 +54,10 @@ vi.mock('../retention.service', () => ({
   getRetentionPolicy: vi.fn(),
 }))
 
-// Mock user revocation service
+// Mock user revocation service - export a mock function even though the actual function may be private
 vi.mock('./UserRevocationService', () => ({
-  createRevocationAuditLog: vi.fn(),
+  revokeUserAccess: vi.fn(),
+  createRevocationAuditLog: vi.fn(), // For test purposes
 }))
 
 // Mock retention types
@@ -102,11 +97,11 @@ describe('GDPRService', () => {
     vi.clearAllMocks()
 
     // Mock users.get
-    vi.mocked(db.users.get).mockImplementation(async (id: string) => {
+    vi.mocked(db.users.get).mockImplementation((async (id: string) => {
       if (id === 'admin-1') return mockAdminUser
       if (id === 'user-123') return mockTargetUser
       return undefined
-    })
+    }) as any)
 
     // Mock getRetentionPolicy
     vi.mocked(RetentionService.getRetentionPolicy).mockResolvedValue({
@@ -120,12 +115,12 @@ describe('GDPRService', () => {
       created_at: Date.now(),
       updated_at: Date.now(),
       deleted_at: null,
-      last_modified_by: null,
-      description: null,
+      last_modified_by: 'admin-1',
+      description: '',
     })
 
     // Mock createRevocationAuditLog
-    vi.mocked(UserRevocationService.createRevocationAuditLog).mockResolvedValue({
+    vi.mocked((UserRevocationService as any).createRevocationAuditLog).mockResolvedValue({
       success: true,
     } as any)
 
@@ -135,7 +130,7 @@ describe('GDPRService', () => {
       entity_type: 'TRANSACTION',
       success: true,
       error: null,
-      deletion_method: 'SECURE_DELETE',
+      deletion_method: 'SECURE_DELETE' as any,
     })
 
     // Mock database queries
@@ -148,7 +143,6 @@ describe('GDPRService', () => {
     vi.mocked(db.transactions.where).mockReturnValue(mockWhere as any)
     vi.mocked(db.contacts.where).mockReturnValue(mockWhere as any)
     vi.mocked(db.invoices.where).mockReturnValue(mockWhere as any)
-    vi.mocked(db.bills.where).mockReturnValue(mockWhere as any)
     vi.mocked(db.receipts.where).mockReturnValue(mockWhere as any)
   })
 
@@ -159,11 +153,11 @@ describe('GDPRService', () => {
         id: 'manager-1',
       }
 
-      vi.mocked(db.users.get).mockImplementation(async (id: string) => {
+      vi.mocked(db.users.get).mockImplementation((async (id: string) => {
         if (id === 'manager-1') return nonAdminUser
         if (id === 'user-123') return mockTargetUser
         return undefined
-      })
+      }) as any)
 
       const request: GDPRErasureRequest = {
         companyId: 'company-1',
@@ -277,7 +271,7 @@ describe('GDPRService', () => {
 
       await processGDPRErasureRequest(request)
 
-      expect(UserRevocationService.createRevocationAuditLog).toHaveBeenCalledWith(
+      expect((UserRevocationService as any).createRevocationAuditLog).toHaveBeenCalledWith(
         expect.objectContaining({
           companyId: 'company-1',
           action: 'GDPR_ERASURE_REQUEST_PROCESSED',
@@ -376,7 +370,6 @@ describe('GDPRService', () => {
     it('should return true if all records are eligible', async () => {
       vi.mocked(db.transactions.toArray).mockResolvedValue([])
       vi.mocked(db.invoices.toArray).mockResolvedValue([])
-      vi.mocked(db.bills.toArray).mockResolvedValue([])
 
       const result = await checkErasureEligibility('company-1', 'user-123')
 
@@ -395,7 +388,6 @@ describe('GDPRService', () => {
 
       vi.mocked(db.transactions.toArray).mockResolvedValue([recentTransaction])
       vi.mocked(db.invoices.toArray).mockResolvedValue([])
-      vi.mocked(db.bills.toArray).mockResolvedValue([])
 
       const result = await checkErasureEligibility('company-1', 'user-123')
 

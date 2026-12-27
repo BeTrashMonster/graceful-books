@@ -28,6 +28,7 @@ import { useVendors } from '../../hooks/useVendors'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFloatingCards } from '../../contexts/FloatingCardsContext'
 import type { JournalEntry } from '../../types'
+import { TransactionStatus, TransactionType } from '../../types'
 import { formatMoney } from '../../utils/money'
 import styles from './VendorBills.module.css'
 
@@ -111,8 +112,8 @@ function getBillDueDate(bill: JournalEntry): Date | null {
  * Check if a bill is overdue (due date is BEFORE today, not equal to today)
  */
 function isBillOverdue(bill: JournalEntry): boolean {
-  if (bill.status === 'reconciled') return false // Paid
-  if (bill.status === 'void') return false // Voided
+  if (bill.status === TransactionStatus.RECONCILED) return false // Paid
+  if (bill.status === TransactionStatus.VOID) return false // Voided
   const dueDate = getBillDueDate(bill)
   if (!dueDate) return false
   return dueDate < getToday()
@@ -122,8 +123,8 @@ function isBillOverdue(bill: JournalEntry): boolean {
  * Check if a bill is due within a certain number of days (from today)
  */
 function isBillDueWithinDays(bill: JournalEntry, days: number): boolean {
-  if (bill.status === 'reconciled') return false // Paid
-  if (bill.status === 'void') return false // Voided
+  if (bill.status === TransactionStatus.RECONCILED) return false // Paid
+  if (bill.status === TransactionStatus.VOID) return false // Voided
   const dueDate = getBillDueDate(bill)
   if (!dueDate) return false
 
@@ -139,8 +140,8 @@ function isBillDueWithinDays(bill: JournalEntry, days: number): boolean {
  * Check if a bill is due by a specific date
  */
 function isBillDueByDate(bill: JournalEntry, byDate: Date): boolean {
-  if (bill.status === 'reconciled') return false // Paid
-  if (bill.status === 'void') return false // Voided
+  if (bill.status === TransactionStatus.RECONCILED) return false // Paid
+  if (bill.status === TransactionStatus.VOID) return false // Voided
   const dueDate = getBillDueDate(bill)
   if (!dueDate) return false
 
@@ -154,8 +155,8 @@ function isBillDueByDate(bill: JournalEntry, byDate: Date): boolean {
  * Note: This is the basic version. Use getBillStatusWithPayments for accurate paid status.
  */
 function getBillStatus(bill: JournalEntry, paidAmount?: number): string {
-  if (bill.status === 'void') return 'Voided'
-  if (bill.status === 'reconciled') return 'Paid'
+  if (bill.status === TransactionStatus.VOID) return 'Voided'
+  if (bill.status === TransactionStatus.RECONCILED) return 'Paid'
 
   // Check payment status based on actual payments
   if (paidAmount !== undefined && paidAmount > 0) {
@@ -229,10 +230,10 @@ export const VendorBills: FC<VendorBillsProps> = ({
   // Hooks
   const { transactions, isLoading, loadTransactions, createNewTransaction } = useTransactions()
   const { accounts, isLoading: accountsLoading } = useAccounts({
-    companyId,
-    isActive: true,
+    company_id: companyId,
+    active: true,
   })
-  const { vendors } = useVendors({ companyId })
+  const { vendors } = useVendors({ company_id: companyId })
   const { toggleCard, isCardOpen, isStarred, toggleStar, subscribeToChanges } = useFloatingCards()
 
   // Load transactions on mount
@@ -266,7 +267,7 @@ export const VendorBills: FC<VendorBillsProps> = ({
   const billTransactions = useMemo(() => {
     return transactions.filter((txn) => {
       // Filter by transaction type
-      if (txn.transactionType !== 'bill' && txn.transactionType !== 'bill-payment') {
+      if (txn.transactionType !== TransactionType.BILL && txn.transactionType !== TransactionType.BILL_PAYMENT) {
         return false
       }
       // Filter by vendor if specified
@@ -279,11 +280,11 @@ export const VendorBills: FC<VendorBillsProps> = ({
 
   // Separate bills and payments
   const bills = useMemo(() => {
-    return billTransactions.filter((txn) => txn.transactionType === 'bill')
+    return billTransactions.filter((txn) => txn.transactionType === TransactionType.BILL)
   }, [billTransactions])
 
   const payments = useMemo(() => {
-    return billTransactions.filter((txn) => txn.transactionType === 'bill-payment')
+    return billTransactions.filter((txn) => txn.transactionType === TransactionType.BILL_PAYMENT)
   }, [billTransactions])
 
   // Calculate how much has been paid for each bill
@@ -904,7 +905,7 @@ export const VendorBills: FC<VendorBillsProps> = ({
                 const starred = isStarred(bill.id)
                 const paidAmount = paidAmountsMap.get(bill.id) || 0
                 const status = getBillStatus(bill, paidAmount)
-                const isVoided = bill.status === 'void'
+                const isVoided = bill.status === TransactionStatus.VOID
                 const amount = bill.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
                 const dueAmount = Math.max(0, amount - paidAmount)
 
@@ -1016,7 +1017,7 @@ export const VendorBills: FC<VendorBillsProps> = ({
               {filteredPayments.map((payment) => {
                 const isOpen = isCardOpen(payment.id)
                 const starred = isStarred(payment.id)
-                const isVoided = payment.status === 'void'
+                const isVoided = payment.status === TransactionStatus.VOID
                 const amount = payment.lines.reduce((sum, l) => sum + (l.debit || 0), 0)
                 const linkedBills = linkedBillsMap.get(payment.id) || []
                 const hasLinkedBills = linkedBills.length > 0

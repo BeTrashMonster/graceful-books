@@ -10,7 +10,9 @@
  */
 
 import Decimal from 'decimal.js'
-import type { Account, AccountType } from '../../types'
+import type { Account as AppAccount } from '../../types'
+import type { Account as DBAccount } from '../../types/database.types'
+import { AccountType, TransactionStatus } from '../../types/database.types'
 import type {
   BalanceSheetData,
   BalanceSheetSectionData,
@@ -22,6 +24,13 @@ import type {
 } from '../../types/reports.types'
 import { queryAccounts } from '../../store/accounts'
 import { queryTransactions } from '../../store/transactions'
+
+/**
+ * Convert database Account - identity function since types are the same
+ */
+function toAppAccount(dbAccount: DBAccount): AppAccount {
+  return dbAccount as AppAccount
+}
 
 /**
  * Calculate account balance as of a specific date
@@ -39,11 +48,11 @@ export async function calculateAccountBalance(
   // Get all posted transactions for this account up to the date
   const transactionsResult = await queryTransactions(companyId, {
     accountId,
-    status: 'posted',
+    status: TransactionStatus.POSTED,
     toDate: asOfDate,
   })
 
-  if (!transactionsResult.success) {
+  if (!transactionsResult.success || !transactionsResult.data) {
     return new Decimal(0)
   }
 
@@ -51,14 +60,16 @@ export async function calculateAccountBalance(
 
   // Get account to determine type
   const accountResult = await queryAccounts(companyId)
-  if (!accountResult.success) {
+  if (!accountResult.success || !accountResult.data) {
     return new Decimal(0)
   }
 
-  const account = accountResult.data.find((a) => a.id === accountId)
-  if (!account) {
+  const dbAccount = accountResult.data.find((a) => a.id === accountId)
+  if (!dbAccount) {
     return new Decimal(0)
   }
+
+  const account = toAppAccount(dbAccount)
 
   // Calculate balance based on debits and credits
   let balance = new Decimal(0)
@@ -94,7 +105,7 @@ export async function calculateAccountBalance(
  * Determine if account type increases with debits
  */
 function isDebitAccount(accountType: AccountType): boolean {
-  return accountType === 'asset' || accountType === 'expense' || accountType === 'cost-of-goods-sold'
+  return accountType === AccountType.ASSET || accountType === AccountType.EXPENSE || accountType === AccountType.COGS
 }
 
 /**
@@ -103,7 +114,7 @@ function isDebitAccount(accountType: AccountType): boolean {
  * Current assets/liabilities: Expected to be converted to cash or settled within one year
  * Long-term: Beyond one year
  */
-function classifyAccount(account: Account): AccountClassification {
+function classifyAccount(account: AppAccount): AccountClassification {
   const currentKeywords = [
     'cash',
     'checking',
@@ -150,7 +161,7 @@ function classifyAccount(account: Account): AccountClassification {
   }
 
   // Default classification based on account type
-  if (account.type === 'asset' || account.type === 'liability') {
+  if (account.type === AccountType.ASSET || account.type === AccountType.LIABILITY) {
     return 'current' // Conservative default
   }
 
@@ -161,26 +172,26 @@ function classifyAccount(account: Account): AccountClassification {
  * Build hierarchical account tree with balances
  */
 async function buildAccountTree(
-  accounts: Account[],
+  accounts: AppAccount[],
   balances: Map<string, Decimal>,
   _asOfDate: Date
 ): Promise<BalanceSheetLine[]> {
   const lines: BalanceSheetLine[] = []
 
   // Separate parent accounts and sub-accounts
-  const parentAccounts = accounts.filter((a) => !a.parentAccountId)
-  const subAccountsMap = new Map<string, Account[]>()
+  const parentAccounts = accounts.filter((a) => !a.parent_id)
+  const subAccountsMap = new Map<string, AppAccount[]>()
 
   for (const account of accounts) {
-    if (account.parentAccountId) {
-      const existing = subAccountsMap.get(account.parentAccountId) || []
+    if (account.parent_id) {
+      const existing = subAccountsMap.get(account.parent_id) || []
       existing.push(account)
-      subAccountsMap.set(account.parentAccountId, existing)
+      subAccountsMap.set(account.parent_id, existing)
     }
   }
 
   // Build tree recursively
-  function addAccountToTree(account: Account, level: number) {
+  function addAccountToTree(account: AppAccount, level: number) {
     const balance = balances.get(account.id) || new Decimal(0)
     const subAccounts = subAccountsMap.get(account.id) || []
 
@@ -188,18 +199,18 @@ async function buildAccountTree(
     lines.push({
       accountId: account.id,
       accountName: account.name,
-      accountNumber: account.accountNumber,
+      accountNumber: account.account_number ?? undefined,
       balance: balance.toNumber(),
       classification: classifyAccount(account),
       isSubAccount: level > 0,
-      parentAccountId: account.parentAccountId,
+      parentAccountId: account.parent_id ?? undefined,
       level,
     })
 
     // Add sub-accounts
     for (const subAccount of subAccounts.sort((a, b) =>
-      a.accountNumber && b.accountNumber
-        ? a.accountNumber.localeCompare(b.accountNumber)
+      a.account_number && b.account_number
+        ? a.account_number.localeCompare(b.account_number)
         : a.name.localeCompare(b.name)
     )) {
       addAccountToTree(subAccount, level + 1)
@@ -208,8 +219,8 @@ async function buildAccountTree(
 
   // Add all parent accounts
   for (const account of parentAccounts.sort((a, b) =>
-    a.accountNumber && b.accountNumber
-      ? a.accountNumber.localeCompare(b.accountNumber)
+    a.account_number && b.account_number
+      ? a.account_number.localeCompare(b.account_number)
       : a.name.localeCompare(b.name)
   )) {
     addAccountToTree(account, 0)
@@ -229,10 +240,10 @@ export async function generateBalanceSheet(
 
     // Get all accounts
     const accountsResult = await queryAccounts(companyId, {
-      isActive: true,
+      active: true,
     })
 
-    if (!accountsResult.success) {
+    if (!accountsResult.success || !accountsResult.data) {
       return {
         success: false,
         error: {
@@ -243,19 +254,20 @@ export async function generateBalanceSheet(
       }
     }
 
-    const allAccounts = accountsResult.data
+    // Convert database accounts to application accounts
+    const allAccounts = accountsResult.data.map(toAppAccount)
 
     // Separate accounts by type
-    const assetAccounts = allAccounts.filter((a) => a.type === 'asset')
-    const liabilityAccounts = allAccounts.filter((a) => a.type === 'liability')
-    const equityAccounts = allAccounts.filter((a) => a.type === 'equity')
+    const assetAccounts = allAccounts.filter((a) => a.type === AccountType.ASSET)
+    const liabilityAccounts = allAccounts.filter((a) => a.type === AccountType.LIABILITY)
+    const equityAccounts = allAccounts.filter((a) => a.type === AccountType.EQUITY)
 
     // Get income and expense accounts for net income calculation
     const incomeAccounts = allAccounts.filter((a) =>
-      a.type === 'income' || a.type === 'other-income'
+      a.type === AccountType.INCOME || a.type === AccountType.OTHER_INCOME
     )
     const expenseAccounts = allAccounts.filter((a) =>
-      a.type === 'expense' || a.type === 'cost-of-goods-sold' || a.type === 'other-expense'
+      a.type === AccountType.EXPENSE || a.type === AccountType.COGS || a.type === AccountType.OTHER_EXPENSE
     )
 
     // Calculate balances for all accounts
@@ -269,16 +281,16 @@ export async function generateBalanceSheet(
     // Calculate rollup balances for parent accounts (sum of sub-accounts)
     const rollupBalances = new Map<string, Decimal>()
     for (const account of allAccounts) {
-      if (account.parentAccountId) {
+      if (account.parent_id) {
         const balance = balanceMap.get(account.id) || new Decimal(0)
-        const currentRollup = rollupBalances.get(account.parentAccountId) || new Decimal(0)
-        rollupBalances.set(account.parentAccountId, currentRollup.plus(balance))
+        const currentRollup = rollupBalances.get(account.parent_id) || new Decimal(0)
+        rollupBalances.set(account.parent_id, currentRollup.plus(balance))
       }
     }
 
     // Update balances with rollup values for parent accounts
     for (const account of allAccounts) {
-      if (!account.parentAccountId) {
+      if (!account.parent_id) {
         // This is a potential parent account
         const directBalance = balanceMap.get(account.id) || new Decimal(0)
         const rollupBalance = rollupBalances.get(account.id) || new Decimal(0)
@@ -288,7 +300,7 @@ export async function generateBalanceSheet(
     }
 
     // Filter out zero balances if requested
-    const filterAccounts = (accounts: Account[]) => {
+    const filterAccounts = (accounts: AppAccount[]) => {
       if (includeZeroBalances) {
         return accounts
       }

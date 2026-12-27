@@ -8,13 +8,13 @@
 import { db } from '../../db/database';
 import type { BackupData } from './BackupEncryption';
 import type {
-  Transaction,
-  Account,
-  Contact,
+  Transaction as TransactionEntity,
+  Account as AccountEntity,
+  Contact as ContactEntity,
 } from '../../types/database.types';
-// Use the same Invoice/Bill types that the database uses
+// Use the same Invoice type that the database uses
 import type { Invoice } from '../../db/schema/invoices.schema';
-import type { Bill } from '../../db/schema/bills.schema';
+// Note: bills table not available in TreasureChestDB (CPG tool database)
 
 export interface BackupMetadata {
   companyId: string;
@@ -69,14 +69,13 @@ export async function createBackup(
     const accounts = await db.accounts.where('companyId').equals(companyId).toArray();
     const contacts = await db.contacts.where('companyId').equals(companyId).toArray();
     const invoices = await db.invoices.where('company_id').equals(companyId).toArray();
-    const bills = await db.bills.where('company_id').equals(companyId).toArray();
+    // Note: bills table not available in TreasureChestDB (CPG tool database)
 
     const backupData: BackupData = {
       transactions,
       accounts,
       contacts,
       invoices,
-      bills,
       company: await db.companies.get(companyId),
     };
 
@@ -84,8 +83,7 @@ export async function createBackup(
       transactions.length +
       accounts.length +
       contacts.length +
-      invoices.length +
-      bills.length;
+      invoices.length;
 
     const backup: BackupMetadata = {
       companyId,
@@ -129,8 +127,7 @@ export async function restoreFromBackup(
         (backupData.transactions?.length || 0) +
         (backupData.accounts?.length || 0) +
         (backupData.contacts?.length || 0) +
-        (backupData.invoices?.length || 0) +
-        (backupData.bills?.length || 0);
+        (backupData.invoices?.length || 0);
 
       return {
         success: true,
@@ -143,7 +140,7 @@ export async function restoreFromBackup(
     // This prevents orphan records from persisting after restore
     await db.transaction(
       'rw',
-      [db.transactions, db.accounts, db.contacts, db.invoices, db.bills],
+      [db.transactions, db.accounts, db.contacts, db.invoices],
       async () => {
         // Clear existing data for this company
         await Promise.all([
@@ -151,7 +148,6 @@ export async function restoreFromBackup(
           db.accounts.where('companyId').equals(companyId).delete(),
           db.contacts.where('companyId').equals(companyId).delete(),
           db.invoices.where('company_id').equals(companyId).delete(),
-          db.bills.where('company_id').equals(companyId).delete(),
         ]);
 
         // Restore from backup
@@ -174,11 +170,6 @@ export async function restoreFromBackup(
         if (backupData.invoices) {
           await db.invoices.bulkPut(backupData.invoices as Invoice[]);
           recordsRestored += backupData.invoices.length;
-        }
-
-        if (backupData.bills) {
-          await db.bills.bulkPut(backupData.bills as Bill[]);
-          recordsRestored += backupData.bills.length;
         }
       }
     );

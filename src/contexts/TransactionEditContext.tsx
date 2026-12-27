@@ -17,7 +17,8 @@ import {
   useMemo,
   type ReactNode
 } from 'react'
-import type { JournalEntry, TransactionType } from '../types'
+import type { JournalEntry } from '../types'
+import { TransactionType } from '../types'
 
 // =============================================================================
 // TYPES
@@ -126,7 +127,7 @@ export function useTransactionEdit(): TransactionEditContextValue {
  * Get the appropriate form type for a transaction
  */
 export function getFormTypeForTransaction(transaction: JournalEntry): 'expense' | 'simple' {
-  const expenseTypes: TransactionType[] = ['expense', 'check', 'bill']
+  const expenseTypes: TransactionType[] = [TransactionType.EXPENSE, TransactionType.CHECK, TransactionType.BILL]
   if (transaction.transactionType && expenseTypes.includes(transaction.transactionType)) {
     return 'expense'
   }

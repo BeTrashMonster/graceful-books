@@ -11,6 +11,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useVendors } from '../../hooks/useVendors'
 import type { Vendor } from '../../types/vendor.types'
+import { ContactType, ContactAccountType } from '../../types/database.types'
 import styles from './VendorSelect.module.css'
 
 export interface VendorSelectProps {
@@ -32,7 +33,7 @@ export function VendorSelect({
   disabled = false,
   error,
 }: VendorSelectProps) {
-  const { vendors, create, isLoading } = useVendors({ companyId, isActive: true })
+  const { vendors, create, isLoading } = useVendors({ company_id: companyId, active: true })
   const [isOpen, setIsOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [isCreating, setIsCreating] = useState(false)
@@ -99,13 +100,23 @@ export function VendorSelect({
     setIsCreating(true)
     try {
       const result = await create({
-        companyId,
-        type: 'vendor',
+        company_id: companyId,
+        type: ContactType.VENDOR,
         name: searchTerm.trim(),
-        isActive: true,
+        email: null,
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
+        active: true,
+        balance: '0.00',
+        version_vector: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       })
 
-      if (result.success) {
+      if (result.success && result.data) {
         onChange(result.data.id, result.data)
         setSearchTerm('')
         setIsOpen(false)

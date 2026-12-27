@@ -93,8 +93,8 @@ function buildHierarchy(contacts: Contact[]): Contact[] {
     const node = contactMap.get(contact.id)
     if (!node) return
 
-    if (contact.parentId) {
-      const parent = contactMap.get(contact.parentId)
+    if (contact.parent_id) {
+      const parent = contactMap.get(contact.parent_id)
       if (parent && parent.children) {
         parent.children.push(node)
       } else {
@@ -158,7 +158,7 @@ export const CustomerList: FC<CustomerListProps> = ({
 
   // Check if any customers have hierarchical relationships
   const hasHierarchy = useMemo(() => {
-    return customers.some(c => c.parentId || c.accountType === 'parent')
+    return customers.some(c => c.parent_id || c.account_type === 'parent')
   }, [customers])
 
   // Filter and sort customers
@@ -173,15 +173,15 @@ export const CustomerList: FC<CustomerListProps> = ({
           customer.name.toLowerCase().includes(term) ||
           customer.email?.toLowerCase().includes(term) ||
           customer.phone?.includes(term) ||
-          customer.address?.city?.toLowerCase().includes(term)
+          customer.address?.toLowerCase().includes(term)
       )
     }
 
     // Status filter
     if (filterStatus === 'active') {
-      filtered = filtered.filter((customer) => customer.isActive)
+      filtered = filtered.filter((customer) => customer.active)
     } else if (filterStatus === 'inactive') {
-      filtered = filtered.filter((customer) => !customer.isActive)
+      filtered = filtered.filter((customer) => !customer.active)
     }
 
     // Sort
@@ -195,7 +195,7 @@ export const CustomerList: FC<CustomerListProps> = ({
           }
           return a.name.localeCompare(b.name)
         case 'recent':
-          return b.createdAt.getTime() - a.createdAt.getTime()
+          return b.created_at - a.created_at
         default:
           return 0
       }
@@ -215,7 +215,7 @@ export const CustomerList: FC<CustomerListProps> = ({
 
   // Get children count for parent accounts
   const getChildrenCount = (parentId: string): number => {
-    return customers.filter(c => c.parentId === parentId).length
+    return customers.filter(c => c.parent_id === parentId).length
   }
 
   // Get parent name for child accounts
@@ -240,8 +240,8 @@ export const CustomerList: FC<CustomerListProps> = ({
 
   // Check if customer should be visible based on parent expansion
   const isVisible = (customer: Contact): boolean => {
-    if (!customer.parentId || viewMode === 'flat') return true
-    return expandedIds.has(customer.parentId)
+    if (!customer.parent_id || viewMode === 'flat') return true
+    return expandedIds.has(customer.parent_id)
   }
 
   const statusOptions: SelectOption[] = [
@@ -363,7 +363,7 @@ export const CustomerList: FC<CustomerListProps> = ({
           <div className={viewMode === 'tree' ? styles.treeView : styles.cardGrid}>
             {displayCustomers.filter(isVisible).map((customer) => {
               const childCount = getChildrenCount(customer.id)
-              const parentName = getParentName(customer.parentId)
+              const parentName = getParentName(customer.parent_id)
               const isExpanded = expandedIds.has(customer.id)
               const hasChildren = childCount > 0
 
@@ -372,10 +372,10 @@ export const CustomerList: FC<CustomerListProps> = ({
                   key={customer.id}
                   className={styles.customerItem}
                   style={{
-                    '--hierarchy-level': customer.hierarchyLevel || 0,
+                    '--hierarchy-level': customer.hierarchy_level || 0,
                   } as React.CSSProperties}
                 >
-                  {viewMode === 'tree' && (customer.accountType === 'parent' || customer.accountType === 'child') && (
+                  {viewMode === 'tree' && (customer.account_type === 'parent' || customer.account_type === 'child') && (
                     <div className={styles.hierarchySection}>
                       {hasChildren && viewMode === 'tree' && (
                         <button

@@ -685,7 +685,7 @@ export async function batchDeleteReceipts(
     } else {
       failed.push({
         item: undefined,
-        error: result.error,
+        error: result.error!,
       })
     }
   }

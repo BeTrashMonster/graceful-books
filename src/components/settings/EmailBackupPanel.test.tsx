@@ -113,7 +113,8 @@ describe('EmailBackupPanel', () => {
     it('should render all days of week', () => {
       render(<EmailBackupPanel {...mockProps} />)
 
-      const _daySelect = screen.getByLabelText(/Day of Week/i) as HTMLSelectElement
+      // Verify day selector exists before checking options
+      expect(screen.getByLabelText(/Day of Week/i)).toBeInTheDocument()
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
       days.forEach((day) => {
@@ -165,7 +166,8 @@ describe('EmailBackupPanel', () => {
     it('should have 15-minute intervals', () => {
       render(<EmailBackupPanel {...mockProps} />)
 
-      const _minuteSelect = screen.getByLabelText(/Minute/i)
+      // Verify minute selector exists before checking options
+      expect(screen.getByLabelText(/Minute/i)).toBeInTheDocument()
 
       expect(screen.getByRole('option', { name: ':00' })).toBeInTheDocument()
       expect(screen.getByRole('option', { name: ':15' })).toBeInTheDocument()

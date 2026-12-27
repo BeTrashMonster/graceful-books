@@ -81,6 +81,7 @@ describe('AuditLogViewer', () => {
       currentCompany: { id: 'company-1', name: 'Test Company' },
       deviceId: 'device-1',
       isLoading: false,
+      products: [],
     })
 
     // Mock security logger functions
@@ -109,6 +110,7 @@ describe('AuditLogViewer', () => {
         currentCompany: { id: 'company-1', name: 'Test Company' },
         deviceId: 'device-1',
         isLoading: false,
+        products: [],
       })
 
       render(<AuditLogViewer />)
@@ -540,6 +542,7 @@ describe('AuditLogViewer', () => {
         currentCompany: null,
         deviceId: 'device-1',
         isLoading: false,
+        products: [],
       })
 
       render(<AuditLogViewer />)

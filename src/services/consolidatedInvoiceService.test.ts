@@ -26,83 +26,82 @@ import type { Contact, Invoice, InvoiceLineItem } from '../types'
 // Mock Data Setup
 // =============================================================================
 
+// Helper to create Contact mock with required properties
+const createMockContact = (overrides: Partial<Contact>): Contact => ({
+  id: '',
+  company_id: 'company-1',
+  type: 'customer' as Contact['type'],
+  name: '',
+  email: null,
+  phone: null,
+  address: null,
+  tax_id: null,
+  is_1099_eligible: false,
+  notes: null,
+  active: true,
+  balance: '0.00',
+  parent_id: null,
+  account_type: 'standalone' as Contact['account_type'],
+  hierarchy_level: 0,
+  created_at: Date.parse('2024-01-01'),
+  updated_at: Date.parse('2024-01-01'),
+  deleted_at: null,
+  version_vector: {},
+  ...overrides,
+}) as Contact
+
 const mockContacts = new Map<string, Contact>([
   [
     'parent-1',
-    {
+    createMockContact({
       id: 'parent-1',
-      companyId: 'company-1',
-      type: 'customer',
       name: 'Acme Corporation',
       email: 'billing@acme.com',
       phone: '555-1234',
-      address: {
+      address: JSON.stringify({
         line1: '123 Main St',
         city: 'Springfield',
         state: 'IL',
         postalCode: '62701',
         country: 'USA',
-      },
-      isActive: true,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
-    },
+      }),
+    }),
   ],
   [
     'sub-1',
-    {
+    createMockContact({
       id: 'sub-1',
-      companyId: 'company-1',
-      type: 'customer',
       name: 'Acme East Division',
       email: 'east@acme.com',
-      isActive: true,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
-      parentContactId: 'parent-1',
-    } as Contact,
+      parent_id: 'parent-1',
+    }),
   ],
   [
     'sub-2',
-    {
+    createMockContact({
       id: 'sub-2',
-      companyId: 'company-1',
-      type: 'customer',
       name: 'Acme West Division',
       email: 'west@acme.com',
-      isActive: true,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
-      parentContactId: 'parent-1',
-    } as Contact,
+      parent_id: 'parent-1',
+    }),
   ],
   [
     'sub-3',
-    {
+    createMockContact({
       id: 'sub-3',
-      companyId: 'company-1',
-      type: 'customer',
       name: 'Acme Central Division',
       email: 'central@acme.com',
-      isActive: true,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
-      parentContactId: 'parent-1',
-    } as Contact,
+      parent_id: 'parent-1',
+    }),
   ],
   [
     'orphan-1',
-    {
+    createMockContact({
       id: 'orphan-1',
-      companyId: 'company-1',
-      type: 'customer',
       name: 'Independent Customer',
       email: 'indie@example.com',
-      isActive: true,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01'),
-      parentContactId: 'different-parent',
-    } as Contact,
+      parent_id: 'different-parent',
+    }),
   ],
 ])
 

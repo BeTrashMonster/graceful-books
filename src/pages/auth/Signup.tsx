@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { CharitySelector } from '../../components/charity';
 import type { Charity } from '../../services/charities.api';
 import { signup } from '../../services/auth.api';
-import { getProducts, type Product } from '../../services/products.api';
+import { getSubscriptionProducts, type SubscriptionProduct } from '../../services/products.api';
 import { LoadingOverlay } from '../../components/feedback/Loading';
 import styles from './Signup.module.css';
 
@@ -23,8 +23,8 @@ export default function Signup() {
   const [lastName, setLastName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [selectedCharity, setSelectedCharity] = useState<Charity | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [products, setProducts] = useState<SubscriptionProduct[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<SubscriptionProduct | null>(null);
   const [upgradeToBookkeeping, setUpgradeToBookkeeping] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export default function Signup() {
 
   // Load products on mount
   useEffect(() => {
-    getProducts()
+    getSubscriptionProducts()
       .then((prods) => {
         setProducts(prods);
 

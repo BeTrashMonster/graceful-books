@@ -3150,6 +3150,20 @@ export class TreasureChestDB extends Dexie {
       tableCount: Object.keys(tableCounts).length,
     };
   }
+
+  /**
+   * Get basic statistics for device detection
+   * Returns counts for key tables to determine if this is a new device
+   */
+  async getStats(): Promise<{ users: number; companies: number; transactions: number; accounts: number }> {
+    const [users, companies, transactions, accounts] = await Promise.all([
+      this.users.count(),
+      this.companies.count(),
+      this.transactions.count(),
+      this.accounts.count(),
+    ]);
+    return { users, companies, transactions, accounts };
+  }
 }
 
 /**

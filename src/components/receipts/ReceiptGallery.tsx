@@ -74,29 +74,29 @@ export const ReceiptGallery = ({
       const term = searchTerm.toLowerCase()
       filtered = filtered.filter(
         (receipt) =>
-          receipt.fileName.toLowerCase().includes(term) ||
+          receipt.file_name.toLowerCase().includes(term) ||
           (receipt.notes && receipt.notes.toLowerCase().includes(term))
       )
     }
 
     // Apply linked/unlinked filter
     if (filterOption === 'linked') {
-      filtered = filtered.filter((receipt) => receipt.transactionId)
+      filtered = filtered.filter((receipt) => receipt.transaction_id)
     } else if (filterOption === 'unlinked') {
-      filtered = filtered.filter((receipt) => !receipt.transactionId)
+      filtered = filtered.filter((receipt) => !receipt.transaction_id)
     }
 
     // Apply sort
     filtered = [...filtered].sort((a, b) => {
       switch (sortOption) {
         case 'date-desc':
-          return new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
+          return new Date(b.upload_date).getTime() - new Date(a.upload_date).getTime()
         case 'date-asc':
-          return new Date(a.uploadDate).getTime() - new Date(b.uploadDate).getTime()
+          return new Date(a.upload_date).getTime() - new Date(b.upload_date).getTime()
         case 'name-asc':
-          return a.fileName.localeCompare(b.fileName)
+          return a.file_name.localeCompare(b.file_name)
         case 'name-desc':
-          return b.fileName.localeCompare(a.fileName)
+          return b.file_name.localeCompare(a.file_name)
         default:
           return 0
       }
@@ -105,7 +105,7 @@ export const ReceiptGallery = ({
     return filtered
   }, [receipts, searchTerm, filterOption, sortOption])
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | number) => {
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -200,21 +200,21 @@ export const ReceiptGallery = ({
                 }}
                 role="listitem"
                 tabIndex={0}
-                aria-label={`Receipt: ${receipt.fileName}`}
+                aria-label={`Receipt: ${receipt.file_name}`}
               >
                 <div className={styles.thumbnail}>
-                  {receipt.thumbnailData ? (
+                  {receipt.thumbnail_data ? (
                     <img
-                      src={receipt.thumbnailData}
-                      alt={receipt.fileName}
+                      src={receipt.thumbnail_data}
+                      alt={receipt.file_name}
                       className={styles.thumbnailImage}
                     />
                   ) : (
                     <div className={styles.thumbnailPlaceholder} aria-hidden="true">
-                      {receipt.mimeType === 'application/pdf' ? '📄' : '🖼️'}
+                      {receipt.mime_type === 'application/pdf' ? '📄' : '🖼️'}
                     </div>
                   )}
-                  {receipt.transactionId && (
+                  {receipt.transaction_id && (
                     <div className={styles.linkedBadge} aria-label="Linked to transaction">
                       🔗
                     </div>
@@ -222,9 +222,9 @@ export const ReceiptGallery = ({
                 </div>
 
                 <div className={styles.cardContent}>
-                  <h3 className={styles.fileName}>{receipt.fileName}</h3>
+                  <h3 className={styles.file_name}>{receipt.file_name}</h3>
                   <p className={styles.metadata}>
-                    {formatDate(receipt.uploadDate)} • {formatFileSize(receipt.fileSize)}
+                    {formatDate(receipt.upload_date)} • {formatFileSize(receipt.file_size)}
                   </p>
                   {receipt.notes && <p className={styles.notes}>{receipt.notes}</p>}
                 </div>
@@ -238,7 +238,7 @@ export const ReceiptGallery = ({
                       onDelete(receipt.id)
                     }}
                     className={styles.deleteButton}
-                    aria-label={`Delete ${receipt.fileName}`}
+                    aria-label={`Delete ${receipt.file_name}`}
                   >
                     🗑️
                   </Button>

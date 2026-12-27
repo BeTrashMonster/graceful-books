@@ -24,8 +24,8 @@ export const AccountRegisterPage: FC = () => {
   const companyId = authCompanyId || 'demo-company'
 
   const { accounts, isLoading } = useAccounts({
-    companyId,
-    isActive: undefined,
+    company_id: companyId,
+    active: undefined,
     includeDeleted: false,
   })
 
@@ -35,7 +35,7 @@ export const AccountRegisterPage: FC = () => {
   // Find child accounts for parent accounts (roll-up view)
   const childAccounts = useMemo(() => {
     if (!accountId || accounts.length === 0) return []
-    return accounts.filter(acc => acc.parentAccountId === accountId)
+    return accounts.filter(acc => acc.parent_id === accountId)
   }, [accounts, accountId])
 
   useEffect(() => {

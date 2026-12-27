@@ -61,7 +61,7 @@ describe('BackupFallback', () => {
       (window as any).indexedDB = originalIndexedDB;
     }
     if (originalCryptoSubtle) {
-      window.crypto.subtle = originalCryptoSubtle;
+      (window.crypto as any).subtle = originalCryptoSubtle;
     }
   });
 

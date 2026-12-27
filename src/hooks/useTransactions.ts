@@ -10,7 +10,8 @@
 import { useState, useCallback } from 'react'
 import { nanoid } from 'nanoid'
 import { useAuth } from '../contexts/AuthContext'
-import type { JournalEntry, JournalEntryLine, TransactionStatus } from '../types'
+import type { JournalEntry, JournalEntryLine } from '../types'
+import { TransactionStatus } from '../types'
 import { validateTransaction, calculateBalance } from '../utils/transactionValidation'
 import {
   createTransaction,
@@ -422,7 +423,7 @@ export function useNewTransaction(companyId: string, userId: string): JournalEnt
     id: nanoid(),
     companyId,
     date: new Date(),
-    status: 'draft',
+    status: TransactionStatus.DRAFT,
     lines: [],
     createdBy: userId,
     createdAt: new Date(),

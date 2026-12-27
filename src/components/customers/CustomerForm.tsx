@@ -53,18 +53,23 @@ export interface CustomerFormProps {
 /**
  * Form data shape
  */
+/**
+ * Address structure used in the form UI
+ */
+export interface FormAddress {
+  line1: string
+  line2?: string
+  city: string
+  state: string
+  postalCode: string
+  country: string
+}
+
 export interface CustomerFormData {
   name: string
   email?: string
   phone?: string
-  address?: {
-    line1: string
-    line2?: string
-    city: string
-    state: string
-    postalCode: string
-    country: string
-  }
+  address?: FormAddress
   notes?: string
   isActive: boolean
   // G3: Hierarchical Contacts fields
@@ -87,6 +92,39 @@ interface ValidationErrors {
     postalCode?: string
     country?: string
   }
+}
+
+/**
+ * Parse a string address into FormAddress structure
+ * Returns undefined if the address string is empty or null
+ */
+function parseAddressString(address: string | null): FormAddress | undefined {
+  if (!address) return undefined
+  // Simple parsing - in a real app, you'd want more sophisticated parsing
+  // For now, treat the entire string as line1
+  return {
+    line1: address,
+    line2: '',
+    city: '',
+    state: '',
+    postalCode: '',
+    country: 'US',
+  }
+}
+
+/**
+ * Convert FormAddress to a single string for database storage
+ */
+export function serializeAddress(address: FormAddress | undefined): string | null {
+  if (!address) return null
+  const parts = [
+    address.line1,
+    address.line2,
+    address.city && address.state ? `${address.city}, ${address.state}` : (address.city || address.state || ''),
+    address.postalCode,
+    address.country,
+  ].filter(Boolean)
+  return parts.join(', ') || null
 }
 
 /**
@@ -192,13 +230,13 @@ export const CustomerForm: FC<CustomerFormProps> = ({
     name: customer?.name || '',
     email: customer?.email || '',
     phone: customer?.phone || '',
-    address: customer?.address,
+    address: parseAddressString(customer?.address ?? null),
     notes: customer?.notes || '',
-    isActive: customer?.isActive ?? true,
+    isActive: customer?.active ?? true,
     // G3: Hierarchical Contacts fields - maintain backwards compatibility
-    parentId: customer?.parentId || null,
-    accountType: customer?.accountType || 'standalone',
-    hierarchyLevel: customer?.hierarchyLevel || 0,
+    parentId: customer?.parent_id || null,
+    accountType: customer?.account_type || 'standalone',
+    hierarchyLevel: customer?.hierarchy_level || 0,
   })
 
   const [errors, setErrors] = useState<ValidationErrors>({})

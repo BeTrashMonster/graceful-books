@@ -280,7 +280,7 @@ describe('SyncSignature', () => {
       // Initialize with epoch 1
       await signature.initialize(masterKey, 1)
       const payload1 = createTestPayload({ epoch: 1 })
-      const { signature: sig1 } = await signature.sign(payload1)
+      await signature.sign(payload1)
 
       // Rotate to epoch 2
       const newMasterKey = await createTestMasterKey()

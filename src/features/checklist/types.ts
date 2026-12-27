@@ -10,7 +10,7 @@ import type { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklis
 /**
  * Business type categories for checklist customization
  */
-export enum BusinessType {
+export enum BusinessModelType {
   FREELANCER = 'FREELANCER', // Solo freelancer/contractor
   CONSULTANT = 'CONSULTANT', // Professional consultant
   CREATIVE = 'CREATIVE', // Artist, designer, writer, etc.
@@ -37,7 +37,7 @@ export interface AssessmentResults {
   userId: string;
   companyId: string;
   phase: ChecklistPhase;
-  businessType: BusinessType;
+  businessType: BusinessModelType;
   literacyLevel: FinancialLiteracyLevel;
   hasEmployees: boolean;
   hasInventory: boolean;
@@ -66,7 +66,7 @@ export interface ChecklistItemTemplate {
   // Selection criteria - determines if this template should be included
   selectionRules: {
     requiredPhases?: ChecklistPhase[]; // Only show in these phases
-    businessTypes?: BusinessType[]; // Only for these business types
+    businessTypes?: BusinessModelType[]; // Only for these business types
     minLiteracyLevel?: FinancialLiteracyLevel; // Minimum literacy level
     maxLiteracyLevel?: FinancialLiteracyLevel; // Maximum literacy level
     requiresEmployees?: boolean; // Only if has employees
@@ -81,8 +81,8 @@ export interface ChecklistItemTemplate {
 
   // Customization - how to adjust the item based on context
   customization?: {
-    titleVariants?: Partial<Record<BusinessType, string>>; // Custom title by business type
-    descriptionVariants?: Partial<Record<BusinessType, string>>; // Custom description
+    titleVariants?: Partial<Record<BusinessModelType, string>>; // Custom title by business type
+    descriptionVariants?: Partial<Record<BusinessModelType, string>>; // Custom description
     literacyLevelDescriptions?: Partial<Record<FinancialLiteracyLevel, string>>; // Adjust depth by literacy
   };
 }

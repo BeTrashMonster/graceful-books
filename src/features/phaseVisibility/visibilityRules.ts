@@ -9,7 +9,7 @@
  * - PFD-002: UI adaptation based on phase
  */
 
-import type { BusinessPhase } from '../../types';
+import { BusinessPhase } from '../../types';
 import type {
   FeatureId,
   FeatureMetadata,
@@ -26,7 +26,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'dashboard',
     name: 'Dashboard',
     description: 'Overview of your financial health',
-    availableInPhase: 'stabilize',
+    availableInPhase: BusinessPhase.STABILIZE,
     icon: 'dashboard',
     route: '/dashboard',
     category: 'reports',
@@ -35,7 +35,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'basic-transactions',
     name: 'Basic Transactions',
     description: 'Record income and expenses',
-    availableInPhase: 'stabilize',
+    availableInPhase: BusinessPhase.STABILIZE,
     icon: 'transaction',
     route: '/transactions',
     category: 'transactions',
@@ -44,7 +44,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'simple-reports',
     name: 'Simple Reports',
     description: 'Basic income and expense reports',
-    availableInPhase: 'stabilize',
+    availableInPhase: BusinessPhase.STABILIZE,
     icon: 'report',
     route: '/reports/simple',
     category: 'reports',
@@ -53,7 +53,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'accounts-basic',
     name: 'Basic Accounts',
     description: 'Manage your chart of accounts',
-    availableInPhase: 'stabilize',
+    availableInPhase: BusinessPhase.STABILIZE,
     icon: 'account',
     route: '/accounts',
     category: 'settings',
@@ -62,7 +62,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'help-center',
     name: 'Help Center',
     description: 'Get help and learn accounting basics',
-    availableInPhase: 'stabilize',
+    availableInPhase: BusinessPhase.STABILIZE,
     icon: 'help',
     route: '/help',
     category: 'settings',
@@ -73,7 +73,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'categories',
     name: 'Categories',
     description: 'Organize transactions with categories',
-    availableInPhase: 'organize',
+    availableInPhase: BusinessPhase.ORGANIZE,
     icon: 'category',
     route: '/categories',
     category: 'transactions',
@@ -82,7 +82,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'tags',
     name: 'Tags',
     description: 'Tag transactions for better tracking',
-    availableInPhase: 'organize',
+    availableInPhase: BusinessPhase.ORGANIZE,
     icon: 'tag',
     route: '/tags',
     category: 'transactions',
@@ -91,7 +91,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'reconciliation',
     name: 'Bank Reconciliation',
     description: 'Match transactions with bank statements',
-    availableInPhase: 'organize',
+    availableInPhase: BusinessPhase.ORGANIZE,
     icon: 'reconcile',
     route: '/reconciliation',
     category: 'transactions',
@@ -100,7 +100,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'advanced-reports',
     name: 'Advanced Reports',
     description: 'Detailed financial reports and insights',
-    availableInPhase: 'organize',
+    availableInPhase: BusinessPhase.ORGANIZE,
     icon: 'chart',
     route: '/reports/advanced',
     category: 'reports',
@@ -109,7 +109,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'search',
     name: 'Advanced Search',
     description: 'Search and filter transactions',
-    availableInPhase: 'organize',
+    availableInPhase: BusinessPhase.ORGANIZE,
     icon: 'search',
     category: 'transactions',
   },
@@ -117,7 +117,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'filters',
     name: 'Custom Filters',
     description: 'Create custom transaction filters',
-    availableInPhase: 'organize',
+    availableInPhase: BusinessPhase.ORGANIZE,
     icon: 'filter',
     category: 'transactions',
   },
@@ -127,7 +127,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'invoicing',
     name: 'Invoicing',
     description: 'Create and send professional invoices',
-    availableInPhase: 'build',
+    availableInPhase: BusinessPhase.BUILD,
     icon: 'invoice',
     route: '/invoices',
     category: 'transactions',
@@ -136,7 +136,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'customers',
     name: 'Customer Management',
     description: 'Track customers and their payments',
-    availableInPhase: 'build',
+    availableInPhase: BusinessPhase.BUILD,
     icon: 'customer',
     route: '/customers',
     category: 'contacts',
@@ -145,7 +145,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'inventory',
     name: 'Inventory Tracking',
     description: 'Monitor product inventory levels',
-    availableInPhase: 'build',
+    availableInPhase: BusinessPhase.BUILD,
     icon: 'inventory',
     route: '/inventory',
     category: 'advanced',
@@ -154,7 +154,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'products',
     name: 'Product Catalog',
     description: 'Manage products and services',
-    availableInPhase: 'build',
+    availableInPhase: BusinessPhase.BUILD,
     icon: 'product',
     route: '/products',
     category: 'advanced',
@@ -163,7 +163,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'recurring-transactions',
     name: 'Recurring Transactions',
     description: 'Automate regular income and expenses',
-    availableInPhase: 'build',
+    availableInPhase: BusinessPhase.BUILD,
     icon: 'recurring',
     route: '/transactions/recurring',
     category: 'transactions',
@@ -172,7 +172,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'estimates',
     name: 'Estimates & Quotes',
     description: 'Create estimates for potential clients',
-    availableInPhase: 'build',
+    availableInPhase: BusinessPhase.BUILD,
     icon: 'estimate',
     route: '/estimates',
     category: 'transactions',
@@ -183,7 +183,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'forecasting',
     name: 'Financial Forecasting',
     description: 'Project future financial performance',
-    availableInPhase: 'grow',
+    availableInPhase: BusinessPhase.GROW,
     icon: 'forecast',
     route: '/forecasting',
     category: 'reports',
@@ -192,7 +192,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'analytics',
     name: 'Business Analytics',
     description: 'Advanced analytics and insights',
-    availableInPhase: 'grow',
+    availableInPhase: BusinessPhase.GROW,
     icon: 'analytics',
     route: '/analytics',
     category: 'reports',
@@ -201,7 +201,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'integrations',
     name: 'Third-Party Integrations',
     description: 'Connect with external services',
-    availableInPhase: 'grow',
+    availableInPhase: BusinessPhase.GROW,
     icon: 'integration',
     route: '/integrations',
     category: 'advanced',
@@ -210,7 +210,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'api-access',
     name: 'API Access',
     description: 'Programmatic access to your data',
-    availableInPhase: 'grow',
+    availableInPhase: BusinessPhase.GROW,
     icon: 'api',
     route: '/api',
     category: 'advanced',
@@ -219,7 +219,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'multi-currency',
     name: 'Multi-Currency',
     description: 'Handle multiple currencies',
-    availableInPhase: 'grow',
+    availableInPhase: BusinessPhase.GROW,
     icon: 'currency',
     route: '/settings/currency',
     category: 'settings',
@@ -228,7 +228,7 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
     id: 'custom-reports',
     name: 'Custom Report Builder',
     description: 'Build your own custom reports',
-    availableInPhase: 'grow',
+    availableInPhase: BusinessPhase.GROW,
     icon: 'report-builder',
     route: '/reports/custom',
     category: 'reports',
@@ -239,18 +239,18 @@ export const FEATURE_METADATA: Record<FeatureId, FeatureMetadata> = {
  * Phase hierarchy - defines order of phases
  */
 const PHASE_HIERARCHY: Record<BusinessPhase, number> = {
-  stabilize: 1,
-  organize: 2,
-  build: 3,
-  grow: 4,
+  [BusinessPhase.STABILIZE]: 1,
+  [BusinessPhase.ORGANIZE]: 2,
+  [BusinessPhase.BUILD]: 3,
+  [BusinessPhase.GROW]: 4,
 };
 
 /**
  * Visibility rules for each phase
  */
 export const PHASE_VISIBILITY_RULES: Record<BusinessPhase, PhaseVisibilityRules> = {
-  stabilize: {
-    phase: 'stabilize',
+  [BusinessPhase.STABILIZE]: {
+    phase: BusinessPhase.STABILIZE,
     visibleFeatures: [
       'dashboard',
       'basic-transactions',
@@ -260,8 +260,8 @@ export const PHASE_VISIBILITY_RULES: Record<BusinessPhase, PhaseVisibilityRules>
     ],
     previewFeatures: ['categories', 'tags', 'reconciliation'],
   },
-  organize: {
-    phase: 'organize',
+  [BusinessPhase.ORGANIZE]: {
+    phase: BusinessPhase.ORGANIZE,
     visibleFeatures: [
       // All Stabilize features
       'dashboard',
@@ -279,8 +279,8 @@ export const PHASE_VISIBILITY_RULES: Record<BusinessPhase, PhaseVisibilityRules>
     ],
     previewFeatures: ['invoicing', 'customers', 'products'],
   },
-  build: {
-    phase: 'build',
+  [BusinessPhase.BUILD]: {
+    phase: BusinessPhase.BUILD,
     visibleFeatures: [
       // All Stabilize features
       'dashboard',
@@ -305,8 +305,8 @@ export const PHASE_VISIBILITY_RULES: Record<BusinessPhase, PhaseVisibilityRules>
     ],
     previewFeatures: ['forecasting', 'analytics', 'integrations'],
   },
-  grow: {
-    phase: 'grow',
+  [BusinessPhase.GROW]: {
+    phase: BusinessPhase.GROW,
     visibleFeatures: [
       // All previous features
       'dashboard',
@@ -492,10 +492,10 @@ function capitalizePhase(phase: BusinessPhase): string {
  */
 export function getPhaseDescription(phase: BusinessPhase): string {
   const descriptions: Record<BusinessPhase, string> = {
-    stabilize: 'Getting your financial foundation in place',
-    organize: 'Organizing and categorizing your finances',
-    build: 'Building systems to grow your business',
-    grow: 'Scaling with advanced tools and insights',
+    [BusinessPhase.STABILIZE]: 'Getting your financial foundation in place',
+    [BusinessPhase.ORGANIZE]: 'Organizing and categorizing your finances',
+    [BusinessPhase.BUILD]: 'Building systems to grow your business',
+    [BusinessPhase.GROW]: 'Scaling with advanced tools and insights',
   };
   return descriptions[phase];
 }
@@ -504,7 +504,7 @@ export function getPhaseDescription(phase: BusinessPhase): string {
  * Helper: Get next phase
  */
 export function getNextPhase(currentPhase: BusinessPhase): BusinessPhase | null {
-  const phases: BusinessPhase[] = ['stabilize', 'organize', 'build', 'grow'];
+  const phases: BusinessPhase[] = [BusinessPhase.STABILIZE, BusinessPhase.ORGANIZE, BusinessPhase.BUILD, BusinessPhase.GROW];
   const currentIndex = phases.indexOf(currentPhase);
   if (currentIndex === -1 || currentIndex === phases.length - 1) {
     return null;

@@ -51,7 +51,7 @@ export const PortalLinkGenerator: React.FC<PortalLinkGeneratorProps> = ({
       // Create portal token
       const result = await createPortalToken(companyId, invoice.id, customerEmail);
 
-      if (!result.success) {
+      if (!result.success || !result.data) {
         setError(result.error?.message || 'Failed to generate portal link');
         setLoading(false);
         return;

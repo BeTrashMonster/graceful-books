@@ -65,27 +65,33 @@ describe('useVendors', () => {
   const mockCompanyId = 'test-company-123'
   const now = Date.now()
 
-  // Create app-level Vendor for UI assertions
+  // Create Vendor (which is Contact with snake_case properties)
   const createMockVendor = (overrides?: Partial<Vendor>): Vendor => ({
     id: 'vendor-123',
-    companyId: mockCompanyId,
-    type: 'vendor',
+    company_id: mockCompanyId,
+    type: ContactType.VENDOR,
     name: 'Test Vendor',
     email: 'vendor@example.com',
     phone: '555-1234',
-    address: {
+    address: JSON.stringify({
       line1: '123 Main St',
       city: 'Test City',
       state: 'TS',
       postalCode: '12345',
       country: 'US',
-    },
-    taxId: '12-3456789',
-    is1099Eligible: true,
+    }),
+    tax_id: '12-3456789',
+    is_1099_eligible: true,
     notes: 'Test notes',
-    isActive: true,
-    createdAt: new Date(now),
-    updatedAt: new Date(now),
+    active: true,
+    balance: '0',
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    version_vector: { 'test-device-123': 1 },
+    parent_id: null,
+    account_type: ContactAccountType.STANDALONE,
+    hierarchy_level: 0,
     ...overrides,
   })
 
@@ -138,7 +144,7 @@ describe('useVendors', () => {
     })
 
     it('should filter by active status', async () => {
-      const activeVendor = createMockVendor({ isActive: true })
+      const activeVendor = createMockVendor({ active: true })
 
       setMockVendors([activeVendor])
 
@@ -146,22 +152,22 @@ describe('useVendors', () => {
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(1)
-        expect(result.current.vendors[0]!.isActive).toBe(true)
+        expect(result.current.vendors[0]!.active).toBe(true)
       })
 
       // queryContacts now takes companyId as first parameter, filter as second
       expect(contactsStore.queryContacts).toHaveBeenCalledWith(
         mockCompanyId,
         expect.objectContaining({
-          type: 'vendor',
+          type: ContactType.VENDOR,
           active: true,
         })
       )
     })
 
     it('should filter by 1099 eligibility', async () => {
-      const eligible1099 = createMockVendor({ is1099Eligible: true })
-      const notEligible = createMockVendor({ id: 'vendor-456', is1099Eligible: false })
+      const eligible1099 = createMockVendor({ is_1099_eligible: true })
+      const notEligible = createMockVendor({ id: 'vendor-456', is_1099_eligible: false })
 
       setMockVendors([eligible1099, notEligible])
 
@@ -171,7 +177,7 @@ describe('useVendors', () => {
 
       await waitFor(() => {
         expect(result.current.vendors).toHaveLength(1)
-        expect(result.current.vendors[0]!.is1099Eligible).toBe(true)
+        expect(result.current.vendors[0]!.is_1099_eligible).toBe(true)
       })
     })
   })
@@ -187,11 +193,22 @@ describe('useVendors', () => {
 
       const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
-      const vendorData = {
-        companyId: mockCompanyId,
-        type: 'vendor' as const,
+      const vendorData: Omit<DBContact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> = {
+        company_id: mockCompanyId,
+        type: ContactType.VENDOR,
         name: 'Test Vendor',
-        isActive: true,
+        active: true,
+        balance: '0',
+        email: null,
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
+        is_1099_eligible: false,
+        version_vector: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       const createResult = await result.current.create(vendorData)
@@ -269,9 +286,41 @@ describe('useVendors', () => {
 
       const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
-      const vendorsData = [
-        { companyId: mockCompanyId, type: 'vendor' as const, name: 'Vendor 1', isActive: true },
-        { companyId: mockCompanyId, type: 'vendor' as const, name: 'Vendor 2', isActive: true },
+      const vendorsData: Omit<DBContact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'>[] = [
+        {
+          company_id: mockCompanyId,
+          type: ContactType.VENDOR,
+          name: 'Vendor 1',
+          active: true,
+          balance: '0',
+          email: null,
+          phone: null,
+          address: null,
+          tax_id: null,
+          notes: null,
+          is_1099_eligible: false,
+          version_vector: {},
+          parent_id: null,
+          account_type: ContactAccountType.STANDALONE,
+          hierarchy_level: 0,
+        },
+        {
+          company_id: mockCompanyId,
+          type: ContactType.VENDOR,
+          name: 'Vendor 2',
+          active: true,
+          balance: '0',
+          email: null,
+          phone: null,
+          address: null,
+          tax_id: null,
+          notes: null,
+          is_1099_eligible: false,
+          version_vector: {},
+          parent_id: null,
+          account_type: ContactAccountType.STANDALONE,
+          hierarchy_level: 0,
+        },
       ]
 
       const batchResult = await result.current.batchCreate(vendorsData)
@@ -535,11 +584,22 @@ describe('useVendors', () => {
 
       const { result } = renderHook(() => useVendors({ company_id: mockCompanyId }))
 
-      const vendorData = {
-        companyId: mockCompanyId,
-        type: 'vendor' as const,
+      const vendorData: Omit<DBContact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> = {
+        company_id: mockCompanyId,
+        type: ContactType.VENDOR,
         name: '',
-        isActive: true,
+        active: true,
+        balance: '0',
+        email: null,
+        phone: null,
+        address: null,
+        tax_id: null,
+        notes: null,
+        is_1099_eligible: false,
+        version_vector: {},
+        parent_id: null,
+        account_type: ContactAccountType.STANDALONE,
+        hierarchy_level: 0,
       }
 
       const createResult = await result.current.create(vendorData)

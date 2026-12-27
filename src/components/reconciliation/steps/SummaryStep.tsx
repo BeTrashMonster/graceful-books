@@ -71,8 +71,8 @@ export function SummaryStep({
         isFirstReconciliation,
       });
 
-      if (!createResult.success) {
-        throw new Error(createResult.error.message);
+      if (!createResult.success || !createResult.data) {
+        throw new Error(createResult.error?.message || 'Failed to create reconciliation');
       }
 
       const reconciliationId = createResult.data.id;

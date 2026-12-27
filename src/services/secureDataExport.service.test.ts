@@ -10,7 +10,7 @@
  * - Activity logging
  */
 
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi, afterEach, type Mock } from 'vitest'
 import {
   secureDataExport,
   getExportQuotaStatus,
@@ -79,7 +79,7 @@ vi.mock('../utils/rateLimiter', () => {
 })
 
 describe('secureDataExport', () => {
-  let mockExportFunction: vi.Mock
+  let mockExportFunction: Mock
 
   beforeEach(() => {
     vi.clearAllMocks()

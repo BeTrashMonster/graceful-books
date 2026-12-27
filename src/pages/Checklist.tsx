@@ -41,7 +41,7 @@ export default function Checklist() {
   useEffect(() => {
     async function checkChecklists() {
       const result = await getChecklists('demo-company');
-      if (result.success) {
+      if (result.success && result.data) {
         const hasAny = result.data.length > 0;
         setHasChecklists(hasAny);
         // Auto-show wizard if no checklists exist
@@ -125,7 +125,7 @@ export default function Checklist() {
         ...recurrenceFields,
       });
 
-      if (checklistResult.success) {
+      if (checklistResult.success && checklistResult.data) {
         // Create tasks for this checklist
         for (const wt of wc.tasks) {
           await createTask({

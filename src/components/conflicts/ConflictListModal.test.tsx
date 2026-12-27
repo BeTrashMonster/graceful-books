@@ -10,7 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { ConflictListModal } from './ConflictListModal'
 import * as conflictsStore from '../../store/conflicts'
 import * as conflictResolutionService from '../../services/conflictResolution.service'
-import { ConflictType, ConflictSeverity, ConflictHistoryEntry, MergeStrategy } from '../../types/crdt.types'
+import { ConflictType, ConflictSeverity, ConflictHistoryEntry, ResolutionStrategy } from '../../types/crdt.types'
 
 vi.mock('../../store/conflicts', () => ({
   getUnresolvedConflicts: vi.fn(),
@@ -56,8 +56,14 @@ describe('ConflictListModal Component', () => {
     vi.mocked(conflictsStore.markConflictViewed).mockResolvedValue()
     vi.mocked(conflictResolutionService.applyManualResolution).mockReturnValue({
       conflictId: 'conflict-1',
-      resolvedEntity: {} as Record<string, unknown>,
-      strategy: MergeStrategy.MANUAL,
+      resolvedEntity: {
+        id: 'txn-1',
+        version_vector: { 'device-1': 1 },
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+      },
+      strategy: ResolutionStrategy.MANUAL,
       winner: 'local',
       mergedFields: [],
       resolvedAt: Date.now(),

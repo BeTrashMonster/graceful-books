@@ -13,6 +13,7 @@ import {
   getWizardSummary,
 } from './coaWizardService'
 import type { CoaWizardData } from '../types/wizard.types'
+import { AccountType } from '../types'
 import * as accountsStore from '../store/accounts'
 
 // Mock the accounts store
@@ -74,9 +75,9 @@ describe('CoaWizardService', () => {
       const counts = getAccountCountsByType(wizardData)
 
       // Freelancer template has accounts in multiple types
-      expect(counts.asset).toBeGreaterThan(0)
-      expect(counts.income).toBeGreaterThan(0)
-      expect(counts.expense).toBeGreaterThan(0)
+      expect(counts[AccountType.ASSET]).toBeGreaterThan(0)
+      expect(counts[AccountType.INCOME]).toBeGreaterThan(0)
+      expect(counts[AccountType.EXPENSE]).toBeGreaterThan(0)
     })
 
     it('should exclude deselected accounts', () => {
@@ -102,7 +103,7 @@ describe('CoaWizardService', () => {
         customAccounts: [],
       })
 
-      expect(counts.asset).toBeLessThan(allCounts.asset)
+      expect(counts[AccountType.ASSET]).toBeLessThan(allCounts[AccountType.ASSET])
     })
 
     it('should include custom accounts in count', () => {
@@ -112,7 +113,7 @@ describe('CoaWizardService', () => {
         customAccounts: [
           {
             name: 'Custom Asset Account',
-            type: 'asset',
+            type: AccountType.ASSET,
             description: 'A custom account',
           },
         ],
@@ -121,7 +122,7 @@ describe('CoaWizardService', () => {
       const counts = getAccountCountsByType(wizardData)
 
       // Should have at least the custom account
-      expect(counts.asset).toBeGreaterThan(0)
+      expect(counts[AccountType.ASSET]).toBeGreaterThan(0)
     })
 
     it('should return zero counts for invalid template', () => {
@@ -205,7 +206,7 @@ describe('CoaWizardService', () => {
         customAccounts: [
           {
             name: '', // Empty name
-            type: 'asset',
+            type: AccountType.ASSET,
           },
         ],
       }
@@ -275,11 +276,11 @@ describe('CoaWizardService', () => {
         customAccounts: [
           {
             name: 'Custom Asset',
-            type: 'asset',
+            type: AccountType.ASSET,
           },
           {
             name: 'Custom Income',
-            type: 'income',
+            type: AccountType.INCOME,
           },
         ],
       }
@@ -392,12 +393,13 @@ describe('CoaWizardService', () => {
       expect(accountsStore.batchCreateAccounts).toHaveBeenCalled()
 
       // Get the accounts that were passed to batchCreateAccounts
+      // First argument is companyId, second is the accounts array
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1] as Array<{ name: string }>
 
       // Business Checking should not be in the list
       const hasBusinessChecking = accountsToCreate.some(
-        account => account.name === 'Business Checking'
+        (account) => account.name === 'Business Checking'
       )
       expect(hasBusinessChecking).toBe(false)
     })
@@ -409,7 +411,7 @@ describe('CoaWizardService', () => {
         customAccounts: [
           {
             name: 'My Custom Account',
-            type: 'asset',
+            type: AccountType.ASSET,
             accountNumber: '9999',
             description: 'A custom account',
           },
@@ -424,11 +426,12 @@ describe('CoaWizardService', () => {
       await createAccountsFromWizard('company-1', wizardData)
 
       // Verify custom account was included
+      // First argument is companyId, second is the accounts array
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1] as Array<{ name: string }>
 
       const hasCustomAccount = accountsToCreate.some(
-        account => account.name === 'My Custom Account'
+        (account) => account.name === 'My Custom Account'
       )
       expect(hasCustomAccount).toBe(true)
     })
@@ -454,11 +457,12 @@ describe('CoaWizardService', () => {
       await createAccountsFromWizard('company-1', wizardData)
 
       // Verify customized name was used
+      // First argument is companyId, second is the accounts array
       const callArgs = vi.mocked(accountsStore.batchCreateAccounts).mock.calls[0]
-      const accountsToCreate = callArgs![0]
+      const accountsToCreate = callArgs![1] as Array<{ name: string }>
 
       const customizedAccount = accountsToCreate.find(
-        account => account.name === 'Main Operating Account'
+        (account) => account.name === 'Main Operating Account'
       )
       expect(customizedAccount).toBeDefined()
     })

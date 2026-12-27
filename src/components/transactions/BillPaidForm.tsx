@@ -12,6 +12,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { format } from 'date-fns'
 import type { JournalEntry, Account } from '../../types'
+import { AccountType, TransactionType, TransactionStatus } from '../../types'
 import type { Vendor } from '../../types/vendor.types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
@@ -124,10 +125,10 @@ export function BillPaidForm({
   // Get payment accounts (bank accounts and credit cards)
   const paymentAccounts = useMemo(() => {
     return accounts.filter(acc => {
-      if (!acc.isActive) return false
+      if (!acc.active) return false
       const nameLower = acc.name.toLowerCase()
       // Bank accounts
-      if (acc.type === 'asset' &&
+      if (acc.type === AccountType.ASSET &&
           (nameLower.includes('checking') ||
            nameLower.includes('savings') ||
            nameLower.includes('cash') ||
@@ -135,7 +136,7 @@ export function BillPaidForm({
         return true
       }
       // Credit cards
-      if (acc.type === 'liability' &&
+      if (acc.type === AccountType.LIABILITY &&
           (nameLower.includes('credit') ||
            nameLower.includes('visa') ||
            nameLower.includes('mastercard') ||
@@ -149,7 +150,7 @@ export function BillPaidForm({
   // Get Accounts Payable account
   const accountsPayable = useMemo(() => {
     return accounts.find(acc =>
-      acc.type === 'liability' &&
+      acc.type === AccountType.LIABILITY &&
       (acc.name.toLowerCase().includes('accounts payable') ||
        acc.name.toLowerCase().includes('a/p'))
     )
@@ -161,14 +162,14 @@ export function BillPaidForm({
 
     // Find bills (transactions with type 'bill')
     const billTransactions = transactions.filter(txn =>
-      txn.transactionType === 'bill' &&
-      txn.status === 'posted'
+      txn.transactionType === TransactionType.BILL &&
+      txn.status === TransactionStatus.POSTED
     )
 
     // Find bill payments to calculate what's already paid
     const billPayments = transactions.filter(txn =>
-      txn.transactionType === 'bill-payment' &&
-      txn.status === 'posted'
+      txn.transactionType === TransactionType.BILL_PAYMENT &&
+      txn.status === TransactionStatus.POSTED
     )
 
     // Calculate paid amounts for each bill
@@ -214,9 +215,9 @@ export function BillPaidForm({
     const hasAmountSearch = amountSearch.trim() !== ''
 
     const recentExpenses = transactions.filter(txn => {
-      if (txn.transactionType !== 'expense' && txn.transactionType !== 'check') return false
+      if (txn.transactionType !== TransactionType.EXPENSE && txn.transactionType !== TransactionType.CHECK) return false
       // Only posted transactions (excludes void, draft, etc.)
-      if (txn.status !== 'posted') return false
+      if (txn.status !== TransactionStatus.POSTED) return false
 
       // EXCLUDE expenses already consolidated into another payment
       if (txn.consolidatedIntoPaymentId) return false
@@ -282,7 +283,7 @@ export function BillPaidForm({
   const vendorsWithBills = useMemo(() => {
     const vendorIds = new Set<string>()
     transactions.forEach(txn => {
-      if (txn.transactionType === 'bill' && txn.vendorId) {
+      if (txn.transactionType === TransactionType.BILL && txn.vendorId) {
         vendorIds.add(txn.vendorId)
       }
     })
@@ -383,9 +384,9 @@ export function BillPaidForm({
   // Includes all expense accounts plus Bank Fees and Merchant Fees if they exist
   const availableCategories = useMemo(() => {
     return accounts.filter(acc => {
-      if (!acc.isActive) return false
+      if (!acc.active) return false
       // Include all expense-type accounts
-      if (acc.type === 'expense' || acc.type === 'cost-of-goods-sold' || acc.type === 'other-expense') {
+      if (acc.type === AccountType.EXPENSE || acc.type === AccountType.COGS || acc.type === AccountType.OTHER_EXPENSE) {
         return true
       }
       // Include Bank Fees and Merchant Fees regardless of type
@@ -397,8 +398,8 @@ export function BillPaidForm({
       return true
     }).sort((a, b) => {
       // Sort with expense accounts first, then by name
-      const aIsExpense = a.type === 'expense' || a.type === 'cost-of-goods-sold' || a.type === 'other-expense'
-      const bIsExpense = b.type === 'expense' || b.type === 'cost-of-goods-sold' || b.type === 'other-expense'
+      const aIsExpense = a.type === AccountType.EXPENSE || a.type === AccountType.COGS || a.type === AccountType.OTHER_EXPENSE
+      const bIsExpense = b.type === AccountType.EXPENSE || b.type === AccountType.COGS || b.type === AccountType.OTHER_EXPENSE
       if (aIsExpense && !bIsExpense) return -1
       if (!aIsExpense && bIsExpense) return 1
       return (a.name || '').localeCompare(b.name || '')
@@ -559,12 +560,12 @@ export function BillPaidForm({
       date: parsedDate,
       reference: referenceNumber || undefined,
       memo: memo || undefined,
-      status: 'posted',
+      status: TransactionStatus.POSTED,
       lines,
       createdBy: userId,
       createdAt: new Date(),
       updatedAt: new Date(),
-      transactionType: 'bill-payment',
+      transactionType: TransactionType.BILL_PAYMENT,
       vendorId: selectableBills.find(b => selectedBills.has(b.id))?.vendor?.id,
       // Link to bills
       linkedTransactionId: linkedBillIds.length === 1 ? linkedBillIds[0] : undefined,
@@ -629,7 +630,7 @@ export function BillPaidForm({
                 { value: '', label: 'Select account...' },
                 ...paymentAccounts.map(acc => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -925,7 +926,7 @@ export function BillPaidForm({
                   { value: '', label: 'Select account...' },
                   ...availableCategories.map(acc => ({
                     value: acc.id,
-                    label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                    label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                   })),
                 ]}
               />

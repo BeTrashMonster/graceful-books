@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { AccountForm, type AccountFormData } from './AccountForm'
 import type { Account } from '../../types'
+import { AccountType } from '../../types'
 
 expect.extend(toHaveNoViolations)
 
@@ -22,40 +23,50 @@ describe('AccountForm Component', () => {
   const mockParentAccounts: Account[] = [
     {
       id: 'acc-1',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Assets',
-      accountNumber: '1000',
-      type: 'asset',
-      isActive: true,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '1000',
+      type: AccountType.ASSET,
+      active: true,
+      balance: '0.00',
+      description: null,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      parent_id: null,
+      version_vector: {},
     },
     {
       id: 'acc-2',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Liabilities',
-      accountNumber: '2000',
-      type: 'liability',
-      isActive: true,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '2000',
+      type: AccountType.LIABILITY,
+      active: true,
+      balance: '0.00',
+      description: null,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      parent_id: null,
+      version_vector: {},
     },
   ]
 
   const mockAccount: Account = {
     id: 'acc-3',
-    companyId: mockCompanyId,
+    company_id: mockCompanyId,
     name: 'Cash',
-    accountNumber: '1010',
-    type: 'asset',
-    parentAccountId: 'acc-1',
+    account_number: '1010',
+    type: AccountType.ASSET,
+    parent_id: 'acc-1',
     description: 'Primary cash account',
-    isActive: true,
-    balance: 10000,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    active: true,
+    balance: '10000.00',
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
+    version_vector: {},
   }
 
 

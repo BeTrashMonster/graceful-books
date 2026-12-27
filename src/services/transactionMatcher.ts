@@ -16,6 +16,7 @@ import {
   type MatchingOptions,
 } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
+import { TransactionStatus } from '../types';
 import { logger } from '../utils/logger';
 
 // =============================================================================
@@ -308,7 +309,7 @@ export function matchTransactions(
 
   // Filter out already reconciled transactions
   const unreconciledSystem = systemTransactions.filter(
-    (txn) => txn.status !== 'reconciled' && !txn.deletedAt
+    (txn) => txn.status !== TransactionStatus.RECONCILED && !txn.deletedAt
   );
 
   // Track which system transactions have been matched

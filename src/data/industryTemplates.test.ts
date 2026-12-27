@@ -10,6 +10,7 @@ import {
   getDefaultAccounts,
   getRequiredAccounts,
 } from './industryTemplates'
+import { AccountType } from '../types'
 
 describe('industryTemplates', () => {
   describe('INDUSTRY_TEMPLATES', () => {
@@ -58,13 +59,13 @@ describe('industryTemplates', () => {
 
         // Common required accounts: checking, equity, income
         const hasChecking = template.accounts.some(
-          (a) => a.type === 'asset' && a.name.toLowerCase().includes('checking') && a.isRequired
+          (a) => a.type === AccountType.ASSET && a.name.toLowerCase().includes('checking') && a.isRequired
         )
         const hasEquity = template.accounts.some(
-          (a) => a.type === 'equity' && a.isRequired
+          (a) => a.type === AccountType.EQUITY && a.isRequired
         )
         const hasIncome = template.accounts.some(
-          (a) => a.type === 'income' && a.isRequired
+          (a) => a.type === AccountType.INCOME && a.isRequired
         )
 
         expect(hasChecking).toBe(true)

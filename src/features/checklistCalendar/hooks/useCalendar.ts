@@ -149,9 +149,9 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
         { showCompleted: viewMode === 'all' }
       );
 
-      if (result.success) {
+      if (result.success && result.data) {
         setCalendarData(result.data);
-      } else {
+      } else if (!result.success && result.error) {
         setError(result.error.message);
       }
     } catch {
@@ -165,7 +165,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
   const loadChecklists = useCallback(async () => {
     try {
       const result = await getChecklists(companyId);
-      if (result.success) {
+      if (result.success && result.data) {
         setChecklists(result.data);
       }
     } catch {
@@ -179,7 +179,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
     try {
       const result = await getOrCreatePreferences(userId, companyId);
-      if (result.success) {
+      if (result.success && result.data) {
         setViewModeState(result.data.view_mode);
       }
     } catch {
@@ -234,14 +234,21 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
       try {
         const taskResult = await getTaskWithSubTasks(taskId);
-        if (taskResult.success === false) {
-          setError(taskResult.error.message);
+        if (!taskResult.success) {
+          if (taskResult.error) {
+            setError(taskResult.error.message);
+          }
+          return;
+        }
+
+        if (!taskResult.data) {
+          setError('Task not found');
           return;
         }
 
         // Transform to expected structure: { task: AdminTask, subTasks: AdminTask[] }
         const { subTasks, ...taskData } = taskResult.data;
-        setSelectedTask({ task: taskData, subTasks });
+        setSelectedTask({ task: taskData, subTasks: subTasks || [] });
 
         // Find the checklist for this task
         const checklist = checklists.find(
@@ -251,7 +258,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
         // Load comments
         const commentsResult = await getCommentsForTask(taskId);
-        if (commentsResult.success) {
+        if (commentsResult.success && commentsResult.data) {
           setTaskComments(commentsResult.data);
         }
 
@@ -429,10 +436,11 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
           title,
           userId: userId || 'demo-user',
         });
-        if (result.success) {
+        if (result.success && result.data) {
+          const newSubTask = result.data;
           setSelectedTask((prev) =>
             prev
-              ? { ...prev, subTasks: [...prev.subTasks, result.data] }
+              ? { ...prev, subTasks: [...prev.subTasks, newSubTask] }
               : null
           );
         }
@@ -539,7 +547,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
           authorName: 'User',
           authorInitials: 'U',
         });
-        if (result.success) {
+        if (result.success && result.data) {
           // Add metadata for the new comment (user just created it)
           const commentWithMeta: CommentWithMeta = {
             ...result.data,

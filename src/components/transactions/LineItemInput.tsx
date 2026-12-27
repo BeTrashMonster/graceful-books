@@ -37,16 +37,16 @@ export function LineItemInput({
   // Build set of parent account IDs (accounts that have children)
   const parentAccountIds = new Set(
     accounts
-      .filter((acc) => acc.parentAccountId)
-      .map((acc) => acc.parentAccountId)
+      .filter((acc) => acc.parent_id)
+      .map((acc) => acc.parent_id)
   )
 
   // Format account options for select - exclude parent accounts (they can't be posted to)
   const accountOptions = accounts
-    .filter((acc) => acc.isActive && !parentAccountIds.has(acc.id))
+    .filter((acc) => acc.active && !parentAccountIds.has(acc.id))
     .map((acc) => ({
       value: acc.id,
-      label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+      label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
     }))
 
   // Handle account change

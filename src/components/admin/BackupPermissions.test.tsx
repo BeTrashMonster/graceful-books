@@ -85,11 +85,11 @@ describe('BackupPermissions', () => {
       equals: vi.fn().mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockUsers),
       }),
-    } as ReturnType<typeof db.users.where>)
+    } as unknown as ReturnType<typeof db.users.where>)
 
-    vi.mocked(db.users.get).mockImplementation((id: string) => {
-      const user = mockUsers.find((u) => u.id === id)
-      return Promise.resolve(user)
+    vi.mocked(db.users.get as any).mockImplementation(async (id: unknown) => {
+      const user = mockUsers.find((u) => u.id === id as string)
+      return user
     })
 
     vi.mocked(db.users.update).mockResolvedValue(1)
@@ -202,7 +202,7 @@ describe('BackupPermissions', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([]),
         }),
-      } as ReturnType<typeof db.users.where>)
+      } as unknown as ReturnType<typeof db.users.where>)
 
       render(
         <BackupPermissions companyId="company-1" />
@@ -373,7 +373,7 @@ describe('BackupPermissions', () => {
       })
 
       const toggles = screen.getAllByRole('checkbox')
-      fireEvent.click(toggles[1])
+      fireEvent.click(toggles[1]!)
 
       await waitFor(() => {
         expect(onPermissionsUpdated).toHaveBeenCalled()

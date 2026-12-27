@@ -59,18 +59,10 @@ export interface VendorCardProps {
 
 /**
  * Format address for display
+ * Address is stored as a single string in the database
  */
 function formatAddress(vendor: Vendor): string | null {
-  if (!vendor.address) return null
-
-  const { line1, line2, city, state, postalCode } = vendor.address
-  const parts = [
-    line1,
-    line2,
-    `${city}, ${state} ${postalCode}`,
-  ].filter(Boolean)
-
-  return parts.join(', ')
+  return vendor.address || null
 }
 
 /**
@@ -116,7 +108,7 @@ export const VendorCard: FC<VendorCardProps> = ({
       className={clsx(
         styles.vendorCard,
         styles[variant],
-        !vendor.isActive && styles.inactive,
+        !vendor.active && styles.inactive,
         onClick && styles.clickable,
         className
       )}
@@ -139,12 +131,12 @@ export const VendorCard: FC<VendorCardProps> = ({
         <div className={styles.titleSection}>
           <h3 className={styles.vendorName}>{vendor.name}</h3>
           <div className={styles.badges}>
-            {!vendor.isActive && (
+            {!vendor.active && (
               <span className={styles.inactiveBadge} aria-label="Inactive vendor">
                 Inactive
               </span>
             )}
-            {vendor.is1099Eligible && (
+            {vendor.is_1099_eligible && (
               <span className={styles.eligible1099Badge} aria-label="1099 eligible vendor">
                 1099
               </span>

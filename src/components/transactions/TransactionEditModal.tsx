@@ -13,30 +13,49 @@ import { useTransactionEdit, getFormTypeForTransaction } from '../../contexts/Tr
 import { useTransactions } from '../../hooks/useTransactions'
 import { useAccounts } from '../../hooks/useAccounts'
 import { useFloatingCards } from '../../contexts/FloatingCardsContext'
-import type { JournalEntry, TransactionType } from '../../types'
+import type { JournalEntry } from '../../types'
+import { TransactionType } from '../../types'
 
 // SimpleTransactionForm uses a different type system
 type SimpleFormType = 'spent' | 'received' | 'transfer' | 'paid-credit' | ''
+
+// ExpenseForm uses these type identifiers for internal state
+type ExpenseFormType = 'expense' | 'check' | 'bill'
+
+/**
+ * Map JournalEntry transaction type to ExpenseForm's internal type
+ */
+function mapToExpenseFormType(transactionType?: TransactionType): ExpenseFormType {
+  switch (transactionType) {
+    case TransactionType.CHECK:
+      return 'check'
+    case TransactionType.BILL:
+      return 'bill'
+    case TransactionType.EXPENSE:
+    default:
+      return 'expense'
+  }
+}
 
 /**
  * Map JournalEntry transaction type to SimpleTransactionForm type
  */
 function mapToSimpleFormType(transactionType?: TransactionType): SimpleFormType {
   switch (transactionType) {
-    case 'income':
-    case 'deposit':
-    case 'invoice':
-    case 'invoice-payment':
+    case TransactionType.INCOME:
+    case TransactionType.DEPOSIT:
+    case TransactionType.INVOICE:
+    case TransactionType.INVOICE_PAYMENT:
       return 'received'
-    case 'transfer':
+    case TransactionType.TRANSFER:
       return 'transfer'
-    case 'credit-card-payment':
-    case 'liability-payment':
+    case TransactionType.CREDIT_CARD_PAYMENT:
+    case TransactionType.LIABILITY_PAYMENT:
       return 'paid-credit'
-    case 'expense':
-    case 'check':
-    case 'bill':
-    case 'bill-payment':
+    case TransactionType.EXPENSE:
+    case TransactionType.CHECK:
+    case TransactionType.BILL:
+    case TransactionType.BILL_PAYMENT:
     default:
       return 'spent'
   }
@@ -47,27 +66,27 @@ function mapToSimpleFormType(transactionType?: TransactionType): SimpleFormType 
  */
 function getModalTitle(transactionType?: TransactionType): string {
   switch (transactionType) {
-    case 'expense':
+    case TransactionType.EXPENSE:
       return 'Edit Expense'
-    case 'check':
+    case TransactionType.CHECK:
       return 'Edit Check'
-    case 'bill':
+    case TransactionType.BILL:
       return 'Edit Bill'
-    case 'bill-payment':
+    case TransactionType.BILL_PAYMENT:
       return 'Edit Bill Payment'
-    case 'income':
+    case TransactionType.INCOME:
       return 'Edit Income'
-    case 'deposit':
+    case TransactionType.DEPOSIT:
       return 'Edit Deposit'
-    case 'invoice':
+    case TransactionType.INVOICE:
       return 'Edit Invoice'
-    case 'invoice-payment':
+    case TransactionType.INVOICE_PAYMENT:
       return 'Edit Invoice Payment'
-    case 'transfer':
+    case TransactionType.TRANSFER:
       return 'Edit Transfer'
-    case 'credit-card-payment':
+    case TransactionType.CREDIT_CARD_PAYMENT:
       return 'Edit Credit Card Payment'
-    case 'liability-payment':
+    case TransactionType.LIABILITY_PAYMENT:
       return 'Edit Liability Payment'
     default:
       return 'Edit Transaction'
@@ -79,20 +98,20 @@ function getModalTitle(transactionType?: TransactionType): string {
  */
 function getHeaderGradient(transactionType?: TransactionType): string {
   switch (transactionType) {
-    case 'expense':
-    case 'check':
-    case 'bill':
-    case 'bill-payment':
+    case TransactionType.EXPENSE:
+    case TransactionType.CHECK:
+    case TransactionType.BILL:
+    case TransactionType.BILL_PAYMENT:
       return 'linear-gradient(135deg, #7c2d12 0%, #9a3412 100%)' // Rust
-    case 'income':
-    case 'deposit':
-    case 'invoice':
-    case 'invoice-payment':
+    case TransactionType.INCOME:
+    case TransactionType.DEPOSIT:
+    case TransactionType.INVOICE:
+    case TransactionType.INVOICE_PAYMENT:
       return 'linear-gradient(135deg, #1a4731 0%, #276749 100%)' // Forest Green
-    case 'transfer':
+    case TransactionType.TRANSFER:
       return 'linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%)' // Royal Blue
-    case 'credit-card-payment':
-    case 'liability-payment':
+    case TransactionType.CREDIT_CARD_PAYMENT:
+    case TransactionType.LIABILITY_PAYMENT:
       return 'linear-gradient(135deg, #4b006e 0%, #6b21a8 100%)' // Royal Purple
     default:
       return 'linear-gradient(135deg, #374151 0%, #1f2937 100%)' // Slate
@@ -111,8 +130,8 @@ export const TransactionEditModal: FC = () => {
   const { closeCard } = useFloatingCards()
   const { updateExistingTransaction, isLoading, error, clearError } = useTransactions()
   const { accounts, isLoading: accountsLoading } = useAccounts({
-    companyId: editingCompanyId || '',
-    isActive: true,
+    company_id: editingCompanyId || '',
+    active: true,
   })
 
   // Local state for the transaction being edited
@@ -181,9 +200,7 @@ export const TransactionEditModal: FC = () => {
           onCancel={handleCancel}
           isLoading={isLoading || accountsLoading}
           error={error || undefined}
-          defaultExpenseType={
-            (editingTransaction.transactionType as 'expense' | 'check' | 'bill') || 'expense'
-          }
+          defaultExpenseType={mapToExpenseFormType(editingTransaction.transactionType)}
         />
       ) : (
         <SimpleTransactionForm

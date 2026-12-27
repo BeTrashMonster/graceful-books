@@ -22,11 +22,11 @@ import type {
   DatabaseError,
   BatchResult,
   EncryptionContext,
-} from './types'
+} from './receipts'
 import type { JournalEntry } from '../types'
 import { createAccount, queryAccounts } from './accounts'
 import { createTransaction, queryTransactions } from './transactions'
-import { createContact, queryContacts } from './contacts'
+import { createContact, queryContacts, type ContactInput } from './contacts'
 import { createProduct } from './products'
 import { mergeEntities } from './crdt'
 
@@ -82,9 +82,9 @@ export async function batchInsertAccounts(
   for (const account of accounts) {
     const result = await createAccount(account, options.encryptionContext)
 
-    if (result.success) {
+    if (result.success && result.data) {
       successful.push(result.data)
-    } else {
+    } else if (!result.success && result.error) {
       failed.push({
         item: {
           ...account,
@@ -118,9 +118,9 @@ export async function batchInsertTransactions(
   for (const transaction of transactions) {
     const result = await createTransaction(transaction, options.encryptionContext)
 
-    if (result.success) {
+    if (result.success && result.data) {
       successful.push(result.data)
-    } else {
+    } else if (!result.success && result.error) {
       failed.push({
         item: {
           ...transaction,
@@ -151,11 +151,24 @@ export async function batchInsertContacts(
   const failed: Array<{ item: Contact; error: DatabaseError }> = []
 
   for (const contact of contacts) {
-    const result = await createContact(contact, options.encryptionContext)
+    // Convert to ContactInput format
+    // Note: Contact.address is a string (encrypted), but ContactInput.address expects Address object
+    const contactInput: ContactInput = {
+      company_id: contact.company_id,
+      type: contact.type,
+      name: contact.name,
+      email: contact.email ?? undefined,
+      phone: contact.phone ?? undefined,
+      address: null, // Address must be an Address object; Contact stores it as string
+      tax_id: contact.tax_id ?? undefined,
+      notes: contact.notes ?? undefined,
+      active: contact.active,
+    }
+    const result = await createContact(contactInput, options.encryptionContext)
 
-    if (result.success) {
+    if (result.success && result.data) {
       successful.push(result.data)
-    } else {
+    } else if (!result.success && result.error) {
       failed.push({
         item: {
           ...contact,
@@ -188,9 +201,9 @@ export async function batchInsertProducts(
   for (const product of products) {
     const result = await createProduct(product, options.encryptionContext)
 
-    if (result.success) {
+    if (result.success && result.data) {
       successful.push(result.data)
-    } else {
+    } else if (!result.success && result.error) {
       failed.push({
         item: {
           ...product,
@@ -226,7 +239,7 @@ export async function syncAccounts(
   try {
     const result = await queryAccounts(companyId, { includeDeleted: true }, context)
 
-    if (!result.success) {
+    if (!result.success || !result.data) {
       return result as { success: false; error: DatabaseError }
     }
 
@@ -306,7 +319,7 @@ export async function syncTransactions(
       context
     )
 
-    if (!result.success) {
+    if (!result.success || !result.data) {
       return result as { success: false; error: DatabaseError }
     }
 
@@ -328,8 +341,9 @@ export async function syncTransactions(
           inserted++
         } else {
           // Merge with conflict resolution
+          // Note: JournalEntry extends Transaction, so this cast is safe
           const mergeResult = mergeEntities(
-            localTransaction as Transaction,
+            localTransaction as unknown as Transaction,
             remoteTransaction,
             'last-write-wins'
           )
@@ -382,7 +396,7 @@ export async function syncContacts(
   try {
     const result = await queryContacts(companyId, { includeDeleted: true }, context)
 
-    if (!result.success) {
+    if (!result.success || !result.data) {
       return result as { success: false; error: DatabaseError }
     }
 

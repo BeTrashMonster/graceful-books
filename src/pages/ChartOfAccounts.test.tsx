@@ -9,6 +9,7 @@ import { axe, toHaveNoViolations } from 'jest-axe'
 import { ChartOfAccounts } from './ChartOfAccounts'
 import * as useAccountsHook from '../hooks/useAccounts'
 import type { Account } from '../types'
+import { AccountType } from '../types'
 
 expect.extend(toHaveNoViolations)
 
@@ -23,14 +24,18 @@ describe('ChartOfAccounts Page', () => {
   const mockAccounts: Account[] = [
     {
       id: 'acc-1',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Cash',
-      accountNumber: '1000',
-      type: 'asset',
-      isActive: true,
-      balance: 10000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '1000',
+      type: AccountType.ASSET,
+      active: true,
+      balance: '10000',
+      parent_id: null,
+      description: null,
+      version_vector: {},
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
     },
   ]
 

@@ -6,7 +6,7 @@
 
 // Types
 export type {
-  BusinessType,
+  BusinessModelType,
   FinancialLiteracyLevel,
   AssessmentResults,
   ChecklistItemTemplate,
@@ -15,7 +15,7 @@ export type {
   ChecklistStats,
 } from './types';
 
-export { BusinessType as ChecklistBusinessType } from './types';
+export { BusinessModelType as ChecklistBusinessModelType } from './types';
 
 // Generator
 export {

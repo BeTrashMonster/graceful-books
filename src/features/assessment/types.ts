@@ -29,7 +29,7 @@ export enum FinancialLiteracyLevel {
 /**
  * Business structure types
  */
-export enum BusinessType {
+export enum LegalEntityType {
   SOLE_PROPRIETOR = 'SOLE_PROPRIETOR',
   LLC = 'LLC',
   S_CORP = 'S_CORP',
@@ -184,7 +184,7 @@ export interface AssessmentResults {
   phaseConfidence: number; // 0-100
   literacyLevel: FinancialLiteracyLevel;
   literacyConfidence: number; // 0-100
-  businessType: BusinessType;
+  businessType: LegalEntityType;
   revenueRange: RevenueRange;
   hasEmployees: boolean;
   hasSalesTax: boolean;

@@ -6,18 +6,24 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { TransactionForm } from './TransactionForm'
 import type { JournalEntry, Account } from '../../types'
+import { AccountType, TransactionStatus } from '../../types'
 
 describe('TransactionForm', () => {
   const mockAccounts: Account[] = [
     {
       id: 'acc-1',
-      companyId: 'comp-1',
+      company_id: 'comp-1',
       name: 'Cash',
-      type: 'asset',
-      isActive: true,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '1000',
+      type: AccountType.ASSET,
+      parent_id: null,
+      description: null,
+      active: true,
+      balance: '0.00',
+      version_vector: {},
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
     },
   ]
 
@@ -25,7 +31,7 @@ describe('TransactionForm', () => {
     id: '1',
     companyId: 'comp-1',
     date: new Date('2026-01-10'),
-    status: 'draft',
+    status: TransactionStatus.DRAFT,
     lines: [],
     createdBy: 'user-1',
     createdAt: new Date(),
@@ -111,7 +117,7 @@ describe('TransactionForm', () => {
 
     render(
       <TransactionForm
-        transaction={{ ...mockTransaction, status: 'posted' }}
+        transaction={{ ...mockTransaction, status: TransactionStatus.POSTED }}
         accounts={mockAccounts}
         onChange={onChange}
         onSave={onSave}

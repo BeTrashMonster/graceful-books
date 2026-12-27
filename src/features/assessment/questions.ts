@@ -13,7 +13,7 @@ import {
   AssessmentSection,
   BusinessPhase,
   FinancialLiteracyLevel,
-  BusinessType,
+  LegalEntityType,
   RevenueRange,
 } from './types';
 import type {
@@ -32,13 +32,13 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     helpText: 'This helps us understand your tax and accounting requirements.',
     type: QuestionType.SINGLE_CHOICE,
     options: [
-      { value: BusinessType.SOLE_PROPRIETOR, label: 'Sole Proprietor', description: 'Just me' },
-      { value: BusinessType.LLC, label: 'LLC', description: 'Limited Liability Company' },
-      { value: BusinessType.S_CORP, label: 'S-Corp', description: 'S Corporation' },
-      { value: BusinessType.C_CORP, label: 'C-Corp', description: 'C Corporation' },
-      { value: BusinessType.PARTNERSHIP, label: 'Partnership', description: 'Multiple owners' },
-      { value: BusinessType.NONPROFIT, label: 'Nonprofit', description: '501(c)(3) or similar' },
-      { value: BusinessType.OTHER, label: 'Other', description: 'Something else' },
+      { value: LegalEntityType.SOLE_PROPRIETOR, label: 'Sole Proprietor', description: 'Just me' },
+      { value: LegalEntityType.LLC, label: 'LLC', description: 'Limited Liability Company' },
+      { value: LegalEntityType.S_CORP, label: 'S-Corp', description: 'S Corporation' },
+      { value: LegalEntityType.C_CORP, label: 'C-Corp', description: 'C Corporation' },
+      { value: LegalEntityType.PARTNERSHIP, label: 'Partnership', description: 'Multiple owners' },
+      { value: LegalEntityType.NONPROFIT, label: 'Nonprofit', description: '501(c)(3) or similar' },
+      { value: LegalEntityType.OTHER, label: 'Other', description: 'Something else' },
     ],
     required: true,
     weights: {

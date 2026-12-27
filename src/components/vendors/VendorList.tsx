@@ -93,8 +93,8 @@ function buildHierarchy(vendors: Vendor[]): Vendor[] {
     const node = vendorMap.get(vendor.id)
     if (!node) return
 
-    if (vendor.parentId) {
-      const parent = vendorMap.get(vendor.parentId)
+    if (vendor.parent_id) {
+      const parent = vendorMap.get(vendor.parent_id)
       if (parent && parent.children) {
         parent.children.push(node)
       } else {
@@ -158,7 +158,7 @@ export const VendorList: FC<VendorListProps> = ({
 
   // Check if any vendors have hierarchical relationships
   const hasHierarchy = useMemo(() => {
-    return vendors.some(v => v.parentId || v.accountType === 'parent')
+    return vendors.some(v => v.parent_id || v.account_type === 'parent')
   }, [vendors])
 
   // Filter and sort vendors
@@ -173,22 +173,22 @@ export const VendorList: FC<VendorListProps> = ({
           vendor.name.toLowerCase().includes(term) ||
           vendor.email?.toLowerCase().includes(term) ||
           vendor.phone?.includes(term) ||
-          vendor.address?.city?.toLowerCase().includes(term)
+          vendor.address?.toLowerCase().includes(term)
       )
     }
 
     // Status filter
     if (filterStatus === 'active') {
-      filtered = filtered.filter((vendor) => vendor.isActive)
+      filtered = filtered.filter((vendor) => vendor.active)
     } else if (filterStatus === 'inactive') {
-      filtered = filtered.filter((vendor) => !vendor.isActive)
+      filtered = filtered.filter((vendor) => !vendor.active)
     }
 
     // 1099 eligibility filter
     if (filter1099 === 'eligible') {
-      filtered = filtered.filter((vendor) => vendor.is1099Eligible)
+      filtered = filtered.filter((vendor) => vendor.is_1099_eligible)
     } else if (filter1099 === 'not-eligible') {
-      filtered = filtered.filter((vendor) => !vendor.is1099Eligible)
+      filtered = filtered.filter((vendor) => !vendor.is_1099_eligible)
     }
 
     // Sort by name
@@ -208,7 +208,7 @@ export const VendorList: FC<VendorListProps> = ({
 
   // Get children count for parent accounts
   const getChildrenCount = (parentId: string): number => {
-    return vendors.filter(v => v.parentId === parentId).length
+    return vendors.filter(v => v.parent_id === parentId).length
   }
 
   // Get parent name for child accounts
@@ -233,8 +233,8 @@ export const VendorList: FC<VendorListProps> = ({
 
   // Check if vendor should be visible based on parent expansion
   const isVisible = (vendor: Vendor): boolean => {
-    if (!vendor.parentId || viewMode === 'flat') return true
-    return expandedIds.has(vendor.parentId)
+    if (!vendor.parent_id || viewMode === 'flat') return true
+    return expandedIds.has(vendor.parent_id)
   }
 
   const statusOptions: SelectOption[] = [
@@ -356,7 +356,7 @@ export const VendorList: FC<VendorListProps> = ({
           <div className={viewMode === 'tree' ? styles.treeView : styles.cardGrid}>
             {displayVendors.filter(isVisible).map((vendor) => {
               const childCount = getChildrenCount(vendor.id)
-              const parentName = getParentName(vendor.parentId)
+              const parentName = getParentName(vendor.parent_id)
               const isExpanded = expandedIds.has(vendor.id)
               const hasChildren = childCount > 0
 
@@ -365,10 +365,10 @@ export const VendorList: FC<VendorListProps> = ({
                   key={vendor.id}
                   className={styles.vendorItem}
                   style={{
-                    '--hierarchy-level': vendor.hierarchyLevel || 0,
+                    '--hierarchy-level': vendor.hierarchy_level || 0,
                   } as React.CSSProperties}
                 >
-                  {viewMode === 'tree' && (vendor.accountType === 'parent' || vendor.accountType === 'child') && (
+                  {viewMode === 'tree' && (vendor.account_type === 'parent' || vendor.account_type === 'child') && (
                     <div className={styles.hierarchySection}>
                       {hasChildren && viewMode === 'tree' && (
                         <button

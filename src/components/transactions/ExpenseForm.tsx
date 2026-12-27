@@ -10,7 +10,8 @@
  */
 
 import { useState, useMemo, useCallback, useEffect } from 'react'
-import type { JournalEntry, Account, TransactionType } from '../../types'
+import type { JournalEntry, Account } from '../../types'
+import { TransactionType, TransactionStatus, AccountType } from '../../types'
 import { fromCents } from '../../utils/money'
 import type { Vendor } from '../../types/vendor.types'
 import { Input } from '../forms/Input'
@@ -119,9 +120,9 @@ export function ExpenseForm({
     })
 
     // Set transaction type from the transaction
-    if (transaction.transactionType === 'check') {
+    if (transaction.transactionType === TransactionType.CHECK) {
       setExpenseType('check')
-    } else if (transaction.transactionType === 'bill') {
+    } else if (transaction.transactionType === TransactionType.BILL) {
       setExpenseType('bill')
     } else {
       setExpenseType('expense')
@@ -173,8 +174,8 @@ export function ExpenseForm({
     () =>
       new Set(
         accounts
-          .filter((acc) => acc.parentAccountId)
-          .map((acc) => acc.parentAccountId)
+          .filter((acc) => acc.parent_id)
+          .map((acc) => acc.parent_id)
       ),
     [accounts]
   )
@@ -191,7 +192,7 @@ export function ExpenseForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          acc.isActive &&
+          acc.active &&
           acc.subType === 'flex-account'
       ),
     [accounts, isSelectable]
@@ -203,9 +204,9 @@ export function ExpenseForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          acc.isActive &&
+          acc.active &&
           acc.subType !== 'flex-account' &&
-          acc.type === 'asset' &&
+          acc.type === AccountType.ASSET &&
           acc.subType === 'current-asset' &&
           (acc.name.toLowerCase().includes('checking') ||
             acc.name.toLowerCase().includes('savings'))
@@ -219,17 +220,17 @@ export function ExpenseForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          acc.isActive &&
+          acc.active &&
           acc.subType !== 'flex-account' && // Exclude flex accounts
           (
             // Bank accounts (checking, savings, cash)
-            (acc.type === 'asset' &&
+            (acc.type === AccountType.ASSET &&
               (acc.name.toLowerCase().includes('checking') ||
                 acc.name.toLowerCase().includes('savings') ||
                 acc.name.toLowerCase().includes('cash') ||
                 acc.name.toLowerCase().includes('petty'))) ||
             // Credit cards
-            (acc.type === 'liability' &&
+            (acc.type === AccountType.LIABILITY &&
               acc.name.toLowerCase().includes('credit'))
           )
       ),
@@ -262,7 +263,7 @@ export function ExpenseForm({
       accounts.find(
         (acc) =>
           isSelectable(acc) &&
-          acc.type === 'liability' &&
+          acc.type === AccountType.LIABILITY &&
           (acc.name.toLowerCase().includes('accounts payable') ||
             acc.name.toLowerCase().includes('a/p'))
       ),
@@ -276,7 +277,7 @@ export function ExpenseForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          acc.isActive &&
+          acc.active &&
           acc.subType !== 'flex-account'
       ),
     [accounts, isSelectable]
@@ -353,9 +354,9 @@ export function ExpenseForm({
     )
 
     // Determine transaction type for tagging
-    let transactionType: TransactionType = 'expense'
-    if (expenseType === 'check') transactionType = 'check'
-    if (expenseType === 'bill') transactionType = 'bill'
+    let transactionType: TransactionType = TransactionType.EXPENSE
+    if (expenseType === 'check') transactionType = TransactionType.CHECK
+    if (expenseType === 'bill') transactionType = TransactionType.BILL
 
     // Build journal entry lines
     const journalLines = []
@@ -430,7 +431,7 @@ export function ExpenseForm({
     // Build the transaction - set status to 'posted' so it appears in registers
     const updatedTransaction: JournalEntry = {
       ...transaction,
-      status: 'posted',
+      status: TransactionStatus.POSTED,
       date: parsedDate,
       reference: expenseType === 'check' ? checkNumber : reference || undefined,
       memo: memo || undefined,
@@ -556,7 +557,7 @@ export function ExpenseForm({
                   // Regular payment accounts (bank only for checks, all for expense)
                   ...availablePaymentAccounts.map((acc) => ({
                     value: acc.id,
-                    label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                    label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                   })),
                   // Flex accounts with "Paid Personally" label (only for expense type, not checks)
                   ...(expenseType !== 'check' ? flexAccounts.map((acc) => ({

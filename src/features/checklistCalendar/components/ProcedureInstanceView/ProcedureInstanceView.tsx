@@ -88,7 +88,7 @@ export function ProcedureInstanceView({
 
     try {
       const result = await getProcedureInstanceWithTasks(instanceId);
-      if (result.success) {
+      if (result.success && result.data) {
         setInstance(result.data);
       } else {
         setError(result.error?.message || 'Failed to load procedure');
@@ -143,7 +143,7 @@ export function ProcedureInstanceView({
     const counts: Record<string, number> = {};
     for (const task of tasks) {
       const result = await getCommentCount(task.id);
-      if (result.success) {
+      if (result.success && result.data !== undefined) {
         counts[task.id] = result.data;
       }
     }
@@ -162,7 +162,7 @@ export function ProcedureInstanceView({
     setIsLoadingComments(true);
     try {
       const result = await getCommentsForTask(taskId);
-      if (result.success) {
+      if (result.success && result.data) {
         setTaskComments(result.data);
       }
     } catch (err) {

@@ -13,16 +13,10 @@
  * @see docs/security/AGENTIC_AI_SECURITY_ROADMAP.md
  */
 
-/**
- * Account types for balance sign conventions
- */
-export enum AccountType {
-  ASSET = 'asset',
-  LIABILITY = 'liability',
-  EQUITY = 'equity',
-  REVENUE = 'revenue',
-  EXPENSE = 'expense',
-}
+import { AccountType } from '../../types/database.types';
+
+// Re-export AccountType for consumers of this module
+export { AccountType };
 
 /**
  * Entry side (debit or credit)

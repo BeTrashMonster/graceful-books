@@ -53,16 +53,25 @@ describe('EncryptedBackup', () => {
   const mockValidationWithFewerRecords: BackupValidationResult = {
     valid: true,
     backup: {
+      version: 3,
       createdAt: Date.now(),
-      isEncrypted: true,
+      encryptedData: 'mock-encrypted-data',
+      keyDerivationParams: {
+        salt: 'mock-salt',
+        memoryCost: 65536,
+        timeCost: 3,
+        parallelism: 1,
+      },
       statistics: {
         accounts: 5,
         transactions: 10,
         contacts: 3,
         products: 2,
         companies: 1,
+        totalTables: 5,
         totalRecords: 21, // Fewer than current DB (50)
       },
+      appVersion: '1.0.0',
     },
   };
 
@@ -70,16 +79,25 @@ describe('EncryptedBackup', () => {
   const mockValidationWithEqualRecords: BackupValidationResult = {
     valid: true,
     backup: {
+      version: 3,
       createdAt: Date.now(),
-      isEncrypted: true,
+      encryptedData: 'mock-encrypted-data',
+      keyDerivationParams: {
+        salt: 'mock-salt',
+        memoryCost: 65536,
+        timeCost: 3,
+        parallelism: 1,
+      },
       statistics: {
         accounts: 10,
         transactions: 30,
         contacts: 5,
         products: 5,
         companies: 1,
+        totalTables: 5,
         totalRecords: 51,
       },
+      appVersion: '1.0.0',
     },
   };
 
@@ -195,7 +213,7 @@ describe('EncryptedBackup', () => {
       // Mock successful decryption
       const mockDecryptResult: DecryptResult = {
         success: true,
-        data: { version: 3, timestamp: Date.now(), tables: {} },
+        data: { version: 3, exported_at: Date.now(), tables: {} },
         statistics: { totalRecords: 21, tableCounts: {} },
       };
       vi.mocked(BackupService.decryptBackupOnly).mockResolvedValue(mockDecryptResult);
@@ -230,7 +248,7 @@ describe('EncryptedBackup', () => {
       // Mock successful decryption
       const mockDecryptResult: DecryptResult = {
         success: true,
-        data: { version: 3, timestamp: Date.now(), tables: {} },
+        data: { version: 3, exported_at: Date.now(), tables: {} },
         statistics: { totalRecords: 21, tableCounts: {} },
       };
       vi.mocked(BackupService.decryptBackupOnly).mockResolvedValue(mockDecryptResult);
@@ -281,7 +299,7 @@ describe('EncryptedBackup', () => {
       // Mock successful decryption
       const mockDecryptResult: DecryptResult = {
         success: true,
-        data: { version: 3, timestamp: Date.now(), tables: { cpgVendors: [{ id: 'v-1' }] } },
+        data: { version: 3, exported_at: Date.now(), tables: { cpgVendors: [{ id: 'v-1' }] } },
         statistics: { totalRecords: 1, tableCounts: { cpgVendors: 1 } },
       };
       vi.mocked(BackupService.decryptBackupOnly).mockResolvedValue(mockDecryptResult);
@@ -315,7 +333,7 @@ describe('EncryptedBackup', () => {
       // Mock successful decryption
       const mockDecryptResult: DecryptResult = {
         success: true,
-        data: { version: 3, timestamp: Date.now(), tables: {} },
+        data: { version: 3, exported_at: Date.now(), tables: {} },
         statistics: { totalRecords: 21, tableCounts: {} },
       };
       vi.mocked(BackupService.decryptBackupOnly).mockResolvedValue(mockDecryptResult);
@@ -409,7 +427,7 @@ describe('EncryptedBackup', () => {
       // Mock successful decryption
       const mockDecryptResult: DecryptResult = {
         success: true,
-        data: { version: 3, timestamp: Date.now(), tables: { accounts: [{ id: 'a-1' }] } },
+        data: { version: 3, exported_at: Date.now(), tables: { accounts: [{ id: 'a-1' }] } },
         statistics: { totalRecords: 21, tableCounts: { accounts: 1 } },
       };
       vi.mocked(BackupService.decryptBackupOnly).mockResolvedValue(mockDecryptResult);

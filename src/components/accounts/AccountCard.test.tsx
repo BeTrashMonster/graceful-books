@@ -9,6 +9,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { AccountCard } from './AccountCard'
+import { AccountType } from '../../types'
 import type { Account } from '../../types'
 
 // Extend expect with jest-axe matchers
@@ -17,15 +18,18 @@ expect.extend(toHaveNoViolations)
 describe('AccountCard Component', () => {
   const mockAccount: Account = {
     id: 'acc-1',
-    companyId: 'company-123',
+    company_id: 'company-123',
     name: 'Cash',
-    accountNumber: '1000',
-    type: 'asset',
-    isActive: true,
-    balance: 10000,
+    account_number: '1000',
+    type: AccountType.ASSET,
+    active: true,
+    balance: '10000.00',
     description: 'Primary cash account',
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
+    parent_id: null,
+    version_vector: {},
   }
 
   describe('rendering', () => {
@@ -201,14 +205,14 @@ describe('AccountCard Component', () => {
 
   describe('account types', () => {
     const accountTypes: Array<{ type: Account['type']; label: string }> = [
-      { type: 'asset', label: 'Asset' },
-      { type: 'liability', label: 'Liability' },
-      { type: 'equity', label: 'Equity' },
-      { type: 'income', label: 'Income' },
-      { type: 'expense', label: 'Expense' },
-      { type: 'cost-of-goods-sold', label: 'COGS' },
-      { type: 'other-income', label: 'Other Income' },
-      { type: 'other-expense', label: 'Other Expense' },
+      { type: AccountType.ASSET, label: 'Asset' },
+      { type: AccountType.LIABILITY, label: 'Liability' },
+      { type: AccountType.EQUITY, label: 'Equity' },
+      { type: AccountType.INCOME, label: 'Income' },
+      { type: AccountType.EXPENSE, label: 'Expense' },
+      { type: AccountType.COGS, label: 'COGS' },
+      { type: AccountType.OTHER_INCOME, label: 'Other Income' },
+      { type: AccountType.OTHER_EXPENSE, label: 'Other Expense' },
     ]
 
     accountTypes.forEach(({ type, label }) => {
@@ -229,21 +233,21 @@ describe('AccountCard Component', () => {
     })
 
     it('should format negative balance', () => {
-      const account = { ...mockAccount, balance: -5000 }
+      const account = { ...mockAccount, balance: '-5000.00' }
       render(<AccountCard account={account} />)
 
       expect(screen.getByText('-$5,000.00')).toBeInTheDocument()
     })
 
     it('should format zero balance', () => {
-      const account = { ...mockAccount, balance: 0 }
+      const account = { ...mockAccount, balance: '0.00' }
       render(<AccountCard account={account} />)
 
       expect(screen.getByText('$0.00')).toBeInTheDocument()
     })
 
     it('should format decimal balance', () => {
-      const account = { ...mockAccount, balance: 1234.56 }
+      const account = { ...mockAccount, balance: '1234.56' }
       render(<AccountCard account={account} />)
 
       expect(screen.getByText('$1,234.56')).toBeInTheDocument()
@@ -375,7 +379,7 @@ describe('AccountCard Component', () => {
     })
 
     it('should handle account without description', () => {
-      const account = { ...mockAccount, description: undefined }
+      const account = { ...mockAccount, description: null }
       render(<AccountCard account={account} />)
 
       expect(screen.getByText('Cash')).toBeInTheDocument()
@@ -393,7 +397,7 @@ describe('AccountCard Component', () => {
     })
 
     it('should handle very large balances', () => {
-      const account = { ...mockAccount, balance: 1000000000 }
+      const account = { ...mockAccount, balance: '1000000000.00' }
       render(<AccountCard account={account} />)
 
       expect(screen.getByText('$1,000,000,000.00')).toBeInTheDocument()

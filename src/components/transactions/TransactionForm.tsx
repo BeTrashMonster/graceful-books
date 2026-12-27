@@ -8,6 +8,7 @@
 
 import { useState } from 'react'
 import type { JournalEntry, JournalEntryLine, Account } from '../../types'
+import { TransactionStatus } from '../../types'
 import { LineItemInput, LineItemHeader } from './LineItemInput'
 import { TransactionSummary } from './TransactionSummary'
 import { Input } from '../forms/Input'
@@ -93,13 +94,13 @@ export function TransactionForm({
     return date.toISOString().split('T')[0] || ''
   }
 
-  const canEdit = transaction.status === 'draft'
+  const canEdit = transaction.status === TransactionStatus.DRAFT
 
   // Set status to 'posted' before saving so transaction appears in registers
   const handleSaveAndPost = () => {
     const updatedTransaction: JournalEntry = {
       ...transaction,
-      status: 'posted',
+      status: TransactionStatus.POSTED,
     }
     onChange(updatedTransaction)
     // Pass transaction directly to avoid race condition with React state

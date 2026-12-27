@@ -78,7 +78,7 @@ export function UploadStatementStep({
           toDate: new Date(statement.statementPeriod.endDate),
         });
 
-        if (!systemTxsResult.success) {
+        if (!systemTxsResult.success || !systemTxsResult.data) {
           throw new Error('Could not load your transactions for matching.');
         }
 

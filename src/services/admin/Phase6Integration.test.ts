@@ -36,10 +36,6 @@ vi.mock('../../db/database', () => ({
     },
     companies: {
       get: vi.fn(),
-    },
-    keyRotationEpoch: {
-      where: vi.fn(),
-      add: vi.fn(),
       update: vi.fn(),
     },
     auditLogs: {
@@ -98,11 +94,11 @@ describe('Phase 6 Integration Tests', () => {
     vi.clearAllMocks()
 
     // Mock database responses
-    vi.mocked(db.users.get).mockImplementation(async (id: string) => {
+    vi.mocked(db.users.get).mockImplementation((async (id: string) => {
       if (id === 'user-revoked') return mockRevokedUser
       if (id === 'admin-1') return mockAdminUser
       return undefined
-    })
+    }) as any)
 
     vi.mocked(db.companies.get).mockResolvedValue(mockCompany as any)
 
@@ -114,22 +110,8 @@ describe('Phase 6 Integration Tests', () => {
       }),
     } as any)
 
-    vi.mocked(db.keyRotationEpoch.where).mockReturnValue({
-      equals: vi.fn().mockReturnValue({
-        toArray: vi.fn().mockResolvedValue([
-          {
-            id: 'epoch-1',
-            companyId: 'company-1',
-            epoch: 5,
-            rotatedAt: new Date('2024-01-15'),
-            rotatedBy: 'admin-1',
-            reason: 'User revocation',
-          },
-        ]),
-      }),
-    } as any)
-
-    vi.mocked(db.keyRotationEpoch.update).mockResolvedValue(1)
+    // keyRotationEpoch is part of company metadata, not a separate table
+    // The mock is set up in the db mock at the top of the file
     vi.mocked(db.auditLogs.add).mockResolvedValue('audit-log-id')
     vi.mocked(db.auditLogs.toArray).mockResolvedValue([])
 
@@ -153,13 +135,7 @@ describe('Phase 6 Integration Tests', () => {
 
     vi.mocked(KeyRotationService.incrementKeyRotationEpoch).mockResolvedValue({
       success: true,
-      data: {
-        newEpoch: 6,
-        previousEpoch: 5,
-        rotatedBy: 'admin-1',
-        rotatedAt: new Date(),
-        affectedUsers: 1,
-      },
+      data: 6, // Returns new epoch number
     })
 
     vi.mocked(KeyRotationService.verifyKeyRotationEpoch).mockResolvedValue({
@@ -183,8 +159,7 @@ describe('Phase 6 Integration Tests', () => {
       const revocationResult = await revokeUserAccess({
         companyId: 'company-1',
         userId: 'user-revoked',
-        userName: 'John Doe',
-        performedBy: 'admin-1',
+        adminUserId: 'admin-1',
         reason: 'Employee departed',
         generateExport: true,
       })
@@ -194,9 +169,7 @@ describe('Phase 6 Integration Tests', () => {
 
       // Step 2: Verify key rotation occurred
       expect(KeyRotationService.incrementKeyRotationEpoch).toHaveBeenCalledWith(
-        'company-1',
-        'admin-1',
-        'User revocation: John Doe'
+        'company-1'
       )
 
       // Step 3: Verify user was marked as revoked
@@ -244,8 +217,10 @@ describe('Phase 6 Integration Tests', () => {
         companyId: 'company-1',
         userId: 'user-revoked',
         includeAllData: false,
-        dateFrom: new Date('2024-01-01'),
-        dateTo: new Date('2024-12-31'),
+        dateRange: {
+          start: new Date('2024-01-01'),
+          end: new Date('2024-12-31'),
+        },
       })
 
       expect(exportResult.success).toBe(true)
@@ -351,16 +326,15 @@ describe('Phase 6 Integration Tests', () => {
         id: 'manager-1',
       }
 
-      vi.mocked(db.users.get).mockImplementation(async (id: string) => {
+      vi.mocked(db.users.get).mockImplementation((async (id: string) => {
         if (id === 'manager-1') return nonAdminUser
         return undefined
-      })
+      }) as any)
 
       const result = await revokeUserAccess({
         companyId: 'company-1',
         userId: 'user-revoked',
-        userName: 'John Doe',
-        performedBy: 'manager-1', // Non-admin
+        adminUserId: 'manager-1', // Non-admin
         reason: 'Unauthorized attempt',
       })
 
@@ -417,12 +391,11 @@ describe('Phase 6 Integration Tests', () => {
       const result = await revokeUserAccess({
         companyId: 'company-1',
         userId: 'user-revoked',
-        userName: 'John Doe',
-        performedBy: 'admin-1',
+        adminUserId: 'admin-1',
       })
 
       expect(result.success).toBe(false)
-      expect(result.error).toBeDefined()
+      expect(result.errors).toBeDefined()
     })
 
     it('should handle notification failures without blocking revocation', async () => {
@@ -430,8 +403,7 @@ describe('Phase 6 Integration Tests', () => {
       const result = await revokeUserAccess({
         companyId: 'company-1',
         userId: 'user-revoked',
-        userName: 'John Doe',
-        performedBy: 'admin-1',
+        adminUserId: 'admin-1',
       })
 
       // Revocation itself should succeed

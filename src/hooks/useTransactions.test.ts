@@ -8,6 +8,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useTransactions, useNewTransaction, useNewLineItem } from './useTransactions'
 import type { JournalEntry } from '../types'
+import { TransactionStatus } from '../types/database.types'
 
 // Mock the store functions
 vi.mock('../store/transactions', () => ({
@@ -53,7 +54,7 @@ describe('useTransactions', () => {
           id: '1',
           companyId: 'comp-1',
           date: new Date(),
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [
             { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
             { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },
@@ -106,7 +107,7 @@ describe('useTransactions', () => {
         id: '1',
         companyId: 'comp-1',
         date: new Date(),
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [
           { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
           { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },
@@ -156,7 +157,7 @@ describe('useTransactions', () => {
       const newTransaction = {
         companyId: 'comp-1',
         date: new Date(),
-        status: 'draft' as const,
+        status: TransactionStatus.DRAFT,
         lines: [
           { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
           { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },
@@ -192,7 +193,7 @@ describe('useTransactions', () => {
       const invalidTransaction = {
         companyId: 'comp-1',
         date: new Date(),
-        status: 'draft' as const,
+        status: TransactionStatus.DRAFT,
         lines: [
           { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
           { id: 'l2', accountId: 'acc-2', debit: 0, credit: 75 }, // Unbalanced
@@ -216,7 +217,7 @@ describe('useTransactions', () => {
       const invalidTransaction = {
         companyId: 'comp-1',
         date: new Date(),
-        status: 'draft' as const,
+        status: TransactionStatus.DRAFT,
         lines: [
           { id: 'l1', accountId: '', debit: 100, credit: 0 }, // No account
         ],
@@ -245,7 +246,7 @@ describe('useTransactions', () => {
         id: '1',
         companyId: 'comp-1',
         date: new Date(),
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         memo: 'Updated memo',
         lines: [
           { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
@@ -316,7 +317,7 @@ describe('useTransactions', () => {
         id: '1',
         companyId: 'comp-1',
         date: new Date(),
-        status: 'draft',
+        status: TransactionStatus.DRAFT,
         lines: [],
         createdBy: 'user-1',
         createdAt: new Date(),
@@ -350,7 +351,7 @@ describe('useTransactions', () => {
         id: '1',
         companyId: 'comp-1',
         date: new Date(),
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [
           { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
           { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },
@@ -373,7 +374,7 @@ describe('useTransactions', () => {
       })
 
       expect(success).toBe(true)
-      expect(result.current.currentTransaction?.status).toBe('posted')
+      expect(result.current.currentTransaction?.status).toBe(TransactionStatus.POSTED)
     })
   })
 
@@ -383,7 +384,7 @@ describe('useTransactions', () => {
         id: '1',
         companyId: 'comp-1',
         date: new Date(),
-        status: 'void',
+        status: TransactionStatus.VOID,
         lines: [
           { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
           { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },
@@ -406,7 +407,7 @@ describe('useTransactions', () => {
       })
 
       expect(success).toBe(true)
-      expect(result.current.currentTransaction?.status).toBe('void')
+      expect(result.current.currentTransaction?.status).toBe(TransactionStatus.VOID)
     })
   })
 
@@ -419,7 +420,7 @@ describe('useTransactions', () => {
           id: '1',
           companyId: 'comp-1',
           date: new Date(),
-          status: 'draft',
+          status: TransactionStatus.DRAFT,
           lines: [
             { id: 'l1', accountId: 'acc-1', debit: 100, credit: 0 },
             { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },
@@ -455,7 +456,7 @@ describe('useTransactions', () => {
           id: '1',
           companyId: 'comp-1',
           date: new Date(),
-          status: 'draft',
+          status: TransactionStatus.DRAFT,
           lines: [
             { id: 'l1', accountId: 'acc-1', debit: 150, credit: 0 },
             { id: 'l2', accountId: 'acc-2', debit: 0, credit: 100 },
@@ -521,7 +522,7 @@ describe('useNewTransaction', () => {
     expect(result.current.id).toBeDefined()
     expect(result.current.companyId).toBe('comp-1')
     expect(result.current.createdBy).toBe('user-1')
-    expect(result.current.status).toBe('draft')
+    expect(result.current.status).toBe(TransactionStatus.DRAFT)
     expect(result.current.lines).toEqual([])
   })
 })

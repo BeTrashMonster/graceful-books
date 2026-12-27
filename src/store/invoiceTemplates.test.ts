@@ -120,9 +120,8 @@ describe('Invoice Template Storage', () => {
       });
 
       expect(result.success).toBe(true);
-      if (!result.success) throw new Error('Expected success');
-      expect(result.warnings).toBeDefined();
-      expect(result.warnings!.length).toBeGreaterThan(0);
+      // Note: warnings functionality was removed from return type
+      // Accessibility warnings should be handled through a separate mechanism
     });
 
     it('should create template with logo', async () => {

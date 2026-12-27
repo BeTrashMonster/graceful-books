@@ -20,34 +20,35 @@ import {
   getNodeColor,
   getHealthColor,
 } from './flowCalculations'
+import { AccountType, TransactionStatus } from '../types'
 import type { Account, JournalEntry } from '../types'
 
 describe('flowCalculations', () => {
   describe('mapAccountTypeToFlowNode', () => {
     it('should map asset types to assets node', () => {
-      expect(mapAccountTypeToFlowNode('asset')).toBe('assets')
+      expect(mapAccountTypeToFlowNode(AccountType.ASSET)).toBe('assets')
     })
 
     it('should map liability types to liabilities node', () => {
-      expect(mapAccountTypeToFlowNode('liability')).toBe('liabilities')
+      expect(mapAccountTypeToFlowNode(AccountType.LIABILITY)).toBe('liabilities')
     })
 
     it('should map equity types to equity node', () => {
-      expect(mapAccountTypeToFlowNode('equity')).toBe('equity')
+      expect(mapAccountTypeToFlowNode(AccountType.EQUITY)).toBe('equity')
     })
 
     it('should map income types to revenue node', () => {
-      expect(mapAccountTypeToFlowNode('income')).toBe('revenue')
-      expect(mapAccountTypeToFlowNode('other-income')).toBe('revenue')
+      expect(mapAccountTypeToFlowNode(AccountType.INCOME)).toBe('revenue')
+      expect(mapAccountTypeToFlowNode(AccountType.OTHER_INCOME)).toBe('revenue')
     })
 
     it('should map COGS to cogs node', () => {
-      expect(mapAccountTypeToFlowNode('cost-of-goods-sold')).toBe('cogs')
+      expect(mapAccountTypeToFlowNode(AccountType.COGS)).toBe('cogs')
     })
 
     it('should map expense types to expenses node', () => {
-      expect(mapAccountTypeToFlowNode('expense')).toBe('expenses')
-      expect(mapAccountTypeToFlowNode('other-expense')).toBe('expenses')
+      expect(mapAccountTypeToFlowNode(AccountType.EXPENSE)).toBe('expenses')
+      expect(mapAccountTypeToFlowNode(AccountType.OTHER_EXPENSE)).toBe('expenses')
     })
   })
 
@@ -56,33 +57,48 @@ describe('flowCalculations', () => {
       const accounts: Account[] = [
         {
           id: '1',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Cash',
-          type: 'asset',
-          isActive: true,
-          balance: 10000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '1000',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '10000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
         {
           id: '2',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Accounts Receivable',
-          type: 'asset',
-          isActive: true,
-          balance: 5000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '1200',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '5000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
         {
           id: '3',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Sales Revenue',
-          type: 'income',
-          isActive: true,
-          balance: 50000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '4000',
+          type: AccountType.INCOME,
+          active: true,
+          balance: '50000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
       ]
 
@@ -105,23 +121,33 @@ describe('flowCalculations', () => {
       const accounts: Account[] = [
         {
           id: '1',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Cash',
-          type: 'asset',
-          isActive: true,
-          balance: 10000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '1000',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '10000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
         {
           id: '2',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Old Account',
-          type: 'asset',
-          isActive: false,
-          balance: 5000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '1001',
+          type: AccountType.ASSET,
+          active: false,
+          balance: '5000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
       ]
 
@@ -136,24 +162,33 @@ describe('flowCalculations', () => {
       const accounts: Account[] = [
         {
           id: '1',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Cash',
-          type: 'asset',
-          isActive: true,
-          balance: 10000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '1000',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '10000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
         {
           id: '2',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Deleted Account',
-          type: 'asset',
-          isActive: true,
-          balance: 5000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          deletedAt: new Date(),
+          account_number: '1001',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '5000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: Date.now(),
+          version_vector: {},
         },
       ]
 
@@ -168,13 +203,18 @@ describe('flowCalculations', () => {
       const accounts: Account[] = [
         {
           id: '1',
-          companyId: 'c1',
+          company_id: 'c1',
           name: 'Cash',
-          type: 'asset',
-          isActive: true,
-          balance: 100000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          account_number: '1000',
+          type: AccountType.ASSET,
+          active: true,
+          balance: '100000.00',
+          description: null,
+          parent_id: null,
+          created_at: Date.now(),
+          updated_at: Date.now(),
+          deleted_at: null,
+          version_vector: {},
         },
       ]
 
@@ -192,7 +232,7 @@ describe('flowCalculations', () => {
         companyId: 'c1',
         date: new Date(),
         memo: 'Trade services for products (barter)',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [],
         createdBy: 'u1',
         createdAt: new Date(),
@@ -208,7 +248,7 @@ describe('flowCalculations', () => {
         companyId: 'c1',
         date: new Date(),
         memo: 'Trade agreement with vendor',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [],
         createdBy: 'u1',
         createdAt: new Date(),
@@ -224,7 +264,7 @@ describe('flowCalculations', () => {
         companyId: 'c1',
         date: new Date(),
         reference: 'BARTER-2024-001',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [],
         createdBy: 'u1',
         createdAt: new Date(),
@@ -240,7 +280,7 @@ describe('flowCalculations', () => {
         companyId: 'c1',
         date: new Date(),
         memo: 'Regular cash sale',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [],
         createdBy: 'u1',
         createdAt: new Date(),
@@ -256,7 +296,7 @@ describe('flowCalculations', () => {
         companyId: 'c1',
         date: new Date(),
         memo: 'BARTER TRANSACTION',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [],
         createdBy: 'u1',
         createdAt: new Date(),
@@ -275,7 +315,7 @@ describe('flowCalculations', () => {
           companyId: 'c1',
           date: new Date(),
           memo: 'Regular sale',
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [],
           createdBy: 'u1',
           createdAt: new Date(),
@@ -286,7 +326,7 @@ describe('flowCalculations', () => {
           companyId: 'c1',
           date: new Date(),
           memo: 'Barter transaction',
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [],
           createdBy: 'u1',
           createdAt: new Date(),
@@ -304,7 +344,7 @@ describe('flowCalculations', () => {
           companyId: 'c1',
           date: new Date(),
           memo: 'Regular sale',
-          status: 'posted',
+          status: TransactionStatus.POSTED,
           lines: [],
           createdBy: 'u1',
           createdAt: new Date(),

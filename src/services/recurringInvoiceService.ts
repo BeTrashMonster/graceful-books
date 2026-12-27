@@ -27,8 +27,8 @@ import {
   recordGeneratedInvoice,
 } from '../store/recurringInvoices';
 import { createInvoice, sendInvoice, getInvoices } from '../store/invoices';
-import type { EncryptionContext } from '../crypto/types';
-import { db } from '../db/database';
+import type { EncryptionContext } from '../store/receipts';
+import { db } from '../store/database';
 import { getDeviceId } from '../utils/device';
 import { incrementVersionVector } from '../db/crdt';
 import { logger } from '../utils/logger';
@@ -202,8 +202,8 @@ export async function generateInvoiceFromRecurring(
   try {
     // Get recurring invoice
     const recurringResult = await getRecurringInvoice(recurringInvoiceId, context);
-    if (!recurringResult.success) {
-      return { success: false, error: recurringResult.error.message };
+    if (!recurringResult.success || !recurringResult.data) {
+      return { success: false, error: recurringResult.error?.message ?? 'Failed to get recurring invoice' };
     }
 
     const recurringInvoice = recurringResult.data;
@@ -215,7 +215,7 @@ export async function generateInvoiceFromRecurring(
     // Generate invoice number
     const year = new Date(invoiceDate).getFullYear();
     const invoicesResult = await getInvoices(recurringInvoice.company_id);
-    const sequence = invoicesResult.success ? invoicesResult.data.length + 1 : 1;
+    const sequence = (invoicesResult.success && invoicesResult.data) ? invoicesResult.data.length + 1 : 1;
     const invoiceNumber = generateInvoiceNumber(year, sequence);
 
     // Calculate due date
@@ -238,8 +238,8 @@ export async function generateInvoiceFromRecurring(
       context
     );
 
-    if (!invoiceResult.success) {
-      return { success: false, error: invoiceResult.error.message };
+    if (!invoiceResult.success || !invoiceResult.data) {
+      return { success: false, error: invoiceResult.error?.message ?? 'Failed to create invoice' };
     }
 
     const invoice = invoiceResult.data;
@@ -332,7 +332,7 @@ export async function processRecurringInvoices(
   try {
     // Get all recurring invoices due for generation
     const dueResult = await getRecurringInvoicesDueForGeneration(companyId, context);
-    if (!dueResult.success) {
+    if (!dueResult.success || !dueResult.data) {
       serviceLogger.error('Failed to get recurring invoices due for generation', {
         error: dueResult.error,
       });
@@ -394,7 +394,7 @@ export async function getUpcomingRecurringInvoices(
     const recurringInvoicesResult = await db.recurringInvoices
       .where('[company_id+status]')
       .equals([companyId, 'ACTIVE'])
-      .and((inv) => !inv.deleted_at)
+      .and((inv: RecurringInvoice) => !inv.deleted_at)
       .toArray();
 
     const now = Date.now();
@@ -463,7 +463,7 @@ export async function calculateRecurringRevenue(
     const recurringInvoicesResult = await db.recurringInvoices
       .where('[company_id+status]')
       .equals([companyId, 'ACTIVE'])
-      .and((inv) => !inv.deleted_at)
+      .and((inv: RecurringInvoice) => !inv.deleted_at)
       .toArray();
 
     let monthlyRevenue = 0;
@@ -562,7 +562,7 @@ export async function previewRecurringInvoiceDates(
 ): Promise<Date[]> {
   try {
     const recurringResult = await getRecurringInvoice(recurringInvoiceId, context);
-    if (!recurringResult.success) {
+    if (!recurringResult.success || !recurringResult.data) {
       return [];
     }
 

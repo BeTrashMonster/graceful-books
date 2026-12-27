@@ -69,7 +69,7 @@ describe('Backup Completeness', () => {
 
     // Verify every non-excluded table appears in the export
     const missingTables: string[] = [];
-    const _emptyTables: string[] = []; // Reserved for tracking tables with no records
+    // Note: emptyTables tracking reserved for future enhancement
     const countMismatches: { table: string; expected: number; actual: number }[] = [];
 
     for (const tableName of allTableNames) {
@@ -330,7 +330,7 @@ describe('Live Database Export Check', () => {
     }[] = [];
 
     for (const tableName of allTableNames) {
-      const dbCount = dbCounts[tableName];
+      const dbCount = dbCounts[tableName] ?? 0;
 
       if (excludedTableNames.includes(tableName)) {
         report.push({

@@ -238,22 +238,24 @@ export function AuditLogViewer() {
     }
 
     try {
-      // Convert logs to match AuditLogEntity format
-      const logsToExport = allLogs.map(log => ({
+      // Convert logs to match AuditLog type format (snake_case)
+      const logsToExport: AuditLog[] = allLogs.map(log => ({
         id: log.id,
-        companyId: log.company_id,
-        userId: log.user_id,
-        deviceId: log.device_id || '',
+        company_id: log.company_id,
+        user_id: log.user_id,
+        device_id: log.device_id || null,
         action: log.action,
-        entityType: log.entity_type,
-        entityId: log.entity_id,
-        timestamp: new Date(log.timestamp),
-        changedFields: log.changed_fields || [],
-        beforeValues: log.before_value || undefined,
-        afterValues: log.after_value || undefined,
-        ipAddress: log.ip_address || undefined,
-        userAgent: log.user_agent || undefined,
-        _encrypted: { beforeValues: false, afterValues: false },
+        entity_type: log.entity_type,
+        entity_id: log.entity_id,
+        timestamp: log.timestamp,
+        changed_fields: log.changed_fields || [],
+        before_value: log.before_value || null,
+        after_value: log.after_value || null,
+        ip_address: log.ip_address || null,
+        user_agent: log.user_agent || null,
+        created_at: log.created_at,
+        updated_at: log.updated_at,
+        deleted_at: log.deleted_at,
       }))
 
       // Generate CSV

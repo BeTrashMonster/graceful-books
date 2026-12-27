@@ -11,7 +11,8 @@
  */
 
 import { type FC, useState, useMemo } from 'react'
-import type { JournalEntry, Account, TransactionType } from '../../types'
+import { TransactionType, TransactionStatus } from '../../types'
+import type { JournalEntry, Account } from '../../types'
 import { formatCurrency, formatDate, formatDateTime } from '../../utils/formatting'
 import { Button } from '../core/Button'
 import { TransactionStatusBadge } from './TransactionStatusBadge'
@@ -22,12 +23,12 @@ import styles from './TransactionDetailView.module.css'
 /**
  * Transaction types that show vendor
  */
-const VENDOR_TYPES: TransactionType[] = ['expense', 'check', 'bill', 'bill-payment']
+const VENDOR_TYPES: TransactionType[] = [TransactionType.EXPENSE, TransactionType.BILL, TransactionType.PAYMENT]
 
 /**
  * Transaction types that show customer
  */
-const CUSTOMER_TYPES: TransactionType[] = ['income', 'deposit', 'invoice', 'invoice-payment']
+const CUSTOMER_TYPES: TransactionType[] = [TransactionType.INVOICE, TransactionType.PAYMENT]
 
 export interface TransactionDetailViewProps {
   /**
@@ -91,9 +92,9 @@ export const TransactionDetailView: FC<TransactionDetailViewProps> = ({
   const showCustomer = transaction.transactionType && CUSTOMER_TYPES.includes(transaction.transactionType)
 
   // Check action availability
-  const isVoided = transaction.status === 'void'
-  const isReconciled = transaction.status === 'reconciled'
-  const canVoid = transaction.status === 'posted'
+  const isVoided = transaction.status === TransactionStatus.VOID
+  const isReconciled = transaction.status === TransactionStatus.RECONCILED
+  const canVoid = transaction.status === TransactionStatus.POSTED
   const canEdit = !isVoided
 
   // Calculate total amount

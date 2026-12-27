@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { generateARAgingReport, exportARAgingToCSV, getCustomerInvoiceDetails } from './arAgingReport.service'
 import type { ARAgingReportOptions, ARAgingReport } from '../../types/reports.types'
 import type { Invoice, Contact } from '../../types'
+import { ContactType } from '../../types'
 import { db } from '../../db/database'
 
 // Mock database
@@ -33,7 +34,7 @@ describe('A/R Aging Report Service', () => {
   const mockInvoices: Partial<Invoice>[] = [
     {
       id: 'inv-1',
-      company_id: mockCompanyId,
+      companyId: mockCompanyId,
       customer_id: 'cust-1',
       invoice_number: 'INV-001',
       invoice_date: new Date('2025-12-01').getTime() as any,
@@ -45,7 +46,7 @@ describe('A/R Aging Report Service', () => {
     },
     {
       id: 'inv-2',
-      company_id: mockCompanyId,
+      companyId: mockCompanyId,
       customer_id: 'cust-1',
       invoice_number: 'INV-002',
       invoice_date: new Date('2026-01-01').getTime() as any,
@@ -57,7 +58,7 @@ describe('A/R Aging Report Service', () => {
     },
     {
       id: 'inv-3',
-      company_id: mockCompanyId,
+      companyId: mockCompanyId,
       customer_id: 'cust-2',
       invoice_number: 'INV-003',
       invoice_date: new Date('2025-10-01').getTime() as any,
@@ -69,7 +70,7 @@ describe('A/R Aging Report Service', () => {
     },
     {
       id: 'inv-4',
-      company_id: mockCompanyId,
+      companyId: mockCompanyId,
       customer_id: 'cust-3',
       invoice_number: 'INV-004',
       invoice_date: new Date('2025-09-01').getTime() as any,
@@ -81,7 +82,7 @@ describe('A/R Aging Report Service', () => {
     },
     {
       id: 'inv-5',
-      company_id: mockCompanyId,
+      companyId: mockCompanyId,
       customer_id: 'cust-1',
       invoice_number: 'INV-005',
       invoice_date: new Date('2025-12-15').getTime() as any,
@@ -93,7 +94,7 @@ describe('A/R Aging Report Service', () => {
     },
     {
       id: 'inv-6',
-      company_id: mockCompanyId,
+      companyId: mockCompanyId,
       customer_id: 'cust-4',
       invoice_number: 'INV-006',
       invoice_date: new Date('2026-01-10').getTime() as any,
@@ -108,31 +109,31 @@ describe('A/R Aging Report Service', () => {
   const mockContacts: Partial<Contact>[] = [
     {
       id: 'cust-1',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Customer One',
-      type: 'customer',
-      isActive: true,
+      type: ContactType.CUSTOMER,
+      active: true,
     },
     {
       id: 'cust-2',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Customer Two',
-      type: 'customer',
-      isActive: true,
+      type: ContactType.CUSTOMER,
+      active: true,
     },
     {
       id: 'cust-3',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Customer Three',
-      type: 'customer',
-      isActive: true,
+      type: ContactType.CUSTOMER,
+      active: true,
     },
     {
       id: 'cust-4',
-      companyId: mockCompanyId,
+      company_id: mockCompanyId,
       name: 'Customer Four',
-      type: 'customer',
-      isActive: true,
+      type: ContactType.CUSTOMER,
+      active: true,
     },
   ]
 
@@ -304,7 +305,7 @@ describe('A/R Aging Report Service', () => {
       const healthyInvoices: Partial<Invoice>[] = [
         {
           id: 'inv-h1',
-          company_id: mockCompanyId,
+          companyId: mockCompanyId,
           customer_id: 'cust-1',
           invoice_number: 'INV-H1',
           invoice_date: mockAsOfDate.getTime() as any,
@@ -316,7 +317,7 @@ describe('A/R Aging Report Service', () => {
         },
         {
           id: 'inv-h2',
-          company_id: mockCompanyId,
+          companyId: mockCompanyId,
           customer_id: 'cust-2',
           invoice_number: 'INV-H2',
           invoice_date: mockAsOfDate.getTime() as any,
@@ -352,7 +353,7 @@ describe('A/R Aging Report Service', () => {
         ...mockInvoices,
         {
           id: 'inv-void',
-          company_id: mockCompanyId,
+          companyId: mockCompanyId,
           customer_id: 'cust-1',
           invoice_number: 'INV-VOID',
           invoice_date: mockAsOfDate.getTime() as any,
@@ -611,7 +612,6 @@ describe('A/R Aging Report Service', () => {
               {
                 id: 'inv-2',
                 invoiceNumber: 'INV-002',
-                invoiceDate: new Date('2026-01-01').getTime(),
                 dueDate: new Date('2026-01-31').getTime(),
                 amount: 500,
                 daysOverdue: 0,
@@ -628,7 +628,6 @@ describe('A/R Aging Report Service', () => {
               {
                 id: 'inv-1',
                 invoiceNumber: 'INV-001',
-                invoiceDate: new Date('2025-12-01').getTime(),
                 dueDate: new Date('2025-12-31').getTime(),
                 amount: 1000,
                 daysOverdue: 17,
@@ -636,7 +635,6 @@ describe('A/R Aging Report Service', () => {
               {
                 id: 'inv-5',
                 invoiceNumber: 'INV-005',
-                invoiceDate: new Date('2025-12-15').getTime(),
                 dueDate: new Date('2025-12-25').getTime(),
                 amount: 750,
                 daysOverdue: 23,
@@ -709,7 +707,6 @@ describe('A/R Aging Report Service', () => {
               {
                 id: 'inv-1',
                 invoiceNumber: 'INV-001',
-                invoiceDate: new Date('2025-12-01').getTime(),
                 dueDate: new Date('2025-12-31').getTime(),
                 amount: 1000,
                 daysOverdue: 17,

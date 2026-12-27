@@ -16,7 +16,7 @@ import {
   createAssessmentResults,
 } from './checklistGenerator';
 import { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklistItems.schema';
-import { BusinessType } from './types';
+import { BusinessModelType } from './types';
 import type { ChecklistItemTemplate, AssessmentResults } from './types';
 
 describe('checklistGenerator', () => {
@@ -24,7 +24,7 @@ describe('checklistGenerator', () => {
     userId: 'user-123',
     companyId: 'company-123',
     phase: ChecklistPhase.STABILIZE,
-    businessType: BusinessType.FREELANCER,
+    businessType: BusinessModelType.FREELANCER,
     literacyLevel: 2,
     hasEmployees: false,
     hasInventory: false,
@@ -81,7 +81,7 @@ describe('checklistGenerator', () => {
         ...testTemplate,
         customization: {
           titleVariants: {
-            [BusinessType.FREELANCER]: 'Freelancer Custom Title',
+            [BusinessModelType.FREELANCER]: 'Freelancer Custom Title',
           },
         },
       };
@@ -249,8 +249,8 @@ describe('checklistGenerator', () => {
     });
 
     it('should regenerate when business type changes', () => {
-      const current = { ...baseAssessment, businessType: BusinessType.PRODUCT_BUSINESS };
-      const previous = { ...baseAssessment, businessType: BusinessType.FREELANCER };
+      const current = { ...baseAssessment, businessType: BusinessModelType.PRODUCT_BUSINESS };
+      const previous = { ...baseAssessment, businessType: BusinessModelType.FREELANCER };
 
       expect(shouldRegenerateChecklist(current, previous)).toBe(true);
     });
@@ -344,7 +344,7 @@ describe('checklistGenerator', () => {
         userId: 'user-456',
         companyId: 'company-456',
         phase: ChecklistPhase.ORGANIZE,
-        businessType: BusinessType.CONSULTANT,
+        businessType: BusinessModelType.CONSULTANT,
         literacyLevel: 3,
         hasEmployees: true,
         sellsServices: true,
@@ -354,7 +354,7 @@ describe('checklistGenerator', () => {
       expect(assessment.userId).toBe('user-456');
       expect(assessment.companyId).toBe('company-456');
       expect(assessment.phase).toBe(ChecklistPhase.ORGANIZE);
-      expect(assessment.businessType).toBe(BusinessType.CONSULTANT);
+      expect(assessment.businessType).toBe(BusinessModelType.CONSULTANT);
       expect(assessment.literacyLevel).toBe(3);
       expect(assessment.hasEmployees).toBe(true);
       expect(assessment.sellsServices).toBe(true);
@@ -366,7 +366,7 @@ describe('checklistGenerator', () => {
         userId: 'user-789',
         companyId: 'company-789',
         phase: ChecklistPhase.STABILIZE,
-        businessType: BusinessType.FREELANCER,
+        businessType: BusinessModelType.FREELANCER,
         literacyLevel: 2,
       });
 

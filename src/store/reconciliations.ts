@@ -9,13 +9,14 @@
  */
 
 import { db } from './database';
-import type {
-  Reconciliation,
+import {
+  ReconciliationStatus,
+  type Reconciliation,
 } from '../types/database.types';
 import type {
   DatabaseResult,
   DatabaseError,
-} from './types';
+} from './receipts';
 import type {
   ParsedStatement,
   TransactionMatch,
@@ -50,7 +51,7 @@ export async function createReconciliation(data: {
       statement_period_end: new Date(data.statement.statementPeriod.endDate).getTime(),
       opening_balance: String(openingBalance),
       closing_balance: String(closingBalance),
-      status: 'DRAFT',
+      status: ReconciliationStatus.DRAFT,
       statement_data: JSON.stringify(data.statement), // Should be encrypted
       matched_transactions: JSON.stringify([]), // Should be encrypted
       unmatched_statement_items: JSON.stringify(
@@ -172,7 +173,7 @@ export async function completeReconciliation(
 
     const updated: Reconciliation = {
       ...reconciliation,
-      status: 'COMPLETED',
+      status: ReconciliationStatus.COMPLETED,
       discrepancy: String(discrepancy),
       notes: notes ?? null,
       completed_at: now.getTime(),

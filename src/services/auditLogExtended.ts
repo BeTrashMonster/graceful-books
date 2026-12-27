@@ -234,9 +234,9 @@ export async function searchAuditLogs(
           bVal = b.timestamp;
       }
 
-      // Convert dates to numbers for comparison
-      const aComp = aVal instanceof Date ? aVal.getTime() : aVal;
-      const bComp = bVal instanceof Date ? bVal.getTime() : bVal;
+      // Convert to comparable values
+      const aComp = aVal ?? 0;
+      const bComp = bVal ?? 0;
 
       if (aComp < bComp) return sortOrder === 'asc' ? -1 : 1;
       if (aComp > bComp) return sortOrder === 'asc' ? 1 : -1;

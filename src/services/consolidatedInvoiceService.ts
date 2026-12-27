@@ -26,6 +26,7 @@ import type {
   Result,
   Contact,
 } from '../types'
+import { ContactType } from '../types'
 
 // =============================================================================
 // Types and Interfaces
@@ -140,7 +141,7 @@ export async function validateSubAccounts(
     return result
   }
 
-  if (parentContact.type !== 'customer' && parentContact.type !== 'both') {
+  if (parentContact.type !== ContactType.CUSTOMER && parentContact.type !== ContactType.BOTH) {
     result.isValid = false
     result.errors.push(`Parent account ${parentAccountId} is not a customer`)
   }

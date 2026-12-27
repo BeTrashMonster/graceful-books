@@ -175,7 +175,8 @@ describe('Session Security', () => {
       expect(session.version_vector).toBeDefined();
       // Version vector uses hashed device ID, not plain text
       const deviceIdKey = Object.keys(session.version_vector)[0];
-      expect(session.version_vector[deviceIdKey]).toBe(1);
+      expect(deviceIdKey).toBeDefined();
+      expect(session.version_vector[deviceIdKey!]).toBe(1);
     });
   });
 

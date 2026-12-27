@@ -14,7 +14,7 @@
 
 import { nanoid } from 'nanoid';
 import { db } from '../db/database';
-import type { DatabaseResult } from '../types/database.types';
+import type { DatabaseResult } from '../store/types';
 import type { Payment, PaymentGateway, PaymentStatus } from '../db/schema/payments.schema';
 import { createDefaultPayment, validatePayment } from '../db/schema/payments.schema';
 import { getDeviceId } from '../utils/device';

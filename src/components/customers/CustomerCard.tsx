@@ -58,18 +58,11 @@ export interface CustomerCardProps {
 
 /**
  * Format address for display
+ * Note: address is stored as a string in the database
  */
 function formatAddress(customer: Contact): string | null {
   if (!customer.address) return null
-
-  const { line1, line2, city, state, postalCode } = customer.address
-  const parts = [
-    line1,
-    line2,
-    `${city}, ${state} ${postalCode}`,
-  ].filter(Boolean)
-
-  return parts.join(', ')
+  return customer.address
 }
 
 /**
@@ -115,7 +108,7 @@ export const CustomerCard: FC<CustomerCardProps> = ({
       className={clsx(
         styles.customerCard,
         styles[variant],
-        !customer.isActive && styles.inactive,
+        !customer.active && styles.inactive,
         onClick && styles.clickable,
         className
       )}
@@ -137,7 +130,7 @@ export const CustomerCard: FC<CustomerCardProps> = ({
       <div className={styles.header}>
         <div className={styles.titleSection}>
           <h3 className={styles.customerName}>{customer.name}</h3>
-          {!customer.isActive && (
+          {!customer.active && (
             <span className={styles.inactiveBadge} aria-label="Inactive customer">
               Inactive
             </span>

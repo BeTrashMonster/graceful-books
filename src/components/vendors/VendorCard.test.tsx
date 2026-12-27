@@ -11,6 +11,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { VendorCard, type VendorCardProps } from './VendorCard'
 import type { Vendor } from '../../types/vendor.types'
+import { ContactType, ContactAccountType } from '../../types/database.types'
 
 describe('VendorCard', () => {
   const mockOnEdit = vi.fn()
@@ -19,25 +20,24 @@ describe('VendorCard', () => {
 
   const createMockVendor = (overrides?: Partial<Vendor>): Vendor => ({
     id: 'vendor-123',
-    companyId: 'company-123',
-    type: 'vendor',
+    company_id: 'company-123',
+    type: ContactType.VENDOR,
     name: 'Test Vendor',
     email: 'test@example.com',
     phone: '555-1234',
-    address: {
-      line1: '123 Main St',
-      line2: 'Suite 100',
-      city: 'Test City',
-      state: 'TS',
-      postalCode: '12345',
-      country: 'US',
-    },
-    taxId: '12-3456789',
-    is1099Eligible: true,
+    address: '123 Main St, Suite 100, Test City, TS 12345',
+    tax_id: '12-3456789',
+    is_1099_eligible: true,
     notes: 'Test notes about this vendor',
-    isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    active: true,
+    balance: '0.00',
+    parent_id: null,
+    account_type: ContactAccountType.STANDALONE,
+    hierarchy_level: 0,
+    version_vector: {},
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
     ...overrides,
   })
 
@@ -109,7 +109,7 @@ describe('VendorCard', () => {
 
   describe('Status Badges', () => {
     it('should show inactive badge when vendor is inactive', () => {
-      const inactiveVendor = createMockVendor({ isActive: false })
+      const inactiveVendor = createMockVendor({ active: false })
 
       render(<VendorCard {...defaultProps} vendor={inactiveVendor} />)
 
@@ -118,7 +118,7 @@ describe('VendorCard', () => {
     })
 
     it('should not show inactive badge when vendor is active', () => {
-      const activeVendor = createMockVendor({ isActive: true })
+      const activeVendor = createMockVendor({ active: true })
 
       render(<VendorCard {...defaultProps} vendor={activeVendor} />)
 
@@ -133,7 +133,7 @@ describe('VendorCard', () => {
     })
 
     it('should not show 1099 badge when vendor is not eligible', () => {
-      const nonEligibleVendor = createMockVendor({ is1099Eligible: false })
+      const nonEligibleVendor = createMockVendor({ is_1099_eligible: false })
 
       render(<VendorCard {...defaultProps} vendor={nonEligibleVendor} />)
 
@@ -283,7 +283,7 @@ describe('VendorCard', () => {
     })
 
     it('should handle missing tax ID gracefully', () => {
-      const vendorWithoutTaxId = createMockVendor({ taxId: undefined })
+      const vendorWithoutTaxId = createMockVendor({ tax_id: undefined })
 
       render(<VendorCard {...defaultProps} vendor={vendorWithoutTaxId} />)
 
@@ -315,7 +315,7 @@ describe('VendorCard', () => {
     })
 
     it('should have accessible labels for badges', () => {
-      const inactiveVendor = createMockVendor({ isActive: false, is1099Eligible: true })
+      const inactiveVendor = createMockVendor({ active: false, is_1099_eligible: true })
 
       render(<VendorCard {...defaultProps} vendor={inactiveVendor} />)
 
@@ -363,7 +363,7 @@ describe('VendorCard', () => {
     })
 
     it('should apply inactive class when vendor is inactive', () => {
-      const inactiveVendor = createMockVendor({ isActive: false })
+      const inactiveVendor = createMockVendor({ active: false })
       const { container } = render(<VendorCard {...defaultProps} vendor={inactiveVendor} />)
 
       const card = container.firstChild as HTMLElement
@@ -394,13 +394,7 @@ describe('VendorCard', () => {
 
     it('should format address without line 2', () => {
       const vendorWithoutLine2 = createMockVendor({
-        address: {
-          line1: '456 Oak Ave',
-          city: 'Another City',
-          state: 'CA',
-          postalCode: '98765',
-          country: 'US',
-        },
+        address: '456 Oak Ave, Another City, CA 98765',
       })
 
       render(<VendorCard {...defaultProps} vendor={vendorWithoutLine2} variant="default" />)

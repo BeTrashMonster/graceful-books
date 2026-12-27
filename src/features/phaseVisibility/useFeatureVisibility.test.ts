@@ -7,6 +7,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useFeatureVisibility } from './useFeatureVisibility';
 import type { UseFeatureVisibilityOptions } from './useFeatureVisibility';
 import type { FeatureId } from './types';
+import { BusinessPhase } from '../../features/assessment/types';
 
 describe('useFeatureVisibility', () => {
   beforeEach(() => {
@@ -19,7 +20,7 @@ describe('useFeatureVisibility', () => {
     it('should allow access to features in current phase', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -31,7 +32,7 @@ describe('useFeatureVisibility', () => {
     it('should deny access to features in higher phases', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -43,7 +44,7 @@ describe('useFeatureVisibility', () => {
     it('should allow access to previous phase features', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'organize',
+          currentPhase: BusinessPhase.ORGANIZE,
           userId: 'test-user',
         })
       );
@@ -57,7 +58,7 @@ describe('useFeatureVisibility', () => {
     it('should show visible features based on phase rules', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -69,7 +70,7 @@ describe('useFeatureVisibility', () => {
     it('should hide features not in visibility rules', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -81,7 +82,7 @@ describe('useFeatureVisibility', () => {
     it('should show all features when showAllFeatures is true', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
           initialShowAllFeatures: true,
         })
@@ -96,7 +97,7 @@ describe('useFeatureVisibility', () => {
     it('should return detailed access information', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -116,7 +117,7 @@ describe('useFeatureVisibility', () => {
     it('should return feature metadata', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -130,7 +131,7 @@ describe('useFeatureVisibility', () => {
     it('should return undefined for non-existent features', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -144,13 +145,13 @@ describe('useFeatureVisibility', () => {
     it('should provide complete visibility state', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
 
       const state = result.current.state;
-      expect(state.currentPhase).toBe('stabilize');
+      expect(state.currentPhase).toBe(BusinessPhase.STABILIZE);
       expect(state.allFeatures.length).toBeGreaterThan(0);
       expect(state.accessibleFeatures.length).toBeGreaterThan(0);
       expect(state.showAllFeatures).toBe(false);
@@ -159,7 +160,7 @@ describe('useFeatureVisibility', () => {
     it('should include recently unlocked features', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'organize',
+          currentPhase: BusinessPhase.ORGANIZE,
           userId: 'test-user',
         })
       );
@@ -173,7 +174,7 @@ describe('useFeatureVisibility', () => {
     it('should toggle show all features', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
           initialShowAllFeatures: false,
         })
@@ -197,7 +198,7 @@ describe('useFeatureVisibility', () => {
     it('should set show all features directly', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -218,7 +219,7 @@ describe('useFeatureVisibility', () => {
     it('should persist show all features preference to localStorage', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -239,14 +240,14 @@ describe('useFeatureVisibility', () => {
     it('should detect unlocked features when phase increases', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
 
       let unlockedFeatures: string[] = [];
       act(() => {
-        unlockedFeatures = result.current.handlePhaseChange('organize');
+        unlockedFeatures = result.current.handlePhaseChange(BusinessPhase.ORGANIZE);
       });
 
       expect(unlockedFeatures.length).toBeGreaterThan(0);
@@ -259,21 +260,21 @@ describe('useFeatureVisibility', () => {
 
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
           onFeatureUnlock,
         })
       );
 
       act(() => {
-        result.current.handlePhaseChange('organize');
+        result.current.handlePhaseChange(BusinessPhase.ORGANIZE);
       });
 
       expect(onFeatureUnlock).toHaveBeenCalled();
       expect(onFeatureUnlock).toHaveBeenCalledWith(
         expect.objectContaining({
-          newPhase: 'organize',
-          oldPhase: 'stabilize',
+          newPhase: BusinessPhase.ORGANIZE,
+          oldPhase: BusinessPhase.STABILIZE,
         })
       );
     });
@@ -283,14 +284,14 @@ describe('useFeatureVisibility', () => {
 
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'organize',
+          currentPhase: BusinessPhase.ORGANIZE,
           userId: 'test-user',
           onFeatureUnlock,
         })
       );
 
       act(() => {
-        result.current.handlePhaseChange('organize');
+        result.current.handlePhaseChange(BusinessPhase.ORGANIZE);
       });
 
       expect(onFeatureUnlock).not.toHaveBeenCalled();
@@ -301,14 +302,14 @@ describe('useFeatureVisibility', () => {
     it('should remove feature from recently unlocked', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
 
       // Trigger unlock
       act(() => {
-        result.current.handlePhaseChange('organize');
+        result.current.handlePhaseChange(BusinessPhase.ORGANIZE);
       });
 
       const unlockedBefore = result.current.getRecentlyUnlocked();
@@ -327,14 +328,14 @@ describe('useFeatureVisibility', () => {
     it('should persist dismissed unlocks', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
 
       // Trigger unlock
       act(() => {
-        result.current.handlePhaseChange('organize');
+        result.current.handlePhaseChange(BusinessPhase.ORGANIZE);
       });
 
       // Dismiss unlock
@@ -354,14 +355,14 @@ describe('useFeatureVisibility', () => {
     it('should return features unlocked and not dismissed', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
 
       // Trigger unlock
       act(() => {
-        result.current.handlePhaseChange('organize');
+        result.current.handlePhaseChange(BusinessPhase.ORGANIZE);
       });
 
       const unlocked = result.current.getRecentlyUnlocked();
@@ -385,14 +386,14 @@ describe('useFeatureVisibility', () => {
         userId: 'test-user',
         showAllFeatures: true,
         dismissedUnlocks: ['categories'],
-        lastSeenPhase: 'organize',
+        lastSeenPhase: BusinessPhase.ORGANIZE,
         updatedAt: new Date().toISOString(),
       };
       localStorage.setItem('graceful_books_feature_visibility_prefs', JSON.stringify(prefs));
 
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'organize',
+          currentPhase: BusinessPhase.ORGANIZE,
           userId: 'test-user',
         })
       );
@@ -406,14 +407,14 @@ describe('useFeatureVisibility', () => {
         userId: 'other-user',
         showAllFeatures: true,
         dismissedUnlocks: [],
-        lastSeenPhase: 'organize',
+        lastSeenPhase: BusinessPhase.ORGANIZE,
         updatedAt: new Date().toISOString(),
       };
       localStorage.setItem('graceful_books_feature_visibility_prefs', JSON.stringify(prefs));
 
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
           initialShowAllFeatures: false,
         })
@@ -425,7 +426,7 @@ describe('useFeatureVisibility', () => {
     it('should handle missing localStorage gracefully', () => {
       const { result } = renderHook(() =>
         useFeatureVisibility({
-          currentPhase: 'stabilize',
+          currentPhase: BusinessPhase.STABILIZE,
           userId: 'test-user',
         })
       );
@@ -443,7 +444,7 @@ describe('useFeatureVisibility', () => {
         (props: UseFeatureVisibilityOptions) => useFeatureVisibility(props),
         {
           initialProps: {
-            currentPhase: 'stabilize',
+            currentPhase: BusinessPhase.STABILIZE,
             userId: 'test-user',
             onFeatureUnlock,
           } as UseFeatureVisibilityOptions,
@@ -452,7 +453,7 @@ describe('useFeatureVisibility', () => {
 
       // Change phase
       rerender({
-        currentPhase: 'organize',
+        currentPhase: BusinessPhase.ORGANIZE,
         userId: 'test-user',
         onFeatureUnlock,
       });

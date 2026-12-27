@@ -309,7 +309,7 @@ describe('GATE 1.4: Permission Matrix Exhaustive Tests', () => {
     it.skip('all permission violations are logged to audit trail', async () => {
       const context = createRequestContext(UserRole.VIEW_ONLY);
       const auditChain = permissionService.getAuditChain();
-      const _initialCount = auditChain.getEntries().length;
+      // const initialCount = auditChain.getEntries().length; // For future use
 
       // Attempt various violations
       const violations = [

@@ -6,19 +6,10 @@
  */
 
 import type { BaseEntity, VersionVector } from './database.types';
+import { ReconciliationStatus } from './database.types';
 
-// ============================================================================
-// Reconciliation Status
-// ============================================================================
-
-/**
- * Status of a reconciliation session
- */
-export enum ReconciliationStatus {
-  DRAFT = 'DRAFT', // In progress
-  COMPLETED = 'COMPLETED', // Successfully completed
-  ABANDONED = 'ABANDONED', // User abandoned without completing
-}
+// Re-export canonical ReconciliationStatus from database.types.ts
+export { ReconciliationStatus };
 
 // ============================================================================
 // Statement Types

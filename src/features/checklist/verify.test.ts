@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklistItems.schema';
-import { BusinessType } from './types';
+import { BusinessModelType } from './types';
 import {
   generateChecklistItems,
   previewChecklistGeneration,
@@ -37,7 +37,7 @@ describe('Checklist Module Integration', () => {
       userId: 'test-user',
       companyId: 'test-company',
       phase: ChecklistPhase.STABILIZE,
-      businessType: BusinessType.FREELANCER,
+      businessType: BusinessModelType.FREELANCER,
       literacyLevel: 2,
       sellsServices: true,
       needsInvoicing: true,
@@ -65,7 +65,7 @@ describe('Checklist Module Integration', () => {
       userId: 'freelancer',
       companyId: 'company-1',
       phase: ChecklistPhase.ORGANIZE,
-      businessType: BusinessType.FREELANCER,
+      businessType: BusinessModelType.FREELANCER,
       literacyLevel: 2,
       sellsServices: true,
       needsInvoicing: true,
@@ -75,7 +75,7 @@ describe('Checklist Module Integration', () => {
       userId: 'product-biz',
       companyId: 'company-2',
       phase: ChecklistPhase.ORGANIZE,
-      businessType: BusinessType.PRODUCT_BUSINESS,
+      businessType: BusinessModelType.PRODUCT_BUSINESS,
       literacyLevel: 2,
       sellsProducts: true,
       hasInventory: true,
@@ -105,7 +105,7 @@ describe('Checklist Module Integration', () => {
       userId: 'beginner',
       companyId: 'company-1',
       phase: ChecklistPhase.BUILD,
-      businessType: BusinessType.CONSULTANT,
+      businessType: BusinessModelType.CONSULTANT,
       literacyLevel: 1,
     });
 
@@ -113,7 +113,7 @@ describe('Checklist Module Integration', () => {
       userId: 'advanced',
       companyId: 'company-2',
       phase: ChecklistPhase.BUILD,
-      businessType: BusinessType.CONSULTANT,
+      businessType: BusinessModelType.CONSULTANT,
       literacyLevel: 5,
     });
 
@@ -129,7 +129,7 @@ describe('Checklist Module Integration', () => {
       userId: 'preview-user',
       companyId: 'preview-company',
       phase: ChecklistPhase.ORGANIZE,
-      businessType: BusinessType.AGENCY,
+      businessType: BusinessModelType.AGENCY,
       literacyLevel: 3,
       hasEmployees: true,
     });
@@ -147,16 +147,16 @@ describe('Checklist Module Integration', () => {
 
   it('should handle all business types', () => {
     const businessTypes = [
-      BusinessType.FREELANCER,
-      BusinessType.CONSULTANT,
-      BusinessType.CREATIVE,
-      BusinessType.SERVICE_PROVIDER,
-      BusinessType.PRODUCT_BUSINESS,
-      BusinessType.ECOMMERCE,
-      BusinessType.AGENCY,
-      BusinessType.RETAIL,
-      BusinessType.RESTAURANT,
-      BusinessType.OTHER,
+      BusinessModelType.FREELANCER,
+      BusinessModelType.CONSULTANT,
+      BusinessModelType.CREATIVE,
+      BusinessModelType.SERVICE_PROVIDER,
+      BusinessModelType.PRODUCT_BUSINESS,
+      BusinessModelType.ECOMMERCE,
+      BusinessModelType.AGENCY,
+      BusinessModelType.RETAIL,
+      BusinessModelType.RESTAURANT,
+      BusinessModelType.OTHER,
     ];
 
     businessTypes.forEach((businessType) => {
@@ -180,7 +180,7 @@ describe('Checklist Module Integration', () => {
         userId: 'test',
         companyId: 'test',
         phase: ChecklistPhase.STABILIZE,
-        businessType: BusinessType.FREELANCER,
+        businessType: BusinessModelType.FREELANCER,
         literacyLevel: 2,
       })
     );
@@ -212,7 +212,7 @@ describe('Checklist Module Integration', () => {
       userId: 'integrity-test',
       companyId: 'integrity-company',
       phase: ChecklistPhase.ORGANIZE,
-      businessType: BusinessType.CONSULTANT,
+      businessType: BusinessModelType.CONSULTANT,
       literacyLevel: 3,
     });
 

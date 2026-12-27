@@ -274,10 +274,10 @@ export class KeyRotationService {
   private async countEntitiesForReEncryption(companyId: string): Promise<EntityTypeCount> {
     try {
       const [accounts, transactions, contacts, users] = await Promise.all([
-        db.accounts.where('company_id').equals(companyId).and((a: any) => !a.deletedAt).count(),
-        db.transactions.where('company_id').equals(companyId).and((t: any) => !t.deletedAt).count(),
-        db.contacts.where('company_id').equals(companyId).and((c: any) => !c.deletedAt).count(),
-        db.users.where('email').notEqual('').and((u: any) => !u.deletedAt).count(), // All users
+        db.accounts.where('company_id').equals(companyId).and((a: any) => !a.deleted_at).count(),
+        db.transactions.where('company_id').equals(companyId).and((t: any) => !t.deleted_at).count(),
+        db.contacts.where('company_id').equals(companyId).and((c: any) => !c.deleted_at).count(),
+        db.users.where('email').notEqual('').and((u: any) => !u.deleted_at).count(), // All users
       ]);
 
       return {
@@ -361,7 +361,7 @@ export class KeyRotationService {
     const accounts = await db.accounts
       .where('company_id')
       .equals(job.companyId)
-      .and((a) => !a.deletedAt)
+      .and((a) => !a.deleted_at)
       .toArray();
 
     for (let i = 0; i < accounts.length; i += this.BATCH_SIZE) {
@@ -371,7 +371,7 @@ export class KeyRotationService {
       const updates = batch.map((account) => ({
         ...account,
         updated_at: Date.now(),
-        versionVector: incrementVersionVector(account.versionVector),
+        version_vector: incrementVersionVector(account.version_vector),
       }));
 
       await db.accounts.bulkPut(updates);
@@ -392,7 +392,7 @@ export class KeyRotationService {
     const transactions = await db.transactions
       .where('company_id')
       .equals(job.companyId)
-      .and((t) => !t.deletedAt)
+      .and((t) => !t.deleted_at)
       .toArray();
 
     for (let i = 0; i < transactions.length; i += this.BATCH_SIZE) {
@@ -401,7 +401,7 @@ export class KeyRotationService {
       const updates = batch.map((transaction) => ({
         ...transaction,
         updated_at: Date.now(),
-        versionVector: incrementVersionVector(transaction.versionVector),
+        version_vector: incrementVersionVector(transaction.version_vector),
       }));
 
       await db.transactions.bulkPut(updates);
@@ -433,7 +433,7 @@ export class KeyRotationService {
     const contacts = await db.contacts
       .where('company_id')
       .equals(job.companyId)
-      .and((c) => !c.deletedAt)
+      .and((c) => !c.deleted_at)
       .toArray();
 
     for (let i = 0; i < contacts.length; i += this.BATCH_SIZE) {
@@ -442,7 +442,7 @@ export class KeyRotationService {
       const updates = batch.map((contact) => ({
         ...contact,
         updated_at: Date.now(),
-        versionVector: incrementVersionVector(contact.versionVector),
+        version_vector: incrementVersionVector(contact.version_vector),
       }));
 
       await db.contacts.bulkPut(updates);
@@ -461,7 +461,7 @@ export class KeyRotationService {
     const users = await db.users
       .where('email')
       .notEqual('')
-      .and((u) => !u.deletedAt)
+      .and((u) => !u.deleted_at)
       .toArray();
 
     for (let i = 0; i < users.length; i += this.BATCH_SIZE) {
@@ -470,7 +470,7 @@ export class KeyRotationService {
       const updates = batch.map((user) => ({
         ...user,
         updated_at: Date.now(),
-        versionVector: incrementVersionVector(user.versionVector),
+        version_vector: incrementVersionVector(user.version_vector),
       }));
 
       await db.users.bulkPut(updates);
@@ -488,7 +488,7 @@ export class KeyRotationService {
     if (company) {
       await db.companies.update(company.id, {
         // master_key_id: newMasterKeyId, // Uncomment when schema includes this field
-        version_vector: incrementVersionVector(company.versionVector),
+        version_vector: incrementVersionVector(company.version_vector),
       } as any);
     }
   }

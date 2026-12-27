@@ -20,8 +20,9 @@ import { Input } from '../forms/Input'
 import { Select, type SelectOption } from '../forms/Select'
 import { Checkbox } from '../forms/Checkbox'
 import { useAccounts } from '../../hooks/useAccounts'
-import type { Product } from '../../store/products'
-import type { Account } from '../../types'
+import type { Product } from '../../types/database.types'
+import { AccountType } from '../../types/database.types'
+import type { Account } from '../../types/database.types'
 import styles from './CatalogForm.module.css'
 
 export interface CatalogFormProps {
@@ -137,12 +138,12 @@ function buildHierarchicalOptions(
   const filtered = accounts.filter(typeFilter)
 
   // Create a map of parent to children
-  // Use 'ROOT' as key for top-level accounts (parentAccountId is null or undefined)
+  // Use 'ROOT' as key for top-level accounts (parent_id is null or undefined)
   const childrenMap = new Map<string, Account[]>()
   childrenMap.set('ROOT', [])
 
   filtered.forEach((acc) => {
-    const parentId = acc.parentAccountId || 'ROOT'
+    const parentId = acc.parent_id || 'ROOT'
     if (!childrenMap.has(parentId)) {
       childrenMap.set(parentId, [])
     }
@@ -156,8 +157,8 @@ function buildHierarchicalOptions(
     const children = childrenMap.get(parentId) || []
     // Sort by account number, then name
     children.sort((a, b) => {
-      if (a.accountNumber && b.accountNumber) {
-        return a.accountNumber.localeCompare(b.accountNumber)
+      if (a.account_number && b.account_number) {
+        return a.account_number.localeCompare(b.account_number)
       }
       return a.name.localeCompare(b.name)
     })
@@ -165,8 +166,8 @@ function buildHierarchicalOptions(
     children.forEach((acc) => {
       const indent = '\u00A0\u00A0\u00A0\u00A0'.repeat(level) // Non-breaking spaces for indent
       const prefix = level > 0 ? '└ ' : ''
-      const label = acc.accountNumber
-        ? `${indent}${prefix}${acc.accountNumber} - ${acc.name}`
+      const label = acc.account_number
+        ? `${indent}${prefix}${acc.account_number} - ${acc.name}`
         : `${indent}${prefix}${acc.name}`
 
       options.push({ value: acc.id, label })
@@ -191,20 +192,20 @@ export const CatalogForm: FC<CatalogFormProps> = ({
   defaultType = 'product',
 }) => {
   const isEditMode = !!item
-  const { accounts, isLoading: accountsLoading } = useAccounts({ companyId, isActive: true })
+  const { accounts, isLoading: accountsLoading } = useAccounts({ company_id: companyId, active: true })
 
   // Form state
   const [formData, setFormData] = useState<CatalogFormData>({
     name: item?.name || '',
-    type: item?.type || defaultType,
+    type: item?.type === 'PRODUCT' ? 'product' : item?.type === 'SERVICE' ? 'service' : defaultType,
     sku: item?.sku || '',
     description: item?.description || '',
-    price: item?.price || 0,
-    cost: item?.type === 'product' ? item?.cost : undefined,
-    incomeAccountId: item?.incomeAccountId || '',
-    expenseAccountId: item?.type === 'product' ? (item?.expenseAccountId || '') : '',
+    price: item?.unit_price ? parseFloat(item.unit_price) : 0,
+    cost: (item?.type === 'PRODUCT' && item?.cost) ? parseFloat(item.cost) : undefined,
+    incomeAccountId: item?.income_account_id || '',
+    expenseAccountId: (item?.type === 'PRODUCT') ? (item?.expense_account_id || '') : '',
     taxable: item?.taxable ?? true,
-    isActive: item?.isActive ?? true,
+    isActive: item?.active ?? true,
   })
 
   const [errors, setErrors] = useState<ValidationErrors>({})
@@ -214,20 +215,20 @@ export const CatalogForm: FC<CatalogFormProps> = ({
   const incomeAccountOptions: SelectOption[] = useMemo(() => {
     return buildHierarchicalOptions(
       accounts,
-      (acc) => acc.type === 'income' || acc.type === 'other-income'
+      (acc) => acc.type === AccountType.INCOME || acc.type === AccountType.OTHER_INCOME
     )
   }, [accounts])
 
   // Cost Allocation accounts - full COA ordered by relevance
   // Order: COGS, Expenses, Assets, Liabilities, Equities, Income
   const costAllocationOptions: SelectOption[] = useMemo(() => {
-    const typeGroups: string[][] = [
-      ['cost-of-goods-sold'],
-      ['expense', 'other-expense'],
-      ['asset'],
-      ['liability'],
-      ['equity'],
-      ['income', 'other-income'],
+    const typeGroups: AccountType[][] = [
+      [AccountType.COGS],
+      [AccountType.EXPENSE, AccountType.OTHER_EXPENSE],
+      [AccountType.ASSET],
+      [AccountType.LIABILITY],
+      [AccountType.EQUITY],
+      [AccountType.INCOME, AccountType.OTHER_INCOME],
     ]
 
     const options: SelectOption[] = []

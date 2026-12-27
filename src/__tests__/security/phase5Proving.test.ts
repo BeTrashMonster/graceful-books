@@ -141,7 +141,7 @@ describe('Phase 5.1: MCP Server Security Framework', () => {
       const tool: ToolDescription = {
         name: 'list_transactions',
         description: 'Lists all transactions from the connected account',
-        parameters: [{ name: 'limit', type: 'number', description: 'Max results' }],
+        parameters: [{ name: 'limit', type: 'number', description: 'Max results', required: false }],
       };
 
       const result = validateToolDescription(tool);

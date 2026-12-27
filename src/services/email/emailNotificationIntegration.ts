@@ -8,7 +8,7 @@
 import { logger } from '../../utils/logger';
 import { emailService } from './email.service';
 import { EmailTemplateType, EmailPriority } from '../../types/ic4-email.types';
-import type { NotificationType } from '../multiUser/notification.service';
+import type { UserEventNotificationType } from '../multiUser/notification.service';
 
 const log = logger.child('EmailNotificationIntegration');
 
@@ -16,7 +16,7 @@ const log = logger.child('EmailNotificationIntegration');
  * Map notification types to email templates
  */
 const NOTIFICATION_TO_EMAIL_MAP: Partial<
-  Record<NotificationType, EmailTemplateType>
+  Record<UserEventNotificationType, EmailTemplateType>
 > = {
   // These notification types don't have email templates yet
   // They would be added as new features are built
@@ -30,7 +30,7 @@ export async function sendEmailNotification(params: {
   userId: string;
   recipientEmail: string;
   recipientName: string;
-  notificationType: NotificationType;
+  notificationType: UserEventNotificationType;
   variables: Record<string, string>;
 }): Promise<void> {
   try {

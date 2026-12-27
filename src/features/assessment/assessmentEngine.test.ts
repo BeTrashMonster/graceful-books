@@ -24,7 +24,7 @@ import {
   getNextQuestion,
   getProgressMessage,
 } from './assessmentEngine';
-import { AssessmentSection, AssessmentProgress, BusinessType, RevenueRange } from './types';
+import { AssessmentSection, AssessmentProgress, LegalEntityType, RevenueRange } from './types';
 import { getSections } from './questions';
 
 describe('Assessment Engine', () => {
@@ -46,7 +46,7 @@ describe('Assessment Engine', () => {
       const savedAnswers = [
         {
           questionId: 'business_structure',
-          value: BusinessType.LLC,
+          value: LegalEntityType.LLC,
           answeredAt: Date.now(),
         },
       ];
@@ -72,17 +72,17 @@ describe('Assessment Engine', () => {
   describe('answerQuestion', () => {
     it('should add answer to session', () => {
       const session = createAssessmentSession('user123');
-      const result = answerQuestion(session, 'business_structure', BusinessType.LLC);
+      const result = answerQuestion(session, 'business_structure', LegalEntityType.LLC);
 
       expect(result.errors).toEqual([]);
       expect(result.session.answers.size).toBe(1);
-      expect(result.session.answers.get('business_structure')?.value).toBe(BusinessType.LLC);
+      expect(result.session.answers.get('business_structure')?.value).toBe(LegalEntityType.LLC);
     });
 
     it('should validate answer', () => {
       const session = createAssessmentSession('user123');
       // Try to answer with invalid value
-      const result = answerQuestion(session, 'business_structure', 'invalid' as unknown as BusinessType);
+      const result = answerQuestion(session, 'business_structure', 'invalid' as unknown as LegalEntityType);
 
       expect(result.errors.length).toBeGreaterThan(0);
       expect(result.errors[0]?.questionId).toBe('business_structure');
@@ -100,7 +100,7 @@ describe('Assessment Engine', () => {
       const before = session.lastUpdatedAt;
 
       // Small delay to ensure timestamp changes
-      const result = answerQuestion(session, 'business_structure', BusinessType.LLC);
+      const result = answerQuestion(session, 'business_structure', LegalEntityType.LLC);
 
       expect(result.session.lastUpdatedAt).toBeGreaterThanOrEqual(before);
     });
@@ -165,7 +165,7 @@ describe('Assessment Engine', () => {
     it('should update progress as questions are answered', () => {
       let session = createAssessmentSession('user123');
 
-      session = answerQuestion(session, 'business_structure', BusinessType.LLC).session;
+      session = answerQuestion(session, 'business_structure', LegalEntityType.LLC).session;
       session = answerQuestion(session, 'revenue_range', RevenueRange.ZERO_TO_25K).session;
 
       const progress = getAssessmentProgress(session);
@@ -236,7 +236,7 @@ describe('Assessment Engine', () => {
   describe('session export', () => {
     it('should export session to plain object', () => {
       let session = createAssessmentSession('user123');
-      session = answerQuestion(session, 'business_structure', BusinessType.LLC).session;
+      session = answerQuestion(session, 'business_structure', LegalEntityType.LLC).session;
 
       const exported = exportSession(session);
 
@@ -260,7 +260,7 @@ describe('Assessment Engine', () => {
       let session = createAssessmentSession('user123');
 
       // Answer all questions in first section
-      session = answerQuestion(session, 'business_structure', BusinessType.LLC).session;
+      session = answerQuestion(session, 'business_structure', LegalEntityType.LLC).session;
       session = answerQuestion(session, 'revenue_range', RevenueRange.ZERO_TO_25K).session;
       session = answerQuestion(session, 'has_employees', 'no').session;
       session = answerQuestion(session, 'has_sales_tax', 'no').session;

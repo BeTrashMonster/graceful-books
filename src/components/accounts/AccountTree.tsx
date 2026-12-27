@@ -14,8 +14,8 @@
 
 import { type FC, useState, useMemo } from 'react'
 import clsx from 'clsx'
-import type { Account, AccountType } from '../../types'
 import type { AccountTreeNode } from '../../hooks/useAccounts'
+import { AccountType } from '../../types/database.types'
 import styles from './AccountTree.module.css'
 
 export interface AccountTreeProps {
@@ -27,7 +27,7 @@ export interface AccountTreeProps {
   /**
    * Called when an account is selected
    */
-  onSelect?: (account: Account) => void
+  onSelect?: (account: AccountTreeNode) => void
 
   /**
    * Currently selected account ID
@@ -60,7 +60,7 @@ export interface AccountTreeProps {
  */
 interface TreeNodeProps {
   node: AccountTreeNode
-  onSelect?: (account: Account) => void
+  onSelect?: (account: AccountTreeNode) => void
   selectedId?: string
   showBalances: boolean
   balances?: Map<string, number>
@@ -86,8 +86,8 @@ const TreeNode: FC<TreeNodeProps> = ({ node, onSelect, selectedId, showBalances,
   const hasChildren = node.children.length > 0
   const isSelected = selectedId === node.id
 
-  // Use balance from map if provided, otherwise use node.balance
-  const displayBalance = balances?.get(node.id) ?? node.balance
+  // Use balance from map if provided, otherwise use node.balance (parse string to number)
+  const displayBalance = balances?.get(node.id) ?? (typeof node.balance === 'string' ? parseFloat(node.balance) || 0 : node.balance)
 
   const handleClick = () => {
     onSelect?.(node)
@@ -104,7 +104,7 @@ const TreeNode: FC<TreeNodeProps> = ({ node, onSelect, selectedId, showBalances,
         className={clsx(
           styles.nodeContent,
           isSelected && styles.selected,
-          !node.isActive && styles.inactive,
+          !node.active && styles.inactive,
           onSelect && styles.clickable
         )}
         style={{ paddingLeft: `${node.level * 1.5 + 0.5}rem` }}
@@ -137,11 +137,11 @@ const TreeNode: FC<TreeNodeProps> = ({ node, onSelect, selectedId, showBalances,
 
         <div className={styles.nodeInfo}>
           <div className={styles.nodeName}>
-            {node.accountNumber && (
-              <span className={styles.accountNumber}>{node.accountNumber}</span>
+            {node.account_number && (
+              <span className={styles.accountNumber}>{node.account_number}</span>
             )}
             <span className={styles.name}>{node.name}</span>
-            {!node.isActive && (
+            {!node.active && (
               <span className={styles.inactiveBadge}>Inactive</span>
             )}
           </div>
@@ -177,14 +177,14 @@ const TreeNode: FC<TreeNodeProps> = ({ node, onSelect, selectedId, showBalances,
  */
 function getAccountTypeLabel(type: AccountType): string {
   const labels: Record<AccountType, string> = {
-    'asset': 'Assets',
-    'liability': 'Liabilities',
-    'equity': 'Equity',
-    'income': 'Income',
-    'expense': 'Expenses',
-    'cost-of-goods-sold': 'Cost of Goods Sold',
-    'other-income': 'Other Income',
-    'other-expense': 'Other Expenses',
+    [AccountType.ASSET]: 'Assets',
+    [AccountType.LIABILITY]: 'Liabilities',
+    [AccountType.EQUITY]: 'Equity',
+    [AccountType.INCOME]: 'Income',
+    [AccountType.EXPENSE]: 'Expenses',
+    [AccountType.COGS]: 'Cost of Goods Sold',
+    [AccountType.OTHER_INCOME]: 'Other Income',
+    [AccountType.OTHER_EXPENSE]: 'Other Expenses',
   }
   return labels[type] || type
 }
@@ -208,7 +208,8 @@ function groupNodesByType(nodes: AccountTreeNode[]): Map<AccountType, AccountTre
  */
 function calculateGroupBalance(nodes: AccountTreeNode[], balances?: Map<string, number>): number {
   return nodes.reduce((sum, node) => {
-    const nodeBalance = balances?.get(node.id) ?? node.balance
+    const rawBalance = balances?.get(node.id) ?? node.balance
+    const nodeBalance = typeof rawBalance === 'string' ? parseFloat(rawBalance) || 0 : rawBalance
     const nodeTotal = nodeBalance + calculateGroupBalance(node.children, balances)
     return sum + nodeTotal
   }, 0)
@@ -259,14 +260,14 @@ export const AccountTree: FC<AccountTreeProps> = ({
     // Group by type
     const groups = groupNodesByType(nodes)
     const typeOrder: AccountType[] = [
-      'asset',
-      'liability',
-      'equity',
-      'income',
-      'cost-of-goods-sold',
-      'expense',
-      'other-income',
-      'other-expense',
+      AccountType.ASSET,
+      AccountType.LIABILITY,
+      AccountType.EQUITY,
+      AccountType.INCOME,
+      AccountType.COGS,
+      AccountType.EXPENSE,
+      AccountType.OTHER_INCOME,
+      AccountType.OTHER_EXPENSE,
     ]
 
     return (

@@ -146,7 +146,7 @@ describe('useAccounts Hook', () => {
       const response = await result.current.create(newAccount)
 
       expect(response.success).toBe(true)
-      if (response.success) {
+      if (response.success && response.data) {
         expect(response.data.name).toBe('New Account')
         expect(response.data.type).toBe(AccountType.LIABILITY)
       }
@@ -178,7 +178,7 @@ describe('useAccounts Hook', () => {
       const response = await result.current.create(newAccount)
 
       expect(response.success).toBe(false)
-      if (!response.success) {
+      if (!response.success && response.error) {
         expect(response.error.code).toBe('VALIDATION_ERROR')
       }
     })
@@ -198,7 +198,7 @@ describe('useAccounts Hook', () => {
       const response = await result.current.get('acc-1')
 
       expect(response.success).toBe(true)
-      if (response.success) {
+      if (response.success && response.data) {
         expect(response.data.id).toBe('acc-1')
         expect(response.data.name).toBe('Cash')
       }
@@ -219,7 +219,7 @@ describe('useAccounts Hook', () => {
       const response = await result.current.get('non-existent')
 
       expect(response.success).toBe(false)
-      if (!response.success) {
+      if (!response.success && response.error) {
         expect(response.error.code).toBe('NOT_FOUND')
       }
     })
@@ -244,7 +244,7 @@ describe('useAccounts Hook', () => {
       const response = await result.current.update('acc-1', updates)
 
       expect(response.success).toBe(true)
-      if (response.success) {
+      if (response.success && response.data) {
         expect(response.data.name).toBe('Updated Cash Account')
       }
       expect(accountStore.updateAccount).toHaveBeenCalledWith('acc-1', updates)
@@ -296,7 +296,7 @@ describe('useAccounts Hook', () => {
       const response = await result.current.remove('acc-1')
 
       expect(response.success).toBe(false)
-      if (!response.success) {
+      if (!response.success && response.error) {
         expect(response.error.code).toBe('CONSTRAINT_VIOLATION')
       }
     })
@@ -412,7 +412,7 @@ describe('useAccounts Hook', () => {
       const response = await result.current.getHierarchy()
 
       expect(response.success).toBe(false)
-      if (!response.success) {
+      if (!response.success && response.error) {
         expect(response.error.code).toBe('VALIDATION_ERROR')
       }
     })

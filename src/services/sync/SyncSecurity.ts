@@ -15,9 +15,9 @@ import { checkPermission, type Resource, type Action } from '../../utils/rbac';
 import type { UserRole } from '../../types/database.types';
 
 /**
- * Sync operation types
+ * Sync security operation types (lowercase for security context)
  */
-export enum SyncOperationType {
+export enum SyncSecurityOperationType {
   CREATE = 'create',
   UPDATE = 'update',
   DELETE = 'delete',
@@ -30,7 +30,7 @@ export enum SyncOperationType {
  */
 export interface SyncOperation {
   id: string;
-  type: SyncOperationType;
+  type: SyncSecurityOperationType;
   resource: Resource;
   resourceId: string;
   author: string;
@@ -284,7 +284,7 @@ export function detectAnomalies(
 
   // Check for destructive operations from new devices
   const trust = deviceTrustStore.get(operation.deviceId);
-  if (trust?.trustLevel === 'new' && operation.type === SyncOperationType.DELETE) {
+  if (trust?.trustLevel === 'new' && operation.type === SyncSecurityOperationType.DELETE) {
     reasons.push('Delete operation from new device');
     score += 0.5;
   }
@@ -331,7 +331,7 @@ export function validateSyncOperation(
   updateDeviceTrust(operation.deviceId);
 
   // Check device quarantine
-  if (trust.quarantined && operation.type !== SyncOperationType.CREATE) {
+  if (trust.quarantined && operation.type !== SyncSecurityOperationType.CREATE) {
     // Allow creates from quarantined devices but flag for review
     return {
       allowed: false,
@@ -406,15 +406,15 @@ export function validateSyncOperation(
 /**
  * Map sync operation type to RBAC action
  */
-function mapOperationTypeToAction(type: SyncOperationType): Action {
+function mapOperationTypeToAction(type: SyncSecurityOperationType): Action {
   switch (type) {
-    case SyncOperationType.CREATE:
+    case SyncSecurityOperationType.CREATE:
       return 'create';
-    case SyncOperationType.UPDATE:
-    case SyncOperationType.BULK_UPDATE:
+    case SyncSecurityOperationType.UPDATE:
+    case SyncSecurityOperationType.BULK_UPDATE:
       return 'update';
-    case SyncOperationType.DELETE:
-    case SyncOperationType.BULK_DELETE:
+    case SyncSecurityOperationType.DELETE:
+    case SyncSecurityOperationType.BULK_DELETE:
       return 'delete';
     default:
       return 'read';
@@ -516,5 +516,5 @@ export default {
   getPendingApprovals,
   getDeviceTrust,
   clearStores,
-  SyncOperationType,
+  SyncSecurityOperationType,
 };

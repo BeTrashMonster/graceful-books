@@ -66,14 +66,14 @@ export function ProceduresTab({
     try {
       // Load templates
       const templatesResult = await getProcedureTemplates(companyId);
-      if (templatesResult.success) {
+      if (templatesResult.success && templatesResult.data) {
         // Get task counts for each template
         const templatesWithCounts = await Promise.all(
           templatesResult.data.map(async (template) => {
             const tasksResult = await getTasksForChecklist(template.id);
             return {
               ...template,
-              taskCount: tasksResult.success ? tasksResult.data.length : 0,
+              taskCount: (tasksResult.success && tasksResult.data) ? tasksResult.data.length : 0,
             };
           })
         );
@@ -86,7 +86,7 @@ export function ProceduresTab({
         sortBy: 'started_at',
         sortDirection: 'desc',
       });
-      if (inProgressResult.success) {
+      if (inProgressResult.success && inProgressResult.data) {
         setInProgressInstances(inProgressResult.data);
       }
 
@@ -97,7 +97,7 @@ export function ProceduresTab({
         sortDirection: 'desc',
         limit: 10,
       });
-      if (completedResult.success) {
+      if (completedResult.success && completedResult.data) {
         setCompletedInstances(completedResult.data);
       }
     } catch (error) {

@@ -10,16 +10,18 @@ const mockDistributors: CPGDistributor[] = [
     name: 'UNFI',
     description: 'United Natural Foods',
     contact_info: 'contact@unfi.com',
-    fee_structure: {
-      pallet_cost: '81.00',
-      warehouse_services: '25.00',
-      pallet_build: '25.00',
-      floor_space_full_day: '100.00',
-      floor_space_half_day: '50.00',
-      truck_transfer_zone1: '100.00',
-      truck_transfer_zone2: '160.00',
-      custom_fees: null,
-    },
+    linked_contact_id: null,
+    fee_structure: [
+      { id: 'fee-1', description: 'Pallet Cost', amount: '81.00', unit: 'per_pallet' },
+      { id: 'fee-2', description: 'Warehouse Services', amount: '25.00', unit: 'per_pallet' },
+      { id: 'fee-3', description: 'Pallet Build', amount: '25.00', unit: 'per_pallet' },
+      { id: 'fee-4', description: 'Floor Space (Full Day)', amount: '100.00', unit: 'per_day_full' },
+      { id: 'fee-5', description: 'Floor Space (Half Day)', amount: '50.00', unit: 'per_day_half' },
+      { id: 'fee-6', description: 'Truck Transfer Zone 1', amount: '100.00', unit: 'per_zone' },
+      { id: 'fee-7', description: 'Truck Transfer Zone 2', amount: '160.00', unit: 'per_zone' },
+    ],
+    last_fee_update_date: null,
+    typical_update_frequency: null,
     active: true,
     created_at: Date.now(),
     updated_at: Date.now(),
@@ -32,16 +34,18 @@ const mockDistributors: CPGDistributor[] = [
     name: 'KeHE',
     description: 'KeHE Distributors',
     contact_info: 'contact@kehe.com',
-    fee_structure: {
-      pallet_cost: '75.00',
-      warehouse_services: '20.00',
-      pallet_build: '20.00',
-      floor_space_full_day: '90.00',
-      floor_space_half_day: '45.00',
-      truck_transfer_zone1: '95.00',
-      truck_transfer_zone2: '150.00',
-      custom_fees: null,
-    },
+    linked_contact_id: null,
+    fee_structure: [
+      { id: 'fee-1', description: 'Pallet Cost', amount: '75.00', unit: 'per_pallet' },
+      { id: 'fee-2', description: 'Warehouse Services', amount: '20.00', unit: 'per_pallet' },
+      { id: 'fee-3', description: 'Pallet Build', amount: '20.00', unit: 'per_pallet' },
+      { id: 'fee-4', description: 'Floor Space (Full Day)', amount: '90.00', unit: 'per_day_full' },
+      { id: 'fee-5', description: 'Floor Space (Half Day)', amount: '45.00', unit: 'per_day_half' },
+      { id: 'fee-6', description: 'Truck Transfer Zone 1', amount: '95.00', unit: 'per_zone' },
+      { id: 'fee-7', description: 'Truck Transfer Zone 2', amount: '150.00', unit: 'per_zone' },
+    ],
+    last_fee_update_date: null,
+    typical_update_frequency: null,
     active: true,
     created_at: Date.now(),
     updated_at: Date.now(),
@@ -204,14 +208,16 @@ describe('DistributorSelector', () => {
 
   describe('Active Distributors Filtering', () => {
     it('only shows active distributors', () => {
+      const firstDistributor = mockDistributors[0]!;
+      const inactiveDistributor: CPGDistributor = {
+        ...firstDistributor,
+        id: 'dist-3',
+        name: 'Inactive Distributor',
+        active: false,
+      };
       const distributorsWithInactive: CPGDistributor[] = [
         ...mockDistributors,
-        {
-          ...mockDistributors[0],
-          id: 'dist-3',
-          name: 'Inactive Distributor',
-          active: false,
-        },
+        inactiveDistributor,
       ];
 
       const onSelect = vi.fn();

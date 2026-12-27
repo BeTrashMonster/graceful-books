@@ -72,7 +72,7 @@ export const ReceiptViewer = ({
 
   if (!receipt) return null
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | number) => {
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -89,12 +89,12 @@ export const ReceiptViewer = ({
   }
 
   const handleDownload = () => {
-    if (!receipt?.imageData) return
+    if (!receipt?.image_data) return
 
     // Create a download link
     const link = document.createElement('a')
-    link.href = receipt.imageData
-    link.download = receipt.fileName
+    link.href = receipt.image_data
+    link.download = receipt.file_name
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -104,13 +104,13 @@ export const ReceiptViewer = ({
     }
   }
 
-  const isPDF = receipt.mimeType === 'application/pdf'
+  const isPDF = receipt.mime_type === 'application/pdf'
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={receipt.fileName}
+      title={receipt.file_name}
       size="xl"
       className={clsx(styles.viewer, className)}
       footer={
@@ -123,12 +123,12 @@ export const ReceiptViewer = ({
               variant="secondary"
               onClick={onLink}
               aria-label={
-                receipt.transactionId
+                receipt.transaction_id
                   ? 'Change linked transaction'
                   : 'Link to transaction'
               }
             >
-              {receipt.transactionId ? '🔗 Linked' : '🔗 Link to Transaction'}
+              {receipt.transaction_id ? '🔗 Linked' : '🔗 Link to Transaction'}
             </Button>
           )}
           <Button variant="primary" onClick={handleDownload}>
@@ -141,19 +141,19 @@ export const ReceiptViewer = ({
         <div className={styles.metadata}>
           <div className={styles.metadataItem}>
             <span className={styles.metadataLabel}>Uploaded:</span>
-            <span className={styles.metadataValue}>{formatDate(receipt.uploadDate)}</span>
+            <span className={styles.metadataValue}>{formatDate(receipt.upload_date)}</span>
           </div>
           <div className={styles.metadataItem}>
             <span className={styles.metadataLabel}>Size:</span>
-            <span className={styles.metadataValue}>{formatFileSize(receipt.fileSize)}</span>
+            <span className={styles.metadataValue}>{formatFileSize(receipt.file_size)}</span>
           </div>
           <div className={styles.metadataItem}>
             <span className={styles.metadataLabel}>Type:</span>
             <span className={styles.metadataValue}>
-              {receipt.mimeType.split('/')[1]?.toUpperCase() || 'UNKNOWN'}
+              {receipt.mime_type.split('/')[1]?.toUpperCase() || 'UNKNOWN'}
             </span>
           </div>
-          {receipt.transactionId && (
+          {receipt.transaction_id && (
             <div className={styles.metadataItem}>
               <span className={styles.linkedBadge}>Linked to Transaction</span>
             </div>
@@ -170,15 +170,15 @@ export const ReceiptViewer = ({
         <div className={styles.imageContainer}>
           {isPDF ? (
             <iframe
-              src={receipt.imageData}
+              src={receipt.image_data}
               className={styles.pdf}
-              title={receipt.fileName}
+              title={receipt.file_name}
             />
           ) : (
             <img
               ref={imageRef}
-              src={receipt.imageData}
-              alt={receipt.fileName}
+              src={receipt.image_data}
+              alt={receipt.file_name}
               className={styles.image}
               tabIndex={0}
             />

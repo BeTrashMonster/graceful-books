@@ -34,10 +34,10 @@ import {
   getPendingAnomalySuggestions as _getPendingAnomalySuggestions,
   getDismissalStats,
   clearDismissalHistory,
-  AnomalyType as AnomalyTypeEnum,
-  AnomalySeverity as _AnomalySeverityEnum,
+  TransactionAnomalyType,
+  TransactionAnomalySeverity as _TransactionAnomalySeverity,
   type AnomalyDetectionRequest,
-  type TransactionInput,
+  type AnomalyTransactionInput,
 } from '../../services/ai/features/anomaly';
 
 // Phase 4.3 - Forecasting
@@ -281,7 +281,6 @@ describe('Phase 4.1: AI Categorization Feature Security', () => {
             accountType: 'checking',
           },
         ],
-        minimumConfidence: 0.5, // Lower threshold
       };
 
       const result = await categorizeTransactions(request);
@@ -363,7 +362,7 @@ describe('Phase 4.2: AI Anomaly Detection Feature Security', () => {
       grantMasterConsent(userId, companyId);
       grantFeatureConsent(userId, companyId, AIFeature.ANOMALY_DETECTION);
 
-      const transactions: TransactionInput[] = [
+      const transactions: AnomalyTransactionInput[] = [
         {
           id: 'tx-1',
           date: '2024-01-15',
@@ -394,8 +393,8 @@ describe('Phase 4.2: AI Anomaly Detection Feature Security', () => {
       expect(result.suggestionId).toBeDefined();
 
       // Original transactions are unchanged (verify by checking we have read-only data)
-      expect(transactions[0].amount).toBe(5000); // Not modified
-      expect(transactions[1].amount).toBe(5000); // Not modified
+      expect(transactions[0]?.amount).toBe(5000); // Not modified
+      expect(transactions[1]?.amount).toBe(5000); // Not modified
     });
   });
 
@@ -452,7 +451,7 @@ describe('Phase 4.2: AI Anomaly Detection Feature Security', () => {
           userId,
           result.suggestionId,
           'tx-1',
-          AnomalyTypeEnum.UNUSUAL_VENDOR,
+          TransactionAnomalyType.UNUSUAL_VENDOR,
           'This is a known vendor'
         );
       }
@@ -474,13 +473,13 @@ describe('Phase 4.2: AI Anomaly Detection Feature Security', () => {
           userId,
           `suggestion-${i}`,
           `tx-${i}`,
-          AnomalyTypeEnum.UNUSUAL_VENDOR,
+          TransactionAnomalyType.UNUSUAL_VENDOR,
           'Known vendor'
         );
       }
 
       const stats = getDismissalStats(companyId);
-      expect(stats.byType[AnomalyTypeEnum.UNUSUAL_VENDOR]).toBe(3);
+      expect(stats.byType[TransactionAnomalyType.UNUSUAL_VENDOR]).toBe(3);
     });
   });
 
@@ -551,7 +550,7 @@ describe('Phase 4.3: AI Forecasting Feature Security', () => {
       if (i % 7 === 0) {
         data.push({
           id: `inc-${i}`,
-          date: date.toISOString().split('T')[0],
+          date: date.toISOString().substring(0, 10),
           amount: 1000 + Math.random() * 200,
           type: 'income',
           category: 'Sales',
@@ -562,7 +561,7 @@ describe('Phase 4.3: AI Forecasting Feature Security', () => {
       if (i % 3 === 0) {
         data.push({
           id: `exp-${i}`,
-          date: date.toISOString().split('T')[0],
+          date: date.toISOString().substring(0, 10),
           amount: 50 + Math.random() * 50,
           type: 'expense',
           category: 'Operating',

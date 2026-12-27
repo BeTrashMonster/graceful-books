@@ -7,6 +7,7 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import type { JournalEntry, Account } from '../../types'
+import { AccountType, TransactionStatus } from '../../types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
 import { useNewLineItem } from '../../hooks/useTransactions'
@@ -118,8 +119,8 @@ export function SimpleTransactionForm({
     () =>
       new Set(
         accounts
-          .filter((acc) => acc.parentAccountId)
-          .map((acc) => acc.parentAccountId)
+          .filter((acc) => acc.parent_id)
+          .map((acc) => acc.parent_id)
       ),
     [accounts]
   )
@@ -133,7 +134,7 @@ export function SimpleTransactionForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          acc.type === 'asset' &&
+          acc.type === AccountType.ASSET &&
           (acc.name.toLowerCase().includes('checking') ||
             acc.name.toLowerCase().includes('savings') ||
             acc.name.toLowerCase().includes('cash'))
@@ -146,9 +147,9 @@ export function SimpleTransactionForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          (acc.type === 'expense' ||
-            acc.type === 'cost-of-goods-sold' ||
-            acc.type === 'other-expense')
+          (acc.type === AccountType.EXPENSE ||
+            acc.type === AccountType.COGS ||
+            acc.type === AccountType.OTHER_EXPENSE)
       ),
     [accounts, parentAccountIds]
   )
@@ -158,7 +159,7 @@ export function SimpleTransactionForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          (acc.type === 'income' || acc.type === 'other-income')
+          (acc.type === AccountType.INCOME || acc.type === AccountType.OTHER_INCOME)
       ),
     [accounts, parentAccountIds]
   )
@@ -168,7 +169,7 @@ export function SimpleTransactionForm({
       accounts.filter(
         (acc) =>
           isSelectable(acc) &&
-          acc.type === 'liability' &&
+          acc.type === AccountType.LIABILITY &&
           acc.name.toLowerCase().includes('credit')
       ),
     [accounts, parentAccountIds]
@@ -286,7 +287,7 @@ export function SimpleTransactionForm({
     // Build the transaction with the generated lines - set status to 'posted' so it appears in registers
     const updatedTransaction: JournalEntry = {
       ...transaction,
-      status: 'posted',
+      status: TransactionStatus.POSTED,
       date: parsedDate,
       memo: description,
       lines,
@@ -388,7 +389,7 @@ export function SimpleTransactionForm({
                 { value: '', label: 'Select account...' },
                 ...bankAccounts.map((acc) => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -407,7 +408,7 @@ export function SimpleTransactionForm({
                 { value: '', label: 'Select category...' },
                 ...expenseAccounts.map((acc) => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -477,7 +478,7 @@ export function SimpleTransactionForm({
                 { value: '', label: 'Select account...' },
                 ...bankAccounts.map((acc) => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -496,7 +497,7 @@ export function SimpleTransactionForm({
                 { value: '', label: 'Select source...' },
                 ...incomeAccounts.map((acc) => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -566,7 +567,7 @@ export function SimpleTransactionForm({
                 { value: '', label: 'Select account...' },
                 ...bankAccounts.map((acc) => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -587,7 +588,7 @@ export function SimpleTransactionForm({
                   .filter((acc) => acc.id !== fromAccount)
                   .map((acc) => ({
                     value: acc.id,
-                    label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                    label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                   })),
               ]}
             />
@@ -657,7 +658,7 @@ export function SimpleTransactionForm({
                 { value: '', label: 'Select account...' },
                 ...bankAccounts.map((acc) => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -676,7 +677,7 @@ export function SimpleTransactionForm({
                 { value: '', label: 'Select card...' },
                 ...creditCardAccounts.map((acc) => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />

@@ -192,7 +192,6 @@ describe('RestorationTokenService', () => {
       })
 
       // Manually expire the token
-      const _token = await db.restorationTokens.get(generateResult.tokenId!)
       await db.restorationTokens.update(generateResult.tokenId!, {
         expires_at: Date.now() - 1000, // Expired 1 second ago
       })

@@ -68,7 +68,7 @@ import {
 } from '../../store/invoices'
 
 import type { InvoiceLineItem, Invoice } from '../../db/schema/invoices.schema'
-import { AccountType, ContactType, ProductType } from '../../types/database.types'
+import { AccountType, ContactType, ProductType, TransactionStatus } from '../../types/database.types'
 import type { Account, Contact, Product } from '../../types/database.types'
 import type { JournalEntry } from '../../types'
 
@@ -107,7 +107,7 @@ describe('IDOR Prevention Security Tests', () => {
       description: 'Test account for Company A',
       active: true,
     })
-    if (!accountA.success) throw new Error('Failed to create Company A account')
+    if (!accountA.success || !accountA.data) throw new Error('Failed to create Company A account')
     accountA_id = accountA.data.id
 
     // Create account for Company B
@@ -121,7 +121,7 @@ describe('IDOR Prevention Security Tests', () => {
       description: 'Test account for Company B',
       active: true,
     })
-    if (!accountB.success) throw new Error('Failed to create Company B account')
+    if (!accountB.success || !accountB.data) throw new Error('Failed to create Company B account')
     accountB_id = accountB.data.id
 
     // Create transaction for Company A
@@ -130,7 +130,7 @@ describe('IDOR Prevention Security Tests', () => {
       date: new Date(),
       reference: 'TXN-A-001',
       memo: 'Test transaction for Company A',
-      status: 'draft',
+      status: TransactionStatus.DRAFT,
       lines: [
         {
           id: nanoid(),
@@ -159,7 +159,7 @@ describe('IDOR Prevention Security Tests', () => {
       date: new Date(),
       reference: 'TXN-B-001',
       memo: 'Test transaction for Company B',
-      status: 'draft',
+      status: TransactionStatus.DRAFT,
       lines: [
         {
           id: nanoid(),
@@ -189,9 +189,9 @@ describe('IDOR Prevention Security Tests', () => {
       name: 'Customer A',
       email: 'customer-a@test.com',
       phone: '555-0001',
-      address: { line1: '123 A Street', city: 'City A', state: 'CA', postalCode: '90001', country: 'US' },
+      address: '123 A Street, City A, CA 90001',
       tax_id: null,
-      is1099Eligible: false,
+      is_1099_eligible: false,
       notes: 'Test customer for Company A',
       active: true,
     })
@@ -205,9 +205,9 @@ describe('IDOR Prevention Security Tests', () => {
       name: 'Vendor B',
       email: 'vendor-b@test.com',
       phone: '555-0002',
-      address: { line1: '456 B Avenue', city: 'City B', state: 'NY', postalCode: '10001', country: 'US' },
+      address: '456 B Avenue, City B, NY 10001',
       tax_id: null,
-      is1099Eligible: false,
+      is_1099_eligible: false,
       notes: 'Test vendor for Company B',
       active: true,
     })
@@ -245,7 +245,7 @@ describe('IDOR Prevention Security Tests', () => {
       taxable: false,
       active: true,
     })
-    if (!productB.success) throw new Error('Failed to create Company B product')
+    if (!productB.success || !productB.data) throw new Error('Failed to create Company B product')
     productB_id = productB.data.id
 
     // NOTE: Invoice creation temporarily disabled - invoice store checks that customer exists
@@ -272,8 +272,8 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getAccount(accountB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+      if (!result.success && result.error) {
+        expect(result.error?.code).toBe('NOT_FOUND')
         // Should not reveal that account exists
         expect(result.error.message).toBe('Resource not found')
       }
@@ -285,8 +285,8 @@ describe('IDOR Prevention Security Tests', () => {
       })
 
       expect(result.success).toBe(false)
-      if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+      if (!result.success && result.error) {
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -294,8 +294,8 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await deleteAccount(accountB_id, companyA_id)
 
       expect(result.success).toBe(false)
-      if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+      if (!result.success && result.error) {
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -325,7 +325,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getAccount(accountA_id, '')
 
       expect(result.success).toBe(false)
-      if (!result.success) {
+      if (!result.success && result.error) {
         expect(result.error.code).toBe('VALIDATION_ERROR')
       }
     })
@@ -341,7 +341,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -352,7 +352,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -361,7 +361,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -374,7 +374,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -383,7 +383,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -436,7 +436,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -447,7 +447,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -456,7 +456,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -511,7 +511,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -522,7 +522,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -531,7 +531,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success && result.error) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -618,9 +618,9 @@ describe('IDOR Prevention Security Tests', () => {
         lineItems: lineItemsA,
         notes: 'Invoice for Company A',
       })
-      if (!invoiceA.success) {
+      if (!invoiceA.success || !invoiceA.data) {
         throw new Error(
-          `Failed to create Company A invoice: ${invoiceA.error.code} - ${invoiceA.error.message}`
+          `Failed to create Company A invoice: ${invoiceA.error?.code} - ${invoiceA.error?.message}`
         )
       }
 
@@ -644,7 +644,7 @@ describe('IDOR Prevention Security Tests', () => {
         lineItems: lineItemsB,
         notes: 'Invoice for Company B',
       })
-      if (!invoiceB.success) {
+      if (!invoiceB.success || !invoiceB.data) {
         throw new Error('Failed to create Company B invoice')
       }
 
@@ -661,7 +661,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -674,7 +674,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -685,7 +685,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -696,7 +696,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -707,7 +707,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -718,7 +718,7 @@ describe('IDOR Prevention Security Tests', () => {
 
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.code).toBe('NOT_FOUND')
+        expect(result.error?.code).toBe('NOT_FOUND')
       }
     })
 
@@ -728,7 +728,7 @@ describe('IDOR Prevention Security Tests', () => {
       const result = await getInvoice(invoiceA_id, companyA_id)
 
       expect(result.success).toBe(true)
-      if (result.success) {
+      if (result.success && result.data) {
         expect(result.data.id).toBe(invoiceA_id)
         expect(result.data.company_id).toBe(companyA_id)
       }
@@ -787,7 +787,7 @@ describe('IDOR Prevention Security Tests', () => {
         lineItems,
       })
 
-      if (invoiceToVoid.success) {
+      if (invoiceToVoid.success && invoiceToVoid.data) {
         await voidInvoice(invoiceToVoid.data.id, companyB_id)
 
         // Company A should not be able to access void invoice from Company B
@@ -803,7 +803,7 @@ describe('IDOR Prevention Security Tests', () => {
 
   describe('Batch Operations - IDOR Prevention', () => {
     it('should filter batch account query by companyId', async () => {
-      const result = await queryAccounts(companyA_id, { isActive: true })
+      const result = await queryAccounts(companyA_id, { active: true })
 
       expect(result.success).toBe(true)
       if (result.success && result.data) {
@@ -814,7 +814,7 @@ describe('IDOR Prevention Security Tests', () => {
     })
 
     it('should filter batch transaction query by companyId', async () => {
-      const result = await queryTransactions(companyA_id, { status: 'draft' })
+      const result = await queryTransactions(companyA_id, { status: TransactionStatus.DRAFT })
 
       expect(result.success).toBe(true)
       if (result.success && result.data) {

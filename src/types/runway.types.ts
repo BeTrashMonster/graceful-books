@@ -13,7 +13,7 @@ export type RunwayCalculationMethod = 'simple' | 'trend-adjusted' | 'seasonal'
 /**
  * Business type for runway recommendations
  */
-export type BusinessType =
+export type RevenueModelType =
   | 'service-recurring'
   | 'service-project'
   | 'product'
@@ -226,7 +226,7 @@ export interface SmartScenarioSuggestion {
  * Emergency fund recommendation
  */
 export interface EmergencyFundRecommendation {
-  businessType: BusinessType
+  businessType: RevenueModelType
   recommendedMonths: {
     min: number
     max: number
@@ -262,7 +262,7 @@ export interface RunwayDashboardOptions {
   companyId: string
   calculationMethod: RunwayCalculationMethod
   dateRange: RunwayDateRange
-  businessType: BusinessType
+  businessType: RevenueModelType
   targetRunwayMonths: number
   alertThreshold?: RunwayAlertThreshold
   includeBarterTransactions?: boolean

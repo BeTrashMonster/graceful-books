@@ -11,6 +11,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { VendorList, type VendorListProps } from './VendorList'
 import type { Vendor } from '../../types/vendor.types'
+import { ContactType, ContactAccountType } from '../../types/database.types'
 
 // Mock VendorCard component
 vi.mock('./VendorCard', () => ({
@@ -54,15 +55,24 @@ describe('VendorList', () => {
 
   const createMockVendor = (overrides?: Partial<Vendor>): Vendor => ({
     id: 'vendor-123',
-    companyId: 'company-123',
-    type: 'vendor',
+    company_id: 'company-123',
+    type: ContactType.VENDOR,
     name: 'Test Vendor',
     email: 'test@example.com',
     phone: '555-1234',
-    isActive: true,
-    is1099Eligible: false,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    address: null,
+    tax_id: null,
+    notes: null,
+    active: true,
+    is_1099_eligible: false,
+    balance: '0.00',
+    parent_id: null,
+    account_type: ContactAccountType.STANDALONE,
+    hierarchy_level: 0,
+    version_vector: {},
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
     ...overrides,
   })
 
@@ -192,9 +202,9 @@ describe('VendorList', () => {
 
   describe('Filter Functionality', () => {
     const vendors = [
-      createMockVendor({ id: 'v1', name: 'Active Vendor', isActive: true, is1099Eligible: false }),
-      createMockVendor({ id: 'v2', name: 'Inactive Vendor', isActive: false, is1099Eligible: false }),
-      createMockVendor({ id: 'v3', name: '1099 Vendor', isActive: true, is1099Eligible: true }),
+      createMockVendor({ id: 'v1', name: 'Active Vendor', active: true, is_1099_eligible: false }),
+      createMockVendor({ id: 'v2', name: 'Inactive Vendor', active: false, is_1099_eligible: false }),
+      createMockVendor({ id: 'v3', name: '1099 Vendor', active: true, is_1099_eligible: true }),
     ]
 
     it('should filter by active status', async () => {
@@ -235,9 +245,9 @@ describe('VendorList', () => {
 
   describe('Sort Functionality', () => {
     const vendors = [
-      createMockVendor({ id: 'v1', name: 'Zebra Company', email: 'a@example.com', createdAt: new Date('2024-01-01') }),
-      createMockVendor({ id: 'v2', name: 'Alpha Company', email: 'z@example.com', createdAt: new Date('2024-01-03') }),
-      createMockVendor({ id: 'v3', name: 'Beta Company', email: 'b@example.com', createdAt: new Date('2024-01-02') }),
+      createMockVendor({ id: 'v1', name: 'Zebra Company', email: 'a@example.com', created_at: new Date('2024-01-01').getTime() }),
+      createMockVendor({ id: 'v2', name: 'Alpha Company', email: 'z@example.com', created_at: new Date('2024-01-03').getTime() }),
+      createMockVendor({ id: 'v3', name: 'Beta Company', email: 'b@example.com', created_at: new Date('2024-01-02').getTime() }),
     ]
 
     it('should sort by name by default', () => {

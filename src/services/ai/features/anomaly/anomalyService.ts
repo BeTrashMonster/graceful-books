@@ -40,9 +40,9 @@ import {
 } from '../../consent';
 
 /**
- * Anomaly type classification
+ * Transaction anomaly type classification
  */
-export enum AnomalyType {
+export enum TransactionAnomalyType {
   DUPLICATE = 'duplicate',
   UNUSUAL_AMOUNT = 'unusual_amount',
   UNUSUAL_TIMING = 'unusual_timing',
@@ -53,9 +53,9 @@ export enum AnomalyType {
 }
 
 /**
- * Anomaly severity levels
+ * Transaction anomaly severity levels
  */
-export enum AnomalySeverity {
+export enum TransactionAnomalySeverity {
   LOW = 'low',
   MEDIUM = 'medium',
   HIGH = 'high',
@@ -79,8 +79,8 @@ export interface AnomalyTransactionInput {
  */
 export interface AnomalyExplanation {
   transactionId: string;
-  anomalyType: AnomalyType;
-  severity: AnomalySeverity;
+  anomalyType: TransactionAnomalyType;
+  severity: TransactionAnomalySeverity;
   confidence: number;
   explanation: string;
   comparisonData?: {
@@ -114,7 +114,7 @@ export interface AnomalyDetectionResult {
   summary?: {
     totalAnomalies: number;
     highSeverityCount: number;
-    byType: Record<AnomalyType, number>;
+    byType: Record<TransactionAnomalyType, number>;
   };
   error?: string;
 }
@@ -127,7 +127,7 @@ interface DismissalRecord {
   companyId: string;
   userId: string;
   transactionId: string;
-  anomalyType: AnomalyType;
+  anomalyType: TransactionAnomalyType;
   dismissalReason: string;
   dismissedAt: string;
 }
@@ -164,7 +164,7 @@ function sanitizeDescription(description: string): string {
  */
 function wasSimilarDismissed(
   companyId: string,
-  anomalyType: AnomalyType,
+  anomalyType: TransactionAnomalyType,
   _transactionPattern: string
 ): boolean {
   const companyDismissals = dismissalHistory.filter(
@@ -251,20 +251,20 @@ export async function detectAnomalies(
     const rawAnomalies = ((suggestion.suggested_data as Record<string, unknown>).anomalies as Array<Record<string, unknown>>) || [];
     const filteredAnomalies: AnomalyExplanation[] = [];
 
-    const byType: Record<AnomalyType, number> = {
-      [AnomalyType.DUPLICATE]: 0,
-      [AnomalyType.UNUSUAL_AMOUNT]: 0,
-      [AnomalyType.UNUSUAL_TIMING]: 0,
-      [AnomalyType.UNUSUAL_VENDOR]: 0,
-      [AnomalyType.MISSING_DATA]: 0,
-      [AnomalyType.SUSPICIOUS_PATTERN]: 0,
-      [AnomalyType.OTHER]: 0,
+    const byType: Record<TransactionAnomalyType, number> = {
+      [TransactionAnomalyType.DUPLICATE]: 0,
+      [TransactionAnomalyType.UNUSUAL_AMOUNT]: 0,
+      [TransactionAnomalyType.UNUSUAL_TIMING]: 0,
+      [TransactionAnomalyType.UNUSUAL_VENDOR]: 0,
+      [TransactionAnomalyType.MISSING_DATA]: 0,
+      [TransactionAnomalyType.SUSPICIOUS_PATTERN]: 0,
+      [TransactionAnomalyType.OTHER]: 0,
     };
 
     for (const raw of rawAnomalies) {
       // Extract and type-check values from raw anomaly data
       const confidence = typeof raw.confidence === 'number' ? raw.confidence : 0.5;
-      const anomalyType = (raw.anomaly_type as AnomalyType) || AnomalyType.OTHER;
+      const anomalyType = (raw.anomaly_type as TransactionAnomalyType) || TransactionAnomalyType.OTHER;
       const transactionId = typeof raw.transaction_id === 'string' ? raw.transaction_id : String(raw.transaction_id ?? '');
 
       // Skip low confidence anomalies based on sensitivity
@@ -320,7 +320,7 @@ export async function detectAnomalies(
       anomalies: filteredAnomalies,
       summary: {
         totalAnomalies: filteredAnomalies.length,
-        highSeverityCount: filteredAnomalies.filter((a) => a.severity === AnomalySeverity.HIGH).length,
+        highSeverityCount: filteredAnomalies.filter((a) => a.severity === TransactionAnomalySeverity.HIGH).length,
         byType,
       },
     };
@@ -344,35 +344,35 @@ export async function detectAnomalies(
  */
 function mapConfidenceToSeverity(
   confidence: number,
-  anomalyType: AnomalyType
-): AnomalySeverity {
+  anomalyType: TransactionAnomalyType
+): TransactionAnomalySeverity {
   // Duplicates are always at least medium severity
-  if (anomalyType === AnomalyType.DUPLICATE && confidence > 0.7) {
-    return AnomalySeverity.HIGH;
+  if (anomalyType === TransactionAnomalyType.DUPLICATE && confidence > 0.7) {
+    return TransactionAnomalySeverity.HIGH;
   }
 
   if (confidence >= 0.8) {
-    return AnomalySeverity.HIGH;
+    return TransactionAnomalySeverity.HIGH;
   } else if (confidence >= 0.6) {
-    return AnomalySeverity.MEDIUM;
+    return TransactionAnomalySeverity.MEDIUM;
   }
-  return AnomalySeverity.LOW;
+  return TransactionAnomalySeverity.LOW;
 }
 
 /**
  * Generate human-readable explanation
  */
 function generateExplanation(
-  anomalyType: AnomalyType,
+  anomalyType: TransactionAnomalyType,
   rawData: Record<string, unknown>,
   transaction?: AnomalyTransactionInput
 ): string {
   switch (anomalyType) {
-    case AnomalyType.DUPLICATE:
+    case TransactionAnomalyType.DUPLICATE:
       return 'This transaction appears to be a possible duplicate of another entry. ' +
         'The amount, date, and description are similar to existing transactions.';
 
-    case AnomalyType.UNUSUAL_AMOUNT: {
+    case TransactionAnomalyType.UNUSUAL_AMOUNT: {
       const comparisonData = rawData.comparison_data as Record<string, unknown> | undefined;
       const typical = comparisonData?.typicalValue as number | undefined;
       const actual = transaction?.amount;
@@ -385,19 +385,19 @@ function generateExplanation(
       return 'This transaction amount is significantly different from your usual patterns.';
     }
 
-    case AnomalyType.UNUSUAL_TIMING:
+    case TransactionAnomalyType.UNUSUAL_TIMING:
       return 'This transaction occurred at an unusual time compared to your normal patterns. ' +
         'Check if this timing is expected.';
 
-    case AnomalyType.UNUSUAL_VENDOR:
+    case TransactionAnomalyType.UNUSUAL_VENDOR:
       return 'This appears to be a new vendor or an unusual merchant for your business. ' +
         'Verify this transaction is legitimate.';
 
-    case AnomalyType.MISSING_DATA:
+    case TransactionAnomalyType.MISSING_DATA:
       return 'This transaction is missing some expected information. ' +
         'Consider adding additional details for better record-keeping.';
 
-    case AnomalyType.SUSPICIOUS_PATTERN:
+    case TransactionAnomalyType.SUSPICIOUS_PATTERN:
       return 'This transaction matches patterns that may warrant review. ' +
         'Please verify this transaction is as expected.';
 
@@ -409,19 +409,19 @@ function generateExplanation(
 /**
  * Generate suggested action for anomaly type
  */
-function generateSuggestedAction(anomalyType: AnomalyType): string {
+function generateSuggestedAction(anomalyType: TransactionAnomalyType): string {
   switch (anomalyType) {
-    case AnomalyType.DUPLICATE:
+    case TransactionAnomalyType.DUPLICATE:
       return 'Review both transactions and delete if duplicate';
-    case AnomalyType.UNUSUAL_AMOUNT:
+    case TransactionAnomalyType.UNUSUAL_AMOUNT:
       return 'Verify the amount is correct';
-    case AnomalyType.UNUSUAL_TIMING:
+    case TransactionAnomalyType.UNUSUAL_TIMING:
       return 'Confirm the transaction date';
-    case AnomalyType.UNUSUAL_VENDOR:
+    case TransactionAnomalyType.UNUSUAL_VENDOR:
       return 'Verify the vendor is legitimate';
-    case AnomalyType.MISSING_DATA:
+    case TransactionAnomalyType.MISSING_DATA:
       return 'Add missing information';
-    case AnomalyType.SUSPICIOUS_PATTERN:
+    case TransactionAnomalyType.SUSPICIOUS_PATTERN:
       return 'Review transaction details';
     default:
       return 'Review transaction';
@@ -438,7 +438,7 @@ export function dismissAnomaly(
   userId: string,
   suggestionId: string,
   transactionId: string,
-  anomalyType: AnomalyType,
+  anomalyType: TransactionAnomalyType,
   reason: string
 ): { success: boolean; error?: string } {
   // Record dismissal for learning
@@ -496,19 +496,19 @@ export function getPendingAnomalySuggestions(
  */
 export function getDismissalStats(companyId: string): {
   total: number;
-  byType: Record<AnomalyType, number>;
+  byType: Record<TransactionAnomalyType, number>;
   recentReasons: string[];
 } {
   const companyDismissals = dismissalHistory.filter((d) => d.companyId === companyId);
 
-  const byType: Record<AnomalyType, number> = {
-    [AnomalyType.DUPLICATE]: 0,
-    [AnomalyType.UNUSUAL_AMOUNT]: 0,
-    [AnomalyType.UNUSUAL_TIMING]: 0,
-    [AnomalyType.UNUSUAL_VENDOR]: 0,
-    [AnomalyType.MISSING_DATA]: 0,
-    [AnomalyType.SUSPICIOUS_PATTERN]: 0,
-    [AnomalyType.OTHER]: 0,
+  const byType: Record<TransactionAnomalyType, number> = {
+    [TransactionAnomalyType.DUPLICATE]: 0,
+    [TransactionAnomalyType.UNUSUAL_AMOUNT]: 0,
+    [TransactionAnomalyType.UNUSUAL_TIMING]: 0,
+    [TransactionAnomalyType.UNUSUAL_VENDOR]: 0,
+    [TransactionAnomalyType.MISSING_DATA]: 0,
+    [TransactionAnomalyType.SUSPICIOUS_PATTERN]: 0,
+    [TransactionAnomalyType.OTHER]: 0,
   };
 
   for (const d of companyDismissals) {
@@ -540,6 +540,6 @@ export default {
   getPendingAnomalySuggestions,
   getDismissalStats,
   clearDismissalHistory,
-  AnomalyType,
-  AnomalySeverity,
+  TransactionAnomalyType,
+  TransactionAnomalySeverity,
 };

@@ -12,7 +12,8 @@
 
 import { useState, useMemo, useCallback, type FC } from 'react'
 import { format, startOfMonth, endOfMonth, subMonths, subDays, isWithinInterval, parseISO } from 'date-fns'
-import type { JournalEntry, TransactionType } from '../../types'
+import type { JournalEntry } from '../../types'
+import { TransactionType } from '../../types'
 import type { Vendor } from '../../types/vendor.types'
 import type { Contact } from '../../types'
 import { TransactionTypeBadge } from './TransactionTypeBadge'
@@ -46,14 +47,14 @@ function getTransactionTypeLabel(type: TransactionType | undefined): string {
 // Transaction type labels for filter dropdown
 const TRANSACTION_TYPE_OPTIONS: { value: TransactionType | 'all'; label: string }[] = [
   { value: 'all', label: 'All Types' },
-  { value: 'expense', label: 'Expense' },
-  { value: 'check', label: 'Check' },
-  { value: 'bill', label: 'Bill' },
-  { value: 'invoice', label: 'Invoice' },
-  { value: 'deposit', label: 'Deposit' },
-  { value: 'transfer', label: 'Transfer' },
-  { value: 'credit-card-payment', label: 'Credit Card Payment' },
-  { value: 'liability-payment', label: 'Liability Payment' },
+  { value: TransactionType.EXPENSE, label: 'Expense' },
+  { value: TransactionType.CHECK, label: 'Check' },
+  { value: TransactionType.BILL, label: 'Bill' },
+  { value: TransactionType.INVOICE, label: 'Invoice' },
+  { value: TransactionType.DEPOSIT, label: 'Deposit' },
+  { value: TransactionType.TRANSFER, label: 'Transfer' },
+  { value: TransactionType.CREDIT_CARD_PAYMENT, label: 'Credit Card Payment' },
+  { value: TransactionType.LIABILITY_PAYMENT, label: 'Liability Payment' },
 ]
 
 // Date range presets

@@ -7,6 +7,7 @@
  */
 
 import { type FC, useState, useMemo, useCallback } from 'react'
+import { AccountType } from '../../types'
 import type { JournalEntry, JournalEntryLine, Account } from '../../types'
 import { formatCurrency } from '../../utils/formatting'
 import { Button } from '../core/Button'
@@ -17,7 +18,7 @@ import styles from './TransactionDetailEdit.module.css'
 /**
  * Balance sheet account types that trigger warnings when reconciled
  */
-const BALANCE_SHEET_TYPES: Account['type'][] = ['asset', 'liability', 'equity']
+const BALANCE_SHEET_TYPES: AccountType[] = [AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY]
 
 export interface TransactionDetailEditProps {
   /**
@@ -83,10 +84,10 @@ export const TransactionDetailEdit: FC<TransactionDetailEditProps> = ({
   // Account options for select
   const accountOptions = useMemo(() => {
     return accounts
-      .filter(a => a.isActive)
+      .filter(a => a.active)
       .map(a => ({
         value: a.id,
-        label: a.accountNumber ? `${a.accountNumber} - ${a.name}` : a.name,
+        label: a.account_number ? `${a.account_number} - ${a.name}` : a.name,
       }))
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [accounts])

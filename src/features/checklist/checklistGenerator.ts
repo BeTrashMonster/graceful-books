@@ -15,7 +15,7 @@ import type {
   AssessmentResults,
   ChecklistItemTemplate,
   ChecklistGenerationOptions,
-  BusinessType,
+  BusinessModelType,
   FinancialLiteracyLevel,
 } from './types';
 import { ALL_CHECKLIST_TEMPLATES } from './templates';
@@ -315,7 +315,7 @@ export function createAssessmentResults(params: {
     userId: params.userId,
     companyId: params.companyId,
     phase: params.phase as ChecklistPhase,
-    businessType: params.businessType as BusinessType,
+    businessType: params.businessType as BusinessModelType,
     literacyLevel: params.literacyLevel as FinancialLiteracyLevel,
     hasEmployees: params.hasEmployees ?? false,
     hasInventory: params.hasInventory ?? false,

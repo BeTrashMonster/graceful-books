@@ -10,7 +10,7 @@
 import {
   BusinessPhase,
   FinancialLiteracyLevel,
-  BusinessType,
+  LegalEntityType,
   RevenueRange,
 } from './types';
 import type {
@@ -50,13 +50,13 @@ export function determineLiteracyLevel(scores: RawAssessmentScores): FinancialLi
  * Extract business metadata from answers
  */
 export function extractBusinessMetadata(answers: Map<string, AssessmentAnswer>): {
-  businessType: BusinessType;
+  businessType: LegalEntityType;
   revenueRange: RevenueRange;
   hasEmployees: boolean;
   hasSalesTax: boolean;
   hasInventory: boolean;
 } {
-  const businessStructure = answers.get('business_structure')?.value as BusinessType || BusinessType.SOLE_PROPRIETOR;
+  const businessStructure = answers.get('business_structure')?.value as LegalEntityType || LegalEntityType.SOLE_PROPRIETOR;
   const revenue = answers.get('revenue_range')?.value as RevenueRange || RevenueRange.ZERO_TO_25K;
   const employees = answers.get('has_employees')?.value === 'yes';
   const salesTax = answers.get('has_sales_tax')?.value === 'yes';
@@ -151,13 +151,13 @@ export function determineRecommendedFeatures(
   }
 
   if (
-    metadata.businessType === BusinessType.S_CORP ||
-    metadata.businessType === BusinessType.C_CORP
+    metadata.businessType === LegalEntityType.S_CORP ||
+    metadata.businessType === LegalEntityType.C_CORP
   ) {
     features.push('corporate_reporting', 'shareholder_equity');
   }
 
-  if (metadata.businessType === BusinessType.NONPROFIT) {
+  if (metadata.businessType === LegalEntityType.NONPROFIT) {
     features.push('fund_accounting', 'donation_tracking', 'grant_management');
   }
 

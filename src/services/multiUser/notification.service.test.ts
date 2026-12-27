@@ -13,7 +13,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   MultiUserNotificationService,
-  NotificationType,
+  UserEventNotificationType,
   NotificationPriority,
   NotificationChannel,
   type DISCType,
@@ -53,7 +53,7 @@ describe('MultiUserNotificationService', () => {
       const id = await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_INVITED,
+        UserEventNotificationType.USER_INVITED,
         {
           invitedEmail: 'newuser@example.com',
           role: 'ACCOUNTANT',
@@ -64,7 +64,7 @@ describe('MultiUserNotificationService', () => {
 
       const notifications = service.getUnreadNotifications('user-456');
       expect(notifications).toHaveLength(1);
-      expect(notifications[0]?.type).toBe(NotificationType.USER_INVITED);
+      expect(notifications[0]?.type).toBe(UserEventNotificationType.USER_INVITED);
     });
 
     it('should use correct DISC variant for Dominance (D)', async () => {
@@ -74,7 +74,7 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.KEY_ROTATION_STARTED,
+        UserEventNotificationType.KEY_ROTATION_STARTED,
         {}
       );
 
@@ -89,7 +89,7 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.KEY_ROTATION_COMPLETED,
+        UserEventNotificationType.KEY_ROTATION_COMPLETED,
         { duration: 35000 }
       );
 
@@ -104,7 +104,7 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_ACCESS_REVOKED,
+        UserEventNotificationType.USER_ACCESS_REVOKED,
         { companyName: 'Acme Corp' }
       );
 
@@ -119,7 +119,7 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.KEY_ROTATION_COMPLETED,
+        UserEventNotificationType.KEY_ROTATION_COMPLETED,
         { duration: 35000 }
       );
 
@@ -132,7 +132,7 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_ROLE_CHANGED,
+        UserEventNotificationType.USER_ROLE_CHANGED,
         {
           oldRole: 'ACCOUNTANT',
           newRole: 'ADMIN',
@@ -147,13 +147,13 @@ describe('MultiUserNotificationService', () => {
     it('should respect user disabled notification types', async () => {
       // Update user preferences to disable USER_INVITED
       await service.updatePreferences('user-456', {
-        disabledTypes: [NotificationType.USER_INVITED],
+        disabledTypes: [UserEventNotificationType.USER_INVITED],
       });
 
       const id = await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_INVITED,
+        UserEventNotificationType.USER_INVITED,
         {}
       );
 
@@ -175,7 +175,7 @@ describe('MultiUserNotificationService', () => {
       const id = await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_INVITED,
+        UserEventNotificationType.USER_INVITED,
         {},
         NotificationPriority.LOW
       );
@@ -195,7 +195,7 @@ describe('MultiUserNotificationService', () => {
       const id = await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.SUSPICIOUS_ACTIVITY,
+        UserEventNotificationType.SUSPICIOUS_ACTIVITY,
         { activityType: 'Multiple failed logins', location: 'Unknown' },
         NotificationPriority.URGENT
       );
@@ -207,7 +207,7 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_JOINED,
+        UserEventNotificationType.USER_JOINED,
         { userName: 'Jane Doe', role: 'ACCOUNTANT' },
         undefined,
         NotificationChannel.IN_APP
@@ -226,55 +226,55 @@ describe('MultiUserNotificationService', () => {
 
     const notificationTypes = [
       {
-        type: NotificationType.USER_INVITED,
+        type: UserEventNotificationType.USER_INVITED,
         vars: { invitedEmail: 'user@example.com', role: 'ACCOUNTANT' },
       },
       {
-        type: NotificationType.USER_JOINED,
+        type: UserEventNotificationType.USER_JOINED,
         vars: { userName: 'Jane Doe', role: 'ACCOUNTANT' },
       },
       {
-        type: NotificationType.USER_ROLE_CHANGED,
+        type: UserEventNotificationType.USER_ROLE_CHANGED,
         vars: { oldRole: 'ACCOUNTANT', newRole: 'ADMIN' },
       },
       {
-        type: NotificationType.USER_ACCESS_REVOKED,
+        type: UserEventNotificationType.USER_ACCESS_REVOKED,
         vars: { companyName: 'Acme Corp' },
       },
       {
-        type: NotificationType.USER_ACCESS_RESTORED,
+        type: UserEventNotificationType.USER_ACCESS_RESTORED,
         vars: { companyName: 'Acme Corp' },
       },
       {
-        type: NotificationType.KEY_ROTATION_STARTED,
+        type: UserEventNotificationType.KEY_ROTATION_STARTED,
         vars: {},
       },
       {
-        type: NotificationType.KEY_ROTATION_COMPLETED,
+        type: UserEventNotificationType.KEY_ROTATION_COMPLETED,
         vars: { duration: 35000 },
       },
       {
-        type: NotificationType.KEY_ROTATION_FAILED,
+        type: UserEventNotificationType.KEY_ROTATION_FAILED,
         vars: { errorMessage: 'Database error' },
       },
       {
-        type: NotificationType.SESSION_INVALIDATED,
+        type: UserEventNotificationType.SESSION_INVALIDATED,
         vars: { reason: 'Access revoked' },
       },
       {
-        type: NotificationType.CONCURRENT_SESSION_DETECTED,
+        type: UserEventNotificationType.CONCURRENT_SESSION_DETECTED,
         vars: { deviceCount: 3 },
       },
       {
-        type: NotificationType.PASSWORD_CHANGED,
+        type: UserEventNotificationType.PASSWORD_CHANGED,
         vars: { timestamp: new Date().toISOString() },
       },
       {
-        type: NotificationType.SUSPICIOUS_ACTIVITY,
+        type: UserEventNotificationType.SUSPICIOUS_ACTIVITY,
         vars: { activityType: 'Multiple failed logins', location: 'Unknown' },
       },
       {
-        type: NotificationType.EXPORT_REQUESTED,
+        type: UserEventNotificationType.EXPORT_REQUESTED,
         vars: { exportType: 'TRANSACTIONS', fileSize: '2.5 MB' },
       },
     ];
@@ -304,14 +304,14 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_INVITED,
+        UserEventNotificationType.USER_INVITED,
         {}
       );
 
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_JOINED,
+        UserEventNotificationType.USER_JOINED,
         { userName: 'Jane Doe', role: 'ACCOUNTANT' }
       );
     });
@@ -347,7 +347,7 @@ describe('MultiUserNotificationService', () => {
         await service.sendNotification(
           'user-456',
           'company-123',
-          NotificationType.USER_JOINED,
+          UserEventNotificationType.USER_JOINED,
           { userName: `User ${i}`, role: 'ACCOUNTANT' }
         );
       }
@@ -381,7 +381,7 @@ describe('MultiUserNotificationService', () => {
       notificationId = await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_INVITED,
+        UserEventNotificationType.USER_INVITED,
         {}
       );
     });
@@ -409,14 +409,14 @@ describe('MultiUserNotificationService', () => {
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_INVITED,
+        UserEventNotificationType.USER_INVITED,
         {}
       );
 
       await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_JOINED,
+        UserEventNotificationType.USER_JOINED,
         { userName: 'Jane Doe', role: 'ACCOUNTANT' }
       );
     });
@@ -447,7 +447,7 @@ describe('MultiUserNotificationService', () => {
       notificationId = await service.sendNotification(
         'user-456',
         'company-123',
-        NotificationType.USER_INVITED,
+        UserEventNotificationType.USER_INVITED,
         {}
       );
     });
@@ -470,12 +470,12 @@ describe('MultiUserNotificationService', () => {
     it('should update notification preferences', async () => {
       await service.updatePreferences('user-456', {
         enableEmail: false,
-        disabledTypes: [NotificationType.USER_INVITED],
+        disabledTypes: [UserEventNotificationType.USER_INVITED],
       });
 
       const prefs = await (service as any).getUserPreferences('user-456');
       expect(prefs.enableEmail).toBe(false);
-      expect(prefs.disabledTypes).toContain(NotificationType.USER_INVITED);
+      expect(prefs.disabledTypes).toContain(UserEventNotificationType.USER_INVITED);
     });
 
     it('should merge with existing preferences', async () => {
@@ -504,7 +504,7 @@ describe('MultiUserNotificationService', () => {
       const results = await service.sendBatchNotification(
         userIds,
         'company-123',
-        NotificationType.USER_JOINED,
+        UserEventNotificationType.USER_JOINED,
         { userName: 'New Member', role: 'ACCOUNTANT' }
       );
 
@@ -525,7 +525,7 @@ describe('MultiUserNotificationService', () => {
       const results = await service.sendBatchNotification(
         userIds,
         'company-123',
-        NotificationType.USER_JOINED,
+        UserEventNotificationType.USER_JOINED,
         {}
       );
 
@@ -542,7 +542,7 @@ describe('MultiUserNotificationService', () => {
         await service.sendNotification(
           'user-456',
           'company-123',
-          NotificationType.USER_JOINED,
+          UserEventNotificationType.USER_JOINED,
           { userName: `User ${i}`, role: 'ACCOUNTANT' }
         );
       }
@@ -563,7 +563,7 @@ describe('MultiUserNotificationService', () => {
         await service.sendNotification(
           `user-${discType}`,
           'company-123',
-          NotificationType.KEY_ROTATION_STARTED,
+          UserEventNotificationType.KEY_ROTATION_STARTED,
           {}
         );
 

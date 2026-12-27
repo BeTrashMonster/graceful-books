@@ -9,7 +9,7 @@
  * - PFD-002: UI adaptation based on phase
  */
 
-import type { BusinessPhase } from '../../types';
+import { BusinessPhase } from '../../types';
 
 /**
  * Feature identifier - unique key for each feature in the system

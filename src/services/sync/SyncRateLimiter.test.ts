@@ -373,7 +373,6 @@ describe('SyncRateLimiter', () => {
 
     it('should unban user after ban duration', () => {
       const userId = 'user1'
-      const _deviceId = 'device1'
 
       // Ban user
       rateLimiter.banUser(userId)

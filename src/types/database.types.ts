@@ -88,6 +88,15 @@ export enum TransactionType {
   CREDIT_NOTE = 'CREDIT_NOTE',
   ADJUSTMENT = 'ADJUSTMENT',
   BARTER = 'BARTER', // I5: Barter/Trade Transactions
+  CHECK = 'CHECK',
+  DEPOSIT = 'DEPOSIT',
+  TRANSFER = 'TRANSFER',
+  CREDIT_CARD_PAYMENT = 'CREDIT_CARD_PAYMENT',
+  LIABILITY_PAYMENT = 'LIABILITY_PAYMENT',
+  // Additional transaction types used in UI
+  INCOME = 'INCOME',
+  INVOICE_PAYMENT = 'INVOICE_PAYMENT',
+  BILL_PAYMENT = 'BILL_PAYMENT',
 }
 
 /**
@@ -164,6 +173,7 @@ export interface Contact extends BaseEntity {
   active: boolean; // Whether the contact is currently active
   balance: string; // ENCRYPTED - Current balance (DECIMAL(15,2))
   version_vector: VersionVector; // For CRDT conflict resolution
+  is_1099_eligible?: boolean; // Whether vendor is 1099 eligible (vendors only)
 
   // G3: Hierarchical Contacts Infrastructure fields
   parent_id: string | null; // UUID - links to parent Contact (null for standalone/parent)

@@ -382,6 +382,14 @@ export const getTransactionTypePrefix = (type: TransactionType): string => {
     CREDIT_NOTE: 'CN',
     ADJUSTMENT: 'ADJ',
     BARTER: 'BRT', // I5: Barter/Trade Transactions
+    CHECK: 'CHK',
+    DEPOSIT: 'DEP',
+    TRANSFER: 'TRF',
+    CREDIT_CARD_PAYMENT: 'CCP',
+    LIABILITY_PAYMENT: 'LP',
+    INCOME: 'INC',
+    INVOICE_PAYMENT: 'IP',
+    BILL_PAYMENT: 'BP',
   };
 
   return prefixes[type] || 'TXN';

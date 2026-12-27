@@ -12,6 +12,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { format } from 'date-fns'
 import type { JournalEntry, Account, Contact } from '../../types'
+import { AccountType, TransactionType, TransactionStatus } from '../../types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
 import { useNewLineItem } from '../../hooks/useTransactions'
@@ -114,10 +115,10 @@ export function InvoicePaidForm({
   // Get deposit accounts (bank accounts)
   const depositAccounts = useMemo(() => {
     return accounts.filter(acc => {
-      if (!acc.isActive) return false
+      if (!acc.active) return false
       const nameLower = acc.name.toLowerCase()
       // Bank accounts
-      if (acc.type === 'asset' &&
+      if (acc.type === AccountType.ASSET &&
           (nameLower.includes('checking') ||
            nameLower.includes('savings') ||
            nameLower.includes('cash') ||
@@ -131,7 +132,7 @@ export function InvoicePaidForm({
   // Get Accounts Receivable account
   const accountsReceivable = useMemo(() => {
     return accounts.find(acc =>
-      acc.type === 'asset' &&
+      acc.type === AccountType.ASSET &&
       (acc.name.toLowerCase().includes('accounts receivable') ||
        acc.name.toLowerCase().includes('a/r'))
     )
@@ -143,14 +144,14 @@ export function InvoicePaidForm({
 
     // Find invoices (transactions with type 'invoice')
     const invoiceTransactions = transactions.filter(txn =>
-      txn.transactionType === 'invoice' &&
-      txn.status === 'posted'
+      txn.transactionType === TransactionType.INVOICE &&
+      txn.status === TransactionStatus.POSTED
     )
 
     // Find invoice payments to calculate what's already paid
     const invoicePayments = transactions.filter(txn =>
-      txn.transactionType === 'invoice-payment' &&
-      txn.status === 'posted'
+      txn.transactionType === TransactionType.INVOICE_PAYMENT &&
+      txn.status === TransactionStatus.POSTED
     )
 
     // Calculate paid amounts for each invoice
@@ -196,8 +197,8 @@ export function InvoicePaidForm({
     const hasAmountSearch = amountSearch.trim() !== ''
 
     const recentDeposits = transactions.filter(txn => {
-      if (txn.transactionType !== 'deposit' && txn.transactionType !== 'income') return false
-      if (txn.status !== 'posted') return false
+      if (txn.transactionType !== TransactionType.DEPOSIT && txn.transactionType !== TransactionType.INCOME) return false
+      if (txn.status !== TransactionStatus.POSTED) return false
 
       // Always include if already selected
       if (selectedInvoices.has(txn.id)) return true
@@ -260,7 +261,7 @@ export function InvoicePaidForm({
   const customersWithInvoices = useMemo(() => {
     const customerIds = new Set<string>()
     transactions.forEach(txn => {
-      if (txn.transactionType === 'invoice' && txn.customerId) {
+      if (txn.transactionType === TransactionType.INVOICE && txn.customerId) {
         customerIds.add(txn.customerId)
       }
     })
@@ -335,9 +336,9 @@ export function InvoicePaidForm({
   // Get all selectable accounts for discrepancy allocation
   const availableCategories = useMemo(() => {
     return accounts.filter(acc => {
-      if (!acc.isActive) return false
+      if (!acc.active) return false
       // Include all income-type accounts
-      if (acc.type === 'income' || acc.type === 'other-income') {
+      if (acc.type === AccountType.INCOME || acc.type === AccountType.OTHER_INCOME) {
         return true
       }
       // Include Bank Fees and Merchant Fees regardless of type
@@ -349,8 +350,8 @@ export function InvoicePaidForm({
       return true
     }).sort((a, b) => {
       // Sort with income accounts first, then by name
-      const aIsIncome = a.type === 'income' || a.type === 'other-income'
-      const bIsIncome = b.type === 'income' || b.type === 'other-income'
+      const aIsIncome = a.type === AccountType.INCOME || a.type === AccountType.OTHER_INCOME
+      const bIsIncome = b.type === AccountType.INCOME || b.type === AccountType.OTHER_INCOME
       if (aIsIncome && !bIsIncome) return -1
       if (!aIsIncome && bIsIncome) return 1
       return (a.name || '').localeCompare(b.name || '')
@@ -459,12 +460,12 @@ export function InvoicePaidForm({
       date: parsedDate,
       reference: referenceNumber || undefined,
       memo: memo || undefined,
-      status: 'posted',
+      status: TransactionStatus.POSTED,
       lines,
       createdBy: userId,
       createdAt: new Date(),
       updatedAt: new Date(),
-      transactionType: 'invoice-payment',
+      transactionType: TransactionType.INVOICE_PAYMENT,
       customerId: selectableInvoices.find(i => selectedInvoices.has(i.id))?.customer?.id,
       linkedTransactionId: linkedInvoiceIds.length === 1 ? linkedInvoiceIds[0] : undefined,
     }
@@ -522,7 +523,7 @@ export function InvoicePaidForm({
                 { value: '', label: 'Select account...' },
                 ...depositAccounts.map(acc => ({
                   value: acc.id,
-                  label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                  label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                 })),
               ]}
             />
@@ -785,7 +786,7 @@ export function InvoicePaidForm({
                   { value: '', label: 'Select account...' },
                   ...availableCategories.map(acc => ({
                     value: acc.id,
-                    label: `${acc.accountNumber ? acc.accountNumber + ' - ' : ''}${acc.name}`,
+                    label: `${acc.account_number ? acc.account_number + ' - ' : ''}${acc.name}`,
                   })),
                 ]}
               />

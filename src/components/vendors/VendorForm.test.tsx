@@ -11,6 +11,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { VendorForm, type VendorFormProps } from './VendorForm'
 import type { Vendor } from '../../types/vendor.types'
+import { ContactType, ContactAccountType } from '../../types/database.types'
 
 // Mock database
 vi.mock('../../db/database', () => ({
@@ -63,24 +64,24 @@ describe('VendorForm', () => {
 
   const mockVendor: Vendor = {
     id: 'vendor-123',
-    companyId: mockCompanyId,
-    type: 'vendor',
+    company_id: mockCompanyId,
+    type: ContactType.VENDOR,
     name: 'Existing Vendor',
     email: 'existing@example.com',
     phone: '555-123-4567', // Fixed: must have at least 10 digits
-    address: {
-      line1: '123 Main St',
-      city: 'Test City',
-      state: 'TS',
-      postalCode: '12345',
-      country: 'US',
-    },
-    taxId: '12-3456789',
-    is1099Eligible: true,
+    address: '123 Main St, Test City, TS 12345',
+    tax_id: '12-3456789',
+    is_1099_eligible: true,
     notes: 'Test notes',
-    isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    active: true,
+    balance: '0.00',
+    parent_id: null,
+    account_type: ContactAccountType.STANDALONE,
+    hierarchy_level: 0,
+    version_vector: {},
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
   }
 
   beforeEach(() => {

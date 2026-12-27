@@ -914,16 +914,7 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
                   <div className={styles.contactDetailItem}>
                     <span className={styles.contactDetailLabel}>Address</span>
                     <span className={styles.contactDetailValue}>
-                      {typeof selectedCustomerFull.address === 'string'
-                        ? selectedCustomerFull.address
-                        : [
-                            selectedCustomerFull.address.line1,
-                            selectedCustomerFull.address.line2,
-                            selectedCustomerFull.address.city,
-                            selectedCustomerFull.address.state,
-                            selectedCustomerFull.address.postalCode,
-                          ].filter(Boolean).join(', ')
-                      }
+                      {selectedCustomerFull.address}
                     </span>
                   </div>
                 )}

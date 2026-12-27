@@ -248,7 +248,7 @@ describe('RoleFilterService', () => {
         expect(filtered.data).toBeDefined();
         if (!filtered.data) return;
         // reports data type exists but may be empty
-        expect(filtered.data.reports).toBeUndefined(); // since mockFullData doesn't have reports
+        expect((filtered.data as any).reports).toBeUndefined(); // since mockFullData doesn't have reports
         // When no reports exist in source data, includedDataTypes will be empty
         expect(filtered.filterMetadata.includedDataTypes).toEqual([]);
       });
@@ -524,7 +524,7 @@ describe('RoleFilterService', () => {
     it('should handle empty filtered data', () => {
       const emptyExport: DatabaseExport = {
         version: 1,
-        exportedAt: Date.now(),
+        exported_at: Date.now(),
         data: {
           accounts: [],
           transactions: [],
@@ -662,7 +662,7 @@ describe('RoleFilterService', () => {
       // Create large mock dataset
       const largeExport: DatabaseExport = {
         version: 1,
-        exportedAt: Date.now(),
+        exported_at: Date.now(),
         data: {
           accounts: Array(1000).fill(null).map((_, i) => ({
             id: `acc${i}`,
@@ -696,7 +696,7 @@ describe('RoleFilterService', () => {
     it('should handle missing data types gracefully', () => {
       const partialExport: DatabaseExport = {
         version: 1,
-        exportedAt: Date.now(),
+        exported_at: Date.now(),
         data: {
           accounts: [{ id: 'acc1', name: 'Cash' } as any],
           transactions: [],

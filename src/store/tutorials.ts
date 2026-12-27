@@ -498,7 +498,7 @@ export async function getTutorialStats(
       return progressResult as DatabaseResult<never>;
     }
 
-    const allProgress = progressResult.data;
+    const allProgress = progressResult.data!;
     const total = availableTutorials.length;
     const completed = allProgress.filter((p) => p.status === 'COMPLETED').length;
     const inProgress = allProgress.filter((p) => p.status === 'IN_PROGRESS').length;
@@ -557,7 +557,7 @@ export async function getEarnedBadges(
       return progressResult as DatabaseResult<never>;
     }
 
-    const badges = progressResult.data
+    const badges = progressResult.data!
       .map((p) => p.badge_data)
       .filter((badge): badge is TutorialBadge => badge !== null)
       .sort((a, b) => b.earned_at - a.earned_at);

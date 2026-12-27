@@ -544,13 +544,13 @@ export class MultiUserAuditService {
         const eventTypes = Array.isArray(filters.eventType)
           ? filters.eventType
           : [filters.eventType];
-        results = results.filter((log) => eventTypes.includes(log.action as AuditEventType));
+        results = results.filter((log) => eventTypes.includes(log.action as unknown as AuditEventType));
       }
 
       if (filters.startDate) {
         const startDate = filters.startDate;
         results = results.filter((log) => {
-          const ts = log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp;
+          const ts = typeof log.timestamp === 'number' ? log.timestamp : new Date(log.timestamp).getTime();
           return ts >= startDate;
         });
       }
@@ -558,7 +558,7 @@ export class MultiUserAuditService {
       if (filters.endDate) {
         const endDate = filters.endDate;
         results = results.filter((log) => {
-          const ts = log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp;
+          const ts = typeof log.timestamp === 'number' ? log.timestamp : new Date(log.timestamp).getTime();
           return ts <= endDate;
         });
       }
@@ -604,7 +604,7 @@ export class MultiUserAuditService {
         .where('company_id')
         .equals(companyId)
         .and((log) => {
-          const ts = log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp;
+          const ts = typeof log.timestamp === 'number' ? log.timestamp : new Date(log.timestamp).getTime();
           return ts >= start && ts <= end;
         })
         .toArray();
@@ -630,12 +630,12 @@ export class MultiUserAuditService {
         }
 
         // Count security events
-        if (this.isSecurityEvent(auditLog.action as AuditEventType)) {
+        if (this.isSecurityEvent(auditLog.action as unknown as AuditEventType)) {
           securityEvents++;
         }
 
         // Count error events
-        if (this.isErrorEvent(auditLog.action as AuditEventType)) {
+        if (this.isErrorEvent(auditLog.action as unknown as AuditEventType)) {
           errorEvents++;
         }
       }
@@ -752,7 +752,7 @@ export class MultiUserAuditService {
         .where('company_id')
         .equals(companyId)
         .and((log) => {
-          const ts = log.timestamp instanceof Date ? log.timestamp.getTime() : log.timestamp;
+          const ts = typeof log.timestamp === 'number' ? log.timestamp : new Date(log.timestamp).getTime();
           return ts >= start && ts <= end;
         })
         .toArray();

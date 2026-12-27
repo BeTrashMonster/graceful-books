@@ -400,8 +400,8 @@ export function ChecklistManager({
 
     try {
       const result = await getChecklists(COMPANY_ID, { includeArchived: showArchived });
-      if (result.success === false) {
-        setError(result.error.message);
+      if (!result.success || !result.data) {
+        setError(result.error?.message ?? 'Failed to load checklists');
         return;
       }
 
@@ -411,7 +411,7 @@ export function ChecklistManager({
           const tasksResult = await getTasksForChecklist(checklist.id);
           return {
             ...checklist,
-            tasks: tasksResult.success ? tasksResult.data : [],
+            tasks: tasksResult.success && tasksResult.data ? tasksResult.data : [],
             isExpanded: false,
           };
         })

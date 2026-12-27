@@ -132,8 +132,6 @@ describe('Recurring Invoices Data Access Layer', () => {
           internalMemo: 'Customer prefers email invoices',
         },
         {
-          companyId: 'company-1',
-          userId: 'user-1',
           encryptionService: mockEncryptionService as any,
         }
       );
@@ -264,8 +262,6 @@ describe('Recurring Invoices Data Access Layer', () => {
           notes: 'Test notes',
         },
         {
-          companyId: 'company-1',
-          userId: 'user-1',
           encryptionService: mockEncryptionService as any,
         }
       );
@@ -276,8 +272,6 @@ describe('Recurring Invoices Data Access Layer', () => {
       const retrieved = await getRecurringInvoice(
         created.data.id,
         {
-          companyId: 'company-1',
-          userId: 'user-1',
           encryptionService: mockEncryptionService as any,
         }
       );

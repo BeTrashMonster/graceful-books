@@ -8,6 +8,7 @@ import { ProductLinkingManager } from './ProductLinkingManager';
 import { db } from '../../db';
 import { createTestCPGCategory } from '../../test/fixtures/cpg.fixtures';
 import type { CPGCategory, Product, Account } from '../../types/database.types';
+import { ProductType, AccountType } from '../../types/database.types';
 
 describe('ProductLinkingManager', () => {
   const testCompanyId = 'test-company-123';
@@ -50,7 +51,7 @@ describe('ProductLinkingManager', () => {
       {
         id: 'prod-oil',
         company_id: testCompanyId,
-        type: 'PRODUCT',
+        type: ProductType.PRODUCT,
         sku: 'OIL-001',
         name: 'Olive Oil',
         description: null,
@@ -68,7 +69,7 @@ describe('ProductLinkingManager', () => {
       {
         id: 'prod-bottle',
         company_id: testCompanyId,
-        type: 'PRODUCT',
+        type: ProductType.PRODUCT,
         sku: 'BOT-001',
         name: 'Glass Bottle',
         description: null,
@@ -89,7 +90,7 @@ describe('ProductLinkingManager', () => {
       {
         id: 'acc-cogs',
         company_id: testCompanyId,
-        type: 'COGS',
+        type: AccountType.COGS,
         name: 'Cost of Goods Sold',
         account_number: '5000',
         balance: '0.00',
@@ -104,7 +105,7 @@ describe('ProductLinkingManager', () => {
       {
         id: 'acc-inventory',
         company_id: testCompanyId,
-        type: 'ASSET',
+        type: AccountType.ASSET,
         name: 'Inventory',
         account_number: '1300',
         balance: '0.00',
@@ -119,7 +120,7 @@ describe('ProductLinkingManager', () => {
       {
         id: 'acc-income',
         company_id: testCompanyId,
-        type: 'INCOME',
+        type: AccountType.INCOME,
         name: 'Sales Revenue',
         account_number: '4000',
         balance: '0.00',

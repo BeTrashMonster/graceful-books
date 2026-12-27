@@ -115,8 +115,9 @@ describe('RevocationHandler', () => {
       vi.mocked(KeyRotationService.verifyKeyRotationEpoch).mockResolvedValue({
         success: false,
         error: {
-          code: 'DATABASE_ERROR',
+          code: 'DATABASE_ERROR' as any,
           message: 'Failed to verify epoch',
+          category: 'DATABASE' as any,
         },
       })
 

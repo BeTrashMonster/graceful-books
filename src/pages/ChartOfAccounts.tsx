@@ -21,8 +21,71 @@ import { AccountForm, type AccountFormData } from '../components/accounts/Accoun
 import { ChartOfAccountsWizard } from '../components/wizards'
 import { Modal } from '../components/modals/Modal'
 import { Button } from '../components/core/Button'
-import type { Account } from '../types'
+import type { Account as LegacyAccount } from '../types'
+import type { Account } from '../types/database.types'
+import { AccountType as DbAccountType } from '../types/database.types'
 import { loadWizardProgress } from '../utils/wizardState'
+
+/**
+ * Map AccountFormData to Account format for database operations
+ */
+function mapFormToAccount(
+  data: AccountFormData,
+  companyId: string
+): Omit<Account, 'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'balance'> {
+  // Map form type string to database enum
+  const typeMap: Record<string, DbAccountType> = {
+    'asset': DbAccountType.ASSET,
+    'liability': DbAccountType.LIABILITY,
+    'equity': DbAccountType.EQUITY,
+    'income': DbAccountType.INCOME,
+    'expense': DbAccountType.EXPENSE,
+    'cost-of-goods-sold': DbAccountType.COGS,
+    'other-income': DbAccountType.OTHER_INCOME,
+    'other-expense': DbAccountType.OTHER_EXPENSE,
+  }
+
+  return {
+    company_id: companyId,
+    name: data.name,
+    account_number: data.accountNumber || null,
+    type: typeMap[data.type] ?? DbAccountType.ASSET,
+    subType: data.subType || null,
+    parent_id: data.parentAccountId || null,
+    description: data.description || null,
+    active: data.isActive,
+    version_vector: {},
+  }
+}
+
+/**
+ * Map AccountFormData to partial Account for update operations
+ */
+function mapFormToAccountUpdate(
+  data: AccountFormData
+): Partial<Omit<Account, 'id' | 'company_id' | 'created_at'>> {
+  // Map form type string to database enum
+  const typeMap: Record<string, DbAccountType> = {
+    'asset': DbAccountType.ASSET,
+    'liability': DbAccountType.LIABILITY,
+    'equity': DbAccountType.EQUITY,
+    'income': DbAccountType.INCOME,
+    'expense': DbAccountType.EXPENSE,
+    'cost-of-goods-sold': DbAccountType.COGS,
+    'other-income': DbAccountType.OTHER_INCOME,
+    'other-expense': DbAccountType.OTHER_EXPENSE,
+  }
+
+  return {
+    name: data.name,
+    account_number: data.accountNumber || null,
+    type: typeMap[data.type] ?? DbAccountType.ASSET,
+    subType: data.subType || null,
+    parent_id: data.parentAccountId || null,
+    description: data.description || null,
+    active: data.isActive,
+  }
+}
 
 export interface ChartOfAccountsProps {
   /**
@@ -54,7 +117,7 @@ export const ChartOfAccounts: FC<ChartOfAccountsProps> = ({ companyId: propsComp
     update,
     remove,
     buildTree,
-  } = useAccounts({ companyId, isActive: undefined, includeDeleted: false })
+  } = useAccounts({ company_id: companyId, active: undefined, includeDeleted: false })
 
   const [modalState, setModalState] = useState<ModalState>({ type: 'closed' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -63,8 +126,8 @@ export const ChartOfAccounts: FC<ChartOfAccountsProps> = ({ companyId: propsComp
   const treeNodes = buildTree(accounts)
   const hasAccounts = accounts.length > 0
 
-  // Get top-level accounts for parent selection
-  const parentAccounts = accounts.filter((acc) => !acc.parentAccountId && acc.isActive)
+  // Get top-level accounts for parent selection (typed as Account from database.types.ts)
+  const parentAccounts = accounts.filter((acc) => !acc.parent_id && acc.active)
 
   // Check for saved wizard progress
   useEffect(() => {
@@ -94,23 +157,22 @@ export const ChartOfAccounts: FC<ChartOfAccountsProps> = ({ companyId: propsComp
 
     try {
       if (modalState.type === 'create') {
-        const result = await create({
-          companyId,
-          ...data,
-        })
+        const accountData = mapFormToAccount(data, companyId)
+        const result = await create(accountData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          alert(`Error creating account: ${result.error.message}`)
+          alert(`Error creating account: ${result.error!.message}`)
         }
       } else if (modalState.type === 'edit') {
-        const result = await update(modalState.account.id, data)
+        const updateData = mapFormToAccountUpdate(data)
+        const result = await update(modalState.account.id, updateData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          alert(`Error updating account: ${result.error.message}`)
+          alert(`Error updating account: ${result.error!.message}`)
         }
       }
     } catch (error) {
@@ -132,7 +194,7 @@ export const ChartOfAccounts: FC<ChartOfAccountsProps> = ({ companyId: propsComp
       if (result.success) {
         handleCloseModal()
       } else {
-        alert(`Error deleting account: ${result.error.message}`)
+        alert(`Error deleting account: ${result.error!.message}`)
       }
     } catch (error) {
       console.error('Error deleting account:', error)
@@ -185,10 +247,10 @@ export const ChartOfAccounts: FC<ChartOfAccountsProps> = ({ companyId: propsComp
         </div>
       ) : (
         <AccountList
-          accounts={accounts}
+          accounts={accounts as unknown as LegacyAccount[]}
           treeNodes={treeNodes}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+          onEdit={handleEdit as unknown as (account: LegacyAccount) => void}
+          onDelete={handleDelete as unknown as (account: LegacyAccount) => void}
           onCreate={handleCreate}
           isLoading={isLoading}
         />
@@ -207,9 +269,9 @@ export const ChartOfAccounts: FC<ChartOfAccountsProps> = ({ companyId: propsComp
           }}
         >
           <AccountForm
-            account={modalState.type === 'edit' ? modalState.account : undefined}
+            account={modalState.type === 'edit' ? modalState.account as unknown as LegacyAccount : undefined}
             companyId={companyId}
-            parentAccounts={parentAccounts}
+            parentAccounts={parentAccounts as unknown as LegacyAccount[]}
             onSubmit={handleFormSubmit}
             onCancel={handleCloseModal}
             isSubmitting={isSubmitting}

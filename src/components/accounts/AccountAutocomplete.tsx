@@ -75,7 +75,7 @@ export function AccountAutocomplete({
       ? accounts.filter(
           (acc) =>
             acc.name.toLowerCase().includes(term) ||
-            acc.accountNumber?.toLowerCase().includes(term) ||
+            acc.account_number?.toLowerCase().includes(term) ||
             acc.description?.toLowerCase().includes(term)
         )
       : accounts
@@ -96,8 +96,8 @@ export function AccountAutocomplete({
       if (!group) continue
       group.sort((a, b) => {
         // Sort by account number if present, then by name
-        if (a.accountNumber && b.accountNumber) {
-          return a.accountNumber.localeCompare(b.accountNumber)
+        if (a.account_number && b.account_number) {
+          return a.account_number.localeCompare(b.account_number)
         }
         return (a.name || '').localeCompare(b.name || '')
       })
@@ -152,7 +152,7 @@ export function AccountAutocomplete({
   const displayValue = selectedAccount
     ? flexAccounts.some((f) => f.id === selectedAccount.id) && getFlexLabel
       ? getFlexLabel(selectedAccount)
-      : `${selectedAccount.accountNumber ? selectedAccount.accountNumber + ' - ' : ''}${selectedAccount.name}`
+      : `${selectedAccount.account_number ? selectedAccount.account_number + ' - ' : ''}${selectedAccount.name}`
     : searchTerm
 
   // Count total results
@@ -234,8 +234,8 @@ export function AccountAutocomplete({
                   className={`${styles.accountItem} ${value === acc.id ? styles.selected : ''}`}
                 >
                   <span className={styles.accountName}>
-                    {acc.accountNumber && (
-                      <span className={styles.accountNumber}>{acc.accountNumber}</span>
+                    {acc.account_number && (
+                      <span className={styles.account_number}>{acc.account_number}</span>
                     )}
                     {acc.name}
                   </span>

@@ -31,7 +31,6 @@ import {
   getDelegationAuditLog,
   clearDelegationStore,
   AttenuationViolationError,
-  InsufficientScopeError,
   type DelegationToken,
 } from '../delegation';
 

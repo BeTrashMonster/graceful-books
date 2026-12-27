@@ -19,12 +19,14 @@ import { useAccounts } from '../../hooks/useAccounts'
 import { useVendors } from '../../hooks/useVendors'
 import { useCustomers } from '../../hooks/useCustomers'
 import { useAuth } from '../../contexts/AuthContext'
-import type { Account, JournalEntry } from '../../types'
+import type { JournalEntry, Account as LegacyAccount } from '../../types'
+import type { Account } from '../../types/database.types'
+import { AccountType, TransactionType, TransactionStatus } from '../../types/database.types'
 
 /**
  * Balance sheet account types for reconciliation warnings
  */
-const BALANCE_SHEET_TYPES: Account['type'][] = ['asset', 'liability', 'equity']
+const BALANCE_SHEET_TYPES: Account['type'][] = [AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY]
 
 /**
  * Individual card wrapper that handles its own data loading and state
@@ -76,9 +78,9 @@ const CardWrapper: FC<CardWrapperProps> = ({
     error: hookError,
   } = useTransactions()
 
-  const { accounts } = useAccounts({ companyId })
-  const { vendors } = useVendors({ companyId })
-  const { customers } = useCustomers({ companyId })
+  const { accounts } = useAccounts({ company_id: companyId })
+  const { vendors } = useVendors({ company_id: companyId })
+  const { customers } = useCustomers({ company_id: companyId })
 
   // Load all transactions for calculating paid amounts
   useEffect(() => {
@@ -96,10 +98,10 @@ const CardWrapper: FC<CardWrapperProps> = ({
 
   // Calculate how much has been paid for this bill (if it's a bill)
   const paidAmount = useMemo(() => {
-    if (!currentTransaction || currentTransaction.transactionType !== 'bill') return 0
+    if (!currentTransaction || currentTransaction.transactionType !== TransactionType.BILL) return 0
 
     const billPayments = transactions.filter(
-      (txn) => txn.transactionType === 'bill-payment' && txn.status === 'posted'
+      (txn) => txn.transactionType === TransactionType.BILL_PAYMENT && txn.status === TransactionStatus.POSTED
     )
 
     let paid = 0
@@ -125,11 +127,11 @@ const CardWrapper: FC<CardWrapperProps> = ({
 
   // Get list of payments made against this bill (for bill transactions)
   const billPayments = useMemo(() => {
-    if (!currentTransaction || currentTransaction.transactionType !== 'bill') return undefined
+    if (!currentTransaction || currentTransaction.transactionType !== TransactionType.BILL) return undefined
 
     const paymentsForBill = transactions.filter((txn) => {
-      if (txn.transactionType !== 'bill-payment') return false
-      if (txn.status === 'void') return false
+      if (txn.transactionType !== TransactionType.BILL_PAYMENT) return false
+      if (txn.status === TransactionStatus.VOID) return false
 
       const linkedIds: string[] = []
       if (txn.linkedTransactionId) linkedIds.push(txn.linkedTransactionId)
@@ -151,7 +153,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
 
   // Get linked bill info for bill-payments (including partial payment info)
   const linkedBillInfo = useMemo(() => {
-    if (!currentTransaction || currentTransaction.transactionType !== 'bill-payment') return undefined
+    if (!currentTransaction || currentTransaction.transactionType !== TransactionType.BILL_PAYMENT) return undefined
 
     const linkedId = currentTransaction.linkedTransactionId
     if (!linkedId) return undefined
@@ -168,8 +170,8 @@ const CardWrapper: FC<CardWrapperProps> = ({
 
     // Find all payments for this bill
     const allPaymentsForBill = transactions.filter((txn) => {
-      if (txn.transactionType !== 'bill-payment') return false
-      if (txn.status === 'void') return false
+      if (txn.transactionType !== TransactionType.BILL_PAYMENT) return false
+      if (txn.status === TransactionStatus.VOID) return false
       const paymentLinkedIds: string[] = []
       if (txn.linkedTransactionId) paymentLinkedIds.push(txn.linkedTransactionId)
       if (txn.linkedTransactionIds) paymentLinkedIds.push(...txn.linkedTransactionIds)
@@ -239,7 +241,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
     : undefined
 
   // Check if has reconciled balance sheet lines
-  const hasReconciledBalanceSheetLines = currentTransaction?.status === 'reconciled'
+  const hasReconciledBalanceSheetLines = currentTransaction?.status === TransactionStatus.RECONCILED
     && currentTransaction.lines.some(line => {
       if (!line.isLocked) return false
       const account = accounts.find(a => a.id === line.accountId)
@@ -334,7 +336,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
         isOpen={!isLoading}
         onClose={onClose}
         transaction={currentTransaction}
-        accounts={accounts}
+        accounts={accounts as unknown as LegacyAccount[]}
         vendorName={vendorName}
         customerName={customerName}
         runningBalance={runningBalance}
@@ -430,7 +432,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
       >
         <BillPaidForm
           transactions={transactions}
-          accounts={accounts}
+          accounts={accounts as unknown as LegacyAccount[]}
           vendors={vendors}
           companyId={companyId}
           userId={activeUserId}

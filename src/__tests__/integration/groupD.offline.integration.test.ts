@@ -23,7 +23,7 @@ import { createAccount, queryAccounts } from '../../store/accounts'
 import { createTransaction, queryTransactions } from '../../store/transactions'
 
 // Types
-import { AccountType } from '../../types/database.types'
+import { AccountType, TransactionStatus } from '../../types/database.types'
 
 /**
  * Test utilities
@@ -57,14 +57,14 @@ describe('Group D Offline Integration Tests', () => {
     it('should persist account data to IndexedDB', async () => {
       // Create account
       const accountResult = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Test Cash Account',
-        accountNumber: '1000',
+        account_number: '1000',
         type: AccountType.ASSET,
         subType: 'current-asset',
-        isActive: true,
+        active: true,
         description: 'Test account for offline persistence',
-        
+        parent_id: null,
       })
 
       expect(accountResult.success).toBe(true)
@@ -73,7 +73,7 @@ describe('Group D Offline Integration Tests', () => {
       // Query accounts to verify persistence
       const queryResult = await queryAccounts(testCompanyId)
       expect(queryResult.success).toBe(true)
-      if (!queryResult.success) return
+      if (!queryResult.success || !queryResult.data) return
 
       expect(queryResult.data.length).toBe(1)
       expect(queryResult.data[0]?.name).toBe('Test Cash Account')
@@ -82,24 +82,25 @@ describe('Group D Offline Integration Tests', () => {
     it('should persist transaction data to IndexedDB', async () => {
       // Create account first
       const accountResult = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Cash',
-        accountNumber: '1000',
+        account_number: '1000',
         type: AccountType.ASSET,
         subType: 'current-asset',
-        isActive: true,
-        
+        active: true,
+        parent_id: null,
+        description: null,
       })
 
       expect(accountResult.success).toBe(true)
-      if (!accountResult.success) return
+      if (!accountResult.success || !accountResult.data) return
 
       // Create transaction
       const transactionResult = await createTransaction({
         companyId: testCompanyId,
         date: new Date(),
         memo: 'Test transaction',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         createdBy: 'test-user',
         lines: [
           {
@@ -120,9 +121,9 @@ describe('Group D Offline Integration Tests', () => {
       expect(transactionResult.success).toBe(true)
 
       // Query transactions to verify persistence
-      const queryResult = await queryTransactions({ companyId: testCompanyId })
+      const queryResult = await queryTransactions(testCompanyId)
       expect(queryResult.success).toBe(true)
-      if (!queryResult.success) return
+      if (!queryResult.success || !queryResult.data) return
 
       expect(queryResult.data.length).toBe(1)
       expect(queryResult.data[0]?.memo).toBe('Test transaction')
@@ -131,23 +132,25 @@ describe('Group D Offline Integration Tests', () => {
     it('should support multiple offline operations', async () => {
       // Create multiple accounts
       const account1 = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Account 1',
-        accountNumber: '1001',
+        account_number: '1001',
         type: AccountType.ASSET,
         subType: 'current-asset',
-        isActive: true,
-        
+        active: true,
+        parent_id: null,
+        description: null,
       })
 
       const account2 = await createAccount({
-        companyId: testCompanyId,
+        company_id: testCompanyId,
         name: 'Account 2',
-        accountNumber: '1002',
+        account_number: '1002',
         type: AccountType.ASSET,
         subType: 'current-asset',
-        isActive: true,
-        
+        active: true,
+        parent_id: null,
+        description: null,
       })
 
       expect(account1.success).toBe(true)
@@ -156,7 +159,7 @@ describe('Group D Offline Integration Tests', () => {
       // Verify all persisted
       const queryResult = await queryAccounts(testCompanyId)
       expect(queryResult.success).toBe(true)
-      if (!queryResult.success) return
+      if (!queryResult.success || !queryResult.data) return
 
       expect(queryResult.data.length).toBe(2)
     })
@@ -169,33 +172,35 @@ describe('Group D Offline Integration Tests', () => {
 
       // Create accounts for two companies
       await createAccount({
-        companyId: company1Id,
+        company_id: company1Id,
         name: 'Company 1 Account',
-        accountNumber: '1000',
+        account_number: '1000',
         type: AccountType.ASSET,
         subType: 'current-asset',
-        isActive: true,
-        
+        active: true,
+        parent_id: null,
+        description: null,
       })
 
       await createAccount({
-        companyId: company2Id,
+        company_id: company2Id,
         name: 'Company 2 Account',
-        accountNumber: '1000',
+        account_number: '1000',
         type: AccountType.ASSET,
         subType: 'current-asset',
-        isActive: true,
-        
+        active: true,
+        parent_id: null,
+        description: null,
       })
 
       // Query each company's accounts
-      const company1Result = await queryAccounts({ companyId: company1Id })
-      const company2Result = await queryAccounts({ companyId: company2Id })
+      const company1Result = await queryAccounts(company1Id)
+      const company2Result = await queryAccounts(company2Id)
 
       expect(company1Result.success).toBe(true)
       expect(company2Result.success).toBe(true)
 
-      if (!company1Result.success || !company2Result.success) return
+      if (!company1Result.success || !company2Result.success || !company1Result.data || !company2Result.data) return
 
       expect(company1Result.data.length).toBe(1)
       expect(company2Result.data.length).toBe(1)

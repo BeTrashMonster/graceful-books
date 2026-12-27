@@ -319,7 +319,7 @@ export async function getProcedureInstanceWithTasks(
 ): Promise<DatabaseResult<ProcedureInstanceWithTasks>> {
   try {
     const instanceResult = await getProcedureInstanceWithTemplate(id);
-    if (!instanceResult.success) {
+    if (!instanceResult.success || !instanceResult.data || !instanceResult.data.checklist) {
       return instanceResult as DatabaseResult<ProcedureInstanceWithTasks>;
     }
 

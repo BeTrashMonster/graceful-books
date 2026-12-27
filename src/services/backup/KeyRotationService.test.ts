@@ -236,8 +236,9 @@ describe('KeyRotationService', () => {
       const updateCall = vi.mocked(db.companies.update).mock.calls[0];
       expect(updateCall).toBeDefined();
       if (!updateCall) return;
-      expect(updateCall[1].version_vector).toBeDefined();
-      expect(updateCall[1].version_vector[testDeviceId]).toBe(2); // Incremented from 1 to 2
+      const updateSpec = updateCall[1] as Record<string, any>;
+      expect(updateSpec.version_vector).toBeDefined();
+      expect(updateSpec.version_vector[testDeviceId]).toBe(2); // Incremented from 1 to 2
     });
 
     it('should update timestamp when incrementing', async () => {
@@ -250,7 +251,8 @@ describe('KeyRotationService', () => {
       const updateCall = vi.mocked(db.companies.update).mock.calls[0];
       expect(updateCall).toBeDefined();
       if (!updateCall) return;
-      expect(updateCall[1].updated_at).toBe(now);
+      const updateSpec = updateCall[1] as Record<string, any>;
+      expect(updateSpec.updated_at).toBe(now);
     });
 
     it('should handle database errors gracefully', async () => {

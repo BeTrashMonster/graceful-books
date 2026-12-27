@@ -397,7 +397,7 @@ describe('CPUCalculatorService', () => {
             variant: '8oz',
             units_purchased: '100',
             unit_price: '2.50',
-            // units_received not provided
+            units_received: null, // Not provided - should use units_purchased
           },
         },
         device_id: testDeviceId,

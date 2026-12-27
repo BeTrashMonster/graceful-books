@@ -15,13 +15,22 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
-import type { User } from '../../types/database.types'
-import { UserRole } from '../../types'
+import type { CompanyUser } from '../../types/database.types'
+import { UserRole } from '../../types/database.types'
 import { db } from '../../store/database'
 import { Button } from '../core/Button'
 import { Loading } from '../feedback/Loading'
 import { ErrorMessage } from '../feedback/ErrorMessage'
 import styles from './BackupPermissions.module.css'
+
+/**
+ * Backup preferences stored in backupPreferences table
+ */
+interface BackupPermissionData {
+  userId: string
+  hasEmailBackupPermission: boolean
+  emailBackupPermissionModified?: number
+}
 
 /**
  * Backup permission for a user
@@ -108,48 +117,71 @@ export function BackupPermissions({
     setError(null)
 
     try {
-      // Get all users for the company
-      const users = await db.users
+      // Get all company-user associations for this company
+      const companyUsers = await db.companyUsers
         .where('company_id')
         .equals(companyId)
         .toArray()
 
-      // Build permission list
-      const permissionsList: BackupPermission[] = users.map((user: User) => {
-        // Define metadata type for type-safe access
-        interface UserMetadataWithBackup {
-          hasEmailBackupPermission?: boolean;
-          emailBackupPermissionModified?: number;
-        }
+      // Get all user IDs
+      const userIds = companyUsers.map((cu: CompanyUser) => cu.user_id)
 
-        // Determine if user has email backup permission
-        // For now, stored in user.metadata
-        const metadata = (user.metadata && typeof user.metadata === 'object' ? user.metadata : {}) as UserMetadataWithBackup
-        const hasPermission = Boolean(metadata.hasEmailBackupPermission)
+      // Get user details
+      const users = await db.users.bulkGet(userIds)
+
+      // Get backup preferences for all users
+      const backupPrefs = await db.backupPreferences
+        .where('user_id')
+        .anyOf(userIds)
+        .toArray()
+
+      // Create a map of backup preferences by user ID
+      const prefsMap = new Map<string, BackupPermissionData>()
+      for (const pref of backupPrefs) {
+        const prefData = pref as unknown as { user_id: string; email_backup_enabled?: boolean; updated_at?: number }
+        prefsMap.set(prefData.user_id, {
+          userId: prefData.user_id,
+          hasEmailBackupPermission: Boolean(prefData.email_backup_enabled),
+          emailBackupPermissionModified: prefData.updated_at,
+        })
+      }
+
+      // Build permission list by joining data
+      const permissionsList: BackupPermission[] = []
+
+      for (let i = 0; i < companyUsers.length; i++) {
+        const companyUser = companyUsers[i]
+        if (!companyUser) continue // Skip if companyUser not found
+
+        const user = users[i]
+        if (!user) continue // Skip if user not found
+
+        const prefs = prefsMap.get(user.id)
+        const hasPermission = prefs?.hasEmailBackupPermission ?? false
 
         // Non-admin users get role-filtered backups
-        const isRoleFiltered = user.role !== UserRole.ADMIN
+        const isRoleFiltered = companyUser.role !== UserRole.ADMIN
 
         // Last modified timestamp
-        const lastModified = metadata.emailBackupPermissionModified
-          ? new Date(metadata.emailBackupPermissionModified)
+        const lastModified = prefs?.emailBackupPermissionModified
+          ? new Date(prefs.emailBackupPermissionModified)
           : undefined
 
-        return {
+        permissionsList.push({
           userId: user.id,
           userName: user.name,
           userEmail: user.email,
-          userRole: user.role,
+          userRole: companyUser.role,
           hasEmailBackupPermission: hasPermission,
           isRoleFiltered,
           lastModified,
-        }
-      })
+        })
+      }
 
       // Sort: admins first, then by name
       permissionsList.sort((a, b) => {
-        if (a.userRole === 'admin' && b.userRole !== 'admin') return -1
-        if (a.userRole !== 'admin' && b.userRole === 'admin') return 1
+        if (a.userRole === UserRole.ADMIN && b.userRole !== UserRole.ADMIN) return -1
+        if (a.userRole !== UserRole.ADMIN && b.userRole === UserRole.ADMIN) return 1
         return a.userName.localeCompare(b.userName)
       })
 
@@ -183,17 +215,50 @@ export function BackupPermissions({
         throw new Error('User not found')
       }
 
-      // Update permission in metadata
-      const updatedMetadata = {
-        ...(typeof user.metadata === 'object' ? user.metadata : {}),
-        hasEmailBackupPermission: !currentValue,
-        emailBackupPermissionModified: Date.now(),
-      }
+      // Check if backup preference exists
+      const existingPref = await db.backupPreferences
+        .where('user_id')
+        .equals(userId)
+        .first()
 
-      // Save to database
-      await db.users.update(userId, {
-        metadata: updatedMetadata,
-      })
+      const now = Date.now()
+
+      if (existingPref) {
+        // Update existing preference - use daily_backup_enabled as proxy for email backup
+        await db.backupPreferences.update(existingPref.id, {
+          daily_backup_enabled: !currentValue,
+          last_backup_at: now,
+        })
+      } else {
+        // Create new preference with minimal required fields
+        const newPrefId = crypto.randomUUID()
+        await db.backupPreferences.add({
+          id: newPrefId,
+          user_id: userId,
+          company_id: companyId,
+          backup_directory_path: null,
+          backup_directory_handle_key: null,
+          passphrase_mode: 'none',
+          sentinel_ciphertext: null,
+          sentinel_iv: null,
+          sentinel_salt: null,
+          auto_key: null,
+          passphrase_configured_at: null,
+          auto_backup_enabled: false,
+          backup_on_change: false,
+          backup_on_idle: false,
+          backup_on_close: false,
+          daily_backup_enabled: !currentValue,
+          last_backup_at: now,
+          last_backup_size: null,
+          backup_count: 0,
+          last_backup_error: null,
+          show_backup_notifications: true,
+          backup_retention_days: 30,
+          created_at: now,
+          updated_at: now,
+        })
+      }
 
       // Update local state
       setPermissions((prev) =>

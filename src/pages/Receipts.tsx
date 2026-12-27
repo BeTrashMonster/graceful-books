@@ -57,7 +57,7 @@ export default function Receipts() {
     setIsLoading(true)
     try {
       const result = await getReceipts(companyId)
-      if (result.success) {
+      if (result.success && result.data) {
         setReceipts(result.data)
       }
     } catch (error) {
@@ -102,10 +102,10 @@ export default function Receipts() {
       const result = await uploadReceipt(
         file,
         {
-          companyId,
-          fileName: file.name,
-          mimeType: file.type as ReceiptMimeType,
-          fileSize: file.size,
+          company_id: companyId,
+          file_name: file.name,
+          mime_type: file.type as ReceiptMimeType,
+          file_size: file.size,
         }
       )
 
@@ -117,7 +117,7 @@ export default function Receipts() {
         setTimeout(() => setUploadSuccess(undefined), 5000)
       } else {
         setUploadError(
-          result.error.message ||
+          result.error?.message ??
             "We couldn't upload that receipt. Please check the file and try again."
         )
       }

@@ -13,7 +13,8 @@
  * - Barter transaction support (I5 integration)
  */
 
-import type { Account, AccountType, JournalEntry } from '../types'
+import type { Account, JournalEntry } from '../types'
+import { AccountType } from '../types'
 
 /**
  * Primary node categories for financial flow visualization
@@ -62,19 +63,19 @@ export interface TransactionFlow {
  */
 export function mapAccountTypeToFlowNode(accountType: AccountType): FlowNodeType {
   switch (accountType) {
-    case 'asset':
+    case AccountType.ASSET:
       return 'assets'
-    case 'liability':
+    case AccountType.LIABILITY:
       return 'liabilities'
-    case 'equity':
+    case AccountType.EQUITY:
       return 'equity'
-    case 'income':
-    case 'other-income':
+    case AccountType.INCOME:
+    case AccountType.OTHER_INCOME:
       return 'revenue'
-    case 'cost-of-goods-sold':
+    case AccountType.COGS:
       return 'cogs'
-    case 'expense':
-    case 'other-expense':
+    case AccountType.EXPENSE:
+    case AccountType.OTHER_EXPENSE:
       return 'expenses'
     default:
       return 'assets' // Fallback
@@ -110,18 +111,19 @@ export function aggregateAccountsByNode(accounts: Account[]): FlowNode[] {
 
   // Aggregate accounts into nodes
   accounts.forEach((account) => {
-    if (!account.isActive || account.deletedAt) return
+    if (!account.active || account.deleted_at) return
 
     const nodeType = mapAccountTypeToFlowNode(account.type)
     const node = nodeMap.get(nodeType)
+    const accountBalance = parseFloat(account.balance) || 0
 
     if (node) {
-      node.balance += account.balance
+      node.balance += accountBalance
       node.accountIds.push(account.id)
       node.subNodes.push({
         accountId: account.id,
         accountName: account.name,
-        balance: account.balance,
+        balance: accountBalance,
       })
     }
   })

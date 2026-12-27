@@ -17,7 +17,8 @@ import { Button } from '../core/Button'
 import { Input } from '../forms/Input'
 import { Select, type SelectOption } from '../forms/Select'
 import { Checkbox } from '../forms/Checkbox'
-import type { Account, AccountType, AccountSubType } from '../../types'
+import type { Account, AccountSubType } from '../../types'
+import { AccountType } from '../../types'
 import styles from './AccountForm.module.css'
 
 export interface AccountFormProps {
@@ -146,12 +147,12 @@ export const AccountForm: FC<AccountFormProps> = ({
   // Form state
   const [formData, setFormData] = useState<AccountFormData>({
     name: account?.name || '',
-    accountNumber: account?.accountNumber || '',
-    type: account?.type || 'asset',
-    subType: account?.subType || undefined,
-    parentAccountId: account?.parentAccountId || '',
+    accountNumber: account?.account_number || '',
+    type: account?.type || AccountType.ASSET,
+    subType: (account?.subType as AccountSubType) || undefined,
+    parentAccountId: account?.parent_id || '',
     description: account?.description || '',
-    isActive: account?.isActive ?? true,
+    isActive: account?.active ?? true,
   })
 
   const [errors, setErrors] = useState<ValidationErrors>({})
@@ -162,14 +163,14 @@ export const AccountForm: FC<AccountFormProps> = ({
     (parent) =>
       parent.type === formData.type &&
       parent.id !== account?.id && // Can't be its own parent
-      !parent.parentAccountId // Only top-level accounts can be parents
+      !parent.parent_id // Only top-level accounts can be parents
   )
 
   const parentAccountOptions: SelectOption[] = [
     { value: '', label: 'None (top-level account)' },
     ...availableParents.map((acc) => ({
       value: acc.id,
-      label: `${acc.accountNumber ? `${acc.accountNumber} - ` : ''}${acc.name}`,
+      label: `${acc.account_number ? `${acc.account_number} - ` : ''}${acc.name}`,
     })),
   ]
 

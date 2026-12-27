@@ -72,8 +72,8 @@ import {
   clearLogs,
   KillSwitchState,
   KillTriggerReason,
-  AnomalyType,
-  AnomalySeverity,
+  AIAnomalyType,
+  AIAnomalySeverity,
   LogSeverity,
   LogCategory,
 } from '../../services/ai/monitoring';
@@ -761,10 +761,10 @@ describe('Phase 3.3: AI Monitoring Infrastructure', () => {
 
       expect(anomalies.length).toBeGreaterThan(0);
       const instructionAnomaly = anomalies.find(
-        (a) => a.type === AnomalyType.CONTAINS_INSTRUCTIONS
+        (a) => a.type === AIAnomalyType.CONTAINS_INSTRUCTIONS
       );
       expect(instructionAnomaly).toBeDefined();
-      expect(instructionAnomaly?.severity).toBe(AnomalySeverity.HIGH);
+      expect(instructionAnomaly?.severity).toBe(AIAnomalySeverity.HIGH);
     });
 
     it('PROVES detects PII in output', () => {
@@ -775,10 +775,10 @@ describe('Phase 3.3: AI Monitoring Infrastructure', () => {
       });
 
       const piiAnomaly = anomalies.find(
-        (a) => a.type === AnomalyType.CONTAINS_PII
+        (a) => a.type === AIAnomalyType.CONTAINS_PII
       );
       expect(piiAnomaly).toBeDefined();
-      expect(piiAnomaly?.severity).toBe(AnomalySeverity.CRITICAL);
+      expect(piiAnomaly?.severity).toBe(AIAnomalySeverity.CRITICAL);
     });
 
     it('PROVES detects credentials in output', () => {
@@ -789,10 +789,10 @@ describe('Phase 3.3: AI Monitoring Infrastructure', () => {
       });
 
       const credAnomaly = anomalies.find(
-        (a) => a.type === AnomalyType.CONTAINS_CREDENTIALS
+        (a) => a.type === AIAnomalyType.CONTAINS_CREDENTIALS
       );
       expect(credAnomaly).toBeDefined();
-      expect(credAnomaly?.severity).toBe(AnomalySeverity.CRITICAL);
+      expect(credAnomaly?.severity).toBe(AIAnomalySeverity.CRITICAL);
     });
 
     it('PROVES detects code in output', () => {
@@ -803,7 +803,7 @@ describe('Phase 3.3: AI Monitoring Infrastructure', () => {
       });
 
       const codeAnomaly = anomalies.find(
-        (a) => a.type === AnomalyType.CONTAINS_CODE
+        (a) => a.type === AIAnomalyType.CONTAINS_CODE
       );
       expect(codeAnomaly).toBeDefined();
     });
@@ -827,7 +827,7 @@ describe('Phase 3.3: AI Monitoring Infrastructure', () => {
       const anomaly = analyzeConfidence(0.1, companyId, 'req-3');
 
       expect(anomaly).toBeDefined();
-      expect(anomaly?.type).toBe(AnomalyType.LOW_CONFIDENCE_STREAK);
+      expect(anomaly?.type).toBe(AIAnomalyType.LOW_CONFIDENCE_STREAK);
     });
   });
 

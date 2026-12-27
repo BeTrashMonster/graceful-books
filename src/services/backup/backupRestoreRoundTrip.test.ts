@@ -147,7 +147,7 @@ function createTestAccount(id: string, companyId: string, type: AccountType): Ac
     name: `Test Account ${id}`,
     type,
     parent_id: null,
-    balance: 0,
+    balance: '0.00',
     description: `Description for account ${id}`,
     active: true,
     created_at: timestamp,

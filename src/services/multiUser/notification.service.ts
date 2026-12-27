@@ -28,9 +28,9 @@ const log = logger.child('MultiUserNotification');
 export type DISCType = 'D' | 'I' | 'S' | 'C';
 
 /**
- * Notification type
+ * User event notification type (multi-user system events)
  */
-export enum NotificationType {
+export enum UserEventNotificationType {
   // User Management
   USER_INVITED = 'USER_INVITED',
   USER_JOINED = 'USER_JOINED',
@@ -52,6 +52,11 @@ export enum NotificationType {
   SUSPICIOUS_ACTIVITY = 'SUSPICIOUS_ACTIVITY',
   EXPORT_REQUESTED = 'EXPORT_REQUESTED',
 }
+
+/**
+ * Type alias for notification types
+ */
+export type NotificationType = UserEventNotificationType;
 
 /**
  * Notification priority
@@ -134,8 +139,8 @@ export interface NotificationPreferences {
  * Notification templates with DISC variants
  */
 const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
-  [NotificationType.USER_INVITED]: {
-    type: NotificationType.USER_INVITED,
+  [UserEventNotificationType.USER_INVITED]: {
+    type: UserEventNotificationType.USER_INVITED,
     priority: NotificationPriority.MEDIUM,
     defaultChannel: NotificationChannel.BOTH,
     title: {
@@ -152,8 +157,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.USER_JOINED]: {
-    type: NotificationType.USER_JOINED,
+  [UserEventNotificationType.USER_JOINED]: {
+    type: UserEventNotificationType.USER_JOINED,
     priority: NotificationPriority.MEDIUM,
     defaultChannel: NotificationChannel.IN_APP,
     title: {
@@ -170,8 +175,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.USER_ROLE_CHANGED]: {
-    type: NotificationType.USER_ROLE_CHANGED,
+  [UserEventNotificationType.USER_ROLE_CHANGED]: {
+    type: UserEventNotificationType.USER_ROLE_CHANGED,
     priority: NotificationPriority.HIGH,
     defaultChannel: NotificationChannel.BOTH,
     title: {
@@ -188,8 +193,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.USER_ACCESS_REVOKED]: {
-    type: NotificationType.USER_ACCESS_REVOKED,
+  [UserEventNotificationType.USER_ACCESS_REVOKED]: {
+    type: UserEventNotificationType.USER_ACCESS_REVOKED,
     priority: NotificationPriority.URGENT,
     defaultChannel: NotificationChannel.BOTH,
     title: {
@@ -206,8 +211,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.USER_ACCESS_RESTORED]: {
-    type: NotificationType.USER_ACCESS_RESTORED,
+  [UserEventNotificationType.USER_ACCESS_RESTORED]: {
+    type: UserEventNotificationType.USER_ACCESS_RESTORED,
     priority: NotificationPriority.HIGH,
     defaultChannel: NotificationChannel.BOTH,
     title: {
@@ -224,8 +229,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.KEY_ROTATION_STARTED]: {
-    type: NotificationType.KEY_ROTATION_STARTED,
+  [UserEventNotificationType.KEY_ROTATION_STARTED]: {
+    type: UserEventNotificationType.KEY_ROTATION_STARTED,
     priority: NotificationPriority.MEDIUM,
     defaultChannel: NotificationChannel.IN_APP,
     title: {
@@ -242,8 +247,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.KEY_ROTATION_COMPLETED]: {
-    type: NotificationType.KEY_ROTATION_COMPLETED,
+  [UserEventNotificationType.KEY_ROTATION_COMPLETED]: {
+    type: UserEventNotificationType.KEY_ROTATION_COMPLETED,
     priority: NotificationPriority.LOW,
     defaultChannel: NotificationChannel.IN_APP,
     title: {
@@ -260,8 +265,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.KEY_ROTATION_FAILED]: {
-    type: NotificationType.KEY_ROTATION_FAILED,
+  [UserEventNotificationType.KEY_ROTATION_FAILED]: {
+    type: UserEventNotificationType.KEY_ROTATION_FAILED,
     priority: NotificationPriority.URGENT,
     defaultChannel: NotificationChannel.BOTH,
     title: {
@@ -278,8 +283,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.SESSION_INVALIDATED]: {
-    type: NotificationType.SESSION_INVALIDATED,
+  [UserEventNotificationType.SESSION_INVALIDATED]: {
+    type: UserEventNotificationType.SESSION_INVALIDATED,
     priority: NotificationPriority.HIGH,
     defaultChannel: NotificationChannel.IN_APP,
     title: {
@@ -296,8 +301,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.CONCURRENT_SESSION_DETECTED]: {
-    type: NotificationType.CONCURRENT_SESSION_DETECTED,
+  [UserEventNotificationType.CONCURRENT_SESSION_DETECTED]: {
+    type: UserEventNotificationType.CONCURRENT_SESSION_DETECTED,
     priority: NotificationPriority.MEDIUM,
     defaultChannel: NotificationChannel.IN_APP,
     title: {
@@ -314,8 +319,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.PASSWORD_CHANGED]: {
-    type: NotificationType.PASSWORD_CHANGED,
+  [UserEventNotificationType.PASSWORD_CHANGED]: {
+    type: UserEventNotificationType.PASSWORD_CHANGED,
     priority: NotificationPriority.HIGH,
     defaultChannel: NotificationChannel.BOTH,
     title: {
@@ -332,8 +337,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.SUSPICIOUS_ACTIVITY]: {
-    type: NotificationType.SUSPICIOUS_ACTIVITY,
+  [UserEventNotificationType.SUSPICIOUS_ACTIVITY]: {
+    type: UserEventNotificationType.SUSPICIOUS_ACTIVITY,
     priority: NotificationPriority.URGENT,
     defaultChannel: NotificationChannel.BOTH,
     title: {
@@ -350,8 +355,8 @@ const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
     },
   },
 
-  [NotificationType.EXPORT_REQUESTED]: {
-    type: NotificationType.EXPORT_REQUESTED,
+  [UserEventNotificationType.EXPORT_REQUESTED]: {
+    type: UserEventNotificationType.EXPORT_REQUESTED,
     priority: NotificationPriority.LOW,
     defaultChannel: NotificationChannel.IN_APP,
     title: {

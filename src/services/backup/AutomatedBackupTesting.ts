@@ -24,6 +24,7 @@
 
 import { db } from '../../db/database'
 import type { AuditLog } from '../../types/database.types'
+import { AuditAction, AuditEntityType } from '../../types/database.types'
 import { createBackup, restoreFromBackup, type BackupMetadata } from './BackupTestingHelpers'
 import { notifyBackupTestResult } from '../admin/BackupTestNotificationService'
 
@@ -307,31 +308,30 @@ export async function runAutomatedBackupTest(
     }
 
     // Log to audit trail
-    const auditEntry: AuditLogEntity = {
+    const auditEntry: Omit<AuditLog, 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'> = {
       id: `audit-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      companyId,
-      timestamp: new Date(),
-      userId: userId,
-      deviceId: 'system',
-      entityType: 'backup',
-      entityId: testId,
-      action: 'BACKUP_TEST_COMPLETED',
-      changedFields: [],
-      beforeValues: JSON.stringify({}),
-      afterValues: JSON.stringify({
+      company_id: companyId,
+      user_id: userId,
+      entity_type: AuditEntityType.COMPANY,
+      entity_id: testId,
+      action: AuditAction.EXPORT,
+      before_value: JSON.stringify({}),
+      after_value: JSON.stringify({
         testId,
         success: true,
         durationMs: result.durationMs,
         recordsTested: backupResult.backup.totalRecords,
         phase: 'complete',
+        note: 'BACKUP_TEST_COMPLETED',
       }),
-      _encrypted: {
-        beforeValues: false,
-        afterValues: false,
-      },
+      changed_fields: [],
+      ip_address: null,
+      device_id: 'system',
+      user_agent: null,
+      timestamp: Date.now(),
     }
 
-    await db.auditLogs.add(auditEntry)
+    await db.auditLogs.add(auditEntry as AuditLog)
 
     return result
   } catch (error) {
@@ -377,31 +377,30 @@ export async function runAutomatedBackupTest(
 
     // Log failure to audit trail
     try {
-      const failureAuditEntry: AuditLogEntity = {
+      const failureAuditEntry: Omit<AuditLog, 'created_at' | 'updated_at' | 'deleted_at' | 'version_vector'> = {
         id: `audit-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        companyId,
-        timestamp: new Date(),
-        userId: userId,
-        deviceId: 'system',
-        entityType: 'backup',
-        entityId: testId,
-        action: 'BACKUP_TEST_FAILED',
-        changedFields: [],
-        beforeValues: JSON.stringify({}),
-        afterValues: JSON.stringify({
+        company_id: companyId,
+        user_id: userId,
+        entity_type: AuditEntityType.COMPANY,
+        entity_id: testId,
+        action: AuditAction.EXPORT,
+        before_value: JSON.stringify({}),
+        after_value: JSON.stringify({
           testId,
           success: false,
           durationMs: result.durationMs,
           phase: result.phase,
           errors: result.errors,
+          note: 'BACKUP_TEST_FAILED',
         }),
-        _encrypted: {
-          beforeValues: false,
-          afterValues: false,
-        },
+        changed_fields: [],
+        ip_address: null,
+        device_id: 'system',
+        user_agent: null,
+        timestamp: Date.now(),
       }
 
-      await db.auditLogs.add(failureAuditEntry)
+      await db.auditLogs.add(failureAuditEntry as AuditLog)
     } catch (auditError) {
       console.error('Failed to log backup test failure to audit trail:', auditError)
       result.warnings.push('Failed to write audit log')

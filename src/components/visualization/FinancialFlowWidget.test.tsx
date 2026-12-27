@@ -15,28 +15,39 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FinancialFlowWidget } from './FinancialFlowWidget'
 import type { Account, JournalEntry } from '../../types'
+import { AccountType, TransactionStatus } from '../../types'
 
 describe('FinancialFlowWidget', () => {
   const mockAccounts: Account[] = [
     {
       id: 'acc1',
-      companyId: 'c1',
+      company_id: 'c1',
       name: 'Cash',
-      type: 'asset',
-      isActive: true,
-      balance: 50000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '1000',
+      type: AccountType.ASSET,
+      parent_id: null,
+      description: null,
+      active: true,
+      balance: '50000.00',
+      version_vector: {},
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
     },
     {
       id: 'acc2',
-      companyId: 'c1',
+      company_id: 'c1',
       name: 'Sales Revenue',
-      type: 'income',
-      isActive: true,
-      balance: 100000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '4000',
+      type: AccountType.INCOME,
+      parent_id: null,
+      description: null,
+      active: true,
+      balance: '100000.00',
+      version_vector: {},
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
     },
   ]
 
@@ -46,7 +57,7 @@ describe('FinancialFlowWidget', () => {
       companyId: 'c1',
       date: new Date(),
       memo: 'Regular sale',
-      status: 'posted',
+      status: TransactionStatus.POSTED,
       lines: [
         { id: 'line1', accountId: 'acc1', debit: 1000, credit: 0, memo: '' },
         { id: 'line2', accountId: 'acc2', debit: 0, credit: 1000, memo: '' },
@@ -323,7 +334,7 @@ describe('FinancialFlowWidget', () => {
         companyId: 'c1',
         date: new Date(),
         memo: 'Barter transaction',
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines: [],
         createdBy: 'u1',
         createdAt: new Date(),

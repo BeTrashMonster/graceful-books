@@ -9,14 +9,13 @@
  * @security Phase 5.1 - MCP Server Security Framework
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import {
   INTEGRATION_POLICIES,
   isToolAllowed,
   isScopeAllowed,
   requiresHumanApproval,
-  type MCPSecurityPolicy,
 } from '../mcpPolicy';
 
 import {
@@ -34,7 +33,6 @@ import {
   isAdmissionValid,
   revokeAdmission,
   clearAdmissionRecords,
-  type AdmissionResult,
   type IntegrationManifest,
 } from '../admission';
 
@@ -83,7 +81,7 @@ describe('GATE 5.1: MCP Server Security', () => {
     });
 
     it('all integrations have rate limits defined', () => {
-      for (const [name, policy] of Object.entries(INTEGRATION_POLICIES)) {
+      for (const [, policy] of Object.entries(INTEGRATION_POLICIES)) {
         if (policy.rate_limits) {
           expect(policy.rate_limits.requests_per_minute).toBeGreaterThan(0);
           expect(policy.rate_limits.requests_per_hour).toBeGreaterThan(0);

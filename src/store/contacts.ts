@@ -124,18 +124,6 @@ export interface ContactFilter {
 }
 
 /**
- * Address structure for contacts
- */
-interface Address {
-  line1: string
-  line2?: string
-  city: string
-  state: string
-  postalCode: string
-  country: string
-}
-
-/**
  * Contact input type for create/update operations
  */
 export interface ContactInput {
@@ -144,11 +132,17 @@ export interface ContactInput {
   name: string
   email?: string | null
   phone?: string | null
-  address?: Address | null
+  address?: string | null
   tax_id?: string | null
-  is1099Eligible?: boolean
+  is_1099_eligible?: boolean
   notes?: string | null
   active?: boolean
+  // Required Contact fields with defaults
+  balance?: string
+  version_vector?: Record<string, number>
+  parent_id?: string | null
+  account_type?: ContactAccountType
+  hierarchy_level?: number
 }
 
 /**
@@ -217,17 +211,8 @@ function toContact(
   }
 }
 
-/**
- * Parse address from stored JSON string
- */
-function parseAddress(addressJson: string | null): Address | undefined {
-  if (!addressJson) return undefined
-  try {
-    return JSON.parse(addressJson) as Address
-  } catch {
-    return undefined
-  }
-}
+// Address parsing function removed - addresses are now stored as simple strings
+// If structured address support is needed in the future, re-implement here
 
 /**
  * Create a new contact
@@ -395,9 +380,9 @@ interface ContactUpdateInput {
   name?: string
   email?: string | null
   phone?: string | null
-  address?: Address | null
+  address?: string | null
   tax_id?: string | null
-  is1099Eligible?: boolean
+  is_1099_eligible?: boolean
   notes?: string | null
   active?: boolean
 }

@@ -30,8 +30,87 @@ import { CustomerInvoices } from '../components/customers/CustomerInvoices'
 import { Modal } from '../components/modals/Modal'
 import { Button } from '../components/core/Button'
 import { PinIcon } from '../components/common/PinIcon'
-import type { Contact } from '../types'
+import type { Contact as LegacyContact } from '../types'
+import type { Contact } from '../types/database.types'
+import { ContactType, ContactAccountType } from '../types/database.types'
 import styles from './Customers.module.css'
+
+/**
+ * Map CustomerFormData to Contact format for database operations
+ */
+function mapFormToContact(
+  data: CustomerFormData,
+  companyId: string
+): Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> {
+  // Format address as a single string if provided
+  const addressString = data.address
+    ? [
+        data.address.line1,
+        data.address.line2,
+        `${data.address.city}, ${data.address.state} ${data.address.postalCode}`,
+        data.address.country,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : null
+
+  return {
+    company_id: companyId,
+    type: ContactType.CUSTOMER,
+    name: data.name,
+    email: data.email || null,
+    phone: data.phone || null,
+    address: addressString,
+    tax_id: null,
+    notes: data.notes || null,
+    active: data.isActive,
+    balance: '0',
+    version_vector: {},
+    parent_id: data.parentId || null,
+    account_type: data.accountType === 'parent'
+      ? ContactAccountType.PARENT
+      : data.accountType === 'child'
+        ? ContactAccountType.CHILD
+        : ContactAccountType.STANDALONE,
+    hierarchy_level: data.hierarchyLevel || 0,
+  }
+}
+
+/**
+ * Map CustomerFormData to partial Contact for update operations
+ */
+function mapFormToContactUpdate(
+  data: CustomerFormData
+): Partial<Omit<Contact, 'id' | 'company_id' | 'created_at'>> {
+  // Format address as a single string if provided
+  const addressString = data.address
+    ? [
+        data.address.line1,
+        data.address.line2,
+        `${data.address.city}, ${data.address.state} ${data.address.postalCode}`,
+        data.address.country,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : null
+
+  return {
+    type: ContactType.CUSTOMER,
+    name: data.name,
+    email: data.email || null,
+    phone: data.phone || null,
+    address: addressString,
+    notes: data.notes || null,
+    active: data.isActive,
+    parent_id: data.parentId || null,
+    account_type: data.accountType === 'parent'
+      ? ContactAccountType.PARENT
+      : data.accountType === 'child'
+        ? ContactAccountType.CHILD
+        : ContactAccountType.STANDALONE,
+    hierarchy_level: data.hierarchyLevel || 0,
+  }
+}
 
 type CustomerTab = 'customer-center' | 'invoices' | 'estimates' | 'products' | 'services'
 
@@ -165,7 +244,7 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
     create,
     update,
     remove,
-  } = useCustomers({ companyId, isActive: undefined, includeDeleted: false })
+  } = useCustomers({ company_id: companyId, active: undefined, includeDeleted: false })
 
   const [modalState, setModalState] = useState<ModalState>({ type: 'closed' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -204,24 +283,22 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
 
     try {
       if (modalState.type === 'create') {
-        const result = await create({
-          companyId,
-          type: 'customer',
-          ...data,
-        })
+        const contactData = mapFormToContact(data, companyId)
+        const result = await create(contactData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          alert(`We couldn't add that customer. ${result.error.message}`)
+          alert(`We couldn't add that customer. ${result.error!.message}`)
         }
       } else if (modalState.type === 'edit') {
-        const result = await update(modalState.customer.id, data)
+        const updateData = mapFormToContactUpdate(data)
+        const result = await update(modalState.customer.id, updateData)
 
         if (result.success) {
           handleCloseModal()
         } else {
-          alert(`We couldn't save those changes. ${result.error.message}`)
+          alert(`We couldn't save those changes. ${result.error!.message}`)
         }
       }
     } catch (error) {
@@ -243,7 +320,7 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
       if (result.success) {
         handleCloseModal()
       } else {
-        alert(`We couldn't remove that customer. ${result.error.message}`)
+        alert(`We couldn't remove that customer. ${result.error!.message}`)
       }
     } catch (error) {
       console.error('Error deleting customer:', error)
@@ -328,8 +405,8 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
         {currentTab === 'customer-center' && (
           <CustomerInsights
             companyId={companyId}
-            customers={customers}
-            onEditCustomer={handleEdit}
+            customers={customers as unknown as LegacyContact[]}
+            onEditCustomer={handleEdit as unknown as (customer: LegacyContact) => void}
             onCreateCustomer={handleCreate}
             isLoading={isLoading}
           />

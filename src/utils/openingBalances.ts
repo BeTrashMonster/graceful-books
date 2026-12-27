@@ -7,6 +7,7 @@
 
 import { nanoid } from 'nanoid'
 import type { Account, JournalEntry, JournalEntryLine } from '../types'
+import { TransactionStatus } from '../types'
 
 export interface OpeningBalanceItem {
   accountId: string
@@ -87,7 +88,7 @@ export function generateOpeningBalanceJournalEntries(
         date: item.date,
         reference: 'OPENING',
         memo: `${memoPrefix}: ${item.accountName}`,
-        status: 'posted',
+        status: TransactionStatus.POSTED,
         lines,
         createdBy: 'system',
       })

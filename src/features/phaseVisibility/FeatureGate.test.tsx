@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { FeatureGate, useFeatureGate } from './FeatureGate';
-import type { BusinessPhase } from '../../types';
+import { BusinessPhase } from '../../types';
 
 describe('FeatureGate', () => {
   beforeEach(() => {
@@ -17,7 +17,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="dashboard"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
         >
           <div>Dashboard Content</div>
         </FeatureGate>
@@ -30,7 +30,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="invoicing"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
         >
           <div>Invoicing Content</div>
         </FeatureGate>
@@ -43,7 +43,7 @@ describe('FeatureGate', () => {
       const { container } = render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
         >
           <div>Categories Content</div>
         </FeatureGate>
@@ -56,7 +56,7 @@ describe('FeatureGate', () => {
       const { container } = render(
         <FeatureGate
           feature="forecasting"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           hideIfNotVisible={true}
         >
           <div>Forecasting Content</div>
@@ -72,7 +72,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           showLocked={true}
           fallback={<div>Locked Message</div>}
         >
@@ -88,7 +88,7 @@ describe('FeatureGate', () => {
       const { container } = render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           showLocked={false}
           fallback={<div>Locked Message</div>}
         >
@@ -105,7 +105,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           showLocked={true}
           fallback={<CustomFallback />}
         >
@@ -122,7 +122,7 @@ describe('FeatureGate', () => {
       const { container } = render(
         <FeatureGate
           feature="forecasting"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           hideIfNotVisible={true}
           fallback={<div>Fallback</div>}
         >
@@ -137,7 +137,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           hideIfNotVisible={false}
           showLocked={true}
           fallback={<div>Locked Categories</div>}
@@ -155,7 +155,7 @@ describe('FeatureGate', () => {
       const { rerender } = render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
         >
           <div>Categories Content</div>
         </FeatureGate>
@@ -166,7 +166,7 @@ describe('FeatureGate', () => {
       rerender(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'organize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.ORGANIZE, userId: 'test-user' }}
         >
           <div>Categories Content</div>
         </FeatureGate>
@@ -179,7 +179,7 @@ describe('FeatureGate', () => {
       const { rerender } = render(
         <FeatureGate
           feature="invoicing"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
         >
           <div>Invoicing Content</div>
         </FeatureGate>
@@ -191,7 +191,7 @@ describe('FeatureGate', () => {
       rerender(
         <FeatureGate
           feature="invoicing"
-          visibilityOptions={{ currentPhase: 'organize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.ORGANIZE, userId: 'test-user' }}
         >
           <div>Invoicing Content</div>
         </FeatureGate>
@@ -203,7 +203,7 @@ describe('FeatureGate', () => {
       rerender(
         <FeatureGate
           feature="invoicing"
-          visibilityOptions={{ currentPhase: 'build', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.BUILD, userId: 'test-user' }}
         >
           <div>Invoicing Content</div>
         </FeatureGate>
@@ -219,7 +219,7 @@ describe('FeatureGate', () => {
         <FeatureGate
           feature="forecasting"
           visibilityOptions={{
-            currentPhase: 'stabilize',
+            currentPhase: BusinessPhase.STABILIZE,
             userId: 'test-user',
             initialShowAllFeatures: true,
           }}
@@ -240,7 +240,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="dashboard"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
         >
           <button aria-label="Open Dashboard">Dashboard</button>
         </FeatureGate>
@@ -254,7 +254,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           showLocked={true}
           fallback={
             <div role="alert" aria-label="Feature locked">
@@ -276,7 +276,7 @@ describe('FeatureGate', () => {
       render(
         <FeatureGate
           feature="dashboard"
-          visibilityOptions={{ currentPhase: 'stabilize' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE }}
         >
           <div>Dashboard Content</div>
         </FeatureGate>
@@ -291,13 +291,13 @@ describe('FeatureGate', () => {
         <div>
           <FeatureGate
             feature="dashboard"
-            visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+            visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           >
             <div>Dashboard Instance 1</div>
           </FeatureGate>
           <FeatureGate
             feature="dashboard"
-            visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+            visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
           >
             <div>Dashboard Instance 2</div>
           </FeatureGate>
@@ -312,7 +312,7 @@ describe('FeatureGate', () => {
       const { rerender } = render(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'stabilize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.STABILIZE, userId: 'test-user' }}
         >
           <div>Categories Content</div>
         </FeatureGate>
@@ -322,7 +322,7 @@ describe('FeatureGate', () => {
       rerender(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'organize', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.ORGANIZE, userId: 'test-user' }}
         >
           <div>Categories Content</div>
         </FeatureGate>
@@ -331,7 +331,7 @@ describe('FeatureGate', () => {
       rerender(
         <FeatureGate
           feature="categories"
-          visibilityOptions={{ currentPhase: 'build', userId: 'test-user' }}
+          visibilityOptions={{ currentPhase: BusinessPhase.BUILD, userId: 'test-user' }}
         >
           <div>Categories Content</div>
         </FeatureGate>
@@ -350,7 +350,7 @@ describe('useFeatureGate', () => {
   it('should provide feature access information', () => {
     const TestComponent = () => {
       const { canAccess, isVisible, access, metadata } = useFeatureGate('dashboard', {
-        currentPhase: 'stabilize',
+        currentPhase: BusinessPhase.STABILIZE,
         userId: 'test-user',
       });
 
@@ -375,7 +375,7 @@ describe('useFeatureGate', () => {
   it('should handle locked features', () => {
     const TestComponent = () => {
       const { canAccess, isVisible, access } = useFeatureGate('categories', {
-        currentPhase: 'stabilize',
+        currentPhase: BusinessPhase.STABILIZE,
         userId: 'test-user',
       });
 

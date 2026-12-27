@@ -1028,7 +1028,7 @@ describe('SalesPromoAnalyzerService', () => {
     });
 
     it('should exclude deleted promos when activeOnly=true', async () => {
-      const _promo1 = await service.createPromo(
+      await service.createPromo(
         {
           companyId,
           promoName: 'Active Promo',
@@ -1056,7 +1056,7 @@ describe('SalesPromoAnalyzerService', () => {
     });
 
     it('should include deleted promos when activeOnly=false', async () => {
-      const _promo1 = await service.createPromo(
+      await service.createPromo(
         {
           companyId,
           promoName: 'Active Promo',

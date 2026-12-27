@@ -13,6 +13,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { TransactionStatus } from '../types';
 import {
   createReconciliation,
   applyMatches,
@@ -63,7 +64,7 @@ describe('ReconciliationService - Additional Comprehensive Tests', () => {
     id: 'txn-' + Math.random(),
     companyId,
     date: baseDate,
-    status: 'posted',
+    status: TransactionStatus.POSTED,
     lines: [
       {
         id: 'line-1',

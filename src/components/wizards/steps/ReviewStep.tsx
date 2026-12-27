@@ -8,7 +8,7 @@
 import { type FC, useMemo } from 'react'
 import { Button } from '../../core/Button'
 import type { IndustryTemplate, AccountCustomization } from '../../../types/wizard.types'
-import type { AccountType } from '../../../types'
+import { AccountType } from '../../../types'
 import styles from './ReviewStep.module.css'
 
 export interface ReviewStepProps {
@@ -63,14 +63,14 @@ export const ReviewStep: FC<ReviewStepProps> = ({
   }, [customizations, template])
 
   const typeOrder: AccountType[] = [
-    'asset',
-    'liability',
-    'equity',
-    'income',
-    'cost-of-goods-sold',
-    'expense',
-    'other-income',
-    'other-expense',
+    AccountType.ASSET,
+    AccountType.LIABILITY,
+    AccountType.EQUITY,
+    AccountType.INCOME,
+    AccountType.COGS,
+    AccountType.EXPENSE,
+    AccountType.OTHER_INCOME,
+    AccountType.OTHER_EXPENSE,
   ]
 
   const getTypeLabel = (type: string): string => {

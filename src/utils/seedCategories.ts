@@ -7,7 +7,7 @@
 import { batchCreateCategories } from '../store/categories';
 import { STANDARD_CATEGORY_TEMPLATES } from '../db/schema/categories.schema';
 import type { Category } from '../db/schema/categories.schema';
-import type { EncryptionContext } from '../crypto/types';
+import type { EncryptionContext } from '../store/types';
 
 /**
  * Seed default categories for a company

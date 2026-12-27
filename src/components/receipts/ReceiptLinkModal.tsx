@@ -96,7 +96,7 @@ export const ReceiptLinkModal = ({
 
     // Sort by date proximity to receipt upload date if no search
     if (!searchTerm && receipt) {
-      const receiptDate = new Date(receipt.uploadDate).getTime()
+      const receiptDate = new Date(receipt.upload_date).getTime()
       filtered = [...filtered].sort((a, b) => {
         const aDiff = Math.abs(new Date(a.date).getTime() - receiptDate)
         const bDiff = Math.abs(new Date(b.date).getTime() - receiptDate)
@@ -134,7 +134,7 @@ export const ReceiptLinkModal = ({
     onClose()
   }
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | number) => {
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -149,7 +149,7 @@ export const ReceiptLinkModal = ({
     }).format(amount)
   }
 
-  const getDaysDifference = (date1: Date, date2: Date) => {
+  const getDaysDifference = (date1: Date | number, date2: Date | number) => {
     const diff = Math.abs(new Date(date1).getTime() - new Date(date2).getTime())
     return Math.floor(diff / (1000 * 60 * 60 * 24))
   }
@@ -167,7 +167,7 @@ export const ReceiptLinkModal = ({
           <Button variant="secondary" onClick={handleCancel} disabled={isLoading}>
             Cancel
           </Button>
-          {receipt.transactionId && onUnlink && (
+          {receipt.transaction_id && onUnlink && (
             <Button
               variant="ghost"
               onClick={handleUnlink}
@@ -189,9 +189,9 @@ export const ReceiptLinkModal = ({
     >
       <div className={styles.content}>
         <div className={styles.receiptInfo}>
-          <h3 className={styles.receiptTitle}>{receipt.fileName}</h3>
+          <h3 className={styles.receiptTitle}>{receipt.file_name}</h3>
           <p className={styles.receiptDate}>
-            Uploaded: {formatDate(receipt.uploadDate)}
+            Uploaded: {formatDate(receipt.upload_date)}
           </p>
         </div>
 
@@ -219,8 +219,8 @@ export const ReceiptLinkModal = ({
           <div className={styles.transactionList} role="listbox" aria-label="Transactions">
             {filteredTransactions.map((txn, index) => {
               const isSelected = selectedId === txn.id
-              const isLinked = receipt.transactionId === txn.id
-              const daysDiff = getDaysDifference(txn.date, receipt.uploadDate)
+              const isLinked = receipt.transaction_id === txn.id
+              const daysDiff = getDaysDifference(txn.date, receipt.upload_date)
               const isSuggested = !searchTerm && index < 3 && daysDiff <= 7
 
               return (

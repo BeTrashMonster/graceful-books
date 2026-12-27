@@ -9,6 +9,7 @@ import { type FC, useState, useEffect, useRef } from 'react'
 import { Button } from '../../core/Button'
 import { Input } from '../../forms/Input'
 import { Checkbox } from '../../forms/Checkbox'
+import { AccountType } from '../../../types'
 import type { IndustryTemplate, AccountCustomization } from '../../../types/wizard.types'
 import styles from './AccountCustomizationStep.module.css'
 
@@ -494,7 +495,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
           templateAccountName: 'Business Checking',
           name: account.name.trim(),
           isIncluded: true,
-          type: 'asset',
+          type: AccountType.ASSET,
         })
       }
     })
@@ -507,7 +508,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
             templateAccountName: 'Cash on Hand',
             name: account.name.trim(),
             isIncluded: true,
-            type: 'asset',
+            type: AccountType.ASSET,
           })
         }
       })
@@ -521,7 +522,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
             templateAccountName: 'Equipment',
             name: item.name.trim(),
             isIncluded: true,
-            type: 'asset',
+            type: AccountType.ASSET,
           })
         }
       })
@@ -535,7 +536,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
             templateAccountName: 'Vehicle',
             name: item.name.trim(),
             isIncluded: true,
-            type: 'asset',
+            type: AccountType.ASSET,
           })
         }
       })
@@ -549,7 +550,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
             templateAccountName: 'Property',
             name: item.name.trim(),
             isIncluded: true,
-            type: 'asset',
+            type: AccountType.ASSET,
           })
         }
       })
@@ -561,7 +562,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
       templateAccountName: 'Accounts Payable',
       name: 'Accounts Payable',
       isIncluded: true,
-      type: 'liability',
+      type: AccountType.LIABILITY,
     })
 
     // Credit Cards
@@ -571,7 +572,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
           templateAccountName: 'Credit Card',
           name: card.name.trim(),
           isIncluded: true,
-          type: 'liability',
+          type: AccountType.LIABILITY,
         })
       }
     })
@@ -584,7 +585,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
           name: loan.name.trim(),
           description: loan.balance ? `Current balance: $${loan.balance}` : undefined,
           isIncluded: true,
-          type: 'liability',
+          type: AccountType.LIABILITY,
         })
       }
     })
@@ -596,7 +597,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
           templateAccountName: 'Income',
           name: income.name.trim(),
           isIncluded: true,
-          type: 'income',
+          type: AccountType.INCOME,
         })
       }
     })
@@ -608,7 +609,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Direct Labor',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
     if (commonCogs.packagingLabeling) {
@@ -616,7 +617,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Packaging + Labeling',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
     if (commonCogs.postageShipping) {
@@ -624,7 +625,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Postage + Shipping',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
     if (commonCogs.productPurchases) {
@@ -632,7 +633,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Product Purchases',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
     if (commonCogs.rawIngredients) {
@@ -640,7 +641,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Raw Ingredients',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
     if (commonCogs.smallToolsEquipment) {
@@ -648,7 +649,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Small Tools + Equipment',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
     if (commonCogs.subcontractors) {
@@ -656,7 +657,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Subcontractors',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
     if (commonCogs.suppliesMaterials) {
@@ -664,7 +665,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Cost of Goods Sold',
         name: 'COGS - Supplies + Materials',
         isIncluded: true,
-        type: 'cost-of-goods-sold',
+        type: AccountType.COGS,
       })
     }
 
@@ -675,7 +676,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
           templateAccountName: 'Cost of Goods Sold',
           name: item.name.trim(),
           isIncluded: true,
-          type: 'cost-of-goods-sold',
+          type: AccountType.COGS,
         })
       }
     })
@@ -687,7 +688,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Bank Fees',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.businessLicense) {
@@ -695,7 +696,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Business License + Permits',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.continuingEducation) {
@@ -703,7 +704,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Continuing Education',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.contractLabor) {
@@ -711,7 +712,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Contract Labor',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.insurance) {
@@ -719,7 +720,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Insurance',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.marketing) {
@@ -727,7 +728,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Marketing + Advertising',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.merchantFees) {
@@ -735,7 +736,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Merchant Fees',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.officeSupplies) {
@@ -743,7 +744,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Office Supplies',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.phoneInternet) {
@@ -751,7 +752,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Phone + Internet',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.postageDelivery) {
@@ -759,7 +760,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Postage + Delivery',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.professionalFees) {
@@ -767,7 +768,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Professional Fees',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.rent) {
@@ -775,7 +776,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Rent',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.repairsMaintenance) {
@@ -783,7 +784,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Repairs + Maintenance',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.software) {
@@ -791,7 +792,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Software + Subscriptions',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.suppliesMaterials) {
@@ -799,7 +800,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Supplies + Materials',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.taxesPaid) {
@@ -807,7 +808,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Taxes Paid',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.travel) {
@@ -815,7 +816,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Travel',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
     if (commonExpenses.utilities) {
@@ -823,7 +824,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Expense',
         name: 'Utilities',
         isIncluded: true,
-        type: 'expense',
+        type: AccountType.EXPENSE,
       })
     }
 
@@ -834,7 +835,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
           templateAccountName: 'Expense',
           name: expense.name.trim(),
           isIncluded: true,
-          type: 'expense',
+          type: AccountType.EXPENSE,
         })
       }
     })
@@ -869,7 +870,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Accounts Receivable',
         name: 'Accounts Receivable',
         isIncluded: true,
-        type: 'asset',
+        type: AccountType.ASSET,
         accountNumber: String(accountNumber),
       })
       accountNumber += 10
@@ -887,7 +888,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         templateAccountName: 'Inventory',
         name: inventoryName.trim(),
         isIncluded: true,
-        type: 'asset',
+        type: AccountType.ASSET,
         accountNumber: String(accountNumber),
       })
       accountNumber += 10

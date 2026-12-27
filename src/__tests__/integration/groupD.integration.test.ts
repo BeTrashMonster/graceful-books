@@ -58,7 +58,7 @@ import type { EmailGenerationContext } from '../../types/email.types'
 import { ChecklistPhase, ChecklistCategory } from '../../db/schema/checklistItems.schema'
 import { TutorialStatus } from '../../types/tutorial.types'
 import type { AuditLog, Account } from '../../types/database.types'
-import { AccountType, ContactType, AuditAction, AuditEntityType } from '../../types/database.types'
+import { AccountType, ContactType, AuditAction, AuditEntityType, TransactionStatus } from '../../types/database.types'
 
 // Templates
 import { getTemplateById } from '../../data/industryTemplates'
@@ -101,7 +101,7 @@ async function createTestTransaction(
     companyId,
     date,
     memo: description,
-    status: 'posted',
+    status: TransactionStatus.POSTED,
     createdBy: userId,
     lines: [
       {
@@ -190,7 +190,7 @@ describe('Group D Integration Tests', () => {
       // Verify accounts were created in database
       const accountsResult = await queryAccounts(testCompanyId)
       expect(accountsResult.success).toBe(true)
-      if (!accountsResult.success) throw new Error(accountsResult.error.message)
+      if (!accountsResult.success || !accountsResult.data) throw new Error(accountsResult.error?.message ?? 'No data')
       expect(accountsResult.data.length).toBe(createResult.accountsCreated)
 
       // STEP 2: Record transactions using the created accounts
@@ -324,7 +324,7 @@ describe('Group D Integration Tests', () => {
       wizardData.customAccounts.push({
         name: 'Special Revenue Account',
         accountNumber: '9999',
-        type: 'income', // Using string literal from types/index.ts AccountType
+        type: AccountType.INCOME, // Using enum from types/database.types
         description: 'Custom revenue account',
       })
 
@@ -335,7 +335,7 @@ describe('Group D Integration Tests', () => {
       // Verify customization was applied
       const accountsResult = await queryAccounts(testCompanyId)
       expect(accountsResult.success).toBe(true)
-      if (!accountsResult.success) throw new Error(accountsResult.error.message)
+      if (!accountsResult.success || !accountsResult.data) throw new Error(accountsResult.error?.message ?? 'No data')
 
       const customizedAccount = accountsResult.data.find((a: Account) => a.name === 'Custom Account Name')
       expect(customizedAccount).toBeDefined()
@@ -343,7 +343,7 @@ describe('Group D Integration Tests', () => {
 
       const customAccount = accountsResult.data.find((a: Account) => a.name === 'Special Revenue Account')
       expect(customAccount).toBeDefined()
-      expect(customAccount?.accountNumber).toBe('9999')
+      expect(customAccount?.account_number).toBe('9999')
       expect(customAccount?.type).toBe(AccountType.INCOME)
     })
   })
@@ -367,7 +367,7 @@ describe('Group D Integration Tests', () => {
         parent_id: null,
       })
       expect(bankAccount.success).toBe(true)
-      if (!bankAccount.success) throw new Error(bankAccount.error.message)
+      if (!bankAccount.success || !bankAccount.data) throw new Error(bankAccount.error?.message ?? 'No data')
       const accountId = bankAccount.data.id
 
       const revenueAccount = await createAccount({
@@ -380,7 +380,7 @@ describe('Group D Integration Tests', () => {
         parent_id: null,
       })
       expect(revenueAccount.success).toBe(true)
-      if (!revenueAccount.success) throw new Error(revenueAccount.error.message)
+      if (!revenueAccount.success || !revenueAccount.data) throw new Error(revenueAccount.error?.message ?? 'No data')
 
       const expenseAccount = await createAccount({
         company_id: testCompanyId,
@@ -392,7 +392,7 @@ describe('Group D Integration Tests', () => {
         parent_id: null,
       })
       expect(expenseAccount.success).toBe(true)
-      if (!expenseAccount.success) throw new Error(expenseAccount.error.message)
+      if (!expenseAccount.success || !expenseAccount.data) throw new Error(expenseAccount.error?.message ?? 'No data')
 
       // STEP 2: Create transactions in the system
       // For deposits: Debit bank, Credit revenue
@@ -520,7 +520,7 @@ describe('Group D Integration Tests', () => {
         active: true,
         parent_id: null,
       })
-      if (!bankAccount.success) throw new Error(bankAccount.error.message)
+      if (!bankAccount.success || !bankAccount.data) throw new Error(bankAccount.error?.message ?? 'No data')
       const accountId = bankAccount.data.id
 
       const revenueAccount = await createAccount({
@@ -532,7 +532,7 @@ describe('Group D Integration Tests', () => {
         active: true,
         parent_id: null,
       })
-      if (!revenueAccount.success) throw new Error(revenueAccount.error.message)
+      if (!revenueAccount.success || !revenueAccount.data) throw new Error(revenueAccount.error?.message ?? 'No data')
 
       // Create only 1 transaction in system (bank statement will have 3)
       // Debit bank, Credit revenue
@@ -629,19 +629,19 @@ describe('Group D Integration Tests', () => {
         email: 'sales@techsupplies.com',
         phone: '555-0200',
         active: true,
-        is1099Eligible: true,
+        is_1099_eligible: true,
       })
       expect(vendor2.success).toBe(true)
 
       // STEP 3: Create expense transactions linked to vendors
-      if (!vendor1.success) throw new Error(vendor1.error?.message)
-      if (!expenseAccount.success) throw new Error(expenseAccount.error?.message)
+      if (!vendor1.success || !vendor1.data) throw new Error(vendor1.error?.message ?? 'No data')
+      if (!expenseAccount.success || !expenseAccount.data) throw new Error(expenseAccount.error?.message ?? 'No data')
 
       const expense1 = await createTransaction({
         companyId: testCompanyId,
         date: new Date('2024-01-10'),
-        memo: `Vendor: ${vendor1.data?.id} - Office supplies from Office Supply Co`,
-        status: 'posted',
+        memo: `Vendor: ${vendor1.data.id} - Office supplies from Office Supply Co`,
+        status: TransactionStatus.POSTED,
         createdBy: testUserId,
         lines: [
           {
@@ -662,12 +662,12 @@ describe('Group D Integration Tests', () => {
       })
       expect(expense1.success).toBe(true)
 
-      if (!vendor2.success) throw new Error(vendor2.error?.message)
+      if (!vendor2.success || !vendor2.data) throw new Error(vendor2.error?.message ?? 'No data')
       const expense2 = await createTransaction({
         companyId: testCompanyId,
         date: new Date('2024-01-15'),
-        memo: `Vendor: ${vendor2.data?.id} - Computer equipment from Tech Supplies`,
-        status: 'posted',
+        memo: `Vendor: ${vendor2.data.id} - Computer equipment from Tech Supplies`,
+        status: TransactionStatus.POSTED,
         createdBy: testUserId,
         lines: [
           {
@@ -705,7 +705,7 @@ describe('Group D Integration Tests', () => {
       expect(vendor1Expenses.success).toBe(true)
       if (!vendor1Expenses.success) throw new Error(vendor1Expenses.error?.message)
       const vendor1ExpenseList = vendor1Expenses.data?.filter(
-        (txn: JournalEntry) => txn.memo?.includes(vendor1.data?.id ?? '')
+        (txn: JournalEntry) => txn.memo?.includes(vendor1.data!.id)
       ) ?? []
       expect(vendor1ExpenseList.length).toBe(1)
       expect(vendor1ExpenseList[0]).toBeDefined()
@@ -719,7 +719,7 @@ describe('Group D Integration Tests', () => {
 
       // STEP 7: Calculate vendor spending
       const vendor2Expenses = vendor1Expenses.data?.filter(
-        (txn: JournalEntry) => txn.memo?.includes(vendor2.data?.id ?? '')
+        (txn: JournalEntry) => txn.memo?.includes(vendor2.data!.id)
       ) ?? []
       const totalSpending = vendor2Expenses.reduce((sum: number, txn: JournalEntry) => {
         const total = txn.lines.reduce((lineSum: number, line: JournalEntry['lines'][0]) => lineSum + line.debit, 0)
@@ -1004,7 +1004,7 @@ describe('Group D Integration Tests', () => {
       // STEP 2: Verify persistence by querying
       const queryResult = await queryAccounts(testCompanyId)
       expect(queryResult.success).toBe(true)
-      if (!queryResult.success) throw new Error(queryResult.error.message)
+      if (!queryResult.success || !queryResult.data) throw new Error(queryResult.error?.message ?? 'No data')
       expect(queryResult.data.length).toBe(2)
 
       // STEP 3: Close and reopen database (simulating app restart)
@@ -1014,7 +1014,7 @@ describe('Group D Integration Tests', () => {
       // STEP 4: Query again to verify data persisted
       const queryAfterReopen = await queryAccounts(testCompanyId)
       expect(queryAfterReopen.success).toBe(true)
-      if (!queryAfterReopen.success) throw new Error(queryAfterReopen.error.message)
+      if (!queryAfterReopen.success || !queryAfterReopen.data) throw new Error(queryAfterReopen.error?.message ?? 'No data')
       expect(queryAfterReopen.data.length).toBe(2)
 
       // Check both accounts exist (order may vary)
@@ -1068,7 +1068,7 @@ describe('Group D Integration Tests', () => {
         parent_id: null,
       })
       expect(account.success).toBe(true)
-      if (!account.success) throw new Error(account.error.message)
+      if (!account.success || !account.data) throw new Error(account.error?.message ?? 'No data')
 
       // Create revenue account for offsetting
       const revenueAccount = await createAccount({
@@ -1081,7 +1081,7 @@ describe('Group D Integration Tests', () => {
         parent_id: null,
       })
       expect(revenueAccount.success).toBe(true)
-      if (!revenueAccount.success) throw new Error(revenueAccount.error.message)
+      if (!revenueAccount.success || !revenueAccount.data) throw new Error(revenueAccount.error?.message ?? 'No data')
 
       // Manually create audit log (store layer would do this automatically)
       await createAuditLog({
@@ -1136,7 +1136,7 @@ describe('Group D Integration Tests', () => {
       if (auditLogs.success && (auditLogs.data?.length ?? 0) >= 2) {
         // STEP 4: Verify account audit log
         const accountAudit = auditLogs.data?.find(
-          (log: AuditLog) => log.entity_type === AuditEntityType.ACCOUNT && log.entity_id === account.data.id
+          (log: AuditLog) => log.entity_type === AuditEntityType.ACCOUNT && log.entity_id === account.data!.id
         )
         expect(accountAudit).toBeDefined()
         expect(accountAudit?.action).toBe(AuditAction.CREATE)
@@ -1172,7 +1172,7 @@ describe('Group D Integration Tests', () => {
       expect(coaResult.success).toBe(true)
 
       const accountsResult = await queryAccounts(testCompanyId)
-      if (!accountsResult.success) throw new Error(accountsResult.error.message)
+      if (!accountsResult.success || !accountsResult.data) throw new Error(accountsResult.error?.message ?? 'No data')
       const accounts = accountsResult.data
       const cashAccount = accounts.find((a: Account) => a.name.toLowerCase().includes('cash') || a.name.toLowerCase().includes('checking'))
       const revenueAccount = accounts.find((a: Account) => a.type === AccountType.INCOME)

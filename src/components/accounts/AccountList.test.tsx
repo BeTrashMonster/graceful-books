@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { AccountList } from './AccountList'
 import type { Account } from '../../types'
+import { AccountType } from '../../types'
 
 expect.extend(toHaveNoViolations)
 
@@ -15,36 +16,48 @@ describe('AccountList Component', () => {
   const mockAccounts: Account[] = [
     {
       id: 'acc-1',
-      companyId: 'company-123',
+      company_id: 'company-123',
       name: 'Cash',
-      accountNumber: '1000',
-      type: 'asset',
-      isActive: true,
-      balance: 10000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '1000',
+      type: AccountType.ASSET,
+      active: true,
+      balance: '10000.00',
+      description: null,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      parent_id: null,
+      version_vector: {},
     },
     {
       id: 'acc-2',
-      companyId: 'company-123',
+      company_id: 'company-123',
       name: 'Accounts Receivable',
-      accountNumber: '1200',
-      type: 'asset',
-      isActive: true,
-      balance: 5000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '1200',
+      type: AccountType.ASSET,
+      active: true,
+      balance: '5000.00',
+      description: null,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      parent_id: null,
+      version_vector: {},
     },
     {
       id: 'acc-3',
-      companyId: 'company-123',
+      company_id: 'company-123',
       name: 'Inactive Account',
-      accountNumber: '9999',
-      type: 'expense',
-      isActive: false,
-      balance: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      account_number: '9999',
+      type: AccountType.EXPENSE,
+      active: false,
+      balance: '0.00',
+      description: null,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      parent_id: null,
+      version_vector: {},
     },
   ]
 

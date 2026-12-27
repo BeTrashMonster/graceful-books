@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { CustomerForm, type CustomerFormData } from './CustomerForm'
 import type { Contact } from '../../types'
+import { ContactType, ContactAccountType } from '../../types/database.types'
 
 expect.extend(toHaveNoViolations)
 
@@ -22,23 +23,23 @@ describe('CustomerForm Component', () => {
 
   const mockCustomer: Contact = {
     id: 'cust-1',
-    companyId: mockCompanyId,
-    type: 'customer',
+    company_id: mockCompanyId,
+    type: ContactType.CUSTOMER,
     name: 'Acme Corporation',
     email: 'contact@acme.com',
     phone: '(555) 123-4567',
-    address: {
-      line1: '123 Main St',
-      line2: 'Suite 100',
-      city: 'New York',
-      state: 'NY',
-      postalCode: '10001',
-      country: 'US',
-    },
+    address: '123 Main St, Suite 100, New York, NY 10001',
+    tax_id: null,
     notes: 'Important customer',
-    isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    active: true,
+    balance: '0.00',
+    version_vector: {},
+    parent_id: null,
+    account_type: ContactAccountType.STANDALONE,
+    hierarchy_level: 0,
+    created_at: Date.now(),
+    updated_at: Date.now(),
+    deleted_at: null,
   }
 
   beforeEach(() => {

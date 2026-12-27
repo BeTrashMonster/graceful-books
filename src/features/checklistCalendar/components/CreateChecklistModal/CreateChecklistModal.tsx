@@ -204,8 +204,8 @@ export function CreateChecklistModal({
         ...(checklistType === 'scheduled' ? scheduleFields : {}),
       });
 
-      if (!checklistResult.success) {
-        setError(checklistResult.error.message);
+      if (!checklistResult.success || !checklistResult.data) {
+        setError(checklistResult.error?.message ?? 'Failed to create checklist');
         setIsCreating(false);
         return;
       }

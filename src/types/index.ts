@@ -3,23 +3,70 @@
  *
  * This file contains the foundational TypeScript types used throughout
  * the application, based on the SPEC.md requirements.
+ *
+ * IMPORTANT: Core entity types (Account, Contact, Transaction, etc.) are
+ * defined in database.types.ts and re-exported here for convenience.
+ * Do NOT define duplicate types in this file.
  */
+
+// =============================================================================
+// Re-export canonical types from database.types.ts
+// =============================================================================
+
+// Re-export enums (values)
+// Also import for local use within this file
+import {
+  TransactionStatus as _TransactionStatus,
+  TransactionType as _TransactionType,
+  UserRole as _UserRole,
+} from './database.types';
+export {
+  AccountType,
+  TransactionStatus,
+  TransactionType,
+  ContactType,
+  ContactAccountType,
+  ProductType,
+  UserRole,
+} from './database.types';
+
+// Local type aliases for use within this file
+type TransactionStatus = _TransactionStatus;
+type TransactionType = _TransactionType;
+type UserRole = _UserRole;
+
+// Re-export interfaces and type aliases - must use export type for isolatedModules
+export type {
+  Account,
+  Transaction,
+  TransactionLineItem,
+  Contact,
+  Product,
+  Receipt,
+  User,
+  Company,
+  CompanySettings,
+  AuditLog,
+  BaseEntity,
+  VersionVector,
+  ReceiptMimeType,
+  // Aliases for consumers
+  Account as AccountEntity,
+  Contact as ContactEntity,
+  Transaction as TransactionEntity,
+} from './database.types';
 
 // =============================================================================
 // User & Authentication Types
 // =============================================================================
 
 /**
- * User role determines permissions and encryption key access
- * Re-exported from database.types.ts for convenience
- */
-import { UserRole } from './database.types'
-export { UserRole }
-
-/**
  * Business phase determines feature visibility and checklist content
+ * Re-exported from assessment/types.ts (canonical definition)
  */
-export type BusinessPhase = 'stabilize' | 'organize' | 'build' | 'grow'
+import { BusinessPhase as _BusinessPhase } from '../features/assessment/types';
+export { BusinessPhase } from '../features/assessment/types';
+type BusinessPhase = _BusinessPhase;
 
 /**
  * Legal entity type determines equity account structure
@@ -76,24 +123,12 @@ export interface UserProfile {
 }
 
 // =============================================================================
-// Accounting Types
+// Accounting Types (Application Layer)
 // =============================================================================
 
 /**
- * Account types as per GAAP
- */
-export type AccountType =
-  | 'asset'
-  | 'liability'
-  | 'equity'
-  | 'income'
-  | 'expense'
-  | 'cost-of-goods-sold'
-  | 'other-income'
-  | 'other-expense'
-
-/**
  * Account sub-types for more granular categorization
+ * Note: AccountType is re-exported from database.types.ts above
  */
 export type AccountSubType =
   | 'current-asset'
@@ -103,51 +138,11 @@ export type AccountSubType =
   | 'long-term-liability'
   | 'flex-account'
 
-/**
- * Chart of Accounts - Individual Account
- */
-export interface Account {
-  id: string
-  companyId: string
-  name: string
-  accountNumber?: string
-  type: AccountType
-  subType?: AccountSubType
-  parentAccountId?: string
-  description?: string
-  isActive: boolean
-  balance: number
-  createdAt: Date
-  updatedAt: Date
-  deletedAt?: Date
-}
+// Note: Account, TransactionStatus, and TransactionType are re-exported from database.types.ts above
 
 /**
- * Transaction status
- */
-export type TransactionStatus = 'draft' | 'posted' | 'void' | 'reconciled'
-
-/**
- * Transaction type for categorization and workflow routing
- * This enables proper infrastructure for checks, bills, invoices, etc.
- */
-export type TransactionType =
-  | 'expense'           // Paid expense (any payment method)
-  | 'check'             // Expense paid by check
-  | 'bill'              // Unpaid expense (creates AP)
-  | 'bill-payment'      // Payment of a bill
-  | 'income'            // Money received
-  | 'deposit'           // Bank deposit
-  | 'invoice'           // Money owed to us (AR)
-  | 'invoice-payment'   // Customer payment on invoice
-  | 'transfer'          // Money moved between accounts
-  | 'credit-card-payment' // Payment to credit card
-  | 'liability-payment' // Payment to any liability account
-  | 'journal-entry'     // Manual journal entry
-  | 'opening-balance'   // Opening balance entry
-
-/**
- * Journal Entry (base transaction type)
+ * Journal Entry (application-layer transaction type with richer fields)
+ * This extends the basic Transaction from database.types.ts with workflow fields.
  */
 export interface JournalEntry {
   id: string
@@ -207,10 +202,10 @@ export interface JournalEntryLine {
 export type AccountingMethod = 'cash' | 'accrual'
 
 // =============================================================================
-// Contact Types (Customers & Vendors)
+// Contact Types (Application Layer)
 // =============================================================================
 
-export type ContactType = 'customer' | 'vendor' | 'both'
+// Note: ContactType and Contact are re-exported from database.types.ts above
 
 /**
  * Account type for hierarchical contacts
@@ -219,27 +214,6 @@ export type ContactType = 'customer' | 'vendor' | 'both'
  * - child: Child account associated with a parent account
  */
 export type ContactHierarchyType = 'standalone' | 'parent' | 'child'
-
-export interface Contact {
-  id: string
-  companyId: string
-  type: ContactType
-  name: string
-  email?: string
-  phone?: string
-  address?: Address
-  taxId?: string
-  is1099Eligible?: boolean
-  notes?: string
-  isActive: boolean
-  // Hierarchical relationship fields (G3)
-  parentId?: string | null
-  accountType?: ContactHierarchyType
-  hierarchyLevel?: number
-  createdAt: Date
-  updatedAt: Date
-  deletedAt?: Date
-}
 
 export interface Address {
   line1: string
@@ -382,32 +356,10 @@ export interface BillLineItem {
 // Receipt Types
 // =============================================================================
 
-/**
- * Supported receipt file types
- */
-export type ReceiptMimeType = 'image/jpeg' | 'image/png' | 'image/heic' | 'application/pdf'
-
-/**
- * Receipt entity for storing uploaded receipt images
- */
-export interface Receipt {
-  id: string
-  companyId: string
-  transactionId?: string
-  fileName: string
-  mimeType: ReceiptMimeType
-  fileSize: number
-  uploadDate: Date
-  imageData: string
-  thumbnailData?: string
-  notes?: string
-  createdAt: Date
-  updatedAt: Date
-  deletedAt?: Date
-}
+// Note: Receipt and ReceiptMimeType are re-exported from database.types.ts above
 
 // =============================================================================
-// Database Types
+// Sync Types (Application Layer)
 // =============================================================================
 
 /**
@@ -415,18 +367,7 @@ export interface Receipt {
  */
 export type SyncStatus = 'synced' | 'pending' | 'error'
 
-/**
- * Base interface for all database entities
- */
-export interface BaseEntity {
-  id: string
-  companyId: string
-  createdAt: Date
-  updatedAt: Date
-  deletedAt?: Date
-  syncStatus?: SyncStatus
-  version?: number
-}
+// Note: BaseEntity is re-exported from database.types.ts above
 
 // =============================================================================
 // Encryption Types

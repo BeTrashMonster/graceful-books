@@ -51,7 +51,7 @@ import { createTransaction } from '../../store/transactions';
 // Types
 import type { ParsedStatement } from '../../types/reconciliation.types';
 import type { JournalEntry, Account } from '../../types';
-import { AccountType } from '../../types/database.types';
+import { AccountType, TransactionStatus } from '../../types/database.types';
 
 /**
  * Test utilities
@@ -78,7 +78,7 @@ async function createTestBankAccount(companyId: string): Promise<Account> {
     parent_id: null,
   });
 
-  if (!result.success) {
+  if (!result.success || !result.data) {
     throw new Error(`Failed to create bank account: ${result.error?.message}`);
   }
 
@@ -100,7 +100,7 @@ async function createTestTransaction(
     companyId,
     date,
     memo: description,
-    status: 'posted',
+    status: TransactionStatus.POSTED,
     createdBy: userId,
     lines: [
       {

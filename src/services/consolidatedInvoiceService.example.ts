@@ -13,6 +13,7 @@ import {
   type ConsolidatedInvoiceInput,
 } from './consolidatedInvoiceService'
 import type { Contact, InvoiceLineItem } from '../types'
+import { ContactType } from '../types'
 
 // =============================================================================
 // Example 1: Basic Consolidated Invoice Creation
@@ -30,35 +31,44 @@ async function example1_BasicConsolidatedInvoice() {
     const contacts: Record<string, Contact> = {
       'parent-corp': {
         id: 'parent-corp',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'GlobalTech Corporation',
         email: 'billing@globaltech.com',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
+        active: true,
+        balance: '0.00',
+        version_vector: {},
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+      } as Contact,
       'division-ny': {
         id: 'division-ny',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'GlobalTech New York',
         email: 'ny@globaltech.com',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        parentContactId: 'parent-corp',
+        active: true,
+        balance: '0.00',
+        version_vector: {},
+        parent_id: 'parent-corp',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
       } as Contact,
       'division-ca': {
         id: 'division-ca',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'GlobalTech California',
         email: 'ca@globaltech.com',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        parentContactId: 'parent-corp',
+        active: true,
+        balance: '0.00',
+        version_vector: {},
+        parent_id: 'parent-corp',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
       } as Contact,
     }
     return contacts[id] || null
@@ -156,48 +166,56 @@ async function example2_ValidateBeforeCreation() {
   console.log('\n=== Example 2: Validation Before Creation ===\n')
 
   const getContact = async (id: string): Promise<Contact | null> => {
-    const contacts: Record<string, Contact> = {
+    const contacts: Record<string, Partial<Contact>> = {
       'parent-hotel': {
         id: 'parent-hotel',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'Luxury Hotels Group',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        active: true,
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+        version_vector: {},
       },
       'hotel-miami': {
         id: 'hotel-miami',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'Luxury Hotels - Miami',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        parentContactId: 'parent-hotel',
-      } as Contact,
+        active: true,
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+        version_vector: {},
+        parent_id: 'parent-hotel',
+      },
       'hotel-vegas': {
         id: 'hotel-vegas',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'Luxury Hotels - Las Vegas',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        parentContactId: 'parent-hotel',
-      } as Contact,
+        active: true,
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+        version_vector: {},
+        parent_id: 'parent-hotel',
+      },
       'independent-hotel': {
         id: 'independent-hotel',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'Independent Boutique Hotel',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        parentContactId: 'different-parent',
-      } as Contact,
+        active: true,
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+        version_vector: {},
+        parent_id: 'different-parent',
+      },
     }
-    return contacts[id] || null
+    return (contacts[id] as Contact) || null
   }
 
   // Attempt to validate with one invalid sub-account
@@ -243,14 +261,16 @@ async function example3_DisplayModes() {
   const getContact = async (id: string): Promise<Contact | null> => {
     return {
       id,
-      companyId: 'company-1',
-      type: 'customer',
+      company_id: 'company-1',
+      type: ContactType.CUSTOMER,
       name: `Account ${id}`,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      parentContactId: 'parent',
-    } as Contact
+      active: true,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      version_vector: {},
+      parent_id: 'parent',
+    } as unknown as Contact
   }
 
   let counter = 6000
@@ -336,14 +356,16 @@ async function example4_UpdatingInvoice() {
   const getContact = async (id: string): Promise<Contact | null> => {
     return {
       id,
-      companyId: 'company-1',
-      type: 'customer',
+      company_id: 'company-1',
+      type: ContactType.CUSTOMER,
       name: `Location ${id}`,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      parentContactId: 'parent',
-    } as Contact
+      active: true,
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      deleted_at: null,
+      version_vector: {},
+      parent_id: 'parent',
+    } as unknown as Contact
   }
 
   let counter = 7000
@@ -447,28 +469,32 @@ async function example5_RetailChainScenario() {
     if (id === 'retail-headquarters') {
       return {
         id: 'retail-headquarters',
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: 'Fashion Retail Group HQ',
         email: 'billing@fashionretail.com',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      }
+        active: true,
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+        version_vector: {},
+      } as unknown as Contact
     }
 
     const store = stores.find((s) => s.id === id)
     if (store) {
       return {
         id: store.id,
-        companyId: 'company-1',
-        type: 'customer',
+        company_id: 'company-1',
+        type: ContactType.CUSTOMER,
         name: store.name,
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        parentContactId: 'retail-headquarters',
-      } as Contact
+        active: true,
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        deleted_at: null,
+        version_vector: {},
+        parent_id: 'retail-headquarters',
+      } as unknown as Contact
     }
 
     return null

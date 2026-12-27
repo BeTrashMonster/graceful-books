@@ -85,11 +85,11 @@ export default function Invoices() {
         getCustomers(companyId),
       ]);
 
-      if (invoicesResult.success) {
+      if (invoicesResult.success && invoicesResult.data) {
         setInvoices(invoicesResult.data);
       }
 
-      if (customersResult.success) {
+      if (customersResult.success && customersResult.data) {
         setCustomers(customersResult.data);
       }
 
@@ -103,9 +103,9 @@ export default function Invoices() {
       setCpgInvoices(cpgInvoicesList);
 
       console.log('📊 Loaded invoices:', {
-        regularInvoices: invoicesResult.success ? invoicesResult.data.length : 0,
+        regularInvoices: invoicesResult.success && invoicesResult.data ? invoicesResult.data.length : 0,
         cpgInvoices: cpgInvoicesList.length,
-        total: (invoicesResult.success ? invoicesResult.data.length : 0) + cpgInvoicesList.length
+        total: (invoicesResult.success && invoicesResult.data ? invoicesResult.data.length : 0) + cpgInvoicesList.length
       });
     } catch (error) {
       console.error('Failed to load data:', error);
@@ -141,13 +141,13 @@ export default function Invoices() {
       taxRate,
     });
 
-    if (result.success) {
+    if (result.success && result.data) {
       setInvoices([...invoices, result.data]);
       setShowCreateModal(false);
       resetForm();
       alert('Your first invoice is on its way! (How professional of you.)');
     } else {
-      alert(`Failed to create invoice: ${result.error.message}`);
+      alert(`Failed to create invoice: ${result.error?.message ?? 'Unknown error'}`);
     }
   };
 
@@ -162,7 +162,7 @@ export default function Invoices() {
     if (result.success) {
       setInvoices(invoices.filter((inv) => inv.id !== id));
     } else {
-      alert(`Failed to delete invoice: ${result.error.message}`);
+      alert(`Failed to delete invoice: ${result.error?.message ?? 'Unknown error'}`);
     }
   };
 
