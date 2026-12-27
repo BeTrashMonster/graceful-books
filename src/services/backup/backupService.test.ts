@@ -49,20 +49,20 @@ describe('BackupService', () => {
     exported_at: Date.now(),
     tables: {
       accounts: [
-        { id: '1', name: 'Cash', type: 'asset', companyId: 'company-1' },
-        { id: '2', name: 'Revenue', type: 'income', companyId: 'company-1' },
+        { id: '1', name: 'Cash', type: 'ASSET', company_id: 'company-1' },
+        { id: '2', name: 'Revenue', type: 'INCOME', company_id: 'company-1' },
       ],
       transactions: [
-        { id: 't1', date: '2024-01-01', companyId: 'company-1' },
+        { id: 't1', date: '2024-01-01', company_id: 'company-1' },
       ],
       transactionLineItems: [
-        { id: 'li1', transactionId: 't1', accountId: '1', amount: 10000 },
+        { id: 'li1', transaction_id: 't1', account_id: '1', amount: 10000 },
       ],
       contacts: [
-        { id: 'c1', name: 'Customer A', type: 'customer', companyId: 'company-1' },
+        { id: 'c1', name: 'Customer A', type: 'CUSTOMER', company_id: 'company-1' },
       ],
       products: [
-        { id: 'p1', name: 'Product A', companyId: 'company-1' },
+        { id: 'p1', name: 'Product A', company_id: 'company-1' },
       ],
       users: [
         { id: 'u1', email: 'test@example.com' },
@@ -71,7 +71,7 @@ describe('BackupService', () => {
         { id: 'company-1', name: 'Test Company' },
       ],
       companyUsers: [
-        { id: 'cu1', companyId: 'company-1', userId: 'u1', role: 'admin' },
+        { id: 'cu1', company_id: 'company-1', user_id: 'u1', role: 'admin' },
       ],
       auditLogs: [],
     },
@@ -80,20 +80,20 @@ describe('BackupService', () => {
     // Legacy v1 data structure for backward compatibility in restore
     data: {
       accounts: [
-        { id: '1', name: 'Cash', type: 'asset', companyId: 'company-1' },
-        { id: '2', name: 'Revenue', type: 'income', companyId: 'company-1' },
+        { id: '1', name: 'Cash', type: 'ASSET', company_id: 'company-1' },
+        { id: '2', name: 'Revenue', type: 'INCOME', company_id: 'company-1' },
       ],
       transactions: [
-        { id: 't1', date: '2024-01-01', companyId: 'company-1' },
+        { id: 't1', date: '2024-01-01', company_id: 'company-1' },
       ],
       transactionLineItems: [
-        { id: 'li1', transactionId: 't1', accountId: '1', amount: 10000 },
+        { id: 'li1', transaction_id: 't1', account_id: '1', amount: 10000 },
       ],
       contacts: [
-        { id: 'c1', name: 'Customer A', type: 'customer', companyId: 'company-1' },
+        { id: 'c1', name: 'Customer A', type: 'CUSTOMER', company_id: 'company-1' },
       ],
       products: [
-        { id: 'p1', name: 'Product A', companyId: 'company-1' },
+        { id: 'p1', name: 'Product A', company_id: 'company-1' },
       ],
       users: [
         { id: 'u1', email: 'test@example.com' },
@@ -102,7 +102,7 @@ describe('BackupService', () => {
         { id: 'company-1', name: 'Test Company' },
       ],
       companyUsers: [
-        { id: 'cu1', companyId: 'company-1', userId: 'u1', role: 'admin' },
+        { id: 'cu1', company_id: 'company-1', user_id: 'u1', role: 'admin' },
       ],
       auditLogs: [],
       sessions: [],

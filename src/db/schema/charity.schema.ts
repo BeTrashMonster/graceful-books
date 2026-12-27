@@ -38,11 +38,11 @@ export const createDefaultCharity = (
   description: string,
   category: CharityCategory,
   website: string,
-  createdBy?: string,
+  created_by?: string,
   logo?: string,
-  brandColorBackground?: string,
-  brandColorTitle?: string,
-  brandColorDescription?: string
+  brand_color_background?: string,
+  brand_color_title?: string,
+  brand_color_description?: string
 ): Partial<Charity> => {
   const now = Date.now();
   return {
@@ -55,13 +55,13 @@ export const createDefaultCharity = (
     status: CharityStatus.PENDING,
     verification_notes: null,
     rejection_reason: null,
-    created_by: createdBy || null,
+    created_by: created_by || null,
     created_at: now,
     updated_at: now,
     active: true,
-    brandColorBackground: brandColorBackground || null,
-    brandColorTitle: brandColorTitle || null,
-    brandColorDescription: brandColorDescription || null,
+    brand_color_background: brand_color_background || null,
+    brand_color_title: brand_color_title || null,
+    brand_color_description: brand_color_description || null,
   };
 };
 
