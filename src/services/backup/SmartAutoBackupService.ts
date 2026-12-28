@@ -279,7 +279,7 @@ class SmartAutoBackupService {
   /**
    * Perform the actual backup
    */
-  private async performBackup(allData?: any, dataHash?: string): Promise<void> {
+  private async performBackup(allData?: Record<string, unknown>, dataHash?: string): Promise<void> {
     try {
       backupLogger.info('Starting backup', {
         changesSinceBackup: this.changesSinceBackup
@@ -319,11 +319,12 @@ class SmartAutoBackupService {
       const password = await this.getEncryptionPassword();
 
       // Format data for backup
+      const exportedData = allData as { transactions?: unknown[]; accounts?: unknown[]; reports?: unknown[]; preferences?: Record<string, unknown> };
       const backupData: BackupData = {
-        transactions: (allData as any).transactions || [],
-        accounts: (allData as any).accounts || [],
-        reports: (allData as any).reports || [],
-        preferences: (allData as any).preferences || {},
+        transactions: (exportedData.transactions || []) as BackupData['transactions'],
+        accounts: (exportedData.accounts || []) as BackupData['accounts'],
+        reports: (exportedData.reports || []) as BackupData['reports'],
+        preferences: (exportedData.preferences || {}) as BackupData['preferences'],
       };
 
       // Create encrypted bundle
