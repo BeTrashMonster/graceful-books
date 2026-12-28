@@ -9,6 +9,15 @@ import type {
   EmailTemplateType,
   EmailTemplateVariables,
   EmailContent,
+  AdvisorInvitationVariables,
+  ClientBillingTransferVariables,
+  AdvisorRemovedClientVariables,
+  ScenarioPushedVariables,
+  TaxSeasonAccessVariables,
+  TaxPrepCompletionVariables,
+  WelcomeEmailVariables,
+  PasswordResetVariables,
+  EmailVerificationVariables,
 } from '../../types/ic4-email.types';
 import { EmailTemplateType as TemplateEnum } from '../../types/ic4-email.types';
 import { logger } from '../../utils/logger';
@@ -97,39 +106,39 @@ export function renderTemplate(
 
     switch (templateType) {
       case TemplateEnum.ADVISOR_INVITATION:
-        result = renderAdvisorInvitation(variables as any);
+        result = renderAdvisorInvitation(variables as AdvisorInvitationVariables);
         break;
 
       case TemplateEnum.CLIENT_BILLING_TRANSFER:
-        result = renderClientBillingTransfer(variables as any);
+        result = renderClientBillingTransfer(variables as ClientBillingTransferVariables);
         break;
 
       case TemplateEnum.ADVISOR_REMOVED_CLIENT:
-        result = renderAdvisorRemovedClient(variables as any);
+        result = renderAdvisorRemovedClient(variables as AdvisorRemovedClientVariables);
         break;
 
       case TemplateEnum.SCENARIO_PUSHED:
-        result = renderScenarioPushed(variables as any);
+        result = renderScenarioPushed(variables as ScenarioPushedVariables);
         break;
 
       case TemplateEnum.TAX_SEASON_ACCESS:
-        result = renderTaxSeasonAccess(variables as any);
+        result = renderTaxSeasonAccess(variables as TaxSeasonAccessVariables);
         break;
 
       case TemplateEnum.TAX_PREP_COMPLETION:
-        result = renderTaxPrepCompletion(variables as any);
+        result = renderTaxPrepCompletion(variables as TaxPrepCompletionVariables);
         break;
 
       case TemplateEnum.WELCOME:
-        result = renderWelcome(variables as any);
+        result = renderWelcome(variables as WelcomeEmailVariables);
         break;
 
       case TemplateEnum.PASSWORD_RESET:
-        result = renderPasswordReset(variables as any);
+        result = renderPasswordReset(variables as PasswordResetVariables);
         break;
 
       case TemplateEnum.EMAIL_VERIFICATION:
-        result = renderEmailVerification(variables as any);
+        result = renderEmailVerification(variables as EmailVerificationVariables);
         break;
 
       default:

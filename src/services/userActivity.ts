@@ -29,8 +29,8 @@ const activityLogger = logger.child('UserActivity')
  */
 export interface UserActivityDatabase {
   auditLogs: {
-    add: (entry: any) => Promise<string>
-    where: (index: string) => any
+    add: (entry: AuditLog) => Promise<string>
+    where: (index: string) => { between: (lower: [string, number], upper: [string, number]) => { toArray: () => Promise<AuditLog[]> } }
   }
 }
 
@@ -100,7 +100,7 @@ const SENSITIVE_FIELDS = [
  * SECURITY: This function ensures passwords, keys, and other sensitive data
  * are never written to the audit log.
  */
-function sanitizeObject(obj: any): any {
+function sanitizeObject(obj: unknown): unknown {
   if (typeof obj !== 'object' || obj === null) {
     return obj
   }
@@ -109,16 +109,17 @@ function sanitizeObject(obj: any): any {
     return obj.map(item => sanitizeObject(item))
   }
 
-  const sanitized: any = {}
-  for (const key in obj) {
+  const sanitized: Record<string, unknown> = {}
+  const objRecord = obj as Record<string, unknown>
+  for (const key in objRecord) {
     // Check if field name contains sensitive keywords
     const lowerKey = key.toLowerCase()
     if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field))) {
       sanitized[key] = '[REDACTED]'
-    } else if (typeof obj[key] === 'object') {
-      sanitized[key] = sanitizeObject(obj[key])
+    } else if (typeof objRecord[key] === 'object') {
+      sanitized[key] = sanitizeObject(objRecord[key])
     } else {
-      sanitized[key] = obj[key]
+      sanitized[key] = objRecord[key]
     }
   }
 

@@ -346,7 +346,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    } as any);
+    });
   }
 
   /**
@@ -377,7 +377,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    } as any);
+    });
   }
 
   /**
@@ -406,7 +406,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    } as any);
+    });
   }
 
   /**
@@ -434,7 +434,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    } as any);
+    });
 
     // Create reversing entry if requested
     if (request.create_reversing_entry) {
@@ -452,7 +452,7 @@ export class JournalEntriesService {
       // Update original entry with reversing entry ID
       await this.db.transactions.update(request.entry_id, {
         reversed_by_entry_id: reversingEntryId,
-      } as any);
+      });
 
       return reversingEntryId;
     }
@@ -728,7 +728,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    } as any);
+    });
   }
 }
 

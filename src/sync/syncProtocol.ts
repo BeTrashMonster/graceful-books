@@ -190,7 +190,7 @@ export function isCompatibleVersion(version: string): boolean {
 /**
  * Validate push request
  */
-export function validatePushRequest(request: any): request is SyncPushRequest {
+export function validatePushRequest(request: unknown): request is SyncPushRequest {
   if (!request || typeof request !== 'object') return false;
   if (!isCompatibleVersion(request.protocol_version)) return false;
   if (typeof request.device_id !== 'string') return false;
@@ -208,7 +208,7 @@ export function validatePushRequest(request: any): request is SyncPushRequest {
 /**
  * Validate sync change
  */
-export function validateSyncChange(change: any): change is SyncChange {
+export function validateSyncChange(change: unknown): change is SyncChange {
   if (!change || typeof change !== 'object') return false;
   if (typeof change.id !== 'string') return false;
   if (typeof change.entity_type !== 'string') return false;
@@ -223,7 +223,7 @@ export function validateSyncChange(change: any): change is SyncChange {
 /**
  * Validate pull request
  */
-export function validatePullRequest(request: any): request is SyncPullRequest {
+export function validatePullRequest(request: unknown): request is SyncPullRequest {
   if (!request || typeof request !== 'object') return false;
   if (!isCompatibleVersion(request.protocol_version)) return false;
   if (typeof request.device_id !== 'string') return false;
@@ -235,7 +235,7 @@ export function validatePullRequest(request: any): request is SyncPullRequest {
 /**
  * Validate push response
  */
-export function validatePushResponse(response: any): response is SyncPushResponse {
+export function validatePushResponse(response: unknown): response is SyncPushResponse {
   if (!response || typeof response !== 'object') return false;
   if (!isCompatibleVersion(response.protocol_version)) return false;
   if (typeof response.success !== 'boolean') return false;
@@ -248,7 +248,7 @@ export function validatePushResponse(response: any): response is SyncPushRespons
 /**
  * Validate pull response
  */
-export function validatePullResponse(response: any): response is SyncPullResponse {
+export function validatePullResponse(response: unknown): response is SyncPullResponse {
   if (!response || typeof response !== 'object') return false;
   if (!isCompatibleVersion(response.protocol_version)) return false;
   if (!Array.isArray(response.changes)) return false;
