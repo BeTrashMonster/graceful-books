@@ -475,12 +475,12 @@ export async function rotateKeys(
  * );
  * ```
  */
-export async function reencryptData(
+export async function reencryptData<T>(
   oldContext: EncryptionContext,
   newContext: EncryptionContext,
-  encryptedData: any[],
+  encryptedData: T[],
   permissionLevel: PermissionLevel
-): Promise<CryptoResult<any[]>> {
+): Promise<CryptoResult<T[]>> {
   try {
     // Get old and new keys
     const oldKeyResult = getKeyForPermission(oldContext, permissionLevel);

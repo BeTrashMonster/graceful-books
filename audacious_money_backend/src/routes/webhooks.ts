@@ -195,7 +195,7 @@ webhooks.post('/stripe', async (c) => {
 // Event Handlers
 // ==========================================
 
-async function handleCheckoutSessionCompleted(session: any) {
+async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
   console.log('[Webhook] Processing checkout.session.completed');
   console.log('[Webhook] Customer:', session.customer);
   console.log('[Webhook] Subscription:', session.subscription);
@@ -608,7 +608,7 @@ async function handleCheckoutSessionCompleted(session: any) {
   }
 }
 
-async function handleSubscriptionCreated(subscription: any) {
+async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.created');
   console.log('[Webhook] Subscription ID:', subscription.id);
   console.log('[Webhook] Customer:', subscription.customer);
@@ -643,7 +643,7 @@ async function handleSubscriptionCreated(subscription: any) {
   }
 }
 
-async function handleSubscriptionUpdated(subscription: any) {
+async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.updated');
   console.log('[Webhook] Subscription ID:', subscription.id);
   console.log('[Webhook] Status:', subscription.status);
@@ -737,7 +737,7 @@ async function handleSubscriptionUpdated(subscription: any) {
   }
 }
 
-async function handleSubscriptionDeleted(subscription: any) {
+async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.deleted');
   console.log('[Webhook] Subscription ID:', subscription.id);
 
@@ -797,7 +797,7 @@ async function handleSubscriptionDeleted(subscription: any) {
   }
 }
 
-async function handleSubscriptionPaused(subscription: any) {
+async function handleSubscriptionPaused(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.paused');
   console.log('[Webhook] Subscription ID:', subscription.id);
 
@@ -818,7 +818,7 @@ async function handleSubscriptionPaused(subscription: any) {
   }
 }
 
-async function handleSubscriptionResumed(subscription: any) {
+async function handleSubscriptionResumed(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.resumed');
   console.log('[Webhook] Subscription ID:', subscription.id);
 
@@ -839,7 +839,7 @@ async function handleSubscriptionResumed(subscription: any) {
   }
 }
 
-async function handleSubscriptionPendingUpdateApplied(subscription: any) {
+async function handleSubscriptionPendingUpdateApplied(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.pending_update_applied');
   console.log('[Webhook] Subscription ID:', subscription.id);
 
@@ -876,7 +876,7 @@ async function handleSubscriptionPendingUpdateApplied(subscription: any) {
   }
 }
 
-async function handleSubscriptionPendingUpdateExpired(subscription: any) {
+async function handleSubscriptionPendingUpdateExpired(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.pending_update_expired');
   console.log('[Webhook] Subscription ID:', subscription.id);
 
@@ -907,7 +907,7 @@ async function handleSubscriptionPendingUpdateExpired(subscription: any) {
   }
 }
 
-async function handleSubscriptionTrialWillEnd(subscription: any) {
+async function handleSubscriptionTrialWillEnd(subscription: Stripe.Subscription) {
   console.log('[Webhook] Processing customer.subscription.trial_will_end');
   console.log('[Webhook] Subscription ID:', subscription.id);
   console.log('[Webhook] Trial ends:', subscription.trial_end);
@@ -981,7 +981,7 @@ async function handleSubscriptionTrialWillEnd(subscription: any) {
   }
 }
 
-async function handleInvoicePaymentSucceeded(invoice: any) {
+async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   console.log('[Webhook] Processing invoice.payment_succeeded');
   console.log('[Webhook] Invoice ID:', invoice.id);
   console.log('[Webhook] Amount paid:', invoice.amount_paid / 100, invoice.currency.toUpperCase());
@@ -1051,7 +1051,7 @@ async function handleInvoicePaymentSucceeded(invoice: any) {
   }
 }
 
-async function handleInvoicePaymentFailed(invoice: any) {
+async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
   console.log('[Webhook] Processing invoice.payment_failed');
   console.log('[Webhook] Invoice ID:', invoice.id);
   console.log('[Webhook] Amount due:', invoice.amount_due / 100, invoice.currency.toUpperCase());
@@ -1121,7 +1121,7 @@ async function handleInvoicePaymentFailed(invoice: any) {
   }
 }
 
-async function handleCheckoutSessionAsyncPaymentSucceeded(session: any) {
+async function handleCheckoutSessionAsyncPaymentSucceeded(session: Stripe.Checkout.Session) {
   console.log('[Webhook] Processing checkout.session.async_payment_succeeded');
   console.log('[Webhook] Session ID:', session.id);
   console.log('[Webhook] Customer:', session.customer);
@@ -1132,7 +1132,7 @@ async function handleCheckoutSessionAsyncPaymentSucceeded(session: any) {
   await handleCheckoutSessionCompleted(session);
 }
 
-async function handleCheckoutSessionAsyncPaymentFailed(session: any) {
+async function handleCheckoutSessionAsyncPaymentFailed(session: Stripe.Checkout.Session) {
   console.log('[Webhook] Processing checkout.session.async_payment_failed');
   console.log('[Webhook] Session ID:', session.id);
 
@@ -1194,7 +1194,7 @@ async function handleCheckoutSessionAsyncPaymentFailed(session: any) {
   }
 }
 
-async function handleCheckoutSessionExpired(session: any) {
+async function handleCheckoutSessionExpired(session: Stripe.Checkout.Session) {
   console.log('[Webhook] Processing checkout.session.expired');
   console.log('[Webhook] Session ID:', session.id);
 
@@ -1285,7 +1285,7 @@ webhooks.post('/postmark', requirePostmarkAuth, async (c) => {
     const eventType = eventTypeMap[RecordType]!;
 
     // Build event metadata based on event type
-    const eventMetadata: Record<string, any> = {};
+    const eventMetadata: Record<string, string | number | undefined> = {};
     if (RecordType === 'Click') {
       eventMetadata.clickedUrl = OriginalLink;
     } else if (RecordType === 'Bounce') {

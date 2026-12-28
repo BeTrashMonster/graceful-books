@@ -12,6 +12,13 @@
  * - The bundled version has WASM inlined, so no separate fetch needed
  */
 
+// Extend Window interface to include argon2 global
+declare global {
+  interface Window {
+    argon2?: Argon2Module;
+  }
+}
+
 // Type for the argon2 module API
 export interface Argon2Module {
   ArgonType: {
@@ -55,8 +62,8 @@ export async function loadArgon2(): Promise<Argon2Module> {
   }
 
   // Check if window.argon2 is already available (e.g., loaded by another script)
-  if (typeof window !== 'undefined' && (window as any).argon2) {
-    const argon2 = (window as any).argon2 as Argon2Module;
+  if (typeof window !== 'undefined' && window.argon2) {
+    const argon2 = window.argon2 as Argon2Module;
     if (typeof argon2.hash === 'function') {
       argon2Module = argon2;
       console.log('[Argon2] Module already available on window.argon2');
@@ -75,9 +82,9 @@ export async function loadArgon2(): Promise<Argon2Module> {
     if (existingScript) {
       // Wait for existing script to load
       const checkLoaded = setInterval(() => {
-        if ((window as any).argon2) {
+        if (window.argon2) {
           clearInterval(checkLoaded);
-          argon2Module = (window as any).argon2;
+          argon2Module = window.argon2;
           console.log('[Argon2] Module loaded (waited for existing script)');
           if (argon2Module) {
             resolve(argon2Module);
@@ -101,7 +108,7 @@ export async function loadArgon2(): Promise<Argon2Module> {
     script.setAttribute('data-argon2-loader', 'true');
 
     script.onload = () => {
-      const argon2 = (window as any).argon2 as Argon2Module | undefined;
+      const argon2 = window.argon2 as Argon2Module | undefined;
 
       if (!argon2) {
         loadPromise = null;

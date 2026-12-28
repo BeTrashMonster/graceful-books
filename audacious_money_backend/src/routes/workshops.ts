@@ -28,8 +28,61 @@ import {
   canUserEnrollInWorkshop,
   isWorkshopAcceptingEnrollments,
 } from '../utils/workshopAccess.js';
-import type { Pool } from 'pg';
+import type { Pool, QueryResultRow } from 'pg';
 import { logSystemEvent } from '../services/activityLog.service.js';
+import type { z } from 'zod';
+
+/** Database row type for workshops table */
+interface WorkshopDbRow extends QueryResultRow {
+  id: string;
+  cohort_name: string;
+  workshop_name: string;
+  slug: string;
+  description: string | null;
+  workshop_type: string;
+  location: string | null;
+  primary_timezone: string;
+  secondary_timezone: string | null;
+  stripe_price_id: string;
+  stripe_price_id_annual: string | null;
+  trial_duration_days: number;
+  access_grant_datetime: Date | null;
+  trial_start_datetime: Date | null;
+  workshop_start_datetime: Date;
+  workshop_end_datetime: Date | null;
+  registration_deadline: Date | null;
+  max_enrollment: number | null;
+  welcome_message: string | null;
+  custom_email_templates: Record<string, unknown> | null;
+  custom_email_schedule: Record<string, unknown> | null;
+  post_workshop_resources: Record<string, unknown> | null;
+  send_reminder: boolean;
+  reminder_hours_before: number | null;
+  status: string;
+  created_by: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+/** Database row type for workshop_enrollments table */
+interface EnrollmentDbRow extends QueryResultRow {
+  id: string;
+  user_id: string;
+  workshop_id: string;
+  enrolled_at: Date;
+  worksheet_completed_at: Date | null;
+  access_granted: boolean;
+  access_granted_at: Date | null;
+  first_login_at: Date | null;
+  last_active_at: Date | null;
+  trial_started_at: Date | null;
+  trial_expires_at: Date | null;
+  converted_to_paid_at: Date | null;
+  status: string;
+  emails_sent: string[];
+  created_at: Date;
+  updated_at: Date;
+}
 
 const workshops = new Hono<HonoEnv>();
 
@@ -81,7 +134,7 @@ async function updateExpiredWorkshops(db: Pool) {
 /**
  * Convert database row to Workshop object (camelCase)
  */
-function mapWorkshopRow(row: any) {
+function mapWorkshopRow(row: WorkshopDbRow) {
   return {
     id: row.id,
     cohortName: row.cohort_name,
@@ -116,7 +169,7 @@ function mapWorkshopRow(row: any) {
 /**
  * Convert database row to WorkshopEnrollment object (camelCase)
  */
-function mapEnrollmentRow(row: any) {
+function mapEnrollmentRow(row: EnrollmentDbRow) {
   return {
     id: row.id,
     userId: row.user_id,
@@ -153,7 +206,7 @@ function mapEnrollmentRow(row: any) {
  */
 workshops.post('/', requireAdmin, validate(createWorkshopSchema), async (c) => {
   const adminId = c.get('adminId');
-  const data = c.get('validatedData') as any;
+  const data = c.get('validatedData') as z.infer<typeof createWorkshopSchema>;
   const db = c.get('db');
 
   try {
@@ -416,7 +469,7 @@ workshops.get('/:id', requireAdmin, async (c) => {
  */
 workshops.put('/:id', requireAdmin, validate(updateWorkshopSchema), async (c) => {
   const workshopId = c.req.param('id');
-  const data = c.get('validatedData') as any;
+  const data = c.get('validatedData') as z.infer<typeof updateWorkshopSchema>;
   const db = c.get('db');
 
   try {
@@ -674,7 +727,7 @@ workshops.get('/slug/:slug', rateLimiter({ max: 100, window: 3600 }), async (c) 
  */
 workshops.post('/:id/signup', rateLimiter({ max: 30, window: 3600 }), validate(workshopSignupSchema), async (c) => {
   const workshopId = c.req.param('id');
-  const data = c.get('validatedData') as any;
+  const data = c.get('validatedData') as z.infer<typeof workshopSignupSchema>;
   const db = c.get('db');
 
   try {

@@ -113,14 +113,44 @@ export interface SecurityEvent {
   metadata?: Record<string, unknown>
 }
 
+/** Audit log entry structure for database operations */
+interface AuditLogEntry {
+  company_id: string;
+  user_id: string;
+  entity_type: AuditEntityType;
+  entity_id: string;
+  action: AuditAction;
+  before_value: string | null;
+  after_value: string | null;
+  changed_fields: string[];
+  ip_address: string | null;
+  device_id: string | null;
+  user_agent: string | null;
+  timestamp: number;
+}
+
+/** Dexie table interface for audit logs */
+interface AuditLogsTable {
+  add: (entry: AuditLogEntry) => Promise<string>;
+  where: (index: string) => DexieWhereClause;
+}
+
+/** Dexie query interface */
+interface DexieWhereClause {
+  equals: (value: [string, string]) => DexieCollection;
+}
+
+interface DexieCollection {
+  and: (filter: (log: AuditLogEntry) => boolean) => DexieCollection;
+  toArray: () => Promise<AuditLogEntry[]>;
+}
+
 /**
  * Database interface for security logging
  * This matches the structure expected by the audit service
  */
 export interface SecurityLogDatabase {
-  auditLogs: {
-    add: (entry: any) => Promise<string>
-  }
+  auditLogs: AuditLogsTable;
 }
 
 /**
@@ -247,7 +277,7 @@ const SENSITIVE_FIELDS = [
  * SECURITY: This function ensures passwords, keys, and other sensitive data
  * are never written to the audit log.
  */
-function sanitizeObject(obj: any): void {
+function sanitizeObject(obj: Record<string, unknown>): void {
   if (typeof obj !== 'object' || obj === null) {
     return
   }
@@ -257,8 +287,8 @@ function sanitizeObject(obj: any): void {
     const lowerKey = key.toLowerCase()
     if (SENSITIVE_FIELDS.some(field => lowerKey.includes(field))) {
       obj[key] = '[REDACTED]'
-    } else if (typeof obj[key] === 'object') {
-      sanitizeObject(obj[key])
+    } else if (typeof obj[key] === 'object' && obj[key] !== null) {
+      sanitizeObject(obj[key] as Record<string, unknown>)
     }
   }
 }
@@ -440,7 +470,7 @@ export async function logDataExport(
  */
 export async function querySecurityEvents(
   companyId: string,
-  db: { auditLogs: any },
+  db: { auditLogs: AuditLogsTable },
   filters?: {
     eventType?: SecurityEventType
     userId?: string
@@ -448,7 +478,7 @@ export async function querySecurityEvents(
     dateTo?: number
     limit?: number
   }
-): Promise<any[]> {
+): Promise<AuditLogEntry[]> {
   try {
     let query = db.auditLogs
       .where('[company_id+entity_type]')
@@ -457,15 +487,15 @@ export async function querySecurityEvents(
     if (filters?.dateFrom || filters?.dateTo) {
       const from = filters.dateFrom || 0
       const to = filters.dateTo || Date.now()
-      query = query.and((log: any) => log.timestamp >= from && log.timestamp <= to)
+      query = query.and((log: AuditLogEntry) => log.timestamp >= from && log.timestamp <= to)
     }
 
     if (filters?.eventType) {
-      query = query.and((log: any) => log.action === filters.eventType)
+      query = query.and((log: AuditLogEntry) => log.action === filters.eventType)
     }
 
     if (filters?.userId) {
-      query = query.and((log: any) => log.user_id === filters.userId)
+      query = query.and((log: AuditLogEntry) => log.user_id === filters.userId)
     }
 
     let results = await query.toArray()
@@ -491,7 +521,7 @@ export async function querySecurityEvents(
  */
 export async function getSecurityEventStats(
   companyId: string,
-  db: { auditLogs: any },
+  db: { auditLogs: AuditLogsTable },
   timeRangeMs: number = 24 * 60 * 60 * 1000
 ): Promise<{
   totalEvents: number

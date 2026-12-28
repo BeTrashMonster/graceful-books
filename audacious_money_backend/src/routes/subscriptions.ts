@@ -228,9 +228,9 @@ subscriptions.post('/save-charity', requireAuth, async (c) => {
       saved: true,
       charityId,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[Subscriptions] Error saving charity selection:', error);
-    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error.message || 'Failed to save charity selection');
+    return badRequest(c, ErrorCodes.INTERNAL_ERROR, error instanceof Error ? error.message : 'Failed to save charity selection');
   }
 });
 

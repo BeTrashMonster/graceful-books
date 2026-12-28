@@ -9,13 +9,24 @@ import type { Permission } from '../config/permissions.js';
 import type { Workshop, WorkshopEnrollment } from './workshop.types.js';
 
 /**
+ * JWT payload structure for user authentication
+ */
+export interface JwtPayload {
+  sub: string;      // User ID
+  email: string;    // User email
+  role?: string;    // User role (optional)
+  iat?: number;     // Issued at timestamp
+  exp?: number;     // Expiration timestamp
+}
+
+/**
  * Custom variables that can be set in the Hono context
  */
 export type HonoVariables = {
   db: Pool;
-  validatedData: any;
-  validatedQuery: any;
-  validatedParams: any;
+  validatedData: unknown;
+  validatedQuery: unknown;
+  validatedParams: unknown;
   userId: string;
   userEmail: string;
   userRole: string;
@@ -23,7 +34,7 @@ export type HonoVariables = {
   adminEmail: string;
   adminRole: string;
   adminPermissions: Permission[] | ['*'];
-  jwtPayload: any;
+  jwtPayload: JwtPayload;
   workshopEnrollment: WorkshopEnrollment | null;
   workshop: Workshop | null;
 };

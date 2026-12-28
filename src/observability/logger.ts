@@ -24,7 +24,7 @@ export interface LogEntry {
     message: string;
     stack?: string;
   };
-  context?: Record<string, any>;
+  context?: Record<string, unknown>;
 }
 
 export interface LoggerConfig {
@@ -52,7 +52,7 @@ const LOG_LEVELS: Record<LogLevel, number> = {
 export class StructuredLogger {
   private config: LoggerConfig;
   private correlationManager: CorrelationIdManager;
-  private contextData: Record<string, any> = {};
+  private contextData: Record<string, unknown> = {};
 
   constructor(
     config: LoggerConfig,
@@ -71,7 +71,7 @@ export class StructuredLogger {
   /**
    * Set persistent context data
    */
-  setContext(key: string, value: any): void {
+  setContext(key: string, value: unknown): void {
     this.contextData[key] = value;
   }
 
@@ -89,35 +89,35 @@ export class StructuredLogger {
   /**
    * Get current context
    */
-  getContext(): Record<string, any> {
+  getContext(): Record<string, unknown> {
     return { ...this.contextData };
   }
 
   /**
    * Log debug message
    */
-  debug(message: string, context?: Record<string, any>): void {
+  debug(message: string, context?: Record<string, unknown>): void {
     this.log('debug', message, context);
   }
 
   /**
    * Log info message
    */
-  info(message: string, context?: Record<string, any>): void {
+  info(message: string, context?: Record<string, unknown>): void {
     this.log('info', message, context);
   }
 
   /**
    * Log warning message
    */
-  warn(message: string, context?: Record<string, any>): void {
+  warn(message: string, context?: Record<string, unknown>): void {
     this.log('warn', message, context);
   }
 
   /**
    * Log error message
    */
-  error(message: string, error?: Error, context?: Record<string, any>): void {
+  error(message: string, error?: Error, context?: Record<string, unknown>): void {
     const errorContext = error
       ? {
           error: {
@@ -137,7 +137,7 @@ export class StructuredLogger {
   /**
    * Log fatal error message
    */
-  fatal(message: string, error?: Error, context?: Record<string, any>): void {
+  fatal(message: string, error?: Error, context?: Record<string, unknown>): void {
     const errorContext = error
       ? {
           error: {
@@ -157,7 +157,7 @@ export class StructuredLogger {
   /**
    * Core logging method
    */
-  private log(level: LogLevel, message: string, context?: Record<string, any>): void {
+  private log(level: LogLevel, message: string, context?: Record<string, unknown>): void {
     // Check if logging is enabled
     if (!this.config.enabled) {
       return;
@@ -223,11 +223,8 @@ export class StructuredLogger {
     let output = `${timestamp} ${level} ${correlationId} ${message}`;
 
     // Add context (create new object to avoid modifying original)
-    const context: Partial<LogEntry> = { ...entry };
-    if ('timestamp' in context) delete (context as any).timestamp;
-    if ('level' in context) delete (context as any).level;
-    if ('message' in context) delete (context as any).message;
-    if ('correlationId' in context) delete (context as any).correlationId;
+    // Extract additional context fields beyond the base LogEntry fields
+    const { timestamp: _ts, level: _lvl, message: _msg, correlationId: _cid, ...context } = entry;
 
     if (Object.keys(context).length > 0) {
       output += `\n  ${JSON.stringify(context, null, 2)}`;
@@ -239,7 +236,7 @@ export class StructuredLogger {
   /**
    * Create child logger with additional context
    */
-  child(context: Record<string, any>): StructuredLogger {
+  child(context: Record<string, unknown>): StructuredLogger {
     const childLogger = new StructuredLogger(this.config, this.correlationManager);
     childLogger.contextData = {
       ...this.contextData,
@@ -363,7 +360,7 @@ export class LogFilter {
   /**
    * Filter sensitive data from object
    */
-  filter(data: any): any {
+  filter(data: unknown): unknown {
     if (typeof data !== 'object' || data === null) {
       return data;
     }
@@ -372,7 +369,7 @@ export class LogFilter {
       return data.map((item) => this.filter(item));
     }
 
-    const filtered: Record<string, any> = {};
+    const filtered: Record<string, unknown> = {};
 
     for (const [key, value] of Object.entries(data)) {
       if (this.isSensitive(key)) {

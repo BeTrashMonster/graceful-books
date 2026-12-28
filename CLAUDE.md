@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Summary
 
-Graceful Books is a local-first accounting platform targeting entrepreneurs who find traditional accounting software intimidating. The project prioritizes:
+Audacious Money is a local-first accounting platform targeting entrepreneurs who find traditional accounting software intimidating. The project prioritizes:
 
 1. **User data sovereignty** - Data stored locally on user's device, never sent to our servers
 2. **Progressive empowerment** through phase-based feature disclosure
@@ -240,3 +240,189 @@ When checking array elements or optional values, understand the difference:
 - **Display strings:** `|| ''` patterns are intentional for showing empty string instead of "undefined".
 
 **Do NOT "fix" these patterns** unless you have confirmed the domain allows falsy values as valid data.
+
+## Database Types: Single Source of Truth
+
+### Canonical Type File
+
+**`src/types/database.types.ts`** is the SINGLE SOURCE OF TRUTH for all database entity types.
+
+**CRITICAL:** All code that interacts with database entities MUST import types from this file. Do NOT create duplicate type definitions elsewhere.
+
+```typescript
+// CORRECT - Import from the canonical source
+import { Account, Transaction, Contact, AccountType, TransactionStatus } from '../types/database.types';
+
+// WRONG - Do NOT create local type definitions
+interface Account { ... } // NEVER do this
+type Transaction = { ... } // NEVER do this
+```
+
+### Field Naming Convention: snake_case
+
+All database fields use **snake_case** (not camelCase):
+
+| Correct (snake_case) | Wrong (camelCase) |
+|---------------------|-------------------|
+| `company_id` | `companyId` |
+| `created_at` | `createdAt` |
+| `updated_at` | `updatedAt` |
+| `deleted_at` | `deletedAt` |
+| `parent_id` | `parentId` |
+| `account_id` | `accountId` |
+| `transaction_id` | `transactionId` |
+| `account_number` | `accountNumber` |
+| `version_vector` | `versionVector` |
+
+### Enum Value Convention: UPPERCASE
+
+All enum values use **UPPERCASE** strings:
+
+```typescript
+// CORRECT - Use enum references
+account.type === AccountType.ASSET
+transaction.status === TransactionStatus.POSTED
+contact.type === ContactType.CUSTOMER
+
+// WRONG - Do NOT use lowercase strings or 'as any' casts
+account.type === 'asset'           // WRONG
+account.type === ('ASSET' as any)  // WRONG - bypasses type safety
+```
+
+**Standard Enums:**
+- `AccountType`: `ASSET`, `LIABILITY`, `EQUITY`, `INCOME`, `EXPENSE`, `COGS`, `OTHER_INCOME`, `OTHER_EXPENSE`
+- `TransactionStatus`: `DRAFT`, `PENDING`, `POSTED`, `VOID`, `RECONCILED`
+- `ContactType`: `CUSTOMER`, `VENDOR`, `EMPLOYEE`, `OTHER`
+- `ReconciliationStatus`: `IN_PROGRESS`, `COMPLETED`, `CANCELLED`
+
+### Timestamp Convention: Unix Milliseconds (number)
+
+All timestamps are stored as **Unix milliseconds (number)**, NOT Date objects:
+
+```typescript
+// CORRECT
+created_at: number;    // Unix timestamp in milliseconds
+updated_at: number;    // Unix timestamp in milliseconds
+deleted_at: number | null;  // null if not deleted
+
+// WRONG
+createdAt: Date;       // Wrong field name AND wrong type
+created_at: Date;      // Wrong type - should be number
+```
+
+**Converting timestamps:**
+```typescript
+// To store: Date → number
+const timestamp = Date.now();  // or: new Date().getTime()
+
+// To display: number → Date
+const date = new Date(entity.created_at);
+```
+
+### Balance Convention: string (for decimal precision)
+
+Account balances are stored as **strings** to preserve decimal precision:
+
+```typescript
+// CORRECT
+balance: string;  // "1234.56" - preserves precision
+
+// WRONG
+balance: number;  // 1234.56 - may lose precision
+```
+
+Use `Decimal.js` for calculations, convert to string for storage.
+
+### Boolean Fields: Use `active` (not `isActive`)
+
+```typescript
+// CORRECT
+active: boolean;
+
+// WRONG
+isActive: boolean;
+```
+
+### Nullable Fields: Use `| null` (not `?` for database fields)
+
+For database fields that can be null:
+
+```typescript
+// CORRECT - explicit null
+description: string | null;
+parent_id: string | null;
+
+// OK for optional fields not stored in DB
+subType?: string;  // Optional, may be undefined
+```
+
+### CRDT Support: version_vector
+
+Mutable entities include a `version_vector` for conflict resolution:
+
+```typescript
+interface Account {
+  // ... other fields
+  version_vector: VersionVector;  // { [device_id: string]: number }
+}
+```
+
+### Two Databases
+
+The application has two Dexie databases:
+
+1. **TreasureChest** (`src/store/database.ts`) - Main bookkeeping application
+2. **GracefulBooksDB** (`src/db/database.ts`) - CPU (Product Costing) tool
+
+Both databases use types from `src/types/database.types.ts`.
+
+### API vs Database Types
+
+**Database types** (snake_case) are for IndexedDB storage.
+**API types** (camelCase) are for external API responses.
+
+When data flows from API to database, transform at the boundary:
+
+```typescript
+// API response (camelCase)
+const apiCharity = await fetchCharity();  // { shortDescription: "..." }
+
+// Transform for database storage (snake_case)
+const dbCharity: Charity = {
+  ...apiCharity,
+  short_description: apiCharity.shortDescription,
+  // ... other transformations
+};
+```
+
+### Type Guards
+
+Runtime validation is available via `src/types/typeGuards.ts`:
+
+```typescript
+import { isAccount, isTransaction, validateAccount } from '../types/typeGuards';
+
+// Type guard usage
+if (isAccount(data)) {
+  // data is now typed as Account
+}
+
+// Validation with detailed errors
+const result = validateAccount(data);
+if (!result.valid) {
+  console.error(result.errors);
+}
+```
+
+### Quick Reference
+
+| Aspect | Convention |
+|--------|------------|
+| Field names | `snake_case` |
+| Enum values | `UPPERCASE` |
+| Timestamps | `number` (Unix ms) |
+| Balances | `string` (decimal precision) |
+| Booleans | `active` not `isActive` |
+| Nullables | `type \| null` |
+| Import from | `src/types/database.types.ts` |
+| Do NOT use | `as any` casts for enums |
