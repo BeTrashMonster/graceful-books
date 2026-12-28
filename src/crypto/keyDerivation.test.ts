@@ -14,7 +14,27 @@ import {
   clearSensitiveData,
   clearMasterKey,
 } from './keyDerivation';
-import type { KeyDerivationParams } from './types';
+import type { KeyDerivationParams, MasterKey } from './types';
+
+/**
+ * Result type helper for key derivation operations
+ */
+interface KeyDerivationResult {
+  success: boolean;
+  data?: MasterKey;
+  error?: string;
+  errorCode?: string;
+}
+
+/**
+ * Type helper to extract data from KeyDerivationResult
+ */
+function getResultData(result: KeyDerivationResult): MasterKey {
+  if (!result.success || !result.data) {
+    throw new Error('Expected success result with data');
+  }
+  return result.data;
+}
 
 describe('Key Derivation Module', () => {
   describe('generateSalt', () => {
@@ -50,11 +70,11 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.keyMaterial).toBeInstanceOf(Uint8Array);
-      expect((result as any).data.keyMaterial.length).toBe(32); // 256 bits
-      expect((result as any).data.id).toBeDefined();
-      expect((result as any).data.createdAt).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
+      expect(getResultData(result).keyMaterial).toBeInstanceOf(Uint8Array);
+      expect(getResultData(result).keyMaterial.length).toBe(32); // 256 bits
+      expect(getResultData(result).id).toBeDefined();
+      expect(getResultData(result).createdAt).toBeDefined();
     });
 
     it('should include derivation params in result', async () => {
@@ -62,12 +82,12 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.derivationParams).toBeDefined();
-      expect((result as any).data.derivationParams.memoryCost).toBeGreaterThanOrEqual(65536);
-      expect((result as any).data.derivationParams.timeCost).toBeGreaterThanOrEqual(3);
-      expect((result as any).data.derivationParams.parallelism).toBeGreaterThan(0);
-      expect((result as any).data.derivationParams.salt).toBeInstanceOf(Uint8Array);
-      expect((result as any).data.derivationParams.keyLength).toBe(32);
+      expect(getResultData(result).derivationParams).toBeDefined();
+      expect(getResultData(result).derivationParams.memoryCost).toBeGreaterThanOrEqual(65536);
+      expect(getResultData(result).derivationParams.timeCost).toBeGreaterThanOrEqual(3);
+      expect(getResultData(result).derivationParams.parallelism).toBeGreaterThan(0);
+      expect(getResultData(result).derivationParams.salt).toBeInstanceOf(Uint8Array);
+      expect(getResultData(result).derivationParams.keyLength).toBe(32);
     });
 
     it('should fail with empty passphrase', async () => {
@@ -75,7 +95,7 @@ describe('Key Derivation Module', () => {
 
       expect(result.success).toBe(false);
       expect(result.errorCode).toBe('WEAK_PASSPHRASE');
-      expect((result as any).error).toContain('cannot be empty');
+      expect(result.error).toContain('cannot be empty');
     });
 
     it('should use provided salt', async () => {
@@ -84,7 +104,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase, salt);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.derivationParams.salt).toEqual(salt);
+      expect(getResultData(result).derivationParams.salt).toEqual(salt);
     });
 
     it('should accept custom derivation params', async () => {
@@ -98,9 +118,9 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase, undefined, customParams);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.derivationParams.memoryCost).toBe(65536);
-      expect((result as any).data.derivationParams.timeCost).toBe(3);
-      expect((result as any).data.derivationParams.parallelism).toBe(2);
+      expect(getResultData(result).derivationParams.memoryCost).toBe(65536);
+      expect(getResultData(result).derivationParams.timeCost).toBe(3);
+      expect(getResultData(result).derivationParams.parallelism).toBe(2);
     });
 
     it('should fail with insufficient memory cost', async () => {
@@ -113,7 +133,7 @@ describe('Key Derivation Module', () => {
 
       expect(result.success).toBe(false);
       expect(result.errorCode).toBe('INVALID_KEY');
-      expect((result as any).error).toContain('Memory cost');
+      expect(result.error).toContain('Memory cost');
     });
 
     it('should fail with insufficient time cost', async () => {
@@ -126,7 +146,7 @@ describe('Key Derivation Module', () => {
 
       expect(result.success).toBe(false);
       expect(result.errorCode).toBe('INVALID_KEY');
-      expect((result as any).error).toContain('Time cost');
+      expect(result.error).toContain('Time cost');
     });
 
     it('should fail with wrong key length', async () => {
@@ -139,7 +159,7 @@ describe('Key Derivation Module', () => {
 
       expect(result.success).toBe(false);
       expect(result.errorCode).toBe('INVALID_KEY');
-      expect((result as any).error).toContain('Key length');
+      expect(result.error).toContain('Key length');
     });
 
     it('should generate deterministic key with same passphrase and salt', async () => {
@@ -151,8 +171,8 @@ describe('Key Derivation Module', () => {
 
       expect(result1.success).toBe(true);
       expect(result2.success).toBe(true);
-      expect((result1 as any).data.keyMaterial).toEqual(result2.data?.keyMaterial);
-      expect((result1 as any).data.id).toBe(result2.data?.id);
+      expect(getResultData(result1).keyMaterial).toEqual(result2.data?.keyMaterial);
+      expect(getResultData(result1).id).toBe(result2.data?.id);
     });
 
     it('should generate different keys with different salts', async () => {
@@ -165,8 +185,8 @@ describe('Key Derivation Module', () => {
 
       expect(result1.success).toBe(true);
       expect(result2.success).toBe(true);
-      expect((result1 as any).data.keyMaterial).not.toEqual(result2.data?.keyMaterial);
-      expect((result1 as any).data.id).not.toBe(result2.data?.id);
+      expect(getResultData(result1).keyMaterial).not.toEqual(result2.data?.keyMaterial);
+      expect(getResultData(result1).id).not.toBe(result2.data?.id);
     });
 
     it('should generate different keys with different passphrases', async () => {
@@ -177,8 +197,8 @@ describe('Key Derivation Module', () => {
 
       expect(result1.success).toBe(true);
       expect(result2.success).toBe(true);
-      expect((result1 as any).data.keyMaterial).not.toEqual(result2.data?.keyMaterial);
-      expect((result1 as any).data.id).not.toBe(result2.data?.id);
+      expect(getResultData(result1).keyMaterial).not.toEqual(result2.data?.keyMaterial);
+      expect(getResultData(result1).id).not.toBe(result2.data?.id);
     });
 
     it('should handle Unicode passphrases', async () => {
@@ -186,7 +206,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
 
     it('should handle very long passphrases', async () => {
@@ -194,7 +214,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
   });
 
@@ -204,33 +224,33 @@ describe('Key Derivation Module', () => {
       const originalResult = await deriveMasterKey(passphrase);
 
       expect(originalResult.success).toBe(true);
-      expect((originalResult as any).data).toBeDefined();
+      expect(getResultData(originalResult)).toBeDefined();
 
       const rederivedResult = await rederiveMasterKey(
         passphrase,
-        (originalResult as any).data.derivationParams
+        getResultData(originalResult).derivationParams
       );
 
       expect(rederivedResult.success).toBe(true);
-      expect((rederivedResult as any).data.keyMaterial).toEqual(
+      expect(getResultData(rederivedResult).keyMaterial).toEqual(
         originalResult.data?.keyMaterial
       );
-      expect((rederivedResult as any).data.id).toBe(originalResult.data?.id);
+      expect(getResultData(rederivedResult).id).toBe(originalResult.data?.id);
     });
 
     it('should fail with wrong passphrase', async () => {
       const originalResult = await deriveMasterKey('correct passphrase');
 
       expect(originalResult.success).toBe(true);
-      expect((originalResult as any).data).toBeDefined();
+      expect(getResultData(originalResult)).toBeDefined();
 
       const rederivedResult = await rederiveMasterKey(
         'wrong passphrase',
-        (originalResult as any).data.derivationParams
+        getResultData(originalResult).derivationParams
       );
 
       expect(rederivedResult.success).toBe(true); // Derivation succeeds
-      expect((rederivedResult as any).data.id).not.toBe(originalResult.data?.id); // But key is different
+      expect(getResultData(rederivedResult).id).not.toBe(originalResult.data?.id); // But key is different
     });
   });
 
@@ -240,7 +260,7 @@ describe('Key Derivation Module', () => {
       const keyResult = await deriveMasterKey(passphrase);
 
       expect(keyResult.success).toBe(true);
-      expect((keyResult as any).data).toBeDefined();
+      expect(getResultData(keyResult)).toBeDefined();
 
       const isValid = await verifyPassphrase(passphrase, keyResult.data!);
       expect(isValid).toBe(true);
@@ -253,7 +273,7 @@ describe('Key Derivation Module', () => {
       const keyResult = await deriveMasterKey(correctPassphrase);
 
       expect(keyResult.success).toBe(true);
-      expect((keyResult as any).data).toBeDefined();
+      expect(getResultData(keyResult)).toBeDefined();
 
       const isValid = await verifyPassphrase(wrongPassphrase, keyResult.data!);
       expect(isValid).toBe(false);
@@ -264,7 +284,7 @@ describe('Key Derivation Module', () => {
       const keyResult = await deriveMasterKey(passphrase);
 
       expect(keyResult.success).toBe(true);
-      expect((keyResult as any).data).toBeDefined();
+      expect(getResultData(keyResult)).toBeDefined();
 
       const isValid = await verifyPassphrase('', keyResult.data!);
       expect(isValid).toBe(false);
@@ -275,7 +295,7 @@ describe('Key Derivation Module', () => {
       const keyResult = await deriveMasterKey(passphrase);
 
       expect(keyResult.success).toBe(true);
-      expect((keyResult as any).data).toBeDefined();
+      expect(getResultData(keyResult)).toBeDefined();
 
       // Time verification with correct passphrase
       const start1 = performance.now();
@@ -351,7 +371,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
 
       const key = result.data!;
       const keyMaterialCopy = new Uint8Array(key.keyMaterial);
@@ -445,9 +465,9 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
 
-      const keyMaterial = (result as any).data.keyMaterial;
+      const keyMaterial = getResultData(result).keyMaterial;
 
       // Check that key material is not all zeros
       const allZeros = Array.from(keyMaterial).every((byte) => byte === 0);
@@ -474,8 +494,8 @@ describe('Key Derivation Module', () => {
       expect(result2.success).toBe(true);
 
       // Different salts should produce different keys
-      expect((result1 as any).data.id).not.toBe(result2.data?.id);
-      expect((result1 as any).data.keyMaterial).not.toEqual(result2.data?.keyMaterial);
+      expect(getResultData(result1).id).not.toBe(result2.data?.id);
+      expect(getResultData(result1).keyMaterial).not.toEqual(result2.data?.keyMaterial);
     });
 
     it('should meet minimum security requirements', async () => {
@@ -483,9 +503,9 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
 
-      const params = (result as any).data.derivationParams;
+      const params = getResultData(result).derivationParams;
 
       // Verify minimum security parameters
       expect(params.memoryCost).toBeGreaterThanOrEqual(65536); // 64 MB
@@ -501,7 +521,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
 
     it('should handle passphrases with whitespace', async () => {
@@ -509,7 +529,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
 
     it('should handle passphrases with newlines and tabs', async () => {
@@ -517,7 +537,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
 
     it('should handle numeric passphrases', async () => {
@@ -525,7 +545,7 @@ describe('Key Derivation Module', () => {
       const result = await deriveMasterKey(passphrase);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
 
     it('should treat similar passphrases as different', async () => {
@@ -539,7 +559,7 @@ describe('Key Derivation Module', () => {
 
       expect(result1.success).toBe(true);
       expect(result2.success).toBe(true);
-      expect((result1 as any).data.id).not.toBe(result2.data?.id);
+      expect(getResultData(result1).id).not.toBe(result2.data?.id);
     });
   });
 

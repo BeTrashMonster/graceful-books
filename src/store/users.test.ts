@@ -5,7 +5,7 @@
  * and soft delete functionality for the H1 Multi-User implementation.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import type { UserProfile } from '../types';
 import { BusinessPhase } from '../types';
 import { UserRole } from '../types/database.types';
@@ -21,6 +21,80 @@ interface EncryptionContext {
     encrypt: (data: string) => Promise<string>;
     decrypt: (data: string) => Promise<string>;
   };
+}
+
+/**
+ * Database operation result types for test assertions
+ */
+interface DatabaseError {
+  code: string;
+  message: string;
+  details?: unknown;
+}
+
+interface DatabaseResultSuccess<T> {
+  success: true;
+  data: T;
+}
+
+interface DatabaseResultError {
+  success: false;
+  error: DatabaseError;
+}
+
+type DatabaseResult<T> = DatabaseResultSuccess<T> | DatabaseResultError;
+
+/**
+ * Type for mock user entity used in tests
+ */
+interface MockUserEntity {
+  id: string;
+  companyId?: string;
+  email?: string;
+  name?: string;
+  role?: UserRole;
+  phase?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+  deletedAt?: Date | undefined;
+  versionVector?: Record<string, number>;
+  lastModifiedBy?: string;
+  lastModifiedAt?: Date;
+  _encrypted?: { email: boolean; name: boolean };
+  passwordHash?: string;
+  salt?: string;
+  encryptedMasterKey?: string;
+  lastLoginAt?: Date;
+}
+
+/**
+ * Mock encryption service interface
+ */
+interface MockEncryptionService {
+  encrypt: Mock<(data: string) => Promise<string>>;
+  decrypt: Mock<(data: string) => Promise<string>>;
+  encryptField: Mock<(data: string) => Promise<string>>;
+  decryptField: Mock<(data: string) => Promise<string>>;
+}
+
+/**
+ * Type helper to extract data from DatabaseResult
+ */
+function getResultData<T>(result: DatabaseResult<T>): T {
+  if (!result.success) {
+    throw new Error('Expected success result');
+  }
+  return result.data;
+}
+
+/**
+ * Type helper to extract error from DatabaseResult
+ */
+function getResultError(result: DatabaseResult<unknown>): DatabaseError {
+  if (result.success) {
+    throw new Error('Expected error result');
+  }
+  return result.error;
 }
 
 // Mock nanoid
@@ -66,12 +140,7 @@ const {
 } = await import('./users');
 
 describe('Users Data Access Layer', () => {
-  let mockEncryptionService: {
-    encrypt: ReturnType<typeof vi.fn>;
-    decrypt: ReturnType<typeof vi.fn>;
-    encryptField: ReturnType<typeof vi.fn>;
-    decryptField: ReturnType<typeof vi.fn>;
-  };
+  let mockEncryptionService: MockEncryptionService;
 
   beforeEach(() => {
     // Reset all mocks
@@ -113,7 +182,7 @@ describe('Users Data Access Layer', () => {
         encryptedMasterKey: 'encrypted-key',
       };
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             first: vi.fn(() => Promise.resolve(null)),
@@ -121,12 +190,12 @@ describe('Users Data Access Layer', () => {
         })),
       });
 
-      (db.users.add as any).mockResolvedValue('user-id');
+      vi.mocked(db.users.add).mockResolvedValue('user-id');
 
       const context: EncryptionContext = {
         companyId: 'company-1',
         userId: 'user-1',
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService,
       };
 
       const result = await createUser(userData, context);
@@ -155,8 +224,8 @@ describe('Users Data Access Layer', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect((result as any).error.code).toBe('VALIDATION_ERROR');
-        expect((result as any).error.message).toContain('email');
+        expect(getResultError(result).code).toBe('VALIDATION_ERROR');
+        expect(getResultError(result).message).toContain('email');
       }
     });
 
@@ -169,7 +238,7 @@ describe('Users Data Access Layer', () => {
         phase: BusinessPhase.ORGANIZE,
       };
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             first: vi.fn(() => Promise.resolve({ id: 'existing-user' })),
@@ -180,8 +249,8 @@ describe('Users Data Access Layer', () => {
       const result = await createUser(userData);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('CONSTRAINT_VIOLATION');
-      expect((result as any).error.message).toContain('Email already exists');
+      expect(getResultError(result).code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(result).message).toContain('Email already exists');
     });
 
     it('should initialize version vector with device ID', async () => {
@@ -193,7 +262,7 @@ describe('Users Data Access Layer', () => {
         phase: BusinessPhase.ORGANIZE,
       };
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             first: vi.fn(() => Promise.resolve(null)),
@@ -201,8 +270,8 @@ describe('Users Data Access Layer', () => {
         })),
       });
 
-      let savedEntity: any;
-      (db.users.add as any).mockImplementation((entity: any) => {
+      let savedEntity: MockUserEntity;
+      vi.mocked(db.users.add).mockImplementation((entity: MockUserEntity) => {
         savedEntity = entity;
         return Promise.resolve('user-id');
       });
@@ -222,7 +291,7 @@ describe('Users Data Access Layer', () => {
         phase: BusinessPhase.ORGANIZE,
       };
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             first: vi.fn(() => Promise.resolve(null)),
@@ -230,7 +299,7 @@ describe('Users Data Access Layer', () => {
         })),
       });
 
-      (db.users.add as any).mockResolvedValue('user-id');
+      vi.mocked(db.users.add).mockResolvedValue('user-id');
 
       const result = await createUser(userData);
 
@@ -247,7 +316,7 @@ describe('Users Data Access Layer', () => {
         phase: BusinessPhase.ORGANIZE,
       };
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             first: vi.fn(() => Promise.resolve(null)),
@@ -255,8 +324,8 @@ describe('Users Data Access Layer', () => {
         })),
       });
 
-      let savedEntity: any;
-      (db.users.add as any).mockImplementation((entity: any) => {
+      let savedEntity: MockUserEntity;
+      vi.mocked(db.users.add).mockImplementation((entity: MockUserEntity) => {
         savedEntity = entity;
         return Promise.resolve('user-id');
       });
@@ -290,31 +359,31 @@ describe('Users Data Access Layer', () => {
         _encrypted: { email: true, name: true },
       };
 
-      (db.users.get as any).mockResolvedValue(mockUser);
+      vi.mocked(db.users.get).mockResolvedValue(mockUser);
 
       const context: EncryptionContext = {
         companyId: 'company-1',
         userId: 'user-1',
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService,
       };
 
       const result = await getUser('user-1', context);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.id).toBe('user-1');
-      expect((result as any).data.email).toBe('test@example.com');
-      expect((result as any).data.name).toBe('Test User');
+      expect(getResultData(result).id).toBe('user-1');
+      expect(getResultData(result).email).toBe('test@example.com');
+      expect(getResultData(result).name).toBe('Test User');
       expect(mockEncryptionService.decrypt).toHaveBeenCalledWith('encrypted-test@example.com');
       expect(mockEncryptionService.decrypt).toHaveBeenCalledWith('encrypted-Test User');
     });
 
     it('should return error for non-existent user', async () => {
-      (db.users.get as any).mockResolvedValue(null);
+      vi.mocked(db.users.get).mockResolvedValue(null);
 
       const result = await getUser('non-existent-id');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should return error for soft-deleted user', async () => {
@@ -323,13 +392,13 @@ describe('Users Data Access Layer', () => {
         deletedAt: new Date(),
       };
 
-      (db.users.get as any).mockResolvedValue(deletedUser);
+      vi.mocked(db.users.get).mockResolvedValue(deletedUser);
 
       const result = await getUser('user-1');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
-      expect((result as any).error.message).toContain('deleted');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
+      expect(getResultError(result).message).toContain('deleted');
     });
 
     it('should work without encryption context', async () => {
@@ -349,7 +418,7 @@ describe('Users Data Access Layer', () => {
         _encrypted: { email: true, name: true },
       };
 
-      (db.users.get as any).mockResolvedValue(mockUser);
+      vi.mocked(db.users.get).mockResolvedValue(mockUser);
 
       const result = await getUser('user-1');
 
@@ -381,7 +450,7 @@ describe('Users Data Access Layer', () => {
         },
       ];
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             toArray: vi.fn(() => Promise.resolve(mockUsers)),
@@ -392,19 +461,19 @@ describe('Users Data Access Layer', () => {
       const context: EncryptionContext = {
         companyId: 'company-1',
         userId: 'user-1',
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService,
       };
 
       const result = await getUserByEmail('company-1', 'test@example.com', context);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.email).toBe('test@example.com');
-      expect((result as any).data.passwordHash).toBe('hash');
-      expect((result as any).data.salt).toBe('salt');
+      expect(getResultData(result).email).toBe('test@example.com');
+      expect(getResultData(result).passwordHash).toBe('hash');
+      expect(getResultData(result).salt).toBe('salt');
     });
 
     it('should return error when email not found', async () => {
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             toArray: vi.fn(() => Promise.resolve([])),
@@ -415,19 +484,19 @@ describe('Users Data Access Layer', () => {
       const context: EncryptionContext = {
         companyId: 'company-1',
         userId: 'user-1',
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService,
       };
 
       const result = await getUserByEmail('company-1', 'notfound@example.com', context);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should filter out deleted users', async () => {
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
-          and: vi.fn((filterFn: any) => {
+          and: vi.fn((filterFn: (user: MockUserEntity) => boolean) => {
             const users = [
               { id: 'user-1', deletedAt: undefined },
               { id: 'user-2', deletedAt: new Date() },
@@ -464,8 +533,8 @@ describe('Users Data Access Layer', () => {
         _encrypted: { email: true, name: true },
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
-      (db.users.put as any).mockResolvedValue('user-1');
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
+      vi.mocked(db.users.put).mockResolvedValue('user-1');
 
       const updates = {
         name: 'New Name',
@@ -475,8 +544,8 @@ describe('Users Data Access Layer', () => {
       const result = await updateUser('user-1', updates);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.name).toBe('New Name');
-      expect((result as any).data.phase).toBe(BusinessPhase.BUILD);
+      expect(getResultData(result).name).toBe('New Name');
+      expect(getResultData(result).phase).toBe(BusinessPhase.BUILD);
       expect(db.users.put).toHaveBeenCalled();
     });
 
@@ -497,10 +566,10 @@ describe('Users Data Access Layer', () => {
         _encrypted: { email: true, name: true },
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
 
-      let updatedEntity: any;
-      (db.users.put as any).mockImplementation((entity: any) => {
+      let updatedEntity: MockUserEntity;
+      vi.mocked(db.users.put).mockImplementation((entity: MockUserEntity) => {
         updatedEntity = entity;
         return Promise.resolve('user-1');
       });
@@ -528,10 +597,10 @@ describe('Users Data Access Layer', () => {
         _encrypted: { email: true, name: true },
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
 
-      let updatedEntity: any;
-      (db.users.put as any).mockImplementation((entity: any) => {
+      let updatedEntity: MockUserEntity;
+      vi.mocked(db.users.put).mockImplementation((entity: MockUserEntity) => {
         updatedEntity = entity;
         return Promise.resolve('user-1');
       });
@@ -549,12 +618,12 @@ describe('Users Data Access Layer', () => {
         deletedAt: new Date(),
       };
 
-      (db.users.get as any).mockResolvedValue(deletedUser);
+      vi.mocked(db.users.get).mockResolvedValue(deletedUser);
 
       const result = await updateUser('user-1', { name: 'New Name' });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should validate email on update', async () => {
@@ -574,12 +643,12 @@ describe('Users Data Access Layer', () => {
         _encrypted: { email: true, name: true },
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
 
       const result = await updateUser('user-1', { email: 'invalid-email' });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('VALIDATION_ERROR');
+      expect(getResultError(result).code).toBe('VALIDATION_ERROR');
     });
 
     it('should check for duplicate email on update', async () => {
@@ -599,8 +668,8 @@ describe('Users Data Access Layer', () => {
         _encrypted: { email: true, name: true },
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             first: vi.fn(() => Promise.resolve({ id: 'user-2' })),
@@ -611,7 +680,7 @@ describe('Users Data Access Layer', () => {
       const result = await updateUser('user-1', { email: 'taken@example.com' });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(result).code).toBe('CONSTRAINT_VIOLATION');
     });
   });
 
@@ -623,8 +692,8 @@ describe('Users Data Access Layer', () => {
         deletedAt: undefined,
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
-      (db.users.update as any).mockResolvedValue(1);
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
+      vi.mocked(db.users.update).mockResolvedValue(1);
 
       const result = await updateUserPassword('user-1', 'newhash', 'newsalt', 'newkey');
 
@@ -643,8 +712,8 @@ describe('Users Data Access Layer', () => {
         deletedAt: undefined,
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
-      (db.users.update as any).mockResolvedValue(1);
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
+      vi.mocked(db.users.update).mockResolvedValue(1);
 
       await updateUserPassword('user-1', 'hash', 'salt');
 
@@ -661,12 +730,12 @@ describe('Users Data Access Layer', () => {
         deletedAt: new Date(),
       };
 
-      (db.users.get as any).mockResolvedValue(deletedUser);
+      vi.mocked(db.users.get).mockResolvedValue(deletedUser);
 
       const result = await updateUserPassword('user-1', 'hash', 'salt');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 
@@ -677,8 +746,8 @@ describe('Users Data Access Layer', () => {
         lastLoginAt: undefined,
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
-      (db.users.update as any).mockResolvedValue(1);
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
+      vi.mocked(db.users.update).mockResolvedValue(1);
 
       const result = await updateLastLogin('user-1');
 
@@ -689,12 +758,12 @@ describe('Users Data Access Layer', () => {
     });
 
     it('should return error for non-existent user', async () => {
-      (db.users.get as any).mockResolvedValue(null);
+      vi.mocked(db.users.get).mockResolvedValue(null);
 
       const result = await updateLastLogin('non-existent-id');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 
@@ -708,15 +777,15 @@ describe('Users Data Access Layer', () => {
         versionVector: { 'device-1': 1 },
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             count: vi.fn(() => Promise.resolve(2)),
           })),
         })),
       });
-      (db.users.update as any).mockResolvedValue(1);
+      vi.mocked(db.users.update).mockResolvedValue(1);
 
       const result = await deleteUser('user-1');
 
@@ -735,8 +804,8 @@ describe('Users Data Access Layer', () => {
         versionVector: { 'device-1': 1 },
       };
 
-      (db.users.get as any).mockResolvedValue(adminUser);
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.get).mockResolvedValue(adminUser);
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             count: vi.fn(() => Promise.resolve(1)),
@@ -747,8 +816,8 @@ describe('Users Data Access Layer', () => {
       const result = await deleteUser('user-1');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('CONSTRAINT_VIOLATION');
-      expect((result as any).error.message).toContain('last admin');
+      expect(getResultError(result).code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(result).message).toContain('last admin');
     });
 
     it('should increment version vector on delete', async () => {
@@ -760,15 +829,15 @@ describe('Users Data Access Layer', () => {
         versionVector: { 'device-1': 3 },
       };
 
-      (db.users.get as any).mockResolvedValue(existingUser);
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.get).mockResolvedValue(existingUser);
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             count: vi.fn(() => Promise.resolve(2)),
           })),
         })),
       });
-      (db.users.update as any).mockResolvedValue(1);
+      vi.mocked(db.users.update).mockResolvedValue(1);
 
       await deleteUser('user-1');
 
@@ -785,7 +854,7 @@ describe('Users Data Access Layer', () => {
         deletedAt: new Date(),
       };
 
-      (db.users.get as any).mockResolvedValue(deletedUser);
+      vi.mocked(db.users.get).mockResolvedValue(deletedUser);
 
       const result = await deleteUser('user-1');
 
@@ -794,12 +863,12 @@ describe('Users Data Access Layer', () => {
     });
 
     it('should return error for non-existent user', async () => {
-      (db.users.get as any).mockResolvedValue(null);
+      vi.mocked(db.users.get).mockResolvedValue(null);
 
       const result = await deleteUser('non-existent-id');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 
@@ -838,7 +907,7 @@ describe('Users Data Access Layer', () => {
         },
       ];
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             toArray: vi.fn(() => Promise.resolve(mockUsers)),
@@ -850,9 +919,9 @@ describe('Users Data Access Layer', () => {
       const result = await getCompanyUsers('company-1');
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toHaveLength(2);
-      expect((result as any).data[0].id).toBe('user-1');
-      expect((result as any).data[1].id).toBe('user-2');
+      expect(getResultData(result)).toHaveLength(2);
+      expect(getResultData(result)[0].id).toBe('user-1');
+      expect(getResultData(result)[1].id).toBe('user-2');
     });
 
     it('should decrypt user fields when encryption context provided', async () => {
@@ -874,7 +943,7 @@ describe('Users Data Access Layer', () => {
         },
       ];
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             toArray: vi.fn(() => Promise.resolve(mockUsers)),
@@ -886,20 +955,20 @@ describe('Users Data Access Layer', () => {
       const context: EncryptionContext = {
         companyId: 'company-1',
         userId: 'user-1',
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService,
       };
 
       const result = await getCompanyUsers('company-1', false, context);
 
       expect(result.success).toBe(true);
-      expect((result as any).data[0].email).toBe('test@example.com');
-      expect((result as any).data[0].name).toBe('Test User');
+      expect(getResultData(result)[0].email).toBe('test@example.com');
+      expect(getResultData(result)[0].name).toBe('Test User');
     });
 
     it('should exclude deleted users by default', async () => {
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
-          and: vi.fn((filterFn: any) => {
+          and: vi.fn((filterFn: (user: MockUserEntity) => boolean) => {
             const users = [
               { id: 'user-1', deletedAt: undefined },
               { id: 'user-2', deletedAt: new Date() },
@@ -923,7 +992,7 @@ describe('Users Data Access Layer', () => {
         { id: 'user-2', deletedAt: new Date() },
       ];
 
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           toArray: vi.fn(() => Promise.resolve(mockUsers)),
         })),
@@ -935,7 +1004,7 @@ describe('Users Data Access Layer', () => {
     });
 
     it('should return empty array when no users found', async () => {
-      (db.users.where as any).mockReturnValue({
+      vi.mocked(db.users.where).mockReturnValue({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
             toArray: vi.fn(() => Promise.resolve([])),
@@ -947,7 +1016,7 @@ describe('Users Data Access Layer', () => {
       const result = await getCompanyUsers('company-1');
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toEqual([]);
+      expect(getResultData(result)).toEqual([]);
     });
   });
 });

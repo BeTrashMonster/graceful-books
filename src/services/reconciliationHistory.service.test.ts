@@ -124,7 +124,7 @@ function createTestJournalEntry(
     id,
     companyId: 'test-company',
     date: date instanceof Date ? date : new Date(date),
-    status: 'POSTED' as any,
+    status: 'POSTED' as JournalEntry['status'],
     memo: memo || 'Test transaction',
     reference: null,
     lines: [
@@ -178,9 +178,9 @@ describe('ReconciliationHistory Service', () => {
     await db.accounts?.clear();
 
     // Mock audit log functions
-    vi.spyOn(auditLogs, 'logCreate').mockResolvedValue(undefined as any);
-    vi.spyOn(auditLogs, 'logUpdate').mockResolvedValue(undefined as any);
-    vi.spyOn(auditLogs, 'logDelete').mockResolvedValue(undefined as any);
+    vi.spyOn(auditLogs, 'logCreate').mockResolvedValue(undefined);
+    vi.spyOn(auditLogs, 'logUpdate').mockResolvedValue(undefined);
+    vi.spyOn(auditLogs, 'logDelete').mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -616,7 +616,7 @@ describe('ReconciliationHistory Service', () => {
           reopened_at: null,
           reopened_by: null,
           reopened_reason: null,
-        } as any;
+        } as ReconciliationRecord;
 
         const result = await saveReconciliationRecord(record, 'test-user');
 
@@ -656,7 +656,7 @@ describe('ReconciliationHistory Service', () => {
           reopened_at: null,
           reopened_by: null,
           reopened_reason: null,
-        } as any;
+        } as ReconciliationRecord;
 
         const result = await saveReconciliationRecord(record, 'test-user', context);
 
@@ -667,10 +667,10 @@ describe('ReconciliationHistory Service', () => {
         const stored = await db.reconciliation_records?.get(result.data.id);
         expect(stored).toBeDefined();
         if (stored) {
-          expect((stored.beginning_balance as any).toString()).toContain('encrypted:');
-          expect((stored.ending_balance as any).toString()).toContain('encrypted:');
-          expect((stored.discrepancy as any).toString()).toContain('encrypted:');
-          expect((stored.notes as any).toString()).toContain('encrypted:');
+          expect(String(stored.beginning_balance).toString()).toContain('encrypted:');
+          expect(String(stored.ending_balance).toString()).toContain('encrypted:');
+          expect(String(stored.discrepancy).toString()).toContain('encrypted:');
+          expect(String(stored.notes).toString()).toContain('encrypted:');
         }
       });
 
@@ -700,7 +700,7 @@ describe('ReconciliationHistory Service', () => {
           reopened_at: null,
           reopened_by: null,
           reopened_reason: null,
-        } as any;
+        } as ReconciliationRecord;
 
         await saveReconciliationRecord(record, 'test-user');
 
@@ -743,7 +743,7 @@ describe('ReconciliationHistory Service', () => {
           reopened_at: null,
           reopened_by: null,
           reopened_reason: null,
-        } as any;
+        } as ReconciliationRecord;
 
         const result = await saveReconciliationRecord(record, 'test-user');
 
@@ -778,7 +778,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
         expect(saveResult.success).toBe(true);
@@ -818,7 +818,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user',
           context
         );
@@ -870,7 +870,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -897,7 +897,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -936,7 +936,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -963,7 +963,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -1006,7 +1006,7 @@ describe('ReconciliationHistory Service', () => {
               reopened_at: null,
               reopened_by: null,
               reopened_reason: null,
-            } as any,
+            } as StatementTransaction,
             'test-user'
           );
         }
@@ -1042,7 +1042,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -1069,7 +1069,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -1077,7 +1077,7 @@ describe('ReconciliationHistory Service', () => {
 
         expect(result.success).toBe(true);
         if (result.success) {
-          expect((result as any).data).toHaveLength(1);
+          expect(result.data).toHaveLength(1);
         }
       });
     });
@@ -1107,7 +1107,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
         expect(saveResult.success).toBe(true);
@@ -1152,7 +1152,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
         expect(saveResult.success).toBe(true);
@@ -1203,7 +1203,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user',
           context
         );
@@ -1244,14 +1244,14 @@ describe('ReconciliationHistory Service', () => {
           type: 'ASSET',
           isActive: true,
           balance: 0,
-        } as any);
+        });
       });
 
       it('should flag transactions older than 30 days as WARNING', async () => {
         const oldDate = Date.now() - 45 * 24 * 60 * 60 * 1000; // 45 days ago
 
         await db.transactions?.add(
-          createTestJournalEntry('tx-1', oldDate, 5000, 'Old transaction') as any
+          createTestJournalEntry('tx-1', oldDate, 5000, 'Old transaction') as JournalEntry
         );
 
         const result = await getUnreconciledTransactions('test-company', 'test-account');
@@ -1267,7 +1267,7 @@ describe('ReconciliationHistory Service', () => {
         const oldDate = Date.now() - 75 * 24 * 60 * 60 * 1000; // 75 days ago
 
         await db.transactions?.add(
-          createTestJournalEntry('tx-1', oldDate, 5000, 'Very old transaction') as any
+          createTestJournalEntry('tx-1', oldDate, 5000, 'Very old transaction') as JournalEntry
         );
 
         const result = await getUnreconciledTransactions('test-company', 'test-account');
@@ -1282,7 +1282,7 @@ describe('ReconciliationHistory Service', () => {
         const oldDate = Date.now() - 120 * 24 * 60 * 60 * 1000; // 120 days ago
 
         await db.transactions?.add(
-          createTestJournalEntry('tx-1', oldDate, 5000, 'Ancient transaction') as any
+          createTestJournalEntry('tx-1', oldDate, 5000, 'Ancient transaction') as JournalEntry
         );
 
         const result = await getUnreconciledTransactions('test-company', 'test-account');
@@ -1297,7 +1297,7 @@ describe('ReconciliationHistory Service', () => {
         const recentDate = Date.now() - 15 * 24 * 60 * 60 * 1000; // 15 days ago
 
         await db.transactions?.add(
-          createTestJournalEntry('tx-1', recentDate, 5000, 'Recent transaction') as any
+          createTestJournalEntry('tx-1', recentDate, 5000, 'Recent transaction') as JournalEntry
         );
 
         const result = await getUnreconciledTransactions('test-company', 'test-account');
@@ -1309,13 +1309,13 @@ describe('ReconciliationHistory Service', () => {
 
       it('should sort by age (oldest first)', async () => {
         await db.transactions?.add(
-          createTestJournalEntry('tx-1', Date.now() - 45 * 24 * 60 * 60 * 1000, 5000) as any
+          createTestJournalEntry('tx-1', Date.now() - 45 * 24 * 60 * 60 * 1000, 5000) as JournalEntry
         );
         await db.transactions?.add(
-          createTestJournalEntry('tx-2', Date.now() - 90 * 24 * 60 * 60 * 1000, 5000) as any
+          createTestJournalEntry('tx-2', Date.now() - 90 * 24 * 60 * 60 * 1000, 5000) as JournalEntry
         );
         await db.transactions?.add(
-          createTestJournalEntry('tx-3', Date.now() - 60 * 24 * 60 * 60 * 1000, 5000) as any
+          createTestJournalEntry('tx-3', Date.now() - 60 * 24 * 60 * 60 * 1000, 5000) as JournalEntry
         );
 
         const result = await getUnreconciledTransactions('test-company', 'test-account');
@@ -1339,7 +1339,7 @@ describe('ReconciliationHistory Service', () => {
           type: 'ASSET',
           isActive: true,
           balance: 0,
-        } as any);
+        });
 
         await db.accounts?.add({
           id: 'account-2',
@@ -1349,18 +1349,18 @@ describe('ReconciliationHistory Service', () => {
           type: 'ASSET',
           isActive: true,
           balance: 0,
-        } as any);
+        });
       });
 
       it('should aggregate unreconciled transactions across accounts', async () => {
         // Add old transactions to both accounts
         const tx1 = createTestJournalEntry('tx-1', Date.now() - 45 * 24 * 60 * 60 * 1000, 5000);
         if (tx1.lines[0]) tx1.lines[0].accountId = 'account-1';
-        await db.transactions?.add(tx1 as any);
+        await db.transactions?.add(tx1);
 
         const tx2 = createTestJournalEntry('tx-2', Date.now() - 75 * 24 * 60 * 60 * 1000, 3000);
         if (tx2.lines[0]) tx2.lines[0].accountId = 'account-2';
-        await db.transactions?.add(tx2 as any);
+        await db.transactions?.add(tx2);
 
         const result = await getUnreconciledDashboard('test-company');
 
@@ -1375,11 +1375,11 @@ describe('ReconciliationHistory Service', () => {
       it('should track oldest transaction age', async () => {
         const tx1 = createTestJournalEntry('tx-1', Date.now() - 45 * 24 * 60 * 60 * 1000, 5000);
         if (tx1.lines[0]) tx1.lines[0].accountId = 'account-1';
-        await db.transactions?.add(tx1 as any);
+        await db.transactions?.add(tx1);
 
         const tx2 = createTestJournalEntry('tx-2', Date.now() - 120 * 24 * 60 * 60 * 1000, 3000);
         if (tx2.lines[0]) tx2.lines[0].accountId = 'account-2';
-        await db.transactions?.add(tx2 as any);
+        await db.transactions?.add(tx2);
 
         const result = await getUnreconciledDashboard('test-company');
 
@@ -1404,8 +1404,8 @@ describe('ReconciliationHistory Service', () => {
         );
         if (tx2.lines[0]) tx2.lines[0].accountId = 'account-2';
 
-        await db.transactions?.add(tx1 as any);
-        await db.transactions?.add(tx2 as any);
+        await db.transactions?.add(tx1);
+        await db.transactions?.add(tx2);
 
         const result = await getUnreconciledDashboard('test-company');
 
@@ -1461,7 +1461,7 @@ describe('ReconciliationHistory Service', () => {
               reopened_at: null,
               reopened_by: null,
               reopened_reason: null,
-            } as any,
+            } as StatementTransaction,
             'test-user'
           );
         }
@@ -1500,7 +1500,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -1537,7 +1537,7 @@ describe('ReconciliationHistory Service', () => {
             reopened_at: null,
             reopened_by: null,
             reopened_reason: null,
-          } as any,
+          } as StatementTransaction,
           'test-user'
         );
 
@@ -1578,7 +1578,7 @@ describe('ReconciliationHistory Service', () => {
               reopened_at: null,
               reopened_by: null,
               reopened_reason: null,
-            } as any,
+            } as StatementTransaction,
             'test-user'
           );
         }
@@ -1620,7 +1620,7 @@ describe('ReconciliationHistory Service', () => {
               reopened_at: null,
               reopened_by: null,
               reopened_reason: null,
-            } as any,
+            } as StatementTransaction,
             'test-user'
           );
         }
@@ -1724,7 +1724,7 @@ describe('ReconciliationHistory Service', () => {
         const oldDate = Date.now() - 60 * 24 * 60 * 60 * 1000; // 60 days ago
         const oldTx = createTestJournalEntry('tx-old', oldDate, -5000, 'Check #1234');
 
-        await db.transactions?.add(oldTx as any);
+        await db.transactions?.add(oldTx);
 
         const result = await suggestDiscrepancyResolutions(
           'test-company',
@@ -1805,7 +1805,7 @@ describe('ReconciliationHistory Service', () => {
   describe('Error Handling', () => {
     it('should handle database errors gracefully in createPattern', async () => {
       // Force an error by providing invalid data
-      vi.spyOn(db.reconciliation_patterns as any, 'add').mockRejectedValueOnce(
+      vi.spyOn(db.reconciliation_patterns, 'add').mockRejectedValueOnce(
         new Error('Database error')
       );
 
@@ -1817,7 +1817,7 @@ describe('ReconciliationHistory Service', () => {
     });
 
     it('should handle database errors gracefully in saveReconciliationRecord', async () => {
-      vi.spyOn(db.reconciliation_records as any, 'add').mockRejectedValueOnce(
+      vi.spyOn(db.reconciliation_records, 'add').mockRejectedValueOnce(
         new Error('Database error')
       );
 
@@ -1844,7 +1844,7 @@ describe('ReconciliationHistory Service', () => {
           reopened_at: null,
           reopened_by: null,
           reopened_reason: null,
-        } as any,
+        } as StatementTransaction,
         'test-user'
       );
 
@@ -1888,7 +1888,7 @@ describe('ReconciliationHistory Service', () => {
           reopened_at: null,
           reopened_by: null,
           reopened_reason: null,
-        } as any,
+        } as StatementTransaction,
         'test-user',
         badContext
       );
@@ -1900,7 +1900,7 @@ describe('ReconciliationHistory Service', () => {
 
 // Helper matcher for vitest (reuse from enhanced-matching tests)
 expect.extend({
-  toBeOneOf(received: any, expected: any[]) {
+  toBeOneOf(received: unknown, expected: unknown[]) {
     const pass = expected.includes(received);
     return {
       pass,

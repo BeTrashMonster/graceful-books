@@ -18,8 +18,28 @@ import {
   serializeEncryptedData,
   deserializeEncryptedData,
 } from './encryption';
-import type { MasterKey } from './types';
+import type { MasterKey, EncryptedData } from './types';
 import { SecurityErrorCode } from '../utils/errorSanitizer';
+
+/**
+ * Type helper for encryption result
+ */
+interface EncryptionResult<T = EncryptedData> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  errorCode?: string;
+}
+
+/**
+ * Type helper to extract data from EncryptionResult
+ */
+function getResultData<T>(result: EncryptionResult<T>): T {
+  if (!result.success || !result.data) {
+    throw new Error('Expected success result with data');
+  }
+  return result.data;
+}
 
 describe('Encryption Module', () => {
   let testKey: MasterKey;
@@ -49,12 +69,12 @@ describe('Encryption Module', () => {
       const result = await encrypt(plaintext, testKey);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.ciphertext).toBeInstanceOf(Uint8Array);
-      expect((result as any).data.iv).toBeInstanceOf(Uint8Array);
-      expect((result as any).data.authTag).toBeInstanceOf(Uint8Array);
-      expect((result as any).data.keyId).toBe('test-key-id');
-      expect((result as any).data.algorithm).toBe('AES-256-GCM');
+      expect(getResultData(result)).toBeDefined();
+      expect(getResultData(result).ciphertext).toBeInstanceOf(Uint8Array);
+      expect(getResultData(result).iv).toBeInstanceOf(Uint8Array);
+      expect(getResultData(result).authTag).toBeInstanceOf(Uint8Array);
+      expect(getResultData(result).keyId).toBe('test-key-id');
+      expect(getResultData(result).algorithm).toBe('AES-256-GCM');
     });
 
     it('should encrypt Uint8Array successfully', async () => {
@@ -62,7 +82,7 @@ describe('Encryption Module', () => {
       const result = await encrypt(plaintext, testKey);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
 
     it('should generate unique IV for each encryption', async () => {
@@ -87,15 +107,15 @@ describe('Encryption Module', () => {
       const afterTime = Date.now();
 
       expect(result.success).toBe(true);
-      expect((result as any).data.encryptedAt).toBeGreaterThanOrEqual(beforeTime);
-      expect((result as any).data.encryptedAt).toBeLessThanOrEqual(afterTime);
+      expect(getResultData(result).encryptedAt).toBeGreaterThanOrEqual(beforeTime);
+      expect(getResultData(result).encryptedAt).toBeLessThanOrEqual(afterTime);
     });
 
     it('should handle empty string', async () => {
       const result = await encrypt('', testKey);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
 
     it('should handle large data', async () => {
@@ -103,7 +123,7 @@ describe('Encryption Module', () => {
       const result = await encrypt(largeText, testKey);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
+      expect(getResultData(result)).toBeDefined();
     });
   });
 
@@ -113,12 +133,12 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
-      const decryptResult = await decrypt((encryptResult as any).data, testKey);
+      const decryptResult = await decrypt(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toBe(plaintext);
+      expect(getResultData(decryptResult)).toBe(plaintext);
     });
 
     it('should fail with wrong key ID', async () => {
@@ -126,10 +146,10 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
       const wrongKey = { ...testKey, id: 'wrong-key-id' };
-      const decryptResult = await decrypt((encryptResult as any).data, wrongKey);
+      const decryptResult = await decrypt(getResultData(encryptResult), wrongKey);
 
       expect(decryptResult.success).toBe(false);
       expect(decryptResult.errorCode).toBe('INVALID_KEY');
@@ -141,12 +161,12 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
       const tamperedData = {
         ...encryptResult.data!,
-        algorithm: 'WRONG-ALG' as any,
-      };
+        algorithm: 'WRONG-ALG',
+      } as EncryptedData;
 
       const decryptResult = await decrypt(tamperedData, testKey);
 
@@ -159,14 +179,14 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
       const expiredKey = {
         ...testKey,
         expiresAt: Date.now() - 1000, // Expired 1 second ago
       };
 
-      const decryptResult = await decrypt((encryptResult as any).data, expiredKey);
+      const decryptResult = await decrypt(getResultData(encryptResult), expiredKey);
 
       expect(decryptResult.success).toBe(false);
       expect(decryptResult.errorCode).toBe('KEY_EXPIRED');
@@ -177,7 +197,7 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
       // Tamper with ciphertext
       const tamperedData = { ...encryptResult.data! };
@@ -196,7 +216,7 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
       // Tamper with auth tag
       const tamperedData = { ...encryptResult.data! };
@@ -213,10 +233,10 @@ describe('Encryption Module', () => {
     it('should handle Unicode characters', async () => {
       const plaintext = '👋 Hello 世界 🌍';
       const encryptResult = await encrypt(plaintext, testKey);
-      const decryptResult = await decrypt((encryptResult as any).data, testKey);
+      const decryptResult = await decrypt(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toBe(plaintext);
+      expect(getResultData(decryptResult)).toBe(plaintext);
     });
   });
 
@@ -224,10 +244,10 @@ describe('Encryption Module', () => {
     it('should decrypt to Uint8Array', async () => {
       const originalBytes = new Uint8Array([1, 2, 3, 4, 5]);
       const encryptResult = await encrypt(originalBytes, testKey);
-      const decryptResult = await decryptToBytes((encryptResult as any).data, testKey);
+      const decryptResult = await decryptToBytes(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toEqual(originalBytes);
+      expect(getResultData(decryptResult)).toEqual(originalBytes);
     });
 
     it('should fail with wrong key ID', async () => {
@@ -235,7 +255,7 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       const wrongKey = { ...testKey, id: 'wrong-key-id' };
-      const decryptResult = await decryptToBytes((encryptResult as any).data, wrongKey);
+      const decryptResult = await decryptToBytes(getResultData(encryptResult), wrongKey);
 
       expect(decryptResult.success).toBe(false);
       expect(decryptResult.errorCode).toBe('INVALID_KEY');
@@ -248,9 +268,9 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
-      const serialized = serializeEncryptedData((encryptResult as any).data);
+      const serialized = serializeEncryptedData(getResultData(encryptResult));
 
       expect(typeof serialized.ciphertext).toBe('string');
       expect(typeof serialized.iv).toBe('string');
@@ -268,12 +288,12 @@ describe('Encryption Module', () => {
       const plaintext = 'Test message';
       const encryptResult = await encrypt(plaintext, testKey);
 
-      const serialized = serializeEncryptedData((encryptResult as any).data);
+      const serialized = serializeEncryptedData(getResultData(encryptResult));
       const deserialized = deserializeEncryptedData(serialized);
       const decryptResult = await decrypt(deserialized, testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toBe(plaintext);
+      expect(getResultData(decryptResult)).toBe(plaintext);
     });
   });
 
@@ -283,12 +303,12 @@ describe('Encryption Module', () => {
       const encryptResult = await encryptObject(obj, testKey);
 
       expect(encryptResult.success).toBe(true);
-      expect((encryptResult as any).data).toBeDefined();
+      expect(getResultData(encryptResult)).toBeDefined();
 
-      const decryptResult = await decryptObject((encryptResult as any).data, testKey);
+      const decryptResult = await decryptObject(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toEqual(obj);
+      expect(getResultData(decryptResult)).toEqual(obj);
     });
 
     it('should handle nested objects', async () => {
@@ -298,19 +318,19 @@ describe('Encryption Module', () => {
       };
 
       const encryptResult = await encryptObject(obj, testKey);
-      const decryptResult = await decryptObject((encryptResult as any).data, testKey);
+      const decryptResult = await decryptObject(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toEqual(obj);
+      expect(getResultData(decryptResult)).toEqual(obj);
     });
 
     it('should handle arrays', async () => {
       const arr = [1, 2, 3, 'four', { five: 5 }];
       const encryptResult = await encryptObject(arr, testKey);
-      const decryptResult = await decryptObject((encryptResult as any).data, testKey);
+      const decryptResult = await decryptObject(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toEqual(arr);
+      expect(getResultData(decryptResult)).toEqual(arr);
     });
   });
 
@@ -342,16 +362,16 @@ describe('Encryption Module', () => {
       );
 
       expect(reencryptResult.success).toBe(true);
-      expect((reencryptResult as any).data.keyId).toBe('new-key-id');
+      expect(getResultData(reencryptResult).keyId).toBe('new-key-id');
 
       // Verify new encryption can be decrypted with new key
-      const decryptResult = await decrypt((reencryptResult as any).data, newKey);
+      const decryptResult = await decrypt(getResultData(reencryptResult), newKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toBe(plaintext);
+      expect(getResultData(decryptResult)).toBe(plaintext);
 
       // Verify old key can no longer decrypt
-      const oldDecryptResult = await decrypt((reencryptResult as any).data, oldKey);
+      const oldDecryptResult = await decrypt(getResultData(reencryptResult), oldKey);
       expect(oldDecryptResult.success).toBe(false);
     });
 
@@ -423,7 +443,7 @@ describe('Encryption Module', () => {
       const plaintext = 'Test data';
       const encryptResult = await encrypt(plaintext, testKey);
 
-      const isValid = await verifyIntegrity((encryptResult as any).data, testKey);
+      const isValid = await verifyIntegrity(getResultData(encryptResult), testKey);
       expect(isValid).toBe(true);
     });
 
@@ -445,7 +465,7 @@ describe('Encryption Module', () => {
       const encryptResult = await encrypt(plaintext, testKey);
 
       const wrongKey = { ...testKey, id: 'wrong-id' };
-      const isValid = await verifyIntegrity((encryptResult as any).data, wrongKey);
+      const isValid = await verifyIntegrity(getResultData(encryptResult), wrongKey);
       expect(isValid).toBe(false);
     });
   });
@@ -454,10 +474,10 @@ describe('Encryption Module', () => {
     it('should handle very long strings', async () => {
       const longString = 'A'.repeat(100000);
       const encryptResult = await encrypt(longString, testKey);
-      const decryptResult = await decrypt((encryptResult as any).data, testKey);
+      const decryptResult = await decrypt(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toBe(longString);
+      expect(getResultData(decryptResult)).toBe(longString);
     });
 
     it('should handle binary data with all byte values', async () => {
@@ -467,19 +487,19 @@ describe('Encryption Module', () => {
       }
 
       const encryptResult = await encrypt(allBytes, testKey);
-      const decryptResult = await decryptToBytes((encryptResult as any).data, testKey);
+      const decryptResult = await decryptToBytes(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toEqual(allBytes);
+      expect(getResultData(decryptResult)).toEqual(allBytes);
     });
 
     it('should handle special characters', async () => {
       const special = '!@#$%^&*()_+-=[]{}|;:\'",.<>?/`~';
       const encryptResult = await encrypt(special, testKey);
-      const decryptResult = await decrypt((encryptResult as any).data, testKey);
+      const decryptResult = await decrypt(getResultData(encryptResult), testKey);
 
       expect(decryptResult.success).toBe(true);
-      expect((decryptResult as any).data).toBe(special);
+      expect(getResultData(decryptResult)).toBe(special);
     });
   });
 });

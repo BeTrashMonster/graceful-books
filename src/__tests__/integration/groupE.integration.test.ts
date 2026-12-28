@@ -16,8 +16,30 @@ import { db } from '../../store/database';
 import { nanoid } from 'nanoid';
 
 // Types
-import { ContactType, AuditAction } from '../../types/database.types';
+import { ContactType, AuditAction, EntityType, AuditLog } from '../../types/database.types';
 import { CategoryType } from '../../db/schema/categories.schema';
+import type { StatementTransaction } from '../../services/statementParser';
+import type { Transaction } from '../../db/schema/transactions.schema';
+import type { Bill } from '../../db/schema/bills.schema';
+import type { Invoice, InvoiceTemplate, RecurringInvoice, InvoiceLineItem } from '../../db/schema/invoices.schema';
+import type { Contact } from '../../db/schema/contacts.schema';
+import type { Category } from '../../db/schema/categories.schema';
+
+/**
+ * Type helper for async operation results in tests
+ */
+interface TestResult<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+}
+
+function getResultData<T>(result: TestResult<T>): T {
+  if (!result.success || !result.data) {
+    throw new Error('Expected success result with data');
+  }
+  return result.data;
+}
 
 // Import services
 import { learnFromMatch, getReconciliationStreak } from '../../services/reconciliationHistory.service';
@@ -108,8 +130,8 @@ describe('Group E Integration Tests', () => {
       // Learn pattern from match (E1)
       const patternResult = await learnFromMatch(
         testCompanyId,
-        statementEntry as any,
-        transaction as any,
+        statementEntry as StatementTransaction,
+        transaction as Transaction,
         true,
         testUserId
       );
@@ -119,13 +141,13 @@ describe('Group E Integration Tests', () => {
       // Verify audit log was created (E7) - if audit logging is implemented
       const auditResult = await queryAuditLogs({
         company_id: testCompanyId,
-        entity_type: 'RECONCILIATION_PATTERN' as any,
+        entity_type: 'RECONCILIATION_PATTERN' as EntityType,
       });
 
       expect(auditResult).toBeDefined();
-      if (auditResult.success && (auditResult as any).data.length > 0) {
-        expect((auditResult as any).data[0].action).toBe(AuditAction.CREATE);
-        expect((auditResult as any).data[0].userId).toBe(testUserId);
+      if (auditResult.success && getResultData(auditResult).length > 0) {
+        expect(getResultData(auditResult)[0].action).toBe(AuditAction.CREATE);
+        expect(getResultData(auditResult)[0].userId).toBe(testUserId);
       }
     });
 
@@ -137,20 +159,20 @@ describe('Group E Integration Tests', () => {
       );
 
       expect(streakResult.success).toBe(true);
-      if (streakResult.success && (streakResult as any).data && typeof (streakResult as any).data.currentStreak !== 'undefined') {
-        expect((streakResult as any).data.currentStreak).toBeGreaterThanOrEqual(0);
+      if (streakResult.success && getResultData(streakResult) && typeof getResultData(streakResult).currentStreak !== 'undefined') {
+        expect(getResultData(streakResult).currentStreak).toBeGreaterThanOrEqual(0);
       }
 
       // Perform several reconciliations
       for (let i = 0; i < 5; i++) {
-        const statementTx: any = {
+        const statementTx = {
           id: nanoid(),
           date: Date.now() - i * 86400000,
           description: `Statement ${i}`,
           amount: 100,
           matched: false,
-        };
-        const systemTx: any = {
+        } as StatementTransaction;
+        const systemTx = {
           id: nanoid(),
           companyId: testCompanyId,
           accountId: testAccountId,
@@ -159,11 +181,11 @@ describe('Group E Integration Tests', () => {
           amount: 100,
           type: 'debit',
           created: new Date(),
-        };
+        } as Transaction;
         await learnFromMatch(
           testCompanyId,
-          statementTx as any,
-          systemTx as any,
+          statementTx as StatementTransaction,
+          systemTx as Transaction,
           true,
           testUserId
         );
@@ -176,19 +198,19 @@ describe('Group E Integration Tests', () => {
       );
 
       expect(updatedStreakResult.success).toBe(true);
-      if (updatedStreakResult.success && (updatedStreakResult as any).data && typeof (updatedStreakResult as any).data.currentStreak !== 'undefined') {
-        expect((updatedStreakResult as any).data.currentStreak).toBeGreaterThanOrEqual(0);
+      if (updatedStreakResult.success && getResultData(updatedStreakResult) && typeof getResultData(updatedStreakResult).currentStreak !== 'undefined') {
+        expect(getResultData(updatedStreakResult).currentStreak).toBeGreaterThanOrEqual(0);
       }
 
       // Verify audit logs for each reconciliation (E7) - if implemented
       const auditResult = await queryAuditLogs({
         company_id: testCompanyId,
-        entity_type: 'RECONCILIATION_PATTERN' as any,
+        entity_type: 'RECONCILIATION_PATTERN' as EntityType,
       });
 
       expect(auditResult).toBeDefined();
-      if (auditResult.success && (auditResult as any).data) {
-        expect((auditResult as any).data.length).toBeGreaterThanOrEqual(0);
+      if (auditResult.success && getResultData(auditResult)) {
+        expect(getResultData(auditResult).length).toBeGreaterThanOrEqual(0);
       }
     });
   });
@@ -214,7 +236,7 @@ describe('Group E Integration Tests', () => {
         deleted_at: null,
       };
 
-      await db.categories.add(category as any);
+      await db.categories.add(category as Category);
 
       // Create recurring transaction schedule (E2)
       const scheduleResult = await createRecurringSchedule({
@@ -241,14 +263,14 @@ describe('Group E Integration Tests', () => {
       );
 
       expect(upcomingResult.success).toBe(true);
-      expect((upcomingResult as any).data).toHaveLength(3); // 3 monthly recurrences in 90 days
+      expect(getResultData(upcomingResult)).toHaveLength(3); // 3 monthly recurrences in 90 days
 
       // Create actual transaction from recurrence
       const transaction = createTestTransaction(testCompanyId, testAccountId);
       transaction.description = 'Office supplies order';
       transaction.amount = 150;
 
-      await db.transactions.add(transaction as any);
+      await db.transactions.add(transaction as Transaction);
 
       // Test categorization service (E5)
       const categorizeResult = await categorizeTransaction(
@@ -268,11 +290,11 @@ describe('Group E Integration Tests', () => {
       );
 
       expect(suggestionsResult.success).toBe(true);
-      expect((suggestionsResult as any).data).toBeDefined();
+      expect(getResultData(suggestionsResult)).toBeDefined();
       // Category suggestions might not include the exact category if ML model not trained yet
-      if ((suggestionsResult as any).data && (suggestionsResult as any).data.length > 0) {
+      if (getResultData(suggestionsResult) && getResultData(suggestionsResult).length > 0) {
         // Just verify suggestions are returned, don't require specific category
-        expect((suggestionsResult as any).data.length).toBeGreaterThanOrEqual(0);
+        expect(getResultData(suggestionsResult).length).toBeGreaterThanOrEqual(0);
       }
     });
   });
@@ -289,7 +311,7 @@ describe('Group E Integration Tests', () => {
         created: new Date(),
       };
 
-      await db.contacts.add(customer as any);
+      await db.contacts.add(customer as Contact);
 
       // Create invoice template (E3)
       const template = {
@@ -311,7 +333,7 @@ describe('Group E Integration Tests', () => {
 
       // Add template to database if table exists
       if (db.invoiceTemplates) {
-        await db.invoiceTemplates.add(template as any);
+        await db.invoiceTemplates.add(template as InvoiceTemplate);
       }
 
       // Create recurring invoice schedule (E4)
@@ -320,7 +342,7 @@ describe('Group E Integration Tests', () => {
         templateId: template.id,
         customerId: customer.id,
         templateName: 'Monthly Service Invoice',
-        lineItems: template.lineItems as any,
+        lineItems: template.lineItems as InvoiceLineItem[],
         recurrenceRule: {
           frequency: 'MONTHLY',
           interval: 1,
@@ -350,28 +372,28 @@ describe('Group E Integration Tests', () => {
       );
 
       expect(invoiceResult.success).toBe(true);
-      expect((invoiceResult as any).data).toBeDefined();
-      expect((invoiceResult as any).data.total).toBe(500);
+      expect(getResultData(invoiceResult)).toBeDefined();
+      expect(getResultData(invoiceResult).total).toBe(500);
 
       // Verify audit logs captured template creation and invoice generation (E7) - if implemented
       const templateAuditResult = await queryAuditLogs({
         company_id: testCompanyId,
-        entity_type: 'INVOICE_TEMPLATE' as any,
+        entity_type: 'INVOICE_TEMPLATE' as EntityType,
       });
 
       expect(templateAuditResult).toBeDefined();
-      if (templateAuditResult.success && (templateAuditResult as any).data) {
-        expect((templateAuditResult as any).data.length).toBeGreaterThanOrEqual(0);
+      if (templateAuditResult.success && getResultData(templateAuditResult)) {
+        expect(getResultData(templateAuditResult).length).toBeGreaterThanOrEqual(0);
       }
 
       const invoiceAuditResult = await queryAuditLogs({
         company_id: testCompanyId,
-        entity_type: 'INVOICE' as any,
+        entity_type: 'INVOICE' as EntityType,
       });
 
       expect(invoiceAuditResult).toBeDefined();
-      if (invoiceAuditResult.success && (invoiceAuditResult as any).data && (invoiceAuditResult as any).data.length > 0) {
-        expect((invoiceAuditResult as any).data[0].action).toBe(AuditAction.CREATE);
+      if (invoiceAuditResult.success && getResultData(invoiceAuditResult) && getResultData(invoiceAuditResult).length > 0) {
+        expect(getResultData(invoiceAuditResult)[0].action).toBe(AuditAction.CREATE);
       }
     });
   });
@@ -388,7 +410,7 @@ describe('Group E Integration Tests', () => {
         created: new Date(),
       };
 
-      await db.contacts.add(vendor as any);
+      await db.contacts.add(vendor as Contact);
 
       // Create a category for bills
       const category = {
@@ -399,7 +421,7 @@ describe('Group E Integration Tests', () => {
         created: new Date(),
       };
 
-      await db.categories.add(category as any);
+      await db.categories.add(category as Category);
 
       // Create a bill (E6)
       const bill = {
@@ -424,7 +446,7 @@ describe('Group E Integration Tests', () => {
         created: new Date(),
       };
 
-      await db.bills.add(bill as any);
+      await db.bills.add(bill as Bill);
 
       // Categorize bill line item (E5)
       const categorizeResult = await categorizeTransaction(
@@ -439,13 +461,13 @@ describe('Group E Integration Tests', () => {
       // Verify audit log captured bill creation (E7) - if implemented
       const billAuditResult = await queryAuditLogs({
         company_id: testCompanyId,
-        entity_type: 'BILL' as any,
+        entity_type: 'BILL' as EntityType,
       });
 
       expect(billAuditResult).toBeDefined();
-      if (billAuditResult.success && (billAuditResult as any).data && (billAuditResult as any).data.length > 0) {
-        expect((billAuditResult as any).data[0].action).toBe(AuditAction.CREATE);
-        expect((billAuditResult as any).data[0].entityId).toBe(bill.id);
+      if (billAuditResult.success && getResultData(billAuditResult) && getResultData(billAuditResult).length > 0) {
+        expect(getResultData(billAuditResult)[0].action).toBe(AuditAction.CREATE);
+        expect(getResultData(billAuditResult)[0].entityId).toBe(bill.id);
       }
 
       // Update bill status
@@ -454,13 +476,13 @@ describe('Group E Integration Tests', () => {
       // Verify audit log captured update (E7) - if implemented
       const updatedAuditResult = await queryAuditLogs({
         company_id: testCompanyId,
-        entity_type: 'BILL' as any,
+        entity_type: 'BILL' as EntityType,
         action: AuditAction.UPDATE,
       });
 
       expect(updatedAuditResult).toBeDefined();
-      if (updatedAuditResult.success && (updatedAuditResult as any).data && (updatedAuditResult as any).data.length > 0) {
-        expect((updatedAuditResult as any).data.some((log: any) => log.entityId === bill.id)).toBeDefined();
+      if (updatedAuditResult.success && getResultData(updatedAuditResult) && getResultData(updatedAuditResult).length > 0) {
+        expect(getResultData(updatedAuditResult).some((log: AuditLog) => log.entityId === bill.id)).toBeDefined();
       }
     });
   });
@@ -476,7 +498,7 @@ describe('Group E Integration Tests', () => {
         type: ContactType.CUSTOMER,
         created: new Date(),
       };
-      await db.contacts.add(customer as any);
+      await db.contacts.add(customer as Contact);
 
       const template = {
         id: nanoid(),
@@ -489,7 +511,7 @@ describe('Group E Integration Tests', () => {
       };
       // Add template to database if table exists
       if (db.invoiceTemplates) {
-        await db.invoiceTemplates.add(template as any);
+        await db.invoiceTemplates.add(template as InvoiceTemplate);
       }
 
       const recurringInvoice = await createRecurringInvoice({
@@ -520,7 +542,7 @@ describe('Group E Integration Tests', () => {
         type: ContactType.VENDOR,
         created: new Date(),
       };
-      await db.contacts.add(vendor as any);
+      await db.contacts.add(vendor as Contact);
 
       const rentCategory = {
         id: nanoid(),
@@ -529,7 +551,7 @@ describe('Group E Integration Tests', () => {
         type: CategoryType.EXPENSE,
         created: new Date(),
       };
-      await db.categories.add(rentCategory as any);
+      await db.categories.add(rentCategory as Category);
 
       const rentSchedule = await createRecurringSchedule({
         companyId: testCompanyId,
@@ -550,7 +572,7 @@ describe('Group E Integration Tests', () => {
       const transaction = createTestTransaction(testCompanyId, testAccountId);
       transaction.description = 'Office rent payment';
       transaction.amount = -2000;
-      await db.transactions.add(transaction as any);
+      await db.transactions.add(transaction as Transaction);
 
       const categorized = await categorizeTransaction(
         transaction.id,
@@ -560,17 +582,17 @@ describe('Group E Integration Tests', () => {
       );
       expect(categorized.success).toBe(true);
 
-      const statementTx: any = {
+      const statementTx = {
         id: nanoid(),
         date: transaction.date.getTime(),
         description: 'RENT PAYMENT',
         amount: 2000,
         matched: false,
-      };
+      } as StatementTransaction;
       const pattern = await learnFromMatch(
         testCompanyId,
-        statementTx as any,
-        transaction as any,
+        statementTx as StatementTransaction,
+        transaction as Transaction,
         true,
         testUserId
       );
@@ -582,13 +604,13 @@ describe('Group E Integration Tests', () => {
       });
 
       expect(allAuditLogs).toBeDefined();
-      if (allAuditLogs.success && (allAuditLogs as any).data && (allAuditLogs as any).data.length > 0) {
+      if (allAuditLogs.success && getResultData(allAuditLogs) && getResultData(allAuditLogs).length > 0) {
         // Verify we have logs for:
         // - Invoice template creation
         // - Recurring invoice setup
         // - Transaction categorization
         // - Reconciliation pattern learning
-        const entityTypes = new Set((allAuditLogs as any).data.map((log: any) => log.entityType));
+        const entityTypes = new Set(getResultData(allAuditLogs).map((log: AuditLog) => log.entityType));
         // These checks are optional since audit logging might not be fully implemented
         expect(entityTypes.size).toBeGreaterThanOrEqual(0);
       }
@@ -600,7 +622,7 @@ describe('Group E Integration Tests', () => {
         new Date(Date.now() + 90 * 86400000)
       );
       expect(upcomingRecurrences.success).toBe(true);
-      expect((upcomingRecurrences as any).data.length).toBeGreaterThan(0);
+      expect(getResultData(upcomingRecurrences).length).toBeGreaterThan(0);
     });
   });
 });

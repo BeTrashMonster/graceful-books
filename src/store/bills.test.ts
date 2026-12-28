@@ -31,8 +31,49 @@ import {
   getUpcomingBills,
   getOverdueBills,
 } from './bills';
-import type { BillLineItem } from '../db/schema/bills.schema';
+import type { BillLineItem, Bill } from '../db/schema/bills.schema';
 import type { EncryptionContext } from './types';
+
+/**
+ * Database operation result types for test assertions
+ */
+interface DatabaseError {
+  code: string;
+  message: string;
+  details?: unknown;
+}
+
+interface DatabaseResultSuccess<T> {
+  success: true;
+  data: T;
+}
+
+interface DatabaseResultError {
+  success: false;
+  error: DatabaseError;
+}
+
+type DatabaseResult<T> = DatabaseResultSuccess<T> | DatabaseResultError;
+
+/**
+ * Type helper to extract data from DatabaseResult
+ */
+function getResultData<T>(result: DatabaseResult<T>): T {
+  if (!result.success) {
+    throw new Error('Expected success result');
+  }
+  return result.data;
+}
+
+/**
+ * Type helper to extract error from DatabaseResult
+ */
+function getResultError(result: DatabaseResult<unknown>): DatabaseError {
+  if (result.success) {
+    throw new Error('Expected error result');
+  }
+  return result.error;
+}
 
 // Mock the device ID utility
 vi.mock('../utils/device', () => ({
@@ -48,7 +89,7 @@ const mockEncryptionService = {
 };
 
 const mockContext: EncryptionContext = {
-  encryptionService: mockEncryptionService as any,
+  encryptionService: mockEncryptionService,
 };
 
 describe('Bills Store', () => {
@@ -84,13 +125,13 @@ describe('Bills Store', () => {
       });
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.company_id).toBe('company-123');
-      expect((result as any).data.vendor_id).toBe('vendor-456');
-      expect((result as any).data.status).toBe('DRAFT');
-      expect((result as any).data.subtotal).toBe('50.00');
-      expect((result as any).data.tax).toBe('4.00');
-      expect((result as any).data.total).toBe('54.00');
+      expect(getResultData(result)).toBeDefined();
+      expect(getResultData(result).company_id).toBe('company-123');
+      expect(getResultData(result).vendor_id).toBe('vendor-456');
+      expect(getResultData(result).status).toBe('DRAFT');
+      expect(getResultData(result).subtotal).toBe('50.00');
+      expect(getResultData(result).tax).toBe('4.00');
+      expect(getResultData(result).total).toBe('54.00');
     });
 
     it('should encrypt sensitive fields when encryption service provided', async () => {
@@ -127,7 +168,7 @@ describe('Bills Store', () => {
       );
 
       // Verify encrypted data is stored in database
-      const stored = await db.bills.get((result as any).data.id);
+      const stored = await db.bills.get(getResultData(result).id);
       expect(stored?.notes).toBe('encrypted_Sensitive note');
       expect(stored?.internal_memo).toBe('encrypted_Sensitive memo');
     });
@@ -154,7 +195,7 @@ describe('Bills Store', () => {
       });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('VALIDATION_ERROR');
+      expect(getResultError(result).code).toBe('VALIDATION_ERROR');
     });
 
     it('should reject due date before bill date', async () => {
@@ -182,8 +223,8 @@ describe('Bills Store', () => {
       });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('VALIDATION_ERROR');
-      expect((result as any).error.message).toContain('due_date must be after bill_date');
+      expect(getResultError(result).code).toBe('VALIDATION_ERROR');
+      expect(getResultError(result).message).toContain('due_date must be after bill_date');
     });
   });
 
@@ -209,12 +250,12 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       const result = await getBill(billId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.id).toBe(billId);
-      expect((result as any).data.bill_number).toBe('BILL-005');
+      expect(getResultData(result).id).toBe(billId);
+      expect(getResultData(result).bill_number).toBe('BILL-005');
     });
 
     it('should decrypt sensitive fields when encryption service provided', async () => {
@@ -242,19 +283,19 @@ describe('Bills Store', () => {
         mockContext
       );
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       const result = await getBill(billId, mockContext);
 
       expect(result.success).toBe(true);
       expect(mockEncryptionService.decrypt).toHaveBeenCalled();
-      expect((result as any).data.notes).toBe('Test note'); // Decrypted
+      expect(getResultData(result).notes).toBe('Test note'); // Decrypted
     });
 
     it('should return error for non-existent bill', async () => {
       const result = await getBill('non-existent-id');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should return error for soft-deleted bill', async () => {
@@ -278,12 +319,12 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await deleteBill(billId);
 
       const result = await getBill(billId);
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 
@@ -309,7 +350,7 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
 
       const newLineItems: BillLineItem[] = [
         {
@@ -328,8 +369,8 @@ describe('Bills Store', () => {
       });
 
       expect(result.success).toBe(true);
-      expect((result as any).data.subtotal).toBe('30.00');
-      expect((result as any).data.notes).toBe('Updated note');
+      expect(getResultData(result).subtotal).toBe('30.00');
+      expect(getResultData(result).notes).toBe('Updated note');
     });
 
     it('should not allow updating a posted bill', async () => {
@@ -353,7 +394,7 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await postBill(billId); // Change status to DUE
 
       const result = await updateBill(billId, {
@@ -361,7 +402,7 @@ describe('Bills Store', () => {
       });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(result).code).toBe('CONSTRAINT_VIOLATION');
     });
   });
 
@@ -387,11 +428,11 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       const result = await postBill(billId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.status).toBe('DUE');
+      expect(getResultData(result).status).toBe('DUE');
     });
 
     it('should not allow posting an already posted bill', async () => {
@@ -415,12 +456,12 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await postBill(billId);
 
       const result = await postBill(billId);
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(result).code).toBe('CONSTRAINT_VIOLATION');
     });
   });
 
@@ -446,16 +487,16 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await postBill(billId);
 
       const paymentDate = Date.now();
       const result = await markBillPaid(billId, paymentDate, 'transaction-123');
 
       expect(result.success).toBe(true);
-      expect((result as any).data.status).toBe('PAID');
-      expect((result as any).data.paid_at).toBe(paymentDate);
-      expect((result as any).data.transaction_id).toBe('transaction-123');
+      expect(getResultData(result).status).toBe('PAID');
+      expect(getResultData(result).paid_at).toBe(paymentDate);
+      expect(getResultData(result).transaction_id).toBe('transaction-123');
     });
 
     it('should not allow marking a voided bill as paid', async () => {
@@ -479,13 +520,13 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await postBill(billId);
       await voidBill(billId);
 
       const result = await markBillPaid(billId, Date.now());
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(result).code).toBe('CONSTRAINT_VIOLATION');
     });
 
     it('should be idempotent for already paid bills', async () => {
@@ -509,13 +550,13 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await postBill(billId);
       await markBillPaid(billId, Date.now());
 
       const result = await markBillPaid(billId, Date.now());
       expect(result.success).toBe(true);
-      expect((result as any).data.status).toBe('PAID');
+      expect(getResultData(result).status).toBe('PAID');
     });
   });
 
@@ -541,11 +582,11 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       const result = await voidBill(billId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.status).toBe('VOID');
+      expect(getResultData(result).status).toBe('VOID');
     });
 
     it('should be idempotent for already voided bills', async () => {
@@ -569,12 +610,12 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await voidBill(billId);
 
       const result = await voidBill(billId);
       expect(result.success).toBe(true);
-      expect((result as any).data.status).toBe('VOID');
+      expect(getResultData(result).status).toBe('VOID');
     });
   });
 
@@ -600,7 +641,7 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       const result = await deleteBill(billId);
 
       expect(result.success).toBe(true);
@@ -630,12 +671,12 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await postBill(billId);
 
       const result = await deleteBill(billId);
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(result).code).toBe('CONSTRAINT_VIOLATION');
     });
   });
 
@@ -684,7 +725,7 @@ describe('Bills Store', () => {
       const result = await getBills({ company_id: 'company-123' });
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(2);
+      expect(getResultData(result).length).toBe(2);
     });
 
     it('should filter bills by vendor', async () => {
@@ -720,8 +761,8 @@ describe('Bills Store', () => {
       const result = await getVendorBills('company-123', 'vendor-456');
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(1);
-      expect((result as any).data[0].vendor_id).toBe('vendor-456');
+      expect(getResultData(result).length).toBe(1);
+      expect(getResultData(result)[0].vendor_id).toBe('vendor-456');
     });
 
     it('should automatically update overdue bills', async () => {
@@ -747,13 +788,13 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await postBill(billId); // Status: DUE
 
       const result = await getBills({ company_id: 'company-123' });
 
       expect(result.success).toBe(true);
-      const bill = (result as any).data?.find((b: any) => b.id === billId);
+      const bill = getResultData(result)?.find((b: Bill) => b.id === billId);
       expect(bill?.status).toBe('OVERDUE');
     });
 
@@ -778,13 +819,13 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const billId = (createResult as any).data.id;
+      const billId = getResultData(createResult).id;
       await deleteBill(billId);
 
       const result = await getBills({ company_id: 'company-123' });
 
       expect(result.success).toBe(true);
-      expect((result as any).data.find((b: any) => b.id === billId)).toBeUndefined();
+      expect(getResultData(result).find((b: Bill) => b.id === billId)).toBeUndefined();
     });
   });
 
@@ -823,14 +864,14 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      await postBill((createResult1 as any).data.id);
-      await postBill((createResult2 as any).data.id);
+      await postBill(getResultData(createResult1).id);
+      await postBill(getResultData(createResult2).id);
 
       const result = await getUpcomingBills('company-123', 7);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(1);
-      expect((result as any).data[0].id).toBe((createResult1 as any).data.id);
+      expect(getResultData(result).length).toBe(1);
+      expect(getResultData(result)[0].id).toBe(getResultData(createResult1).id);
     });
   });
 
@@ -858,7 +899,7 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      await postBill((createResult as any).data.id);
+      await postBill(getResultData(createResult).id);
 
       // Trigger overdue status update
       await getBills({ company_id: 'company-123' });
@@ -866,8 +907,8 @@ describe('Bills Store', () => {
       const result = await getOverdueBills('company-123');
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBeGreaterThan(0);
-      expect((result as any).data[0].status).toBe('OVERDUE');
+      expect(getResultData(result).length).toBeGreaterThan(0);
+      expect(getResultData(result)[0].status).toBe('OVERDUE');
     });
   });
 
@@ -901,12 +942,12 @@ describe('Bills Store', () => {
         lineItems,
       });
 
-      const result = await getBillLineItems((createResult as any).data.id);
+      const result = await getBillLineItems(getResultData(createResult).id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(2);
-      expect((result as any).data[0].description).toBe('Item 1');
-      expect((result as any).data[1].description).toBe('Item 2');
+      expect(getResultData(result).length).toBe(2);
+      expect(getResultData(result)[0].description).toBe('Item 1');
+      expect(getResultData(result)[1].description).toBe('Item 2');
     });
   });
 
@@ -938,7 +979,7 @@ describe('Bills Store', () => {
 
       expect(result.success).toBe(true);
 
-      const stored = await db.bills.get((result as any).data.id);
+      const stored = await db.bills.get(getResultData(result).id);
       expect(stored?.notes).toBe('encrypted_Confidential payment terms');
     });
 
@@ -969,7 +1010,7 @@ describe('Bills Store', () => {
 
       expect(result.success).toBe(true);
 
-      const stored = await db.bills.get((result as any).data.id);
+      const stored = await db.bills.get(getResultData(result).id);
       expect(stored?.internal_memo).toBe('encrypted_Sensitive internal note');
     });
 
@@ -999,7 +1040,7 @@ describe('Bills Store', () => {
 
       expect(result.success).toBe(true);
 
-      const stored = await db.bills.get((result as any).data.id);
+      const stored = await db.bills.get(getResultData(result).id);
       expect(stored?.line_items).toContain('encrypted_');
     });
 
@@ -1029,13 +1070,13 @@ describe('Bills Store', () => {
         mockContext
       );
 
-      const result = await getBill((createResult as any).data.id, mockContext);
+      const result = await getBill(getResultData(createResult).id, mockContext);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.notes).toBe('Top secret');
-      expect((result as any).data.internal_memo).toBe('Classified');
+      expect(getResultData(result).notes).toBe('Top secret');
+      expect(getResultData(result).internal_memo).toBe('Classified');
 
-      const parsedLineItems = JSON.parse((result as any).data.line_items);
+      const parsedLineItems = JSON.parse(getResultData(result).line_items);
       expect(parsedLineItems[0].description).toBe('Secret project');
     });
   });
