@@ -21,6 +21,29 @@ import {
 } from './portalService';
 import { nanoid } from 'nanoid';
 
+/**
+ * Type helpers for test assertions
+ */
+interface TestResult<T> {
+  success: boolean;
+  data?: T;
+  error?: { code: string; message: string };
+}
+
+function getResultData<T>(result: TestResult<T>): T {
+  if (!result.success || !result.data) {
+    throw new Error('Expected success result');
+  }
+  return result.data;
+}
+
+function getResultError(result: TestResult<unknown>): { code: string; message: string } {
+  if (result.success || !result.error) {
+    throw new Error('Expected error result');
+  }
+  return result.error;
+}
+
 describe('PortalService', () => {
   const mockCompanyId = nanoid();
   const mockInvoiceId = nanoid();
@@ -67,11 +90,11 @@ describe('PortalService', () => {
       const result = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.token).toHaveLength(64);
-      expect((result as any).data.email).toBe(mockEmail);
-      expect((result as any).data.company_id).toBe(mockCompanyId);
-      expect((result as any).data.invoice_id).toBe(mockInvoiceId);
+      expect(getResultData(result)).toBeDefined();
+      expect(getResultData(result).token).toHaveLength(64);
+      expect(getResultData(result).email).toBe(mockEmail);
+      expect(getResultData(result).company_id).toBe(mockCompanyId);
+      expect(getResultData(result).invoice_id).toBe(mockInvoiceId);
     });
 
     it('should set expiration to 90 days from creation', async () => {
@@ -80,7 +103,7 @@ describe('PortalService', () => {
       expect(result.success).toBe(true);
 
       const expectedExpiry = 90 * 24 * 60 * 60 * 1000;
-      const actualExpiry = (result as any).data.expires_at - (result as any).data.created_at;
+      const actualExpiry = getResultData(result).expires_at - getResultData(result).created_at;
 
       // Allow for some milliseconds of test execution time
       expect(actualExpiry).toBeGreaterThanOrEqual(expectedExpiry - 1000);
@@ -102,14 +125,14 @@ describe('PortalService', () => {
       const result = await createPortalToken(mockCompanyId, 'non-existent-id', mockEmail);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should fail if invoice belongs to different company', async () => {
       const result = await createPortalToken('different-company-id', mockInvoiceId, mockEmail);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('PERMISSION_DENIED');
+      expect(getResultError(result).code).toBe('PERMISSION_DENIED');
     });
   });
 
@@ -118,36 +141,36 @@ describe('PortalService', () => {
       const createResult = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
       expect(createResult.success).toBe(true);
 
-      const validateResult = await validateToken((createResult as any).data.token, mockIp);
+      const validateResult = await validateToken(getResultData(createResult).token, mockIp);
 
       expect(validateResult.success).toBe(true);
-      expect((validateResult as any).data.token.id).toBe((createResult as any).data.id);
-      expect((validateResult as any).data.invoice.id).toBe(mockInvoiceId);
+      expect(getResultData(validateResult).token.id).toBe(getResultData(createResult).id);
+      expect(getResultData(validateResult).invoice.id).toBe(mockInvoiceId);
     });
 
     it('should increment access count on validation', async () => {
       const createResult = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
       expect(createResult.success).toBe(true);
 
-      const initialAccessCount = (createResult as any).data.access_count;
+      const initialAccessCount = getResultData(createResult).access_count;
 
-      await validateToken((createResult as any).data.token, mockIp);
-      await validateToken((createResult as any).data.token, mockIp);
+      await validateToken(getResultData(createResult).token, mockIp);
+      await validateToken(getResultData(createResult).token, mockIp);
 
-      const updatedToken = await db.portalTokens.get((createResult as any).data.id);
+      const updatedToken = await db.portalTokens.get(getResultData(createResult).id);
       expect(updatedToken?.access_count).toBe(initialAccessCount + 2);
     });
 
     it('should update last_accessed_at timestamp', async () => {
       const createResult = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
       expect(createResult.success).toBe(true);
-      expect((createResult as any).data.last_accessed_at).toBeNull();
+      expect(getResultData(createResult).last_accessed_at).toBeNull();
 
       const before = Date.now();
-      await validateToken((createResult as any).data.token, mockIp);
+      await validateToken(getResultData(createResult).token, mockIp);
       const after = Date.now();
 
-      const updatedToken = await db.portalTokens.get((createResult as any).data.id);
+      const updatedToken = await db.portalTokens.get(getResultData(createResult).id);
       expect(updatedToken?.last_accessed_at).toBeGreaterThanOrEqual(before);
       expect(updatedToken?.last_accessed_at).toBeLessThanOrEqual(after);
     });
@@ -156,7 +179,7 @@ describe('PortalService', () => {
       const result = await validateToken('non-existent-token-12345678901234567890123456789012345678901234', mockIp);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should fail for expired token', async () => {
@@ -164,26 +187,26 @@ describe('PortalService', () => {
       expect(createResult.success).toBe(true);
 
       // Manually expire the token
-      await db.portalTokens.update((createResult as any).data.id, {
+      await db.portalTokens.update(getResultData(createResult).id, {
         expires_at: Date.now() - 1000, // 1 second ago
       });
 
-      const validateResult = await validateToken((createResult as any).data.token, mockIp);
+      const validateResult = await validateToken(getResultData(createResult).token, mockIp);
 
       expect(validateResult.success).toBe(false);
-      expect((validateResult as any).error.code).toBe('SESSION_INVALID');
+      expect(getResultError(validateResult).code).toBe('SESSION_INVALID');
     });
 
     it('should fail for revoked token', async () => {
       const createResult = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
       expect(createResult.success).toBe(true);
 
-      await revokeToken((createResult as any).data.id);
+      await revokeToken(getResultData(createResult).id);
 
-      const validateResult = await validateToken((createResult as any).data.token, mockIp);
+      const validateResult = await validateToken(getResultData(createResult).token, mockIp);
 
       expect(validateResult.success).toBe(false);
-      expect((validateResult as any).error.code).toBe('SESSION_INVALID');
+      expect(getResultError(validateResult).code).toBe('SESSION_INVALID');
     });
 
     it('should enforce rate limiting at 100 requests/hour', async () => {
@@ -194,14 +217,14 @@ describe('PortalService', () => {
 
       // Make 100 requests (should all succeed)
       for (let i = 0; i < 100; i++) {
-        const result = await validateToken((createResult as any).data.token, testIp);
+        const result = await validateToken(getResultData(createResult).token, testIp);
         expect(result.success).toBe(true);
       }
 
       // 101st request should be rate limited
-      const rateLimitedResult = await validateToken((createResult as any).data.token, testIp);
+      const rateLimitedResult = await validateToken(getResultData(createResult).token, testIp);
       expect(rateLimitedResult.success).toBe(false);
-      expect((rateLimitedResult as any).error.code).toBe('RATE_LIMITED');
+      expect(getResultError(rateLimitedResult).code).toBe('RATE_LIMITED');
     });
   });
 
@@ -210,10 +233,10 @@ describe('PortalService', () => {
       const createResult = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
       expect(createResult.success).toBe(true);
 
-      const revokeResult = await revokeToken((createResult as any).data.id);
+      const revokeResult = await revokeToken(getResultData(createResult).id);
       expect(revokeResult.success).toBe(true);
 
-      const token = await db.portalTokens.get((createResult as any).data.id);
+      const token = await db.portalTokens.get(getResultData(createResult).id);
       expect(token?.revoked_at).toBeTruthy();
     });
 
@@ -221,8 +244,8 @@ describe('PortalService', () => {
       const createResult = await createPortalToken(mockCompanyId, mockInvoiceId, mockEmail);
       expect(createResult.success).toBe(true);
 
-      await revokeToken((createResult as any).data.id);
-      const result = await revokeToken((createResult as any).data.id);
+      await revokeToken(getResultData(createResult).id);
+      const result = await revokeToken(getResultData(createResult).id);
 
       expect(result.success).toBe(true);
     });
@@ -231,7 +254,7 @@ describe('PortalService', () => {
       const result = await revokeToken('non-existent-id');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 
@@ -243,7 +266,7 @@ describe('PortalService', () => {
       const result = await getInvoicePortalTokens(mockCompanyId, mockInvoiceId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(2);
+      expect(getResultData(result).length).toBe(2);
     });
 
     it('should not return deleted tokens', async () => {
@@ -251,14 +274,14 @@ describe('PortalService', () => {
       expect(createResult.success).toBe(true);
 
       // Soft delete the token
-      await db.portalTokens.update((createResult as any).data.id, {
+      await db.portalTokens.update(getResultData(createResult).id, {
         deleted_at: Date.now(),
       });
 
       const result = await getInvoicePortalTokens(mockCompanyId, mockInvoiceId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(0);
+      expect(getResultData(result).length).toBe(0);
     });
   });
 
@@ -268,16 +291,16 @@ describe('PortalService', () => {
       expect(createResult.success).toBe(true);
 
       // Manually expire the token
-      await db.portalTokens.update((createResult as any).data.id, {
+      await db.portalTokens.update(getResultData(createResult).id, {
         expires_at: Date.now() - 1000,
       });
 
       const cleanupResult = await cleanupExpiredTokens();
 
       expect(cleanupResult.success).toBe(true);
-      expect((cleanupResult as any).data).toBe(1);
+      expect(getResultData(cleanupResult)).toBe(1);
 
-      const token = await db.portalTokens.get((createResult as any).data.id);
+      const token = await db.portalTokens.get(getResultData(createResult).id);
       expect(token?.deleted_at).toBeTruthy();
     });
 
@@ -288,9 +311,9 @@ describe('PortalService', () => {
       const cleanupResult = await cleanupExpiredTokens();
 
       expect(cleanupResult.success).toBe(true);
-      expect((cleanupResult as any).data).toBe(0);
+      expect(getResultData(cleanupResult)).toBe(0);
 
-      const token = await db.portalTokens.get((createResult as any).data.id);
+      const token = await db.portalTokens.get(getResultData(createResult).id);
       expect(token?.deleted_at).toBeNull();
     });
   });
@@ -335,7 +358,7 @@ describe('PortalService', () => {
 
       // Make 10 requests
       for (let i = 0; i < 10; i++) {
-        await validateToken((createResult as any).data.token, testIp);
+        await validateToken(getResultData(createResult).token, testIp);
       }
 
       const status = getRateLimitStatus(testIp);
@@ -352,7 +375,7 @@ describe('PortalService', () => {
 
       // Make 100 requests
       for (let i = 0; i < 100; i++) {
-        await validateToken((createResult as any).data.token, testIp);
+        await validateToken(getResultData(createResult).token, testIp);
       }
 
       const status = getRateLimitStatus(testIp);

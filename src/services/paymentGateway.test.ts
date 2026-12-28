@@ -21,6 +21,29 @@ import {
 } from './paymentGateway';
 import { nanoid } from 'nanoid';
 
+/**
+ * Type helpers for test assertions
+ */
+interface TestResult<T> {
+  success: boolean;
+  data?: T;
+  error?: { code: string; message: string };
+}
+
+function getResultData<T>(result: TestResult<T>): T {
+  if (!result.success || !result.data) {
+    throw new Error('Expected success result');
+  }
+  return result.data;
+}
+
+function getResultError(result: TestResult<unknown>): { code: string; message: string } {
+  if (result.success || !result.error) {
+    throw new Error('Expected error result');
+  }
+  return result.error;
+}
+
 describe('PaymentGateway', () => {
   const mockCompanyId = nanoid();
   const mockInvoiceId = nanoid();
@@ -113,10 +136,10 @@ describe('PaymentGateway', () => {
       );
 
       expect(result.success).toBe(true);
-      expect((result as any).data.paymentId).toBeDefined();
-      expect((result as any).data.gatewayTransactionId).toBeDefined();
-      expect((result as any).data.clientSecret).toBeDefined();
-      expect((result as any).data.gatewayTransactionId).toMatch(/^pi_mock_/);
+      expect(getResultData(result).paymentId).toBeDefined();
+      expect(getResultData(result).gatewayTransactionId).toBeDefined();
+      expect(getResultData(result).clientSecret).toBeDefined();
+      expect(getResultData(result).gatewayTransactionId).toMatch(/^pi_mock_/);
     });
 
     it('should create a Square payment intent', async () => {
@@ -131,10 +154,10 @@ describe('PaymentGateway', () => {
       );
 
       expect(result.success).toBe(true);
-      expect((result as any).data.paymentId).toBeDefined();
-      expect((result as any).data.gatewayTransactionId).toBeDefined();
-      expect((result as any).data.checkoutUrl).toBeDefined();
-      expect((result as any).data.gatewayTransactionId).toMatch(/^sq_mock_/);
+      expect(getResultData(result).paymentId).toBeDefined();
+      expect(getResultData(result).gatewayTransactionId).toBeDefined();
+      expect(getResultData(result).checkoutUrl).toBeDefined();
+      expect(getResultData(result).gatewayTransactionId).toMatch(/^sq_mock_/);
     });
 
     it('should create a manual payment record', async () => {
@@ -149,8 +172,8 @@ describe('PaymentGateway', () => {
       );
 
       expect(result.success).toBe(true);
-      expect((result as any).data.paymentId).toBeDefined();
-      expect((result as any).data.gatewayTransactionId).toMatch(/^manual_/);
+      expect(getResultData(result).paymentId).toBeDefined();
+      expect(getResultData(result).gatewayTransactionId).toMatch(/^manual_/);
     });
 
     it('should store payment in database with PROCESSING status', async () => {
@@ -166,7 +189,7 @@ describe('PaymentGateway', () => {
 
       expect(result.success).toBe(true);
 
-      const payment = await db.payments.get((result as any).data.paymentId);
+      const payment = await db.payments.get(getResultData(result).paymentId);
       expect(payment).toBeDefined();
       expect(payment?.status).toBe('PROCESSING');
       expect(payment?.amount).toBe('110.00');
@@ -186,7 +209,7 @@ describe('PaymentGateway', () => {
       );
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should validate payment amount', async () => {
@@ -201,7 +224,7 @@ describe('PaymentGateway', () => {
       );
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('VALIDATION_ERROR');
+      expect(getResultError(result).code).toBe('VALIDATION_ERROR');
     });
   });
 
@@ -218,17 +241,17 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      const confirmResult = await confirmPayment((intentResult as any).data.paymentId, {
+      const confirmResult = await confirmPayment(getResultData(intentResult).paymentId, {
         type: 'card',
         last4: '4242',
         brand: 'Visa',
       });
 
       expect(confirmResult.success).toBe(true);
-      expect((confirmResult as any).data.status).toBe('SUCCEEDED');
-      expect((confirmResult as any).data.paid_at).toBeTruthy();
-      expect((confirmResult as any).data.payment_method_type).toBe('card');
-      expect((confirmResult as any).data.payment_method_last4).toBe('4242');
+      expect(getResultData(confirmResult).status).toBe('SUCCEEDED');
+      expect(getResultData(confirmResult).paid_at).toBeTruthy();
+      expect(getResultData(confirmResult).payment_method_type).toBe('card');
+      expect(getResultData(confirmResult).payment_method_last4).toBe('4242');
 
       // Check invoice is marked as paid
       const invoice = await db.invoices.get(mockInvoiceId);
@@ -248,18 +271,18 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      await confirmPayment((intentResult as any).data.paymentId);
-      const result = await confirmPayment((intentResult as any).data.paymentId);
+      await confirmPayment(getResultData(intentResult).paymentId);
+      const result = await confirmPayment(getResultData(intentResult).paymentId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.status).toBe('SUCCEEDED');
+      expect(getResultData(result).status).toBe('SUCCEEDED');
     });
 
     it('should fail for non-existent payment', async () => {
       const result = await confirmPayment('non-existent-payment-id');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 
@@ -277,13 +300,13 @@ describe('PaymentGateway', () => {
       expect(intentResult.success).toBe(true);
 
       const failResult = await failPayment(
-        (intentResult as any).data.paymentId,
+        getResultData(intentResult).paymentId,
         'Card declined'
       );
 
       expect(failResult.success).toBe(true);
-      expect((failResult as any).data.status).toBe('FAILED');
-      expect((failResult as any).data.error_message).toBe('Card declined');
+      expect(getResultData(failResult).status).toBe('FAILED');
+      expect(getResultData(failResult).error_message).toBe('Card declined');
     });
 
     it('should not mark invoice as paid', async () => {
@@ -298,7 +321,7 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      await failPayment((intentResult as any).data.paymentId, 'Card declined');
+      await failPayment(getResultData(intentResult).paymentId, 'Card declined');
 
       const invoice = await db.invoices.get(mockInvoiceId);
       expect(invoice?.status).not.toBe('PAID');
@@ -318,13 +341,13 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      await confirmPayment((intentResult as any).data.paymentId);
+      await confirmPayment(getResultData(intentResult).paymentId);
 
-      const refundResult = await refundPayment((intentResult as any).data.paymentId);
+      const refundResult = await refundPayment(getResultData(intentResult).paymentId);
 
       expect(refundResult.success).toBe(true);
-      expect((refundResult as any).data.status).toBe('REFUNDED');
-      expect((refundResult as any).data.refunded_at).toBeTruthy();
+      expect(getResultData(refundResult).status).toBe('REFUNDED');
+      expect(getResultData(refundResult).refunded_at).toBeTruthy();
     });
 
     it('should support partial refunds', async () => {
@@ -339,12 +362,12 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      await confirmPayment((intentResult as any).data.paymentId);
+      await confirmPayment(getResultData(intentResult).paymentId);
 
-      const refundResult = await refundPayment((intentResult as any).data.paymentId, '50.00');
+      const refundResult = await refundPayment(getResultData(intentResult).paymentId, '50.00');
 
       expect(refundResult.success).toBe(true);
-      expect((refundResult as any).data.status).toBe('REFUNDED');
+      expect(getResultData(refundResult).status).toBe('REFUNDED');
     });
 
     it('should fail to refund non-successful payment', async () => {
@@ -359,7 +382,7 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      const refundResult = await refundPayment((intentResult as any).data.paymentId);
+      const refundResult = await refundPayment(getResultData(intentResult).paymentId);
 
       expect(refundResult.success).toBe(false);
       expect((refundResult as any).error.code).toBe('CONSTRAINT_VIOLATION');
@@ -391,7 +414,7 @@ describe('PaymentGateway', () => {
       const result = await getInvoicePayments(mockCompanyId, mockInvoiceId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(2);
+      expect(getResultData(result).length).toBe(2);
     });
 
     it('should not return deleted payments', async () => {
@@ -407,14 +430,14 @@ describe('PaymentGateway', () => {
       expect(intentResult.success).toBe(true);
 
       // Soft delete the payment
-      await db.payments.update((intentResult as any).data.paymentId, {
+      await db.payments.update(getResultData(intentResult).paymentId, {
         deleted_at: Date.now(),
       });
 
       const result = await getInvoicePayments(mockCompanyId, mockInvoiceId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.length).toBe(0);
+      expect(getResultData(result).length).toBe(0);
     });
   });
 
@@ -431,17 +454,17 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      const result = await getPayment((intentResult as any).data.paymentId);
+      const result = await getPayment(getResultData(intentResult).paymentId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.id).toBe((intentResult as any).data.paymentId);
+      expect(getResultData(result).id).toBe(getResultData(intentResult).paymentId);
     });
 
     it('should fail for non-existent payment', async () => {
       const result = await getPayment('non-existent-id');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
 
     it('should not return deleted payment', async () => {
@@ -456,14 +479,14 @@ describe('PaymentGateway', () => {
       );
       expect(intentResult.success).toBe(true);
 
-      await db.payments.update((intentResult as any).data.paymentId, {
+      await db.payments.update(getResultData(intentResult).paymentId, {
         deleted_at: Date.now(),
       });
 
-      const result = await getPayment((intentResult as any).data.paymentId);
+      const result = await getPayment(getResultData(intentResult).paymentId);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 });
