@@ -110,9 +110,33 @@ vi.mock('argon2-browser', () => {
   }
 })
 
+// Define window type extension for argon2
+declare global {
+  interface Window {
+    argon2?: {
+      ArgonType: {
+        Argon2d: number;
+        Argon2i: number;
+        Argon2id: number;
+      };
+      hash(options: Argon2HashOptions): Promise<{ hash: Uint8Array; hashHex: string }>;
+    };
+  }
+}
+
+interface Argon2HashOptions {
+  pass: string;
+  salt: Uint8Array;
+  time: number;
+  mem: number;
+  parallelism: number;
+  hashLen: number;
+  type: number;
+}
+
 // Also add argon2 to window for legacy browser-style access
 if (typeof window !== 'undefined') {
-  (window as any).argon2 = {
+  window.argon2 = {
     ArgonType: {
       Argon2d: 0,
       Argon2i: 1,
@@ -163,13 +187,14 @@ if (typeof window !== 'undefined') {
 // Mock Recharts components for testing
 // Recharts doesn't render properly in jsdom because it needs to calculate SVG dimensions
 vi.mock('recharts', () => {
-  const React = require('react')
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const React = require('react') as typeof import('react')
   return {
-    ResponsiveContainer: ({ children }: any) => React.createElement('div', { className: 'recharts-wrapper recharts-responsive-container' }, children),
-    LineChart: ({ children }: any) => React.createElement('div', { className: 'recharts-wrapper' }, children),
-    BarChart: ({ children }: any) => React.createElement('div', { className: 'recharts-wrapper' }, children),
+    ResponsiveContainer: ({ children }: { children?: React.ReactNode }) => React.createElement('div', { className: 'recharts-wrapper recharts-responsive-container' }, children),
+    LineChart: ({ children }: { children?: React.ReactNode }) => React.createElement('div', { className: 'recharts-wrapper' }, children),
+    BarChart: ({ children }: { children?: React.ReactNode }) => React.createElement('div', { className: 'recharts-wrapper' }, children),
     Line: () => React.createElement('div', { className: 'recharts-line' }),
-    Bar: ({ dataKey }: any) => React.createElement('div', { className: 'recharts-bar', 'data-key': dataKey },
+    Bar: ({ dataKey }: { dataKey?: string }) => React.createElement('div', { className: 'recharts-bar', 'data-key': dataKey },
       React.createElement('div', { className: 'recharts-bar-rectangle' })
     ),
     XAxis: () => React.createElement('div', { className: 'recharts-xaxis', 'aria-hidden': 'true' }),
@@ -183,24 +208,40 @@ vi.mock('recharts', () => {
 // Mock brain.js (neural network library)
 // This allows tests to run without native compilation dependencies
 vi.mock('brain.js', () => {
-  class MockNeuralNetwork {
-    private model: any = null
+  interface NeuralNetworkModel {
+    trained?: boolean;
+    dataCount?: number;
+  }
 
-    constructor(_options?: any) {
+  interface TrainingData {
+    input: number[] | Record<string, number>;
+    output: number[] | Record<string, number>;
+  }
+
+  interface TrainingOptions {
+    iterations?: number;
+    errorThresh?: number;
+    log?: boolean;
+  }
+
+  class MockNeuralNetwork {
+    private model: NeuralNetworkModel = {}
+
+    constructor(_options?: Record<string, unknown>) {
       this.model = {}
     }
 
-    train(data: any[], _options?: any) {
+    train(data: TrainingData[], _options?: TrainingOptions) {
       // Store training data in mock model
       this.model = { trained: true, dataCount: data.length }
       return { error: 0.001, iterations: 100 }
     }
 
-    async trainAsync(data: any[], _options?: any) {
+    async trainAsync(data: TrainingData[], _options?: TrainingOptions) {
       return this.train(data, _options)
     }
 
-    run(input: any) {
+    run(input: number[] | Record<string, number>) {
       // Return mock predictions
       if (Array.isArray(input)) {
         return [0.8, 0.1, 0.1]
@@ -212,7 +253,7 @@ vi.mock('brain.js', () => {
       return this.model
     }
 
-    fromJSON(json: any) {
+    fromJSON(json: NeuralNetworkModel) {
       this.model = json
     }
   }

@@ -341,17 +341,27 @@ export function ContactWizardExample() {
  *
  * Shows how to integrate with popular form libraries.
  */
+interface FormData {
+  name: string;
+  parent_id: string | null;
+}
+
+interface FormErrors {
+  name?: { message?: string };
+  parent_id?: { message?: string };
+}
+
 export function ContactFormWithReactHookFormExample() {
   // Note: This is a conceptual example. In real usage, import from 'react-hook-form'
   const useForm = () => ({
-    register: (_name: string, _options?: any) => ({}),
-    handleSubmit: (fn: any) => (e: any) => {
+    register: (_name: string, _options?: { required?: boolean }) => ({}),
+    handleSubmit: (fn: (data: FormData) => void) => (e: React.FormEvent) => {
       e.preventDefault()
       fn({ name: 'Test', parent_id: null })
     },
-    formState: { errors: {} as any },
-    setValue: (_name: string, _value: any) => {},
-    watch: (_name: string) => null as any,
+    formState: { errors: {} as FormErrors },
+    setValue: (_name: string, _value: string | null) => {},
+    watch: (_name: string): string | null => null,
   })
 
   const {
@@ -364,7 +374,7 @@ export function ContactFormWithReactHookFormExample() {
 
   const parentId = watch('parent_id')
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: FormData) => {
     console.log('Form submitted:', data)
   }
 

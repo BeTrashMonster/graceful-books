@@ -8,11 +8,27 @@
  * This mock allows the build to succeed without breaking.
  */
 
+interface PDFInfo {
+  Title?: string;
+  Author?: string;
+  Subject?: string;
+  Creator?: string;
+  Producer?: string;
+  CreationDate?: string;
+  ModDate?: string;
+  [key: string]: string | undefined;
+}
+
+interface PDFMetadata {
+  _metadata?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
 export default async function pdfParse(_buffer: Buffer | ArrayBuffer): Promise<{
   numpages: number;
   numrender: number;
-  info: any;
-  metadata: any;
+  info: PDFInfo;
+  metadata: PDFMetadata;
   text: string;
   version: string;
 }> {

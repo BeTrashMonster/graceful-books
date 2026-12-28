@@ -12,14 +12,19 @@ export interface NeuralNetworkOptions {
   learningRate?: number
 }
 
+export interface TrainingStats {
+  iterations: number
+  error: number
+}
+
 export interface TrainingOptions {
   iterations?: number
   errorThresh?: number
-  log?: boolean | ((stats: any) => void)
+  log?: boolean | ((stats: TrainingStats) => void)
   logPeriod?: number
   learningRate?: number
   momentum?: number
-  callback?: (stats: any) => void
+  callback?: (stats: TrainingStats) => void
   callbackPeriod?: number
   timeout?: number
 }
@@ -29,8 +34,14 @@ export interface TrainingData {
   output: number[] | Record<string, number>
 }
 
+interface NeuralNetworkModel {
+  trained?: boolean
+  dataCount?: number
+  options?: TrainingOptions
+}
+
 export class NeuralNetwork {
-  private model: any = null
+  private model: NeuralNetworkModel = {}
 
   constructor(_options?: NeuralNetworkOptions) {
     this.model = {}
@@ -65,7 +76,7 @@ export class NeuralNetwork {
     return this.model
   }
 
-  fromJSON(json: any) {
+  fromJSON(json: NeuralNetworkModel) {
     this.model = json
   }
 }

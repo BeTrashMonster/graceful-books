@@ -274,10 +274,10 @@ export class KeyRotationService {
   private async countEntitiesForReEncryption(companyId: string): Promise<EntityTypeCount> {
     try {
       const [accounts, transactions, contacts, users] = await Promise.all([
-        db.accounts.where('company_id').equals(companyId).and((a: any) => !a.deleted_at).count(),
-        db.transactions.where('company_id').equals(companyId).and((t: any) => !t.deleted_at).count(),
-        db.contacts.where('company_id').equals(companyId).and((c: any) => !c.deleted_at).count(),
-        db.users.where('email').notEqual('').and((u: any) => !u.deleted_at).count(), // All users
+        db.accounts.where('company_id').equals(companyId).and((a) => !a.deleted_at).count(),
+        db.transactions.where('company_id').equals(companyId).and((t) => !t.deleted_at).count(),
+        db.contacts.where('company_id').equals(companyId).and((c) => !c.deleted_at).count(),
+        db.users.where('email').notEqual('').and((u) => !u.deleted_at).count(), // All users
       ]);
 
       return {
@@ -489,7 +489,7 @@ export class KeyRotationService {
       await db.companies.update(company.id, {
         // master_key_id: newMasterKeyId, // Uncomment when schema includes this field
         version_vector: incrementVersionVector(company.version_vector),
-      } as any);
+      });
     }
   }
 

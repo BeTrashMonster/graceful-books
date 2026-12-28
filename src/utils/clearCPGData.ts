@@ -183,18 +183,29 @@ export async function debugCategories(companyId: string) {
   return { all, active };
 }
 
+// Define window type extension for CPG utilities
+declare global {
+  interface Window {
+    clearCPGData?: typeof clearAllCPGData;
+    getCPGDataCounts?: typeof getCPGDataCounts;
+    debugCategories?: typeof debugCategories;
+    getCompanyId?: () => string | null;
+    restoreCPGData?: typeof restoreCPGData;
+  }
+}
+
 // Export for browser console use
 if (typeof window !== 'undefined') {
-  (window as any).clearCPGData = clearAllCPGData;
-  (window as any).getCPGDataCounts = getCPGDataCounts;
-  (window as any).debugCategories = debugCategories;
+  window.clearCPGData = clearAllCPGData;
+  window.getCPGDataCounts = getCPGDataCounts;
+  window.debugCategories = debugCategories;
 
   // Helper to get companyId from localStorage
-  (window as any).getCompanyId = () => {
+  window.getCompanyId = () => {
     try {
       const userData = localStorage.getItem('graceful_books_user');
       if (userData) {
-        const parsed = JSON.parse(userData);
+        const parsed = JSON.parse(userData) as { companyId?: string };
         return parsed.companyId || null;
       }
       return null;
@@ -205,7 +216,7 @@ if (typeof window !== 'undefined') {
   };
 
   // Add restore function
-  (window as any).restoreCPGData = restoreCPGData;
+  window.restoreCPGData = restoreCPGData;
 
   console.log('✅ CPG Data Utilities loaded. Available commands:');
   console.log('  - window.getCompanyId() - Get your current company ID');

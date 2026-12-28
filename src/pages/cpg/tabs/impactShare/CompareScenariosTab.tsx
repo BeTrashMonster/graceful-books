@@ -46,7 +46,33 @@ export function CompareScenariosTab() {
   // ========================================
   // State - Comparison Data
   // ========================================
-  const [comparisonData, setComparisonData] = useState<any>(null);
+  interface ScenarioComparisonItem {
+    id: string;
+    name: string;
+    method: string;
+  }
+
+  interface ProductScenarioData {
+    impactAmount: string;
+    totalCPU: string;
+    margin: string;
+    marginPercent: string;
+  }
+
+  interface ComparisonProduct {
+    productId: string;
+    productName: string;
+    retailPrice: string;
+    baseCPU: string;
+    scenarios: Record<string, ProductScenarioData | undefined>;
+  }
+
+  interface ComparisonData {
+    scenarios: ScenarioComparisonItem[];
+    products: ComparisonProduct[];
+  }
+
+  const [comparisonData, setComparisonData] = useState<ComparisonData | null>(null);
   const [comparing, setComparing] = useState(false);
 
   // ========================================
@@ -242,7 +268,7 @@ export function CompareScenariosTab() {
 
           {/* Scenario Headers */}
           <div className={styles.scenarioHeaders}>
-            {comparisonData.scenarios.map((scenario: any) => (
+            {comparisonData.scenarios.map((scenario) => (
               <div key={scenario.id} className={styles.scenarioHeader}>
                 <h3 className={styles.scenarioName}>{scenario.name}</h3>
                 <div className={styles.scenarioMethod}>{scenario.method}</div>
@@ -265,7 +291,7 @@ export function CompareScenariosTab() {
                   <th className={styles.productColumn}>Product</th>
                   <th>Retail</th>
                   <th>Base CPU</th>
-                  {comparisonData.scenarios.map((scenario: any) => (
+                  {comparisonData.scenarios.map((scenario) => (
                     <th key={scenario.id} className={styles.scenarioColumn}>
                       {scenario.name}
                     </th>
@@ -273,12 +299,12 @@ export function CompareScenariosTab() {
                 </tr>
               </thead>
               <tbody>
-                {comparisonData.products.map((product: any) => (
+                {comparisonData.products.map((product) => (
                   <tr key={product.productId}>
                     <td className={styles.productName}>{product.productName}</td>
                     <td className={styles.numericCell}>${product.retailPrice}</td>
                     <td className={styles.numericCell}>${product.baseCPU}</td>
-                    {comparisonData.scenarios.map((scenario: any) => {
+                    {comparisonData.scenarios.map((scenario) => {
                       const scenarioData = product.scenarios[scenario.id];
 
                       if (!scenarioData) {

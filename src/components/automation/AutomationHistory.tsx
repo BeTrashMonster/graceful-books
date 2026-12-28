@@ -300,30 +300,48 @@ function getTypeLabel(type: AutomationType): string {
   return labels[type]
 }
 
+interface CategorizationSuggestion {
+  suggestedCategoryName?: string;
+}
+
+interface RecurringSuggestion {
+  frequency?: string;
+}
+
+interface AnomalySuggestion {
+  description?: string;
+}
+
 function getSuggestionSummary(entry: AutomationHistoryEntry): string {
   if (entry.automationType === 'categorization') {
-    const data = entry.suggestionData as any
+    const data = entry.suggestionData as CategorizationSuggestion
     return data.suggestedCategoryName || 'Category suggestion'
   }
   if (entry.automationType === 'recurring') {
-    const data = entry.suggestionData as any
+    const data = entry.suggestionData as RecurringSuggestion
     return `${data.frequency} recurring`
   }
   if (entry.automationType === 'anomaly') {
-    const data = entry.suggestionData as any
+    const data = entry.suggestionData as AnomalySuggestion
     return data.description || 'Anomaly detected'
   }
   return '-'
 }
 
-function getStatusIcon(response: any): string {
+interface UserResponse {
+  accepted?: boolean;
+  dismissed?: boolean;
+  correctedCategoryId?: string;
+}
+
+function getStatusIcon(response: UserResponse): string {
   if (response.accepted) return '✓'
   if (response.dismissed) return '✗'
   if (response.correctedCategoryId) return '✎'
   return ''
 }
 
-function getStatusLabel(response: any): string {
+function getStatusLabel(response: UserResponse): string {
   if (response.accepted) return 'Accepted'
   if (response.dismissed) return 'Rejected'
   if (response.correctedCategoryId) return 'Corrected'
@@ -331,6 +349,6 @@ function getStatusLabel(response: any): string {
 }
 
 // Helper for clsx (simple implementation)
-function clsx(...args: any[]): string {
+function clsx(...args: (string | boolean | undefined | null)[]): string {
   return args.filter(Boolean).join(' ')
 }

@@ -482,7 +482,8 @@ export default function CPUTrendsTab({
     return sortedProducts.map(product => ({
       ...product,
       components: [...product.components].sort((a, b) => {
-        let aVal: any, bVal: any;
+        let aVal: string | number;
+        let bVal: string | number;
 
         switch (sortColumn) {
           case 'component':
@@ -509,12 +510,12 @@ export default function CPUTrendsTab({
             return 0;
         }
 
-        if (typeof aVal === 'string') {
+        if (typeof aVal === 'string' && typeof bVal === 'string') {
           return sortDirection === 'asc'
             ? aVal.localeCompare(bVal)
             : bVal.localeCompare(aVal);
         }
-        return sortDirection === 'asc' ? aVal - bVal : bVal - aVal;
+        return sortDirection === 'asc' ? (aVal as number) - (bVal as number) : (bVal as number) - (aVal as number);
       })
     }));
   }, [productTrends, sortColumn, sortDirection]);
@@ -542,7 +543,7 @@ export default function CPUTrendsTab({
       // Add price for each component at this timestamp (or null if no data)
       components.forEach(comp => {
         const priceAtTime = comp.priceHistory.find(p => p.date === timestamp);
-        dataPoint[comp.componentName] = priceAtTime ? priceAtTime.price : null as any;
+        (dataPoint as Record<string, string | number | null>)[comp.componentName] = priceAtTime ? priceAtTime.price : null;
       });
 
       return dataPoint;
@@ -700,7 +701,7 @@ export default function CPUTrendsTab({
         theme: 'grid', // Grid theme adds borders to all cells
       });
 
-      yPos = (doc as any).lastAutoTable.finalY + 5;
+      yPos = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
     });
 
     doc.save(`cpu-trends-${new Date().toISOString().split('T')[0]}.pdf`);
@@ -842,9 +843,9 @@ export default function CPUTrendsTab({
                         borderRadius: '6px',
                         fontSize: '0.875rem',
                       }}
-                      formatter={(value: any) => value ? `$${Number(value).toFixed(2)}` : 'N/A'}
+                      formatter={(value: number | string | null) => value ? `$${Number(value).toFixed(2)}` : 'N/A'}
                       labelStyle={{ fontWeight: 600, marginBottom: '0.5rem' }}
-                      itemSorter={(item: any) => -item.value}
+                      itemSorter={(item: { value?: number }) => -(item.value ?? 0)}
                     />
                     <Legend
                       wrapperStyle={{ fontSize: '0.75rem', paddingTop: '10px' }}

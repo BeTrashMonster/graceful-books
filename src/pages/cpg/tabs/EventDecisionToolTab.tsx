@@ -54,6 +54,48 @@ interface Product {
   laborCost: string;
 }
 
+interface VariantResult {
+  eventCostPerUnit: string;
+  cpuWithEvent: string;
+  laborCostPerUnit?: string;
+  totalCostWithLabor?: string;
+  netProfitMarginWithEvent: string;
+  netProfitMarginWithoutEvent?: string;
+  netProfitMarginWithLabor?: string;
+  marginQualityWithEvent: 'gutCheck' | 'good' | 'better' | 'best';
+  marginDifference?: string;
+}
+
+interface AnalysisResult {
+  eventId: string;
+  eventName: string;
+  location?: string;
+  eventStartDate: number;
+  eventEndDate: number;
+  eventCost: string;
+  travelingFees?: string;
+  laborEntries?: LaborEntry[];
+  variantResults: Record<string, VariantResult>;
+  totalEventCost: string;
+  totalActualLaborCost?: string;
+  totalOpportunityCost?: string;
+  totalUnits: string;
+  breakEvenUnits: string;
+  recommendation: 'go' | 'neutral' | 'caution';
+  recommendationReason?: string;
+}
+
+interface VariantEventDataItem {
+  retail_price?: number | string;
+  units_bringing?: number | string;
+  base_cpu?: number | string;
+  production_cpu?: number | string;
+  retailPrice?: string;
+  unitsBringing?: string;
+  baseCPU?: string;
+  productionCPU?: string;
+}
+
 interface EventDecisionToolTabProps {
   editEventId?: string | null;
 }
@@ -76,7 +118,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showProductDropdown, setShowProductDropdown] = useState(false);
@@ -199,7 +241,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
       const productData: Record<string, { retailPrice: string; unitsBringing: string; baseCPU: string; productionCPU: string }> = {};
 
       if (event.variant_event_data) {
-        Object.entries(event.variant_event_data).forEach(([name, data]: [string, any]) => {
+        Object.entries(event.variant_event_data as Record<string, VariantEventDataItem>).forEach(([name, data]) => {
           selectedProducts.push(name);
           productData[name] = {
             retailPrice: data.retail_price?.toString() || '0',
@@ -226,7 +268,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
       // Reconstruct analysis results from event data if they exist
       if (event.variant_event_results && Object.keys(event.variant_event_results).length > 0) {
         // Convert variant_event_results from snake_case to camelCase
-        const variantResults: Record<string, any> = {};
+        const variantResults: Record<string, VariantResult> = {};
         for (const [variantName, result] of Object.entries(event.variant_event_results)) {
           variantResults[variantName] = {
             eventCostPerUnit: result.event_cost_per_unit,
@@ -242,8 +284,8 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
         }
 
         // Calculate total units
-        const totalUnits = Object.values(event.variant_event_data || {}).reduce(
-          (sum, data: any) => sum + parseFloat(data.units_bringing || '0'),
+        const totalUnits = Object.values((event.variant_event_data || {}) as Record<string, VariantEventDataItem>).reduce(
+          (sum, data) => sum + parseFloat(String(data.units_bringing || '0')),
           0
         );
 
@@ -376,7 +418,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
 
   const handleSelectAllProducts = () => {
     const allProductNames = products.map(p => p.displayName);
-    const allProductData: Record<string, any> = {};
+    const allProductData: Record<string, { retailPrice: string; unitsBringing: string; baseCPU: string; productionCPU: string }> = {};
     products.forEach(p => {
       allProductData[p.displayName] = {
         retailPrice: p.msrp,
@@ -555,7 +597,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
       });
 
       // Prepare variant data - ensure all values are valid strings with numbers
-      const variantEventData: Record<string, any> = {};
+      const variantEventData: Record<string, VariantEventDataItem> = {};
       formData.selectedProducts.forEach(productName => {
         const data = formData.productData[productName];
         if (data) {
@@ -608,9 +650,9 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
       setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Analysis error:', err);
-      setError(err.message || 'Analysis failed');
+      setError(err instanceof Error ? err.message : 'Analysis failed');
     } finally {
       setIsLoading(false);
     }
@@ -1146,7 +1188,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
 
           {/* Product Comparisons */}
           <h3 className={styles.comparisonTitle}>Product Analysis</h3>
-          {Object.entries(analysisResult.variantResults).map(([productName, results]: [string, any]) => {
+          {Object.entries(analysisResult.variantResults).map(([productName, results]) => {
             const retailPrice = parseFloat(formData.productData[productName]?.retailPrice || '0');
             const materialCPU = parseFloat(formData.productData[productName]?.baseCPU || '0');
             const productionCPU = parseFloat(formData.productData[productName]?.productionCPU || '0');

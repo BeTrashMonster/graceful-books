@@ -153,9 +153,18 @@ export async function resetEverything(): Promise<void> {
   }
 }
 
+// Define window type extension for dev utilities
+declare global {
+  interface Window {
+    devResetCOA?: typeof resetChartOfAccounts;
+    devResetCompany?: typeof resetCompanyData;
+    devResetAll?: typeof resetEverything;
+  }
+}
+
 // Add to window for easy console access
 if (typeof window !== 'undefined') {
-  (window as any).devResetCOA = resetChartOfAccounts;
-  (window as any).devResetCompany = resetCompanyData;
-  (window as any).devResetAll = resetEverything;
+  window.devResetCOA = resetChartOfAccounts;
+  window.devResetCompany = resetCompanyData;
+  window.devResetAll = resetEverything;
 }

@@ -185,9 +185,9 @@ export class MultiUserAuditService {
       const auditLog: Omit<AuditLog, 'id'> = {
         company_id: metadata.companyId || '',
         user_id: metadata.actorUserId || '',
-        entity_type: (metadata.targetResource || 'SYSTEM') as any,
+        entity_type: (metadata.targetResource || 'SYSTEM') as AuditLog['entity_type'],
         entity_id: metadata.targetResourceId || '',
-        action: eventType as any,
+        action: eventType as unknown as AuditLog['action'],
         before_value: null,
         after_value: metadata.changes ? JSON.stringify(metadata.changes) : null,
         changed_fields: metadata.changes ? Object.keys(metadata.changes) : [],
@@ -201,7 +201,7 @@ export class MultiUserAuditService {
       };
 
       // Note: AuditLog doesn't have version_vector as it's immutable
-      const id = await db.auditLogs.add(auditLog as any);
+      const id = await db.auditLogs.add(auditLog);
 
       log.debug('Audit event logged', {
         eventType,
@@ -575,7 +575,7 @@ export class MultiUserAuditService {
       const paginatedResults = results.slice(offset, offset + limit);
 
       return {
-        events: paginatedResults as any,
+        events: paginatedResults,
         total,
         hasMore: offset + limit < total,
       };
