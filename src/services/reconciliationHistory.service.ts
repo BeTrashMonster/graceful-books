@@ -433,11 +433,11 @@ export async function saveReconciliationRecord(
         reopened_reason: fullRecord.reopened_reason
           ? await encryptionService.encrypt(fullRecord.reopened_reason)
           : null,
-      } as any;
+      } as unknown as ReconciliationRecord;
     }
 
     // Store in database
-    await db.reconciliation_records?.add(encryptedRecord as any);
+    await db.reconciliation_records?.add(encryptedRecord as ReconciliationRecord);
 
     // Audit log
     await logCreate(
@@ -498,7 +498,7 @@ export async function getReconciliationRecord(
     if (context?.encryptionService) {
       const { encryptionService } = context;
       // Note: In database, encrypted fields are stored as strings but typed as their decrypted types
-      const encrypted = record as any;
+      const encrypted = record as unknown as Record<string, string>;
       decryptedRecord = {
         ...record,
         beginning_balance: parseFloat(await encryptionService.decrypt(encrypted.beginning_balance)),
@@ -558,13 +558,13 @@ export async function getAccountReconciliationHistory(
     const summaries: ReconciliationHistorySummary[] = [];
 
     for (const record of records) {
-      let discrepancy = record.discrepancy as any;
+      let discrepancy = record.discrepancy as unknown as number;
       let matchedCount = 0;
       let unmatchedCount = 0;
 
       if (context?.encryptionService) {
         const { encryptionService } = context;
-        const encrypted = record as any;
+        const encrypted = record as unknown as Record<string, string>;
         discrepancy = parseFloat(await encryptionService.decrypt(encrypted.discrepancy));
         const matched = JSON.parse(await encryptionService.decrypt(encrypted.matched_transactions));
         const unmatchedStmt = JSON.parse(
@@ -630,13 +630,13 @@ export async function getRecentReconciliations(
     const summaries: ReconciliationHistorySummary[] = [];
 
     for (const record of limited) {
-      let discrepancy = record.discrepancy as any;
+      let discrepancy = record.discrepancy as unknown as number;
       let matchedCount = 0;
       let unmatchedCount = 0;
 
       if (context?.encryptionService) {
         const { encryptionService } = context;
-        const encrypted = record as any;
+        const encrypted = record as unknown as Record<string, string>;
         discrepancy = parseFloat(await encryptionService.decrypt(encrypted.discrepancy));
         const matched = JSON.parse(await encryptionService.decrypt(encrypted.matched_transactions));
         const unmatchedStmt = JSON.parse(
@@ -713,10 +713,10 @@ export async function reopenReconciliation(
       encryptedUpdate = {
         ...updated,
         reopened_reason: await encryptionService.encrypt(reason),
-      } as any;
+      } as unknown as ReconciliationRecord;
     }
 
-    await db.reconciliation_records?.put(encryptedUpdate as any);
+    await db.reconciliation_records?.put(encryptedUpdate as ReconciliationRecord);
 
     // Audit log
     await logUpdate(
@@ -846,7 +846,7 @@ export async function getUnreconciledDashboard(
     const accounts = await db.accounts
       .where('company_id')
       .equals(companyId)
-      .and((acc) => acc.type === ('ASSET' as any) && acc.active && !acc.deleted_at)
+      .and((acc) => acc.type === 'ASSET' && acc.active && !acc.deleted_at)
       .toArray();
 
     const dashboard: UnreconciledDashboard = {

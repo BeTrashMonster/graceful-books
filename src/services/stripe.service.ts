@@ -45,7 +45,7 @@ export function initializeStripe(): void {
   }
 
   stripe = new Stripe(stripeSecretKey, {
-    apiVersion: '2025-12-15.clover' as any,
+    apiVersion: '2025-12-18.acacia' as Stripe.LatestApiVersion,
     typescript: true,
   });
 
@@ -371,7 +371,7 @@ export async function addPaymentMethod(
       id: crypto.randomUUID(),
       user_id: params.userId,
       stripe_payment_method_id: params.stripePaymentMethodId,
-      type: stripePaymentMethod.type as any,
+      type: stripePaymentMethod.type,
       card_brand: stripePaymentMethod.card?.brand || null,
       card_last4: stripePaymentMethod.card?.last4 || null,
       card_exp_month: stripePaymentMethod.card?.exp_month || null,
@@ -513,8 +513,8 @@ async function handleSubscriptionUpdated(
 
   await db.subscriptions.update(subscription.id, {
     status: stripeSubscription.status as SubscriptionStatus,
-    current_period_start: (stripeSubscription as any).current_period_start * 1000,
-    current_period_end: (stripeSubscription as any).current_period_end * 1000,
+    current_period_start: stripeSubscription.current_period_start * 1000,
+    current_period_end: stripeSubscription.current_period_end * 1000,
     cancel_at_period_end: stripeSubscription.cancel_at_period_end,
     canceled_at: stripeSubscription.canceled_at
       ? stripeSubscription.canceled_at * 1000
@@ -570,9 +570,20 @@ async function handleInvoicePaymentSucceeded(
       updated_at: now,
     });
   } else {
+    const subscriptionId = typeof invoice.subscription === 'string'
+      ? invoice.subscription
+      : invoice.subscription?.id;
+
+    if (!subscriptionId) {
+      stripeLogger.warn('No subscription ID found for invoice', {
+        invoiceId: invoice.id,
+      });
+      return;
+    }
+
     const subscription = await db.subscriptions
       .where('stripe_subscription_id')
-      .equals((invoice as any).subscription as string)
+      .equals(subscriptionId)
       .first();
 
     if (!subscription) {
@@ -613,9 +624,20 @@ async function handleInvoicePaymentSucceeded(
 async function handleInvoicePaymentFailed(
   invoice: Stripe.Invoice
 ): Promise<void> {
+  const subscriptionId = typeof invoice.subscription === 'string'
+    ? invoice.subscription
+    : invoice.subscription?.id;
+
+  if (!subscriptionId) {
+    stripeLogger.warn('No subscription ID found for failed invoice', {
+      invoiceId: invoice.id,
+    });
+    return;
+  }
+
   const subscription = await db.subscriptions
     .where('stripe_subscription_id')
-    .equals((invoice as any).subscription as string)
+    .equals(subscriptionId)
     .first();
 
   if (!subscription) {
@@ -678,26 +700,27 @@ function getPriceIdForAmount(_amount: number): string {
 /**
  * Handle Stripe errors and convert to BillingError
  */
-function handleStripeError(error: any): BillingError {
-  if (error.type === 'StripeCardError') {
+function handleStripeError(error: unknown): BillingError {
+  const stripeError = error as { type?: string; message?: string; code?: string };
+  if (stripeError.type === 'StripeCardError') {
     return {
       type: 'card_declined',
-      message: error.message,
-      code: error.code,
-      details: error,
+      message: stripeError.message ?? 'Card declined',
+      code: stripeError.code,
+      details: stripeError,
     };
-  } else if (error.type === 'StripeInvalidRequestError') {
+  } else if (stripeError.type === 'StripeInvalidRequestError') {
     return {
       type: 'payment_method_invalid',
-      message: error.message,
-      code: error.code,
-      details: error,
+      message: stripeError.message ?? 'Invalid request',
+      code: stripeError.code,
+      details: stripeError,
     };
   } else {
     return {
       type: 'stripe_api_error',
-      message: error.message || 'An error occurred with Stripe',
-      details: error,
+      message: stripeError.message || 'An error occurred with Stripe',
+      details: stripeError,
     };
   }
 }

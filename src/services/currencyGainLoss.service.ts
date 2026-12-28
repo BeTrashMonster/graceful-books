@@ -28,6 +28,7 @@ import type {
 } from '../types/currency.types';
 import { GainLossType } from '../types/currency.types';
 import type { IExchangeRateService } from './exchangeRate.service';
+import type { TreasureChestDB } from '../db/database';
 
 // Configure Decimal.js for 28 decimal places precision
 Decimal.set({ precision: 28, rounding: Decimal.ROUND_HALF_UP });
@@ -104,7 +105,7 @@ export class CurrencyGainLossService implements ICurrencyGainLossService {
   constructor(
     private exchangeRateService: IExchangeRateService,
     private companyId: string,
-    _db: any // Dexie database instance - unused for now
+    _db: TreasureChestDB // Dexie database instance - unused for now
   ) {}
 
   /**

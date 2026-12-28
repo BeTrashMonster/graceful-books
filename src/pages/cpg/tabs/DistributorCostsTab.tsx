@@ -39,6 +39,60 @@ import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 import jsPDF from 'jspdf';
 import styles from '../Distribution.module.css';
 
+/** Fee breakdown item */
+interface FeeBreakdownItem {
+  feeId: string;
+  feeName: string;
+  feeAmount: string;
+}
+
+/** Selected fee item */
+interface SelectedFeeItem {
+  feeId: string;
+  description: string;
+  unit: string;
+  amount: string;
+  quantity?: string;
+}
+
+/** Pallet product item */
+interface PalletProductItem {
+  product_name: string;
+  quantity: number;
+  price_per_unit: string;
+}
+
+/** Pallet data item */
+interface PalletDataItem {
+  pallet_number: number;
+  units_per_pallet: number;
+  products: PalletProductItem[];
+}
+
+/** Full calculation structure from db.cpgDistributionCalculations */
+interface FullCalculation {
+  id: string;
+  invoice_number?: string;
+  is_draft?: boolean;
+  num_pallets: string;
+  units_per_pallet: string;
+  variant_data: Record<string, { base_cpu: string; price_per_unit: string; quantity?: number }>;
+  variant_results?: Record<string, { total_cpu: string; net_profit_margin: string; msrp?: string }>;
+  fee_breakdown?: Array<{ feeId: string; feeName: string; feeAmount: string }>;
+  selected_fees?: Array<{ feeId: string; description: string; unit: string; amount: string; quantity?: string }>;
+  pallet_data?: Array<{
+    pallet_number: number;
+    units_per_pallet: number;
+    products: Array<{ product_name: string; quantity: number; price_per_unit: string }>;
+  }>;
+  total_distribution_cost: string;
+  distribution_cost_per_unit: string;
+  invoice_total_amount?: string;
+  payment_status?: string;
+  amount_paid?: string;
+  notes?: string;
+}
+
 interface DistributorCostsTabProps {
   companyId: string;
 }
@@ -68,7 +122,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
   const [distributors, setDistributors] = useState<CPGDistributor[]>([]);
   const [distributorTrend, setDistributorTrend] = useState<DistributorCostTrend | null>(null);
   const [compareDistributorTrend, setCompareDistributorTrend] = useState<DistributorCostTrend | null>(null);
-  const [fullCalculations, setFullCalculations] = useState<any[]>([]);
+  const [fullCalculations, setFullCalculations] = useState<FullCalculation[]>([]);
 
   const [visibleColumns, setVisibleColumns] = useState<string[]>([
     'date',
@@ -230,7 +284,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
   };
 
   // Export functions
-  const exportSummaryToCSV = (trend: DistributorCostTrend, fullCalcs: any[]) => {
+  const exportSummaryToCSV = (trend: DistributorCostTrend, fullCalcs: FullCalculation[]) => {
     // Create CSV content
     const headers = ['Date', 'Invoice #', 'Products', 'Pallets', 'Units/Pallet', 'Total Units', 'Total Cost', 'Cost Per Unit'];
     const rows = trend.data_points.map(point => {
@@ -269,7 +323,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     document.body.removeChild(link);
   };
 
-  const exportDetailedToCSV = (trend: DistributorCostTrend, fullCalcs: any[]) => {
+  const exportDetailedToCSV = (trend: DistributorCostTrend, fullCalcs: FullCalculation[]) => {
     const rows: string[] = [];
 
     // Export header
@@ -310,12 +364,12 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
 
         let feesTotal = 0;
         // Need to match fee_breakdown with selected_fees to get quantity info
-        calc.fee_breakdown.forEach((fee: any) => {
+        calc.fee_breakdown.forEach((fee: FeeBreakdownItem) => {
           const feeAmount = parseFloat(fee.feeAmount);
           feesTotal += feeAmount;
 
           // Find matching selected_fee to get unit amount and quantity
-          const selectedFee = calc.selected_fees?.find((sf: any) => sf.feeId === fee.feeId);
+          const selectedFee = calc.selected_fees?.find((sf: SelectedFeeItem) => sf.feeId === fee.feeId);
           let qty = '1';
           let unitAmount = fee.feeAmount;
 
@@ -347,9 +401,9 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         rows.push('PALLET BREAKDOWN');
         rows.push('');
 
-        calc.pallet_data.forEach((pallet: any) => {
+        calc.pallet_data.forEach((pallet: PalletDataItem) => {
           rows.push(`Pallet ${pallet.pallet_number} (${pallet.units_per_pallet} units total)`);
-          pallet.products.forEach((product: any) => {
+          pallet.products.forEach((product: PalletProductItem) => {
             rows.push(`  ${product.product_name},${product.quantity} units,$${parseFloat(product.price_per_unit).toFixed(2)}/unit`);
           });
           rows.push('');
@@ -382,8 +436,8 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         const palletLookup: Record<string, { pallet_number: number, quantity: number }> = {};
 
         if (calc.pallet_data && calc.pallet_data.length > 0) {
-          calc.pallet_data.forEach((pallet: any) => {
-            pallet.products.forEach((product: any) => {
+          calc.pallet_data.forEach((pallet: PalletDataItem) => {
+            pallet.products.forEach((product: PalletProductItem) => {
               palletLookup[product.product_name] = {
                 pallet_number: pallet.pallet_number,
                 quantity: product.quantity  // Quantity of THIS product, not total units on pallet
@@ -430,7 +484,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     document.body.removeChild(link);
   };
 
-  const exportSummaryToPDF = async (trend: DistributorCostTrend, fullCalcs: any[]) => {
+  const exportSummaryToPDF = async (trend: DistributorCostTrend, fullCalcs: FullCalculation[]) => {
     const doc = new jsPDF();
 
     // Title
@@ -528,7 +582,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     doc.save(`distributor-costs-SUMMARY-${trend.distributor_name}-${Date.now()}.pdf`);
   };
 
-  const exportDetailedToPDF = async (trend: DistributorCostTrend, fullCalcs: any[]) => {
+  const exportDetailedToPDF = async (trend: DistributorCostTrend, fullCalcs: FullCalculation[]) => {
     const doc = new jsPDF();
 
     // Title page
@@ -616,7 +670,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         y += 5;
 
         let feesTotal = 0;
-        calc.fee_breakdown.forEach((fee: any) => {
+        calc.fee_breakdown.forEach((fee: FeeBreakdownItem) => {
           if (y > 270) {
             doc.addPage();
             y = 20;
@@ -626,7 +680,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
           feesTotal += feeAmount;
 
           // Find matching selected_fee to get unit amount and quantity
-          const selectedFee = calc.selected_fees?.find((sf: any) => sf.feeId === fee.feeId);
+          const selectedFee = calc.selected_fees?.find((sf: SelectedFeeItem) => sf.feeId === fee.feeId);
           let qty = '1';
           let unitAmount = fee.feeAmount;
 
@@ -676,7 +730,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         y += 7;
 
         doc.setFontSize(9);
-        calc.pallet_data.forEach((pallet: any) => {
+        calc.pallet_data.forEach((pallet: PalletDataItem) => {
           if (y > 260) {
             doc.addPage();
             y = 20;
@@ -687,7 +741,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
           y += 5;
 
           doc.setFontSize(9);
-          pallet.products.forEach((product: any) => {
+          pallet.products.forEach((product: PalletProductItem) => {
             if (y > 270) {
               doc.addPage();
               y = 20;
@@ -742,7 +796,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         doc.text('Product/Variant Breakdown', 14, y);
         y += 7;
 
-        Object.entries(calc.variant_data).forEach(([variant, varData]: [string, any]) => {
+        Object.entries(calc.variant_data).forEach(([variant, varData]) => {
           if (y > 250) {
             doc.addPage();
             y = 20;
@@ -823,7 +877,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     doc.save(`distributor-costs-DETAILED-${trend.distributor_name}-${Date.now()}.pdf`);
   };
 
-  const exportDataTableCSV = (trend: DistributorCostTrend, fullCalcs: any[]) => {
+  const exportDataTableCSV = (trend: DistributorCostTrend, fullCalcs: FullCalculation[]) => {
     // Create a flat table format perfect for pivot tables
     const rows: string[] = [];
 
@@ -859,8 +913,8 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
       // Build product lookup from pallet_data for accurate quantities
       const productLookup: Record<string, { pallet_number: number, quantity: number }> = {};
       if (calc.pallet_data && calc.pallet_data.length > 0) {
-        calc.pallet_data.forEach((pallet: any) => {
-          pallet.products.forEach((product: any) => {
+        calc.pallet_data.forEach((pallet: PalletDataItem) => {
+          pallet.products.forEach((product: PalletProductItem) => {
             productLookup[product.product_name] = {
               pallet_number: pallet.pallet_number,
               quantity: product.quantity
@@ -891,7 +945,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         // Create a row for each fee (or one row if no fees)
         // Use calculated fee_breakdown instead of selected_fees
         if (calc.fee_breakdown && calc.fee_breakdown.length > 0) {
-          calc.fee_breakdown.forEach((fee: any) => {
+          calc.fee_breakdown.forEach((fee: FeeBreakdownItem) => {
             rows.push([
               `"${formatDate(point.date)}"`,
               calc.invoice_number || 'N/A',
@@ -1465,7 +1519,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
 
                         // Combine data points from both distributors if comparing
                         if (showComparison && compareDistributorTrend) {
-                          const allDataPoints: any[] = [];
+                          const allDataPoints: Array<Record<string, unknown>> = [];
 
                           const compareAvgCostPerUnit = compareDistributorTrend.data_points.reduce((sum, point) =>
                             sum + parseFloat(point.distribution_cost_per_unit), 0
@@ -1655,7 +1709,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                           fill="#10b981"
                           opacity={0.6}
                           name="Volume (Units)"
-                          shape={(props: any) => {
+                          shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: { isAboveAverage?: boolean } }) => {
                             const { x, y, width, height, payload } = props;
                             const fill = payload.isAboveAverage ? '#ef4444' : '#10b981';
                             return <rect x={x} y={y} width={width} height={height} fill={fill} opacity={0.6} />;
@@ -1738,7 +1792,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                           <XAxis dataKey="metric" />
                           <YAxis label={{ value: 'Cost ($)', angle: -90, position: 'insideLeft' }} />
                           <Tooltip
-                            formatter={(value: any) => `$${value.toFixed(2)}`}
+                            formatter={(value: number) => `$${value.toFixed(2)}`}
                             contentStyle={{
                               backgroundColor: '#fff',
                               border: '1px solid #e5e7eb',

@@ -29,6 +29,17 @@ import {
   SCENARIO_SHARES_TABLE,
   SCENARIO_COMMENTS_TABLE,
 } from '../../db/schema/scenarios.schema';
+import type { Table } from 'dexie';
+
+/** Type-safe accessor for dynamic tables */
+type DynamicDb = {
+  [key: string]: Table<unknown, string>;
+};
+
+/** Get a dynamic table from the database */
+function getTable<T>(tableName: string): Table<T, string> {
+  return (db as unknown as DynamicDb)[tableName] as Table<T, string>;
+}
 
 /**
  * Push scenario to client
@@ -50,7 +61,7 @@ export async function pushScenarioToClient(
   allowClientEdit: boolean = false
 ): Promise<ScenarioShare> {
   // Fetch scenario
-  const scenario = await (db as any)[SCENARIOS_TABLE].get(scenarioId);
+  const scenario = await getTable<Scenario>(SCENARIOS_TABLE).get(scenarioId);
   if (!scenario) {
     throw new Error(`Scenario ${scenarioId} not found`);
   }
@@ -64,7 +75,7 @@ export async function pushScenarioToClient(
   }
 
   // Check if already shared with this client
-  const existingShare = await (db as any)[SCENARIO_SHARES_TABLE]
+  const existingShare = await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where(['scenario_id', 'shared_with_user_id'])
     .equals([scenarioId, clientUserId])
     .first();
@@ -82,7 +93,7 @@ export async function pushScenarioToClient(
       updated_at: Date.now(),
     };
 
-    await (db as any)[SCENARIO_SHARES_TABLE].put(share);
+    await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE).put(share);
   } else {
     // Create new share
     share = {
@@ -101,11 +112,11 @@ export async function pushScenarioToClient(
       deleted_at: null,
     };
 
-    await (db as any)[SCENARIO_SHARES_TABLE].add(share);
+    await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE).add(share);
   }
 
   // Update scenario status
-  await (db as any)[SCENARIOS_TABLE].update(scenarioId, {
+  await getTable<Scenario>(SCENARIOS_TABLE).update(scenarioId, {
     status: 'shared',
     client_id: clientUserId,
     updated_at: Date.now(),
@@ -146,7 +157,7 @@ export async function markScenarioViewed(
   scenarioId: string,
   clientUserId: string
 ): Promise<void> {
-  const share = await (db as any)[SCENARIO_SHARES_TABLE]
+  const share = await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where(['scenario_id', 'shared_with_user_id'])
     .equals([scenarioId, clientUserId])
     .first();
@@ -156,7 +167,7 @@ export async function markScenarioViewed(
   }
 
   if (!share.viewed_at) {
-    await (db as any)[SCENARIO_SHARES_TABLE].update(share.id, {
+    await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE).update(share.id, {
       status: 'viewed',
       viewed_at: Date.now(),
       updated_at: Date.now(),
@@ -190,16 +201,16 @@ export async function addScenarioComment(
     deleted_at: null,
   };
 
-  await (db as any)[SCENARIO_COMMENTS_TABLE].add(comment);
+  await getTable<ScenarioComment>(SCENARIO_COMMENTS_TABLE).add(comment);
 
   // Update share status to 'commented' if client commented
-  const share = await (db as any)[SCENARIO_SHARES_TABLE]
+  const share = await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where(['scenario_id', 'shared_with_user_id'])
     .equals([scenarioId, userId])
     .first();
 
   if (share && share.status === 'viewed') {
-    await (db as any)[SCENARIO_SHARES_TABLE].update(share.id, {
+    await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE).update(share.id, {
       status: 'commented',
       responded_at: Date.now(),
       updated_at: Date.now(),
@@ -219,7 +230,7 @@ export async function acceptScenario(
   scenarioId: string,
   clientUserId: string
 ): Promise<void> {
-  const share = await (db as any)[SCENARIO_SHARES_TABLE]
+  const share = await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where(['scenario_id', 'shared_with_user_id'])
     .equals([scenarioId, clientUserId])
     .first();
@@ -228,14 +239,14 @@ export async function acceptScenario(
     throw new Error('Scenario share not found');
   }
 
-  await (db as any)[SCENARIO_SHARES_TABLE].update(share.id, {
+  await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE).update(share.id, {
     status: 'accepted',
     responded_at: Date.now(),
     updated_at: Date.now(),
   });
 
   // Update scenario status
-  await (db as any)[SCENARIOS_TABLE].update(scenarioId, {
+  await getTable<Scenario>(SCENARIOS_TABLE).update(scenarioId, {
     status: 'implemented',
     updated_at: Date.now(),
   });
@@ -253,7 +264,7 @@ export async function declineScenario(
   clientUserId: string,
   reason?: string
 ): Promise<void> {
-  const share = await (db as any)[SCENARIO_SHARES_TABLE]
+  const share = await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where(['scenario_id', 'shared_with_user_id'])
     .equals([scenarioId, clientUserId])
     .first();
@@ -262,7 +273,7 @@ export async function declineScenario(
     throw new Error('Scenario share not found');
   }
 
-  await (db as any)[SCENARIO_SHARES_TABLE].update(share.id, {
+  await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE).update(share.id, {
     status: 'declined',
     responded_at: Date.now(),
     updated_at: Date.now(),
@@ -286,13 +297,13 @@ export async function getScenarioClientView(
   clientUserId: string
 ): Promise<ScenarioClientView> {
   // Fetch scenario
-  const scenario = await (db as any)[SCENARIOS_TABLE].get(scenarioId);
+  const scenario = await getTable<Scenario>(SCENARIOS_TABLE).get(scenarioId);
   if (!scenario) {
     throw new Error(`Scenario ${scenarioId} not found`);
   }
 
   // Fetch share
-  const share = await (db as any)[SCENARIO_SHARES_TABLE]
+  const share = await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where(['scenario_id', 'shared_with_user_id'])
     .equals([scenarioId, clientUserId])
     .first();
@@ -313,7 +324,7 @@ export async function getScenarioClientView(
   // Fetch baseline and calculate projection
   // (This would integrate with scenarioCalculator.service in production)
   // TODO: Generate actual baseline snapshot from scenarioCalculator
-  const projection: ScenarioProjection = {} as any; // Placeholder
+  const projection: ScenarioProjection = {} as ScenarioProjection; // Placeholder
 
   // Fetch notes
   const notes = await db.scenario_notes
@@ -323,10 +334,10 @@ export async function getScenarioClientView(
     .toArray();
 
   // Fetch comments
-  const comments = await (db as any)[SCENARIO_COMMENTS_TABLE]
+  const comments = await getTable<ScenarioComment>(SCENARIO_COMMENTS_TABLE)
     .where('scenario_id')
     .equals(scenarioId)
-    .and((comment: any) => comment.deleted_at === null)
+    .and((comment: ScenarioComment) => comment.deleted_at === null)
     .sortBy('created_at');
 
   // Build summary
@@ -384,19 +395,19 @@ export async function getClientScenarios(
   clientUserId: string,
   status?: ScenarioShareStatus
 ): Promise<Array<Scenario & { share_status: ScenarioShareStatus }>> {
-  let query = (db as any)[SCENARIO_SHARES_TABLE]
+  let query = getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where('shared_with_user_id')
     .equals(clientUserId);
 
   if (status) {
-    query = query.and((share: any) => share.status === status);
+    query = query.and((share: ScenarioShare) => share.status === status);
   }
 
   const shares = await query.toArray();
 
   const scenarios = await Promise.all(
-    shares.map(async (share: any) => {
-      const scenario = await (db as any)[SCENARIOS_TABLE].get(share.scenario_id);
+    shares.map(async (share: ScenarioShare) => {
+      const scenario = await getTable<Scenario>(SCENARIOS_TABLE).get(share.scenario_id);
       return scenario
         ? {
             ...scenario,
@@ -406,9 +417,7 @@ export async function getClientScenarios(
     })
   );
 
-  return scenarios.filter((s: any) => s !== null) as Array<
-    Scenario & { share_status: ScenarioShareStatus }
-  >;
+  return scenarios.filter((s): s is Scenario & { share_status: ScenarioShareStatus } => s !== null);
 }
 
 /**
@@ -427,16 +436,16 @@ export async function getClientResponseSummary(scenarioId: string): Promise<{
   declined: number;
   latest_comments: ScenarioComment[];
 }> {
-  const shares = await (db as any)[SCENARIO_SHARES_TABLE]
+  const shares = await getTable<ScenarioShare>(SCENARIO_SHARES_TABLE)
     .where('scenario_id')
     .equals(scenarioId)
-    .and((share: any) => share.deleted_at === null)
+    .and((share: ScenarioShare) => share.deleted_at === null)
     .toArray();
 
-  const comments = await (db as any)[SCENARIO_COMMENTS_TABLE]
+  const comments = await getTable<ScenarioComment>(SCENARIO_COMMENTS_TABLE)
     .where('scenario_id')
     .equals(scenarioId)
-    .and((comment: any) => comment.deleted_at === null)
+    .and((comment: ScenarioComment) => comment.deleted_at === null)
     .reverse()
     .limit(5)
     .toArray();
@@ -444,11 +453,11 @@ export async function getClientResponseSummary(scenarioId: string): Promise<{
   const summary = {
     shares,
     total_shares: shares.length,
-    pending: shares.filter((s: any) => s.status === 'pending').length,
-    viewed: shares.filter((s: any) => s.status === 'viewed').length,
-    commented: shares.filter((s: any) => s.status === 'commented').length,
-    accepted: shares.filter((s: any) => s.status === 'accepted').length,
-    declined: shares.filter((s: any) => s.status === 'declined').length,
+    pending: shares.filter((s: ScenarioShare) => s.status === 'pending').length,
+    viewed: shares.filter((s: ScenarioShare) => s.status === 'viewed').length,
+    commented: shares.filter((s: ScenarioShare) => s.status === 'commented').length,
+    accepted: shares.filter((s: ScenarioShare) => s.status === 'accepted').length,
+    declined: shares.filter((s: ScenarioShare) => s.status === 'declined').length,
     latest_comments: comments,
   };
 

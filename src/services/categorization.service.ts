@@ -710,7 +710,7 @@ export async function categorizeTransaction(
   categoryId: string,
   _companyId: string,
   userId: string
-): Promise<{ success: boolean; data?: any; error?: any }> {
+): Promise<{ success: boolean; data?: { transactionId: string; categoryId: string; appliedAt: number; appliedBy: string }; error?: string }> {
   // Stub implementation for integration tests
   return {
     success: true,
@@ -731,7 +731,7 @@ export async function getCategorySuggestions(
   _description: string,
   _amount: number,
   _companyId: string
-): Promise<{ success: boolean; data?: any[]; error?: any }> {
+): Promise<{ success: boolean; data?: Array<{ categoryId: string; confidence: number; reason: string }>; error?: string }> {
   // Stub implementation for integration tests
   return {
     success: true,

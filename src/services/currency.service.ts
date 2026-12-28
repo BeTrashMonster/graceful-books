@@ -20,6 +20,7 @@ import type {
   CurrencyValidationResult,
 } from '../types/currency.types';
 import { PREDEFINED_CURRENCIES } from '../types/currency.types';
+import type { TreasureChestDB } from '../db/database';
 
 // Configure Decimal.js for 28 decimal places precision
 Decimal.set({ precision: 28, rounding: Decimal.ROUND_HALF_UP });
@@ -64,7 +65,7 @@ interface IEncryptionService {
 export class CurrencyService implements ICurrencyService {
   constructor(
     private encryptionService: IEncryptionService,
-    private db: any // Dexie database instance
+    private db: TreasureChestDB
   ) {}
 
   /**

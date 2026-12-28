@@ -17,6 +17,17 @@ import { logger } from '../utils/logger';
 
 const serviceLogger = logger.child('DuplicateDetectionService');
 
+/** Local type for bill row (from dynamic table) */
+interface BillRow {
+  id: string;
+  company_id: string;
+  vendor_id: string;
+  bill_date: number;
+  total: string;
+  notes: string | null;
+  deleted_at: number | null;
+}
+
 /**
  * Duplicate candidate
  */
@@ -227,15 +238,15 @@ export class DuplicateDetectionService {
             .toArray();
 
           const filtered = bills.filter(
-            (b: any) => b.bill_date >= cutoffDate && b.deleted_at === null
+            (b: BillRow) => b.bill_date >= cutoffDate && b.deleted_at === null
           );
 
           // Get vendor names
-          const vendorIds = [...new Set(filtered.map((b: any) => b.vendor_id))];
+          const vendorIds = [...new Set(filtered.map((b: BillRow) => b.vendor_id))];
           const vendors = await db.contacts.bulkGet(vendorIds);
           const vendorMap = new Map(vendors.filter((v) => v).map((v) => [v!.id, v!.name]));
 
-          return filtered.map((b: any) => ({
+          return filtered.map((b: BillRow) => ({
             id: b.id,
             description: b.notes || '',
             amount: b.total,

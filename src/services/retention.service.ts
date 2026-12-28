@@ -44,8 +44,19 @@ import {
 import { logger } from '../utils/logger';
 import { validateCompanyId } from '../utils/authorization';
 import { db } from '../db/database';
+import type { Table } from 'dexie';
 
 const retentionLogger = logger.child('Retention');
+
+/** Type-safe accessor for dynamic tables */
+type DynamicDb = {
+  [key: string]: Table<unknown, string>;
+};
+
+/** Get a dynamic table from the database */
+function getTable<T>(tableName: string): Table<T, string> {
+  return (db as unknown as DynamicDb)[tableName] as Table<T, string>;
+}
 
 /**
  * Get all retention policies for a company
@@ -56,7 +67,7 @@ export async function getRetentionPolicies(
   validateCompanyId(companyId);
 
   try {
-    const policies = await (db as any).retention_policies
+    const policies = await getTable<RetentionPolicy>('retention_policies')
       .where('company_id')
       .equals(companyId)
       .filter((policy: RetentionPolicy) => policy.is_active && !policy.deleted_at)
@@ -89,7 +100,7 @@ export async function getRetentionPolicy(
 
   try {
     // Try to find specific policy for this entity type
-    const specificPolicy = await (db as any).retention_policies
+    const specificPolicy = await getTable<RetentionPolicy>('retention_policies')
       .where('[company_id+entity_type]')
       .equals([companyId, entityType])
       .and((policy: RetentionPolicy) => policy.is_active && !policy.deleted_at)
@@ -100,7 +111,7 @@ export async function getRetentionPolicy(
     }
 
     // Fall back to 'ALL' policy
-    const defaultPolicy = await (db as any).retention_policies
+    const defaultPolicy = await getTable<RetentionPolicy>('retention_policies')
       .where('[company_id+entity_type]')
       .equals([companyId, 'ALL'])
       .and((policy: RetentionPolicy) => policy.is_active && !policy.deleted_at)
@@ -153,7 +164,7 @@ export async function upsertRetentionPolicy(
 
   try {
     // Check if policy already exists
-    const existing = await (db as any).retention_policies
+    const existing = await getTable<RetentionPolicy>('retention_policies')
       .where('[company_id+entity_type]')
       .equals([companyId, entityType])
       .and((p: RetentionPolicy) => !p.deleted_at)
@@ -170,7 +181,7 @@ export async function upsertRetentionPolicy(
         updated_at: Date.now(),
       };
 
-      await (db as any).retention_policies.put(updated);
+      await getTable<RetentionPolicy>('retention_policies').put(updated);
       retentionLogger.info('Updated retention policy', {
         companyId,
         entityType,
@@ -185,7 +196,7 @@ export async function upsertRetentionPolicy(
         ...policy,
       } as RetentionPolicy;
 
-      await (db as any).retention_policies.add(newPolicy);
+      await getTable<RetentionPolicy>('retention_policies').add(newPolicy);
       retentionLogger.info('Created retention policy', {
         companyId,
         entityType,
@@ -214,7 +225,7 @@ export async function deleteRetentionPolicy(
   validateCompanyId(companyId);
 
   try {
-    const policy = await (db as any).retention_policies.get(policyId);
+    const policy = await getTable<RetentionPolicy>('retention_policies').get(policyId);
 
     if (!policy) {
       throw new Error('Retention policy not found');
@@ -225,7 +236,7 @@ export async function deleteRetentionPolicy(
     }
 
     // Soft delete
-    await (db as any).retention_policies.update(policyId, {
+    await getTable<RetentionPolicy>('retention_policies').update(policyId, {
       deleted_at: Date.now(),
       updated_at: Date.now(),
     });
@@ -266,7 +277,7 @@ export async function getRetentionStatistics(
       eligible_for_purge: 0,
       protected_by_law: 0,
       days_until_next_purge: Infinity,
-      by_entity_type: {} as any,
+      by_entity_type: {} as Record<RetentionEntityType, { soft_deleted: number; eligible_for_purge: number; protected: number }>,
       last_purge_at: null,
       next_purge_at: null,
     };
@@ -277,11 +288,11 @@ export async function getRetentionStatistics(
       const enforceMinimum = policy?.enforce_minimum !== false;
 
       // Get soft-deleted records
-      const dbTable = (db as any)[table.name];
+      const dbTable = getTable<{ id: string; deleted_at: number | null }>(table.name);
       const softDeleted = await dbTable
         .where(table.field)
         .equals(companyId)
-        .and((record: any) => record.deleted_at !== null && record.deleted_at !== undefined)
+        .and((record) => record.deleted_at !== null && record.deleted_at !== undefined)
         .toArray();
 
       let eligible = 0;
@@ -339,7 +350,7 @@ export async function getRetentionStatistics(
     }
 
     // Get last purge time from deletion logs
-    const lastPurge = await (db as any).deletion_logs
+    const lastPurge = await getTable<DeletionLog>('deletion_logs')
       .where('[company_id+hard_deleted_at]')
       .between([companyId, 0], [companyId, Date.now()])
       .reverse()
@@ -368,7 +379,7 @@ export async function getRetentionStatistics(
  * Securely overwrite data before deletion
  * Replaces sensitive fields with random data to prevent recovery
  */
-function secureOverwrite(record: any): any {
+function secureOverwrite<T extends Record<string, unknown>>(record: T): T {
   const overwritten = { ...record };
 
   // List of sensitive fields to overwrite
@@ -442,7 +453,7 @@ export async function purgeRecord(
       throw new Error(`Unknown entity type: ${entityType}`);
     }
 
-    const dbTable = (db as any)[tableName];
+    const dbTable = getTable<{ id: string; deleted_at: number | null; deletedAt?: number | null; company_id: string; companyId?: string }>(tableName);
     const record = await dbTable.get(entityId);
 
     if (!record) {
@@ -536,7 +547,7 @@ export async function purgeRecord(
       ...deletionLog,
     } as DeletionLog;
 
-    await (db as any).deletion_logs.add(logEntry);
+    await getTable<DeletionLog>('deletion_logs').add(logEntry);
 
     retentionLogger.info('Purged record', {
       companyId,
@@ -617,11 +628,11 @@ export async function autoPurgeCompany(
       const enforceMinimum = policy?.enforce_minimum !== false;
 
       // Get soft-deleted records
-      const dbTable = (db as any)[table.name];
+      const dbTable = getTable<{ id: string; deleted_at: number | null }>(table.name);
       const softDeleted = await dbTable
         .where(table.field)
         .equals(companyId)
-        .and((record: any) => record.deleted_at !== null && record.deleted_at !== undefined)
+        .and((record) => record.deleted_at !== null && record.deleted_at !== undefined)
         .limit(config.batch_size)
         .toArray();
 
@@ -722,10 +733,10 @@ export async function getDeletionLogs(
   validateCompanyId(companyId);
 
   try {
-    let query = (db as any).deletion_logs.where('company_id').equals(companyId);
+    let query = getTable<DeletionLog>('deletion_logs').where('company_id').equals(companyId);
 
     if (options.entityType) {
-      query = (db as any).deletion_logs
+      query = getTable<DeletionLog>('deletion_logs')
         .where('[company_id+entity_type]')
         .equals([companyId, options.entityType]);
     }
