@@ -524,7 +524,7 @@ describe('EmailSchedulingService', () => {
         // Mock BackupScheduler methods
       }
 
-      const svc = new EmailSchedulingService(undefined, mockScheduler as any)
+      const svc = new EmailSchedulingService(undefined, mockScheduler as Parameters<typeof EmailSchedulingService>[1])
       expect(svc).toBeDefined()
       svc.stop()
     })

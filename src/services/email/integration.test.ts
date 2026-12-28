@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { EmailTemplateType } from '../../types/ic4-email.types';
+import { EmailTemplateType, type EmailTemplateVariables } from '../../types/ic4-email.types';
 
 describe('IC4: Email Service Integration', () => {
   it('should have all required email templates', async () => {
@@ -109,7 +109,7 @@ describe('IC4: Email Service Integration', () => {
     ];
 
     for (const testCase of testCases) {
-      const content = renderTemplate(testCase.type, testCase.variables as any);
+      const content = renderTemplate(testCase.type, testCase.variables as EmailTemplateVariables[EmailTemplateType]);
 
       expect(content).toBeTruthy();
       expect(content?.html).toBeTruthy();
@@ -251,7 +251,7 @@ describe('IC4: Email Service Integration', () => {
     ];
 
     for (const email of criticalEmails) {
-      const content = renderTemplate(email.type, email.variables as any);
+      const content = renderTemplate(email.type, email.variables as EmailTemplateVariables[EmailTemplateType]);
       expect(content).toBeTruthy();
 
       // Critical emails should NOT have unsubscribe links
@@ -284,7 +284,7 @@ describe('IC4: Email Service Integration', () => {
     ];
 
     for (const template of templates) {
-      const content = renderTemplate(template.type, template.variables as any);
+      const content = renderTemplate(template.type, template.variables as EmailTemplateVariables[EmailTemplateType]);
       expect(content).toBeTruthy();
 
       // Check for brand colors

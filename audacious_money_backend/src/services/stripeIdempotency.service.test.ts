@@ -17,9 +17,16 @@ import {
   cleanupProcessedEvents,
 } from './stripeIdempotency.service.js';
 
+/**
+ * Mock database pool interface for testing
+ */
+interface MockDatabasePool {
+  query: ReturnType<typeof vi.fn>;
+}
+
 // Mock database pool
 const mockQuery = vi.fn();
-const mockDb = { query: mockQuery } as any;
+const mockDb: MockDatabasePool = { query: mockQuery };
 
 describe('Stripe Webhook Idempotency', () => {
   beforeEach(() => {

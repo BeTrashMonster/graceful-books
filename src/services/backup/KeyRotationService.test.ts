@@ -237,7 +237,7 @@ describe('KeyRotationService', () => {
       const updateCall = vi.mocked(db.companies.update).mock.calls[0];
       expect(updateCall).toBeDefined();
       if (!updateCall) return;
-      const updateSpec = updateCall[1] as Record<string, any>;
+      const updateSpec = updateCall[1] as Record<string, unknown>;
       expect(updateSpec.version_vector).toBeDefined();
       expect(updateSpec.version_vector[testDeviceId]).toBe(2); // Incremented from 1 to 2
     });
@@ -252,7 +252,7 @@ describe('KeyRotationService', () => {
       const updateCall = vi.mocked(db.companies.update).mock.calls[0];
       expect(updateCall).toBeDefined();
       if (!updateCall) return;
-      const updateSpec = updateCall[1] as Record<string, any>;
+      const updateSpec = updateCall[1] as Record<string, unknown>;
       expect(updateSpec.updated_at).toBe(now);
     });
 

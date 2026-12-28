@@ -874,7 +874,7 @@ describe('SyncClient', () => {
       await smallPayloadClient.send(largePayload)
 
       expect(errorListener).toHaveBeenCalled()
-      const errorCall = errorListener.mock.calls[0]?.[0] as any
+      const errorCall = errorListener.mock.calls[0]?.[0] as { code: SyncErrorCode }
       expect(errorCall.code).toBe(SyncErrorCode.PAYLOAD_TOO_LARGE)
 
       smallPayloadClient.disconnect()

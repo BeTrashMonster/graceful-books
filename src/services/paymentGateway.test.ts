@@ -385,7 +385,7 @@ describe('PaymentGateway', () => {
       const refundResult = await refundPayment(getResultData(intentResult).paymentId);
 
       expect(refundResult.success).toBe(false);
-      expect((refundResult as any).error.code).toBe('CONSTRAINT_VIOLATION');
+      expect(getResultError(refundResult).code).toBe('CONSTRAINT_VIOLATION');
     });
   });
 

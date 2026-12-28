@@ -419,7 +419,7 @@ describe('Email Scheduling Service', () => {
         discType: 'S',
       });
 
-      const recordCalls: any[] = [];
+      const recordCalls: unknown[][] = [];
       vi.mocked(emailPreferencesStore.recordEmailDelivery).mockImplementation(
         async (...args) => {
           recordCalls.push(args);
@@ -451,7 +451,7 @@ describe('Email Scheduling Service', () => {
         };
       });
 
-      const recordCalls: any[] = [];
+      const recordCalls: unknown[][] = [];
       vi.mocked(emailPreferencesStore.recordEmailDelivery).mockImplementation(
         async (...args) => {
           recordCalls.push(args);

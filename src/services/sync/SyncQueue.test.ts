@@ -8,6 +8,14 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { SyncQueue, createSyncQueue } from './SyncQueue'
 import { SyncPayloadType, type SyncPayload } from '../../config/syncConfig'
 
+/**
+ * Type helper for accessing private SyncQueue properties in tests
+ */
+interface SyncQueuePrivate extends SyncQueue {
+  dbName: string;
+  db: unknown | null;
+}
+
 // Helper to create test payload
 function createTestPayload(
   type: SyncPayloadType = SyncPayloadType.CHANGE,
@@ -36,7 +44,7 @@ describe('SyncQueue', () => {
     dbName = `test-queue-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`
     queue = new SyncQueue()
     // Override dbName for isolation
-    ;(queue as any).dbName = dbName
+    ;(queue as unknown as SyncQueuePrivate).dbName = dbName
     await queue.initialize()
   })
 
@@ -51,7 +59,7 @@ describe('SyncQueue', () => {
   describe('initialization', () => {
     it('should initialize database', async () => {
       const newQueue = new SyncQueue()
-      ;(newQueue as any).dbName = `test-init-${Date.now()}`
+      ;(newQueue as unknown as SyncQueuePrivate).dbName = `test-init-${Date.now()}`
       await newQueue.initialize()
 
       // Should be able to use queue after initialization
@@ -60,7 +68,7 @@ describe('SyncQueue', () => {
       expect(id).toBeDefined()
 
       newQueue.close()
-      indexedDB.deleteDatabase((newQueue as any).dbName)
+      indexedDB.deleteDatabase((newQueue as unknown as SyncQueuePrivate).dbName)
     })
 
     it('should not reinitialize if already initialized', async () => {
@@ -430,7 +438,7 @@ describe('SyncQueue', () => {
       queue.close()
 
       // After closing, db should be null
-      expect((queue as any).db).toBeNull()
+      expect((queue as unknown as SyncQueuePrivate).db).toBeNull()
     })
 
     it('should allow reinitialization after close', async () => {
@@ -508,7 +516,7 @@ describe('SyncQueue', () => {
       queue.close()
 
       const newQueue = new SyncQueue()
-      ;(newQueue as any).dbName = dbName
+      ;(newQueue as unknown as SyncQueuePrivate).dbName = dbName
       await newQueue.initialize()
 
       const stats = await newQueue.getStatistics()

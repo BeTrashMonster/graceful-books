@@ -87,9 +87,9 @@ describe('BackupPermissions', () => {
       }),
     } as unknown as ReturnType<typeof db.users.where>)
 
-    vi.mocked(db.users.get as any).mockImplementation(async (id: unknown) => {
+    vi.mocked(db.users.get).mockImplementation(async (id: unknown) => {
       const user = mockUsers.find((u) => u.id === id as string)
-      return user
+      return user as User | undefined
     })
 
     vi.mocked(db.users.update).mockResolvedValue(1)

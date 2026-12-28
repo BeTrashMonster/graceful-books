@@ -274,7 +274,7 @@ describe('Sync Integration Tests', () => {
     it('should preserve changes across version increments', () => {
       const crdt = createSyncCRDT()
 
-      const changes: VersionedRecord<any>[] = []
+      const changes: VersionedRecord<Record<string, unknown>>[] = []
 
       // Simulate multiple edits
       for (let i = 1; i <= 5; i++) {

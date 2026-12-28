@@ -98,7 +98,7 @@ async function seedLargeDataset(count: number, companyId: string = 'test-company
       );
     }
 
-    await db.auditLogs.bulkAdd(logs as any);
+    await db.auditLogs.bulkAdd(logs as AuditLog[]);
     totalCreated += batchCount;
 
     if (batch % 10 === 0) {

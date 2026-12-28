@@ -228,7 +228,7 @@ describe('EmailTemplate', () => {
     })
 
     it('should reject missing backup date', () => {
-      const options = { ...mockOptions, backupDate: null as any }
+      const options = { ...mockOptions, backupDate: null as unknown as Date }
       const result = validateEmailTemplateOptions(options)
 
       expect(result.valid).toBe(false)
@@ -236,7 +236,7 @@ describe('EmailTemplate', () => {
     })
 
     it('should reject missing expiration date', () => {
-      const options = { ...mockOptions, expirationDate: null as any }
+      const options = { ...mockOptions, expirationDate: null as unknown as Date }
       const result = validateEmailTemplateOptions(options)
 
       expect(result.valid).toBe(false)

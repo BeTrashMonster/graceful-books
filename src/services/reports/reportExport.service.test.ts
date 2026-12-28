@@ -8,6 +8,23 @@ import { describe, it, expect, vi } from 'vitest';
 import { exportReport, exportResultToBuffer, getExportMimeType } from './reportExport.service';
 import type { BalanceSheetData } from '../../types/reports.types';
 
+/**
+ * Error result type for failed exports
+ */
+interface ExportErrorResult {
+  success: false;
+  error: string;
+}
+
+/**
+ * Mock Blob interface for testing
+ */
+interface MockBlob {
+  size: number;
+  type: string;
+  arrayBuffer: () => Promise<ArrayBuffer>;
+}
+
 // Mock pdfmake to avoid timeout issues in test environment
 vi.mock('pdfmake/build/pdfmake', () => ({
   default: {
@@ -131,10 +148,10 @@ describe('ReportExport Service', () => {
     });
 
     it('should handle unsupported report types gracefully', async () => {
-      const result = await exportReport('custom' as any, {}, 'pdf');
+      const result = await exportReport('custom' as Parameters<typeof exportReport>[0], {}, 'pdf');
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toBeDefined();
+      expect((result as ExportErrorResult).error).toBeDefined();
     });
   });
 
@@ -144,7 +161,7 @@ describe('ReportExport Service', () => {
       const testBuffer = Buffer.from(testContent);
 
       // Create a mock blob with arrayBuffer method
-      const blob: any = {
+      const blob: MockBlob = {
         size: testBuffer.length,
         type: 'application/pdf',
         arrayBuffer: async () => {

@@ -14,14 +14,14 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Dexie from 'dexie';
 import { ExchangeRateService } from './exchangeRate.service';
 import type { ExchangeRateApiConfig } from './exchangeRate.service';
-import { ExchangeRateSource } from '../types/currency.types';
+import { ExchangeRateSource, type ExchangeRate } from '../types/currency.types';
 
 // ============================================================================
 // Mock Database Setup
 // ============================================================================
 
 class TestDatabase extends Dexie {
-  exchangeRates!: Dexie.Table<any, string>;
+  exchangeRates!: Dexie.Table<ExchangeRate, string>;
 
   constructor(dbName: string = 'TestDB') {
     super(dbName);

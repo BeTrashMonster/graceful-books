@@ -124,7 +124,7 @@ describe('Runway Calculator Service', () => {
         equals: vi.fn(() => ({
           toArray: vi.fn(() => Promise.resolve(mockAccounts)),
         })),
-      } as any)
+      } as ReturnType<typeof db.accounts.where>)
 
       const result = await calculateAvailableCash(mockCompanyId)
       expect(result).toBe(15000)
@@ -156,7 +156,7 @@ describe('Runway Calculator Service', () => {
         equals: vi.fn(() => ({
           toArray: vi.fn(() => Promise.resolve(mockAccounts)),
         })),
-      } as any)
+      } as ReturnType<typeof db.accounts.where>)
 
       const result = await calculateAvailableCash(mockCompanyId)
       expect(result).toBe(17000)
@@ -217,7 +217,7 @@ describe('Runway Calculator Service', () => {
             ])
           ),
         })),
-      } as any)
+      } as ReturnType<typeof db.accounts.where>)
 
       // Mock transactions showing positive cash flow
       vi.mocked(db.journalEntries.where).mockReturnValue({
@@ -226,7 +226,7 @@ describe('Runway Calculator Service', () => {
             toArray: vi.fn(() => Promise.resolve([])), // Empty for simplicity
           })),
         })),
-      } as any)
+      } as ReturnType<typeof db.accounts.where>)
 
       const dateRange = getDateRangeFromPreset('last-90-days')
       const result = await calculateRunway(mockCompanyId, 'simple', dateRange, 6)

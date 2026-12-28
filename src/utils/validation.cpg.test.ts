@@ -247,7 +247,7 @@ describe('validatePromoAnalysisParams', () => {
   });
 
   it('should reject too many variants (> 100)', () => {
-    const manyVariants: Record<string, any> = {};
+    const manyVariants: Record<string, unknown> = {};
     for (let i = 0; i < 101; i++) {
       manyVariants[`variant-${i}`] = {
         retailPrice: '3.50',
@@ -411,7 +411,7 @@ describe('validateCPGInvoiceInput', () => {
   });
 
   it('should reject too many line items (> 500)', () => {
-    const manyLines: Record<string, any> = {};
+    const manyLines: Record<string, unknown> = {};
     for (let i = 0; i < 501; i++) {
       manyLines[`line${i}`] = {
         category_id: '12345678-1234-1234-1234-123456789012',

@@ -19,6 +19,7 @@ import {
   type RevocationStatus,
 } from './RevocationHandler'
 import * as KeyRotationService from '../backup/KeyRotationService'
+import { ErrorCode, ErrorCategory } from '../../utils/errors'
 
 // Mock KeyRotationService
 vi.mock('../backup/KeyRotationService', () => ({
@@ -115,9 +116,9 @@ describe('RevocationHandler', () => {
       vi.mocked(KeyRotationService.verifyKeyRotationEpoch).mockResolvedValue({
         success: false,
         error: {
-          code: 'DATABASE_ERROR' as any,
+          code: ErrorCode.DATABASE_ERROR,
           message: 'Failed to verify epoch',
-          category: 'DATABASE' as any,
+          category: ErrorCategory.DATABASE,
         },
       })
 

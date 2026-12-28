@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { enhancedMatchTransactions } from './enhanced-matching.service';
 import { MatchConfidence } from '../types/reconciliation.types';
+import { TransactionStatus } from '../types';
 import type {
   StatementTransaction,
   ReconciliationPattern,
@@ -169,7 +170,7 @@ describe('Enhanced Matching Service', () => {
           date: new Date('2026-01-10').getTime(),
           memo: 'Purchase',
           reference: null,
-          status: 'RECONCILED' as any,
+          status: TransactionStatus.RECONCILED,
           lines: [
             { id: 'line-1', accountId: 'acc-1', debit: 5000, credit: 0 },
             { id: 'line-2', accountId: 'acc-2', debit: 0, credit: 5000 },
@@ -299,14 +300,14 @@ describe('Enhanced Matching Service', () => {
 
 // Helper matcher for vitest
 expect.extend({
-  toBeOneOf(received: any, expected: any[]) {
+  toBeOneOf(received: unknown, expected: unknown[]) {
     const pass = expected.includes(received);
     return {
       pass,
       message: () =>
         pass
-          ? `expected ${received} not to be one of ${expected.join(', ')}`
-          : `expected ${received} to be one of ${expected.join(', ')}`,
+          ? `expected ${String(received)} not to be one of ${expected.map(String).join(', ')}`
+          : `expected ${String(received)} to be one of ${expected.map(String).join(', ')}`,
     };
   },
 });

@@ -119,7 +119,7 @@ describe('secureDataExport', () => {
         userId: '',
         companyId: 'company-abc',
         token: 'token',
-      } as any)
+      } as ReturnType<typeof getActiveSession>)
 
       const request: SecureExportRequest = {
         entityType: 'transactions',
@@ -135,7 +135,7 @@ describe('secureDataExport', () => {
         userId: 'user-123',
         companyId: '',
         token: 'token',
-      } as any)
+      } as ReturnType<typeof getActiveSession>)
 
       const request: SecureExportRequest = {
         entityType: 'transactions',

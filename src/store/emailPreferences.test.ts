@@ -153,8 +153,8 @@ describe('Email Preferences Store', () => {
     it('should validate email preferences before update', async () => {
       await getOrCreateEmailPreferences(testUserId, testCompanyId);
 
-      const invalidUpdates: any = {
-        frequency: 'invalid-frequency',
+      const invalidUpdates = {
+        frequency: 'invalid-frequency' as EmailPreferencesInput['frequency'],
       };
 
       await expect(updateEmailPreferences(testUserId, invalidUpdates)).rejects.toThrow();
