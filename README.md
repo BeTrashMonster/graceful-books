@@ -1,4 +1,4 @@
-# Graceful Books
+# Audacious Money
 
 [![codecov](https://codecov.io/gh/YOUR_USERNAME/graceful_books/branch/main/graph/badge.svg)](https://codecov.io/gh/YOUR_USERNAME/graceful_books)
 ![Build Status](https://github.com/YOUR_USERNAME/graceful_books/workflows/CI/badge.svg)
@@ -8,7 +8,7 @@ An educational accounting platform for entrepreneurs who are numbers-adverse.
 
 ## Overview
 
-Graceful Books helps small business owners build financial confidence through:
+Audacious Money helps small business owners build financial confidence through:
 
 - **Local-first architecture** - Your data stays on your device, never sent to our servers
 - **Progressive disclosure** - Features reveal as you're ready, preventing overwhelm
@@ -228,25 +228,20 @@ graceful_books/
 │   │   ├── ui/          # Base UI component library
 │   │   ├── forms/       # Form-specific components
 │   │   └── layout/      # Layout components
-│   ├── lib/             # Core libraries
-│   │   ├── db/          # Database layer (Dexie)
-│   │   ├── crypto/      # Encryption utilities
-│   │   └── sync/        # Sync relay client
+│   ├── crypto/          # Encryption utilities
+│   ├── db/              # GracefulBooksDB (Product Costing tool)
 │   ├── hooks/           # Custom React hooks
-│   ├── types/           # TypeScript type definitions
+│   ├── types/           # TypeScript type definitions (database.types.ts is source of truth)
 │   ├── utils/           # Utility functions
 │   ├── services/        # Business logic services
-│   │   ├── accounts/    # Account management
-│   │   ├── transactions/# Transaction handling
-│   │   ├── reports/     # Report generation
-│   │   └── auth/        # Authentication
-│   ├── store/           # State management
+│   ├── store/           # TreasureChest database & state management
+│   ├── validators/      # Validation logic
 │   ├── pages/           # Page components
 │   ├── assets/          # Static assets
 │   ├── styles/          # Global styles
-│   └── test/            # Test utilities
+│   └── __tests__/       # Test files
 ├── SPEC.md              # Full product specification
-├── ROADMAP.md           # Implementation roadmap
+├── Roadmaps/            # Active implementation roadmaps
 └── CLAUDE.md            # Development guidance
 ```
 
@@ -282,7 +277,7 @@ Proprietary
 
 ### Project Documentation
 - `SPEC.md` - Complete product requirements
-- `ROADMAP.md` - Detailed implementation plan
+- `Roadmaps/` - Active implementation roadmaps
 - `CLAUDE.md` - Development guidance for AI agents
 
 ### Development Guides

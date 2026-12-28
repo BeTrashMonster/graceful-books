@@ -12,14 +12,6 @@ Audacious Money is a local-first accounting platform targeting entrepreneurs who
 4. **GAAP compliance** beneath an accessible interface
 5. **Social impact** through built-in charitable giving ($5/month to user-selected charity)
 
-## Project Status
-
-**Current Phase:** Pre-implementation / Planning
-- No source code exists yet
-- Complete specifications in `SPEC.md`
-- Detailed implementation roadmap in `ROADMAP.md`
-- Business overview in `README.md`
-
 ## Key Technical Concepts
 
 ### Data Architecture
@@ -71,56 +63,6 @@ Audacious Money is a local-first accounting platform targeting entrepreneurs who
 - Report generation: <5 seconds (standard), <30 seconds (complex)
 - Backup creation: <30 seconds (including encryption)
 
-## Development Phases
-
-The `ROADMAP.md` uses a group-based structure optimized for parallel development:
-
-### Phase 1: The Foundation (Groups A-C)
-- Database schema, local-first data store
-- Authentication, UI component library, application shell
-- Chart of accounts, basic transactions, dashboard
-- Business phase assessment and checklist generation
-- User preferences and settings storage
-
-### Phase 2: First Steps (Groups D-E)
-- Guided onboarding experiences
-- Bank reconciliation
-- Basic reporting (P&L, Balance Sheet)
-- Invoicing and client management
-- Vendor management
-
-### Phase 3: Finding Your Rhythm (Groups F-G)
-- Full-featured dashboard
-- Classes, categories, tags
-- Cash flow reporting, A/R aging, A/P aging
-- Journal entries, cash vs. accrual toggle
-- Product/service catalog, inventory tracking
-- Sales tax management, OCR processing
-
-### Phase 4: Spreading Your Wings (Groups H-I)
-- Multi-user support with role-based access
-- Key rotation and access revocation
-- Client portal, multi-currency
-- CRDT conflict resolution
-- Activity feeds, comments on transactions
-
-### Phase 5: Reaching for the Stars (Group J)
-- 3D financial visualization
-- AI-powered insights and forecasting
-- Scenario planning
-- Financial health score
-- Goal tracking, tax prep mode
-- Integration hub, mobile app, public API
-
-## Business Phases (User Journey)
-
-Users progress through phases based on assessment:
-
-1. **Stabilize:** Separate accounts, catch up on records (basic features)
-2. **Organize:** Consistent processes, proper categorization (core features)
-3. **Build:** Advanced features, reporting, forecasting (power features)
-4. **Grow:** Multi-entity, analytics, team collaboration (full suite)
-
 ## Critical Requirements
 
 ### Accounting Compliance
@@ -143,43 +85,11 @@ Users progress through phases based on assessment:
 - Video tutorials embedded contextually
 - No judgment for lack of financial literacy
 
-## Delight Opportunities (Joy Engineering)
-
-The roadmap includes "Joy Opportunities" throughout. When implementing features:
-
-- **Celebrate milestones:** First transaction, first invoice, reconciliation streaks
-- **Satisfying interactions:** Checkbox bounce, progress bar animations, subtle confetti
-- **Encouraging messaging:** "You're building real momentum" not "Task completed"
-- **Personality touches:** Database internally called "TreasureChest"
-- **Smart defaults:** Pre-fill what you can infer, never make users feel stupid
-
-## Future Integrations
-
-Architecture should support (but not block on):
-
-- Payment processors (Stripe, Square, PayPal)
-- E-commerce platforms (Shopify, WooCommerce)
-- Direct bank feeds (Plaid or similar)
-- Product Costing Tool (separate product, shared auth)
-- Open API for third-party integrations
-
 ## References
 
-- **Full specification:** See `SPEC.md` (42KB, comprehensive requirements)
-- **Implementation roadmap:** See `ROADMAP.md` (45KB, group-based development plan)
-- **Business overview:** See `README.md` (pricing, phases, license)
-
-## Technology Stack
-
-- **Frontend:** React 18+ with TypeScript
-- **Build Tool:** Vite
-- **UI Components:** Custom component library (built from scratch)
-- **Local Database:** Dexie.js (IndexedDB wrapper)
-- **Encryption:** Web Crypto API with crypto-js for legacy support
-- **State Management:** React Context + hooks (expand to Zustand if needed)
-- **Styling:** CSS Modules with CSS custom properties
-- **Testing:** Vitest + React Testing Library
-- **E2E Testing:** Playwright
+- **Full specification:** `SPEC.md`
+- **Active roadmaps:** `Roadmaps/` folder
+- **Development commands & project structure:** `README.md`
 
 ## Brand & Visual Design
 
@@ -208,16 +118,14 @@ The brand uses sophisticated, muted autumn colors - NOT bright spring colors. Al
 
 ## Important Notes for Agents
 
-1. **Tech stack chosen** - React + TypeScript + Vite with custom components
-2. **Follow the roadmap groups** - Group A items can be done in parallel, Group B requires Group A, etc.
-3. **Local-first architecture** - Financial data stays on user's device, never sent to our servers
-4. **Delight is a feature** - User experience joy is as important as functionality
-5. **Steadiness communication only** - Patient, supportive, step-by-step tone throughout
-6. **Plain English** - Avoid accounting jargon without explanation
-7. **GAAP compliance** - Beneath the friendly UI, accounting must be professional-grade
-8. **Accessibility first** - WCAG 2.1 AA compliance is not optional
-9. **SECURITY: Before running `npm install`, ALWAYS run `npm audit` first** - See `NPM_INSTALL_CHECKLIST.md` for detailed security protocol.
-10. **Brand colors only** - Use the autumn/professional color palette. No bright spring colors or emojis.
+1. **Local-first architecture** - Financial data stays on user's device, never sent to our servers
+2. **GAAP compliance** - Beneath the friendly UI, accounting must be professional-grade
+3. **Accessibility first** - WCAG 2.1 AA compliance is not optional
+4. **Plain English** - Avoid accounting jargon without explanation
+5. **Steadiness communication** - Patient, supportive, step-by-step tone throughout
+6. **Brand colors only** - Use the autumn/professional color palette. No bright spring colors or emojis.
+7. **SECURITY: Before running `npm install`, ALWAYS run `npm audit` first** - See `NPM_INSTALL_CHECKLIST.md` for detailed security protocol.
+8. **Check active roadmaps** - See `Roadmaps/` folder for current implementation tasks
 
 ## TypeScript Conventions
 
