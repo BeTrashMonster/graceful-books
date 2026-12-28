@@ -49,7 +49,7 @@ export class InterestSplitMessagingService {
     const messageSet =
       messageType === 'prompt_message'
         ? messages
-        : (this as any)[`get${this.capitalize(messageType.replace(/_/g, ' '))}`]();
+        : (this as unknown as Record<string, () => Record<DISCType, string>>)[`get${this.capitalize(messageType.replace(/_/g, ' '))}`]();
 
     return messageSet[discType];
   }

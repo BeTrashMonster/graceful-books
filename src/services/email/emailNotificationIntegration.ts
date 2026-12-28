@@ -51,7 +51,7 @@ export async function sendEmailNotification(params: {
       recipientEmail: params.recipientEmail,
       recipientName: params.recipientName,
       templateType: emailTemplate,
-      variables: params.variables as any,
+      variables: params.variables as Record<string, unknown>,
       priority: EmailPriority.NORMAL,
     });
 

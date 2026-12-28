@@ -606,7 +606,7 @@ export async function generateInvoiceFromTemplate(
     dueDate?: Date;
     customerId?: string;
   }
-): Promise<{ success: boolean; data?: any; error?: any }> {
+): Promise<{ success: boolean; data?: Record<string, unknown>; error?: string }> {
   // Stub implementation for integration tests
   return {
     success: true,

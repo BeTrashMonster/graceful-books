@@ -24,6 +24,7 @@ import type {
 } from '../types/reconciliation.types';
 import { MatchConfidence } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
+import { TransactionStatus } from '../types/database.types';
 import { logger } from '../utils/logger';
 import {
   extractVendorFromDescription,
@@ -146,7 +147,7 @@ async function findMatchCandidates(
   const candidates: MatchCandidate[] = [];
 
   for (const sysTx of systemTransactions) {
-    if (usedTransactions.has(sysTx.id) || sysTx.status === ('RECONCILED' as any)) {
+    if (usedTransactions.has(sysTx.id) || sysTx.status === TransactionStatus.RECONCILED) {
       continue;
     }
 

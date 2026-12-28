@@ -219,7 +219,7 @@ export async function sendTestEmail(
       include_comparison: schedule.includeComparison,
       include_educational_content: schedule.includeEducationalContent,
       report_parameters: schedule.reportParameters,
-    } as any);
+    } as Partial<ReportScheduleEntity>);
 
     // Export report
     const exportResult = await exportReport(
@@ -257,7 +257,7 @@ export async function sendTestEmail(
         ...schedule,
         report_name: `[TEST] ${schedule.reportName}`,
         recipients: [testRecipient],
-      } as any,
+      } as Partial<ReportScheduleEntity> & { report_name: string; recipients: string[] },
       attachment
     );
 
