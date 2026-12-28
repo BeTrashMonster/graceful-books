@@ -27,6 +27,7 @@ import type {
   CPGRecipe,
   CPGUnitConversion,
   CPGVendor,
+  CPGInvoice,
 } from '../../db/schema/cpg.schema';
 
 // ============================================================================
@@ -674,7 +675,7 @@ export async function importWorksheetData(
 
     for (const inv of json.invoices) {
       // Transform items array → cost_attribution object
-      const cost_attribution: Record<string, any> = {};
+      const cost_attribution: CPGInvoice['cost_attribution'] = {};
 
       // Validate invoice balance (if invoice_total provided)
       if (inv.invoice_total) {

@@ -219,9 +219,10 @@ export function CompareDistributorsTab({ distributors, companyId, service }: Com
 
       setCostTrends(trends);
       setComparisonResult(result);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error comparing distributors:', err);
-      setError(err.message || 'Oops! Something went wrong. Please try again.');
+      const errorMessage = err instanceof Error ? err.message : 'Oops! Something went wrong. Please try again.';
+      setError(errorMessage);
     } finally {
       setAnalyzing(false);
     }

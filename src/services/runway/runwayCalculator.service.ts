@@ -28,7 +28,7 @@ import type {
   RunwayTrendDataPoint,
 } from '../../types/runway.types'
 import { db } from '../../db/database'
-import { AccountType } from '../../types/database.types'
+import { AccountType, type TransactionLineItem } from '../../types/database.types'
 
 // Configure Decimal.js for currency precision
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP })
@@ -162,7 +162,7 @@ async function getMonthlyData(
 
     // Get account types for each line
     const lines = transaction.lines ?? []
-    const accountIds = lines.map((line: any) => line.account_id)
+    const accountIds = lines.map((line: TransactionLineItem) => line.account_id)
     const accounts = await db.accounts.where('id').anyOf(accountIds).toArray()
     const accountMap = new Map(accounts.map((acc) => [acc.id, acc]))
 

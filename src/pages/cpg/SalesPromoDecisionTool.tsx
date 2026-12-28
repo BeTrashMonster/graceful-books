@@ -13,7 +13,7 @@ import { PAGE_IDS } from '../../db/schema/tabPreferences.schema';
 import { db } from '../../db';
 import type { CPGSettings } from '../../db/schema/cpg.schema';
 import { createDefaultCPGSettings, getProfitMarginQualityWithSettings } from '../../db/schema/cpg.schema';
-import { SalesPromoAnalyzerService, type PromoAnalysisResult } from '../../services/cpg/salesPromoAnalyzer.service';
+import { SalesPromoAnalyzerService, type PromoAnalysisResult, type PromoAnalysisParams } from '../../services/cpg/salesPromoAnalyzer.service';
 import { cpuCalculatorService } from '../../services/cpg/cpuCalculator.service';
 import { FeatureActivationBanner } from '../../components/cpg/FeatureActivationBanner';
 import styles from './SalesPromoDecisionTool.module.css';
@@ -422,7 +422,7 @@ export default function SalesPromoDecisionTool() {
         // If there are analysis results, load them too
         if (promo.variant_promo_results && Object.keys(promo.variant_promo_results).length > 0) {
           // Convert variant_promo_results from snake_case (DB) to camelCase (code)
-          const convertedResults: Record<string, any> = {};
+          const convertedResults: PromoAnalysisResult['variantResults'] = {};
           const percentageDecimals = cpgSettings?.decimal_places_percentage ?? 2;
 
           Object.entries(promo.variant_promo_results).forEach(([key, value]) => {
@@ -567,7 +567,7 @@ export default function SalesPromoDecisionTool() {
       }
 
       // Filter to only include selected variants and ensure all values are valid
-      const selectedVariantData: Record<string, any> = {};
+      const selectedVariantData: PromoAnalysisParams['variantPromoData'] = {};
       formData.selectedVariants.forEach((variantName) => {
         if (formData.variants[variantName]) {
           const variant = formData.variants[variantName];

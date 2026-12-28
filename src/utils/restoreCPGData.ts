@@ -194,8 +194,15 @@ export async function restoreCPGData(companyId: string) {
   }
 }
 
+// Extend Window interface for console utilities
+declare global {
+  interface Window {
+    restoreCPGData?: typeof restoreCPGData;
+  }
+}
+
 // Make available globally for console access
 if (typeof window !== 'undefined') {
-  (window as any).restoreCPGData = restoreCPGData;
+  window.restoreCPGData = restoreCPGData;
   console.log('✅ Data restoration utility loaded. Use: window.restoreCPGData("cpg-demo")');
 }

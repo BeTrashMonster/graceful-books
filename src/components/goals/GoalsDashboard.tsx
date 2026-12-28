@@ -13,7 +13,7 @@
 import React, { useState, useEffect } from 'react';
 import { goalProgressService } from '../../services/goals';
 import { triggerCelebration } from '../../utils/confetti';
-import type { FinancialGoal, GoalsDashboardResponse, CreateGoalRequest } from '../../types/goals.types';
+import type { FinancialGoal, GoalsDashboardResponse, CreateGoalRequest, GoalCardData } from '../../types/goals.types';
 import { GoalCard } from './GoalCard';
 import { GoalCreationWizard } from './GoalCreationWizard';
 import { GoalDetailView } from './GoalDetailView';
@@ -272,7 +272,7 @@ const GoalCardWrapper: React.FC<{
   onClick: () => void;
   onUpdate?: () => void;
 }> = ({ goal, onClick, onUpdate: _onUpdate }) => {
-  const [cardData, setCardData] = useState<any>(null);
+  const [cardData, setCardData] = useState<GoalCardData | null>(null);
 
   useEffect(() => {
     loadCardData();

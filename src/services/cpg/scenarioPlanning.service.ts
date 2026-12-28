@@ -311,9 +311,9 @@ export class ScenarioPlanningService {
             feeId: fee.feeId,
             description: fee.description,
             amount: fee.amount,
-            unit: fee.unit as any,
+            unit: fee.unit as DistributionCalcParams['selectedFees'][number]['unit'],
             quantity: fee.quantity || undefined,
-            percentage_basis: fee.percentage_basis as any,
+            percentage_basis: fee.percentage_basis as DistributionCalcParams['selectedFees'][number]['percentage_basis'],
           }));
       } else if (params.selectedFees.length > 0) {
         // Use common selectedFees

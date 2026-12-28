@@ -1091,7 +1091,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
     setInvoices(updated);
   };
 
-  const updateInvoiceItem = (invoiceId: string, itemIndex: number, field: keyof InvoiceItem, value: any) => {
+  const updateInvoiceItem = (invoiceId: string, itemIndex: number, field: keyof InvoiceItem, value: InvoiceItem[keyof InvoiceItem]) => {
     // Use functional update to ensure we're always working with the latest state
     setInvoices(prevInvoices => prevInvoices.map(inv =>
       inv.id === invoiceId

@@ -158,8 +158,8 @@ export async function createSubscription(
       stripe_subscription_id: stripeSubscription.id,
       subscription_type: params.subscriptionType,
       status: stripeSubscription.status as SubscriptionStatus,
-      current_period_start: (stripeSubscription as any).current_period_start * 1000,
-      current_period_end: (stripeSubscription as any).current_period_end * 1000,
+      current_period_start: stripeSubscription.current_period_start * 1000,
+      current_period_end: stripeSubscription.current_period_end * 1000,
       cancel_at_period_end: stripeSubscription.cancel_at_period_end,
       canceled_at: stripeSubscription.canceled_at
         ? stripeSubscription.canceled_at * 1000

@@ -932,7 +932,7 @@ export default function RawMaterialsTab({
             </label>
             <select
               value={rawMaterialsSortBy}
-              onChange={(e) => setRawMaterialsSortBy(e.target.value as any)}
+              onChange={(e) => setRawMaterialsSortBy(e.target.value as 'date-asc' | 'date-desc' | 'vendor' | 'total-asc' | 'total-desc')}
               style={{
                 padding: '0.5rem',
                 border: '2px solid #D4AF37',

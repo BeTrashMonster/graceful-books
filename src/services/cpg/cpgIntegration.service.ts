@@ -430,11 +430,11 @@ class CPGIntegrationService {
       }
 
       // Get product links
-      const params = {
+      const invoiceParams = {
         company_id: invoice.company_id,
         cost_attribution: invoice.cost_attribution,
       };
-      const productLinks = await this.getProductLinksForInvoice(params as any);
+      const productLinks = await this.getProductLinksForInvoice(invoiceParams);
 
       let totalCOGS = new Decimal(0);
       let totalInventoryReduction = new Decimal(0);
@@ -676,7 +676,7 @@ class CPGIntegrationService {
    * Get product links for all items in the invoice
    */
   private async getProductLinksForInvoice(
-    params: CreateIntegratedInvoiceParams
+    params: Pick<CreateIntegratedInvoiceParams, 'company_id' | 'cost_attribution'>
   ): Promise<CPGProductLink[]> {
     const links: CPGProductLink[] = [];
 

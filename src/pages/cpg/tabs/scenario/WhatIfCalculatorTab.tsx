@@ -1064,7 +1064,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
         version_vector: { [deviceId]: 1 },
       };
 
-      await db.cpgFinishedProducts.add(newProduct as any);
+      await db.cpgFinishedProducts.add(newProduct as CPGFinishedProduct);
 
       // Create recipe entries for each ingredient
       for (const ingredient of recipeIngredients) {
@@ -1088,7 +1088,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
             version_vector: { [deviceId]: 1 },
           };
 
-          await db.cpgRecipes.add(newRecipe as any);
+          await db.cpgRecipes.add(newRecipe as CPGRecipe);
         }
       }
 
@@ -1123,7 +1123,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
             deleted_at: null,
             version_vector: { [deviceId]: 1 },
           };
-          await db.cpgLaborRoles.add(newRole as any);
+          await db.cpgLaborRoles.add(newRole as CPGLaborRole);
         } else {
           laborRoleId = existingRole.id;
         }
@@ -1147,7 +1147,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
           version_vector: { [deviceId]: 1 },
         };
 
-        await db.cpgProductLabors.add(newLaborAssignment as any);
+        await db.cpgProductLabors.add(newLaborAssignment as CPGProductLabor);
       }
 
       // Dispatch event to update UI

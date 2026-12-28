@@ -24,7 +24,7 @@ import type {
   ConcentrationRisk,
 } from '../../types/runway.types'
 import { db } from '../../db/database'
-import { AccountType } from '../../types/database.types'
+import { AccountType, type TransactionLineItem } from '../../types/database.types'
 import type { InvoiceStatus } from '../../types'
 
 // Configure Decimal.js for currency precision
@@ -131,7 +131,7 @@ export async function analyzeBurnRate(
 
     // Get account details for each line
     const lines = transaction.lines ?? []
-    const accountIds = lines.map((line: any) => line.account_id)
+    const accountIds = lines.map((line: TransactionLineItem) => line.account_id)
     const accounts = await db.accounts.where('id').anyOf(accountIds).toArray()
     const accountMap = new Map(accounts.map((acc) => [acc.id, acc]))
 
@@ -297,7 +297,7 @@ export async function analyzeRevenueBreakdown(
 
     // Get account details
     const lines = transaction.lines ?? []
-    const accountIds = lines.map((line: any) => line.account_id)
+    const accountIds = lines.map((line: TransactionLineItem) => line.account_id)
     const accounts = await db.accounts.where('id').anyOf(accountIds).toArray()
     const accountMap = new Map(accounts.map((acc) => [acc.id, acc]))
 

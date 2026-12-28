@@ -51,7 +51,7 @@ export interface SyncQueueItem {
   entity_type: SyncEntityType;
   entity_id: string;
   operation: SyncOperationType;
-  payload: any; // The encrypted entity data
+  payload: unknown; // The encrypted entity data
   device_id: string;
   created_at: number;
   updated_at: number;
@@ -136,7 +136,7 @@ export class SyncQueue {
     entityType: SyncEntityType,
     entityId: string,
     operation: SyncOperationType,
-    payload: any
+    payload: unknown
   ): SyncQueueItem {
     const item: SyncQueueItem = {
       id: this.generateId(),

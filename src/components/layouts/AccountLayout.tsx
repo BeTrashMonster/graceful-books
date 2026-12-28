@@ -42,12 +42,12 @@ export function AccountLayout() {
         const products = sessionData.products || [];
 
         // Check for all possible product slugs
-        const hasCPG = products.some((p: any) =>
+        const hasCPG = products.some((p: { slug: string }) =>
           p.slug === 'cpu-cpg-calculator' ||
           p.slug === 'cpg' ||
           p.slug === 'cpu-calculator'
         );
-        const hasBookkeeping = products.some((p: any) =>
+        const hasBookkeeping = products.some((p: { slug: string }) =>
           p.slug === 'bookkeeping-suite' ||
           p.slug === 'bookkeeping'
         );

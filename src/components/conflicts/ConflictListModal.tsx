@@ -17,6 +17,7 @@ import type {
   ConflictHistoryEntry,
   DetectedConflict,
   ManualResolutionDecision,
+  ResolutionStrategy,
 } from '../../types/crdt.types'
 import styles from './ConflictListModal.module.css'
 
@@ -187,7 +188,7 @@ export function ConflictListModal({
 
       const detectedConflict = parseConflictFromHistory(conflict)
 
-      const resolution = resolveConflictAuto(detectedConflict, 'auto_merge' as any)
+      const resolution = resolveConflictAuto(detectedConflict, 'auto_merge' as ResolutionStrategy)
       await updateConflictResolution(conflictId, resolution)
 
       showSuccessMessage('Conflict resolved! We automatically merged both versions.')

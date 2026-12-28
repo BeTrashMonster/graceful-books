@@ -13,7 +13,7 @@
  * user data to ensure all security controls are applied.
  */
 
-import type { CSVExportConfig } from '../../types/csv.types'
+import type { CSVExportConfig, CSVEntityType } from '../../types/csv.types'
 import type { SecureExportRequest, SecureExportResult } from '../secureDataExport.service'
 import { csvExporterService } from './csvExporter.service'
 import { secureDataExport, getExportQuotaStatus } from '../secureDataExport.service'
@@ -106,8 +106,8 @@ export class SecureCSVExporterService {
    * @param entityType - Entity type to get fields for
    * @returns Array of available field names
    */
-  getAvailableFields(entityType: string): string[] {
-    return csvExporterService.getAvailableFields(entityType as any)
+  getAvailableFields(entityType: CSVEntityType): string[] {
+    return csvExporterService.getAvailableFields(entityType)
   }
 
   /**

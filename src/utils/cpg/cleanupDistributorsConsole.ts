@@ -6,9 +6,16 @@
 import { cleanupDistributors } from './cleanupDistributors';
 import { DEMO_CONFIG } from '../../config/demoConfig';
 
+// Extend Window interface for console utilities
+declare global {
+  interface Window {
+    cleanupDistributors?: () => Promise<void>;
+  }
+}
+
 // Expose to window for console access
 if (typeof window !== 'undefined') {
-  (window as any).cleanupDistributors = async () => {
+  window.cleanupDistributors = async () => {
     // Get companyId from current session instead of hardcoding
     let companyId = DEMO_CONFIG.COMPANY_ID; // Default fallback
 

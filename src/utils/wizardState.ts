@@ -241,7 +241,7 @@ export function navigateToStep(state: WizardState, stepId: string): WizardState 
  */
 export function updateWizardData(
   state: WizardState,
-  updates: Record<string, any>
+  updates: Record<string, unknown>
 ): WizardState {
   return {
     ...state,

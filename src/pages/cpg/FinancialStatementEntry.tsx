@@ -29,6 +29,7 @@ import { BalanceSheetEntryForm } from '../../components/cpg/BalanceSheetEntryFor
 import { FinancialTimeline } from '../../components/cpg/FinancialTimeline';
 import {
   type StandaloneFinancials,
+  type StandaloneLineItem,
   type PeriodType,
   createDefaultStandaloneFinancials,
   calculatePLTotals,
@@ -177,7 +178,7 @@ export default function FinancialStatementEntry() {
     periodType: PeriodType;
     periodStart: number;
     periodEnd: number;
-    lineItems: any[];
+    lineItems: StandaloneLineItem[];
   }) => {
     if (!companyId) return;
 
@@ -249,10 +250,11 @@ export default function FinancialStatementEntry() {
 
       // Clear success message after 5 seconds
       setTimeout(() => setSuccessMessage(null), 5000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error saving P&L statement:', err);
-      console.error('Error details:', err.message, err.stack);
-      setError(`Oops! We couldn't save your P&L statement: ${err.message || 'Unknown error'}`);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      console.error('Error details:', errorMessage, err instanceof Error ? err.stack : '');
+      setError(`Oops! We couldn't save your P&L statement: ${errorMessage}`);
     } finally {
       setIsSaving(false);
     }
@@ -262,7 +264,7 @@ export default function FinancialStatementEntry() {
     periodType: PeriodType;
     periodStart: number;
     periodEnd: number;
-    lineItems: any[];
+    lineItems: StandaloneLineItem[];
   }) => {
     if (!companyId) return;
 

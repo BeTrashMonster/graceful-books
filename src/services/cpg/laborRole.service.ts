@@ -518,7 +518,17 @@ export class LaborRoleService {
       }
     >
   > {
-    const results: Record<string, any> = {};
+    type LaborCostResult = {
+      totalLaborCostPerUnit: string;
+      breakdown: Array<{
+        roleId: string;
+        roleName: string;
+        hoursPerUnit: string;
+        hourlyRate: string;
+        costPerUnit: string;
+      }>;
+    };
+    const results: Record<string, LaborCostResult> = {};
 
     for (const productId of productIds) {
       results[productId] = await this.calculateProductLaborCost(productId);

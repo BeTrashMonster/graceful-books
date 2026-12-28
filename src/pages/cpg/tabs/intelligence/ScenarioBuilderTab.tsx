@@ -163,7 +163,7 @@ export default function ScenarioBuilderTab({
           if (invoice.deleted_at || !vendorFilter.has(invoice.vendor_name || '')) return false;
           if (!invoice.cost_attribution) return false;
 
-          return Object.values(invoice.cost_attribution).some((attr: any) => {
+          return Object.values(invoice.cost_attribution).some((attr: { category_id?: string }) => {
             return attr.category_id === component.categoryId;
           });
         });

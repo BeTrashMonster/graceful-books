@@ -28,7 +28,7 @@ export interface SubscriptionProduct {
  * Get all active subscription products
  */
 export async function getSubscriptionProducts(): Promise<SubscriptionProduct[]> {
-  const response = await api.get<{ data: any[] }>('/products');
+  const response = await api.get<{ data: SubscriptionProduct[] }>('/products');
   // Convert price_usd from string to number (PostgreSQL returns DECIMAL as string)
   return response.data.map(product => ({
     ...product,
@@ -40,7 +40,7 @@ export async function getSubscriptionProducts(): Promise<SubscriptionProduct[]> 
  * Get a specific subscription product by slug
  */
 export async function getSubscriptionProductBySlug(slug: string): Promise<SubscriptionProduct> {
-  const response = await api.get<{ data: any }>(`/products/${slug}`);
+  const response = await api.get<{ data: SubscriptionProduct }>(`/products/${slug}`);
   // Convert price_usd from string to number (PostgreSQL returns DECIMAL as string)
   return {
     ...response.data,

@@ -701,7 +701,7 @@ export async function getTradeSpendSummary(
  * @param reportType - Type of report (for filename)
  * @returns CSV string
  */
-export async function exportToCSV(reportData: any[], reportType: string): Promise<string> {
+export async function exportToCSV(reportData: Record<string, unknown>[], reportType: string): Promise<string> {
   try {
     if (reportData.length === 0) {
       return '';

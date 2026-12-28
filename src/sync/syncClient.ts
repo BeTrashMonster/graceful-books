@@ -206,7 +206,7 @@ export class SyncClient {
     entityType: SyncEntityType,
     entityId: string,
     operation: SyncOperationType,
-    payload: any
+    payload: unknown
   ): void {
     syncQueue.enqueue(entityType, entityId, operation, payload);
     this.updateState({

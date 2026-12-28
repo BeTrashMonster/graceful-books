@@ -24,6 +24,26 @@
  */
 
 /**
+ * Argon2 browser module interface
+ */
+interface Argon2Module {
+  hash(params: {
+    pass: string;
+    salt: Uint8Array;
+    time: number;
+    mem: number;
+    parallelism: number;
+    hashLen: number;
+    type: number;
+  }): Promise<{ hash: Uint8Array; hashHex: string; encoded: string }>;
+  ArgonType: {
+    Argon2d: number;
+    Argon2i: number;
+    Argon2id: number;
+  };
+}
+
+/**
  * Key derivation configuration
  */
 export interface KeyDerivationConfig {
@@ -72,9 +92,9 @@ const DEFAULT_PBKDF2_CONFIG: KeyDerivationConfig = {
 /**
  * Lazily load argon2-browser only when needed and in browser environment
  */
-let argon2Promise: Promise<any> | null = null;
+let argon2Promise: Promise<Argon2Module | null> | null = null;
 
-async function getArgon2(): Promise<any> {
+async function getArgon2(): Promise<Argon2Module | null> {
   // Only load in browser environment
   if (typeof window === 'undefined') {
     return null;

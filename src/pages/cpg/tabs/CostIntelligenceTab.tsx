@@ -1390,7 +1390,7 @@ export default function CostIntelligenceTab({
             {/* Date Range for Analysis */}
             <select
               value={comparisonDateRange}
-              onChange={(e) => setComparisonDateRange(e.target.value as any)}
+              onChange={(e) => setComparisonDateRange(e.target.value as '3mo' | '6mo' | '12mo' | 'last-calendar-year' | 'this-calendar-year' | 'custom' | 'all')}
               aria-label="Select date range for analysis"
               style={{
                 flex: '1 1 auto',

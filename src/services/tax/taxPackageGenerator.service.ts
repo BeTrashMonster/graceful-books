@@ -19,6 +19,7 @@ import { generateBalanceSheetPDF, exportProfitLossToPDF } from '../reports/pdfEx
 import { db } from '../../db'
 import { getTaxDocuments } from './taxDocumentManager.service'
 import type { TaxYear, TaxPackage } from '../../types/tax.types'
+import type { ReportFilter } from '../../types/reports.types'
 import type { Transaction } from '../../types/database.types'
 
 /**
@@ -60,8 +61,15 @@ export async function generateTaxPackage(
   reportsFolder.file('Profit_Loss_Statement.pdf', plPDF)
 
   // 2. Generate Balance Sheet
-  const balanceSheet = await generateBalanceSheet(endDate as any)
-  const bsPDF = await generateBalanceSheetPDF(balanceSheet as any, companyName)
+  const balanceSheetFilter: ReportFilter = {
+    companyId: userId,
+    asOfDate: endDate,
+  }
+  const balanceSheet = await generateBalanceSheet(balanceSheetFilter)
+  if (!balanceSheet.success || !balanceSheet.data) {
+    throw new Error('Failed to generate Balance Sheet')
+  }
+  const bsPDF = await generateBalanceSheetPDF(balanceSheet.data, companyName)
   reportsFolder.file('Balance_Sheet.pdf', bsPDF)
 
   // 3. Generate Transaction CSV

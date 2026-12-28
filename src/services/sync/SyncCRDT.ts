@@ -53,7 +53,7 @@ export interface ChangeMetadata {
 /**
  * Versioned record with CRDT metadata
  */
-export interface VersionedRecord<T = any> {
+export interface VersionedRecord<T = unknown> {
   /** Record ID */
   id: string
   /** Record data */
@@ -79,7 +79,7 @@ export enum ConflictStatus {
 /**
  * Conflict resolution result
  */
-export interface ConflictResolution<T = any> {
+export interface ConflictResolution<T = unknown> {
   /** Resolution status */
   status: ConflictStatus
   /** Merged record (if conflict resolved) */
@@ -260,7 +260,7 @@ export class SyncCRDT {
    * @param remote - Remote record
    * @returns Merged record
    */
-  mergeFields<T extends Record<string, any>>(
+  mergeFields<T extends Record<string, unknown>>(
     local: VersionedRecord<T>,
     remote: VersionedRecord<T>
   ): VersionedRecord<T> {
@@ -295,7 +295,7 @@ export class SyncCRDT {
    * @param strategy - Merge strategy (default: 'last-write-wins')
    * @returns Resolution result
    */
-  resolve<T extends Record<string, any>>(
+  resolve<T extends Record<string, unknown>>(
     local: VersionedRecord<T>,
     remote: VersionedRecord<T>,
     strategy: MergeStrategy = 'last-write-wins'

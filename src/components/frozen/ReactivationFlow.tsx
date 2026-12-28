@@ -103,7 +103,7 @@ export function ReactivationFlow({
       // Show Stripe Pricing Table
       setStep('pricing');
       setIsProcessing(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[ReactivationFlow] Error saving charity:', err);
 
       // Check if we're in debug mode - provide helpful message

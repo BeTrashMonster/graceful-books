@@ -26,6 +26,7 @@ import { db } from '../../db/database'
 import type { AuditLog } from '../../types/database.types'
 import { AuditAction, AuditEntityType } from '../../types/database.types'
 import { createBackup, restoreFromBackup, type BackupMetadata } from './BackupTestingHelpers'
+import type { BackupData } from './BackupEncryption'
 import { notifyBackupTestResult } from '../admin/BackupTestNotificationService'
 
 /**
@@ -422,7 +423,7 @@ export async function runAutomatedBackupTest(
  */
 async function validateRestoredData(
   _companyId: string,
-  backupData: any
+  backupData: BackupData
 ): Promise<{
   valid: boolean
   samplesChecked: number
@@ -597,7 +598,7 @@ export function scheduleAutomatedBackupTests(
 export async function getBackupTestHistory(
   companyId: string,
   limit: number = 10
-): Promise<any[]> {
+): Promise<AuditLog[]> {
   try {
     const testLogs = await db.auditLogs
       .where('[company_id+action]')

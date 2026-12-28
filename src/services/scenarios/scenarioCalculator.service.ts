@@ -27,7 +27,7 @@ import type {
   ScenarioTemplateKey,
   FormulaParseResult,
 } from '../../types/scenarios.types';
-import type { DateRange } from '../../types/reports.types';
+import type { DateRange, BalanceSheetData } from '../../types/reports.types';
 
 // Configure Decimal.js for currency precision
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
@@ -79,8 +79,8 @@ export async function pullBaselineSnapshot(
     asOfDate: typeof asOfDate === 'number' ? new Date(asOfDate) : asOfDate,
   });
 
-  if (!balanceSheetResult.success) throw new Error('Failed to generate balance sheet');
-  const balanceSheet = balanceSheetResult.data as any;
+  if (!balanceSheetResult.success || !balanceSheetResult.data) throw new Error('Failed to generate balance sheet');
+  const balanceSheet: BalanceSheetData = balanceSheetResult.data;
 
   // Calculate cash balance (sum of all Cash & Bank accounts)
   const cashAccounts = accounts.filter(
@@ -553,7 +553,7 @@ function calculateChangePricing(
   params: Record<string, unknown>,
   _baseline: ScenarioBaseline
 ): TemplateCalculationResult {
-  const currentRevenue = _baseline.profit_loss.sections?.find((s: any) => s.type === 'income')?.total || 0;
+  const currentRevenue = _baseline.profit_loss.sections?.find((s: { type: string; total: number }) => s.type === 'income')?.total || 0;
   const priceChangePercentage = Number(params.price_change_percentage || 0);
   const customerRetentionRate = Number(params.customer_retention_rate || 100) / 100;
 

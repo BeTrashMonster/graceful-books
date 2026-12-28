@@ -30,8 +30,8 @@ export interface Workshop {
   maxEnrollment?: number;
   stripePriceId?: string;
   welcomeMessage?: string;
-  customEmailTemplates?: Record<string, any>;
-  customEmailSchedule?: Record<string, any>;
+  customEmailTemplates?: Record<string, unknown>;
+  customEmailSchedule?: Record<string, unknown>;
   postWorkshopResources?: Array<{ title: string; url: string }>;
   postTrialAction?: 'upgrade_prompt' | 'auto_convert' | 'account_freeze';
   sendReminder?: boolean;

@@ -101,9 +101,10 @@ export function LaborRolesTab() {
       await service.deleteRole(confirmDeleteRole.id, deviceId);
       await loadRoles();
       setConfirmDeleteRole(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error deleting labor role:', err);
-      setError(err.message || 'Failed to delete labor role. Please try again.');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete labor role. Please try again.';
+      setError(errorMessage);
       setConfirmDeleteRole(null);
     } finally {
       setDeletingRoleId(null);
