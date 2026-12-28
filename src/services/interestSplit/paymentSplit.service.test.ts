@@ -12,6 +12,24 @@ import { PaymentSplitService } from './paymentSplit.service';
 import type { TreasureChestDB } from '../../db/database';
 import type { SplitPaymentRequest } from '../../types/loanAmortization.types';
 import Decimal from 'decimal.js';
+import type { Account } from '../../types/database.types';
+
+/**
+ * Type for mock db tables
+ */
+interface MockTable<_T = unknown> {
+  get?: ReturnType<typeof vi.fn>;
+  add?: ReturnType<typeof vi.fn>;
+  where?: ReturnType<typeof vi.fn>;
+  bulkAdd?: ReturnType<typeof vi.fn>;
+}
+
+/**
+ * Type for service with private methods
+ */
+interface PaymentSplitServicePrivate {
+  getLoanAccount: (loanId: string) => Promise<unknown>;
+}
 
 describe('PaymentSplitService', () => {
   let service: PaymentSplitService;
@@ -22,7 +40,7 @@ describe('PaymentSplitService', () => {
       transactions: {
         get: vi.fn(),
         add: vi.fn(),
-      } as any,
+      } as MockTable,
       transactionLineItems: {
         where: vi.fn(() => ({
           equals: vi.fn(() => ({
@@ -32,10 +50,10 @@ describe('PaymentSplitService', () => {
           })),
         })),
         bulkAdd: vi.fn(),
-      } as any,
+      } as MockTable,
       accounts: {
         get: vi.fn(),
-      } as any,
+      } as MockTable,
     };
     service = new PaymentSplitService(mockDb as TreasureChestDB);
   });
@@ -66,7 +84,7 @@ describe('PaymentSplitService', () => {
       };
 
       // Mock account lookups
-      vi.spyOn(service as any, 'getLoanAccount').mockResolvedValue(mockLoanAccount);
+      vi.spyOn(service as unknown as PaymentSplitServicePrivate, 'getLoanAccount').mockResolvedValue(mockLoanAccount);
       vi.mocked(mockDb.accounts!.get).mockImplementation((async (id: string) => {
         if (id === 'liability-account-1') {
           return {
@@ -83,7 +101,7 @@ describe('PaymentSplitService', () => {
             updated_at: Date.now(),
             deleted_at: null,
             version_vector: { device1: 1 },
-          } as any;
+          } as Account;
         } else if (id === 'interest-expense-1') {
           return {
             id: 'interest-expense-1',
@@ -99,10 +117,10 @@ describe('PaymentSplitService', () => {
             updated_at: Date.now(),
             deleted_at: null,
             version_vector: { device1: 1 },
-          } as any;
+          } as Account;
         }
         return undefined;
-      }) as any);
+      }) as unknown as (id: string) => Promise<Partial<Account> | undefined>);
 
       const request: SplitPaymentRequest = {
         transaction_id: 'txn-1',
@@ -124,7 +142,7 @@ describe('PaymentSplitService', () => {
 
     it('should reject when principal + interest does not equal total', async () => {
       // Mock loan account
-      vi.spyOn(service as any, 'getLoanAccount').mockResolvedValue({
+      vi.spyOn(service as unknown as PaymentSplitServicePrivate, 'getLoanAccount').mockResolvedValue({
         id: 'loan-1',
         account_id: 'liability-account-1',
         interest_expense_account_id: 'interest-expense-1',
@@ -133,12 +151,12 @@ describe('PaymentSplitService', () => {
 
       vi.mocked(mockDb.accounts!.get).mockImplementation((async (id: string) => {
         if (id === 'liability-account-1') {
-          return { type: 'LIABILITY' } as any;
+          return { type: 'LIABILITY' } as Partial<Account>;
         } else if (id === 'interest-expense-1') {
-          return { type: 'EXPENSE' } as any;
+          return { type: 'EXPENSE' } as Partial<Account>;
         }
         return undefined;
-      }) as any);
+      }) as unknown as (id: string) => Promise<Partial<Account> | undefined>);
 
       const request: SplitPaymentRequest = {
         transaction_id: 'txn-1',
@@ -202,7 +220,7 @@ describe('PaymentSplitService', () => {
 
     it('should handle decimal precision correctly', async () => {
       // Mock loan account
-      vi.spyOn(service as any, 'getLoanAccount').mockResolvedValue({
+      vi.spyOn(service as unknown as PaymentSplitServicePrivate, 'getLoanAccount').mockResolvedValue({
         id: 'loan-1',
         account_id: 'liability-account-1',
         interest_expense_account_id: 'interest-expense-1',
@@ -211,12 +229,12 @@ describe('PaymentSplitService', () => {
 
       vi.mocked(mockDb.accounts!.get).mockImplementation((async (id: string) => {
         if (id === 'liability-account-1') {
-          return { type: 'LIABILITY' } as any;
+          return { type: 'LIABILITY' } as Partial<Account>;
         } else if (id === 'interest-expense-1') {
-          return { type: 'EXPENSE' } as any;
+          return { type: 'EXPENSE' } as Partial<Account>;
         }
         return undefined;
-      }) as any);
+      }) as unknown as (id: string) => Promise<Partial<Account> | undefined>);
 
       const request: SplitPaymentRequest = {
         transaction_id: 'txn-1',
@@ -238,7 +256,7 @@ describe('PaymentSplitService', () => {
 
     it('should warn when principal exceeds loan balance', async () => {
       // Mock loan account with lower balance than principal payment
-      vi.spyOn(service as any, 'getLoanAccount').mockResolvedValue({
+      vi.spyOn(service as unknown as PaymentSplitServicePrivate, 'getLoanAccount').mockResolvedValue({
         id: 'loan-1',
         account_id: 'liability-account-1',
         interest_expense_account_id: 'interest-expense-1',
@@ -247,12 +265,12 @@ describe('PaymentSplitService', () => {
 
       vi.mocked(mockDb.accounts!.get).mockImplementation((async (id: string) => {
         if (id === 'liability-account-1') {
-          return { type: 'LIABILITY' } as any;
+          return { type: 'LIABILITY' } as Partial<Account>;
         } else if (id === 'interest-expense-1') {
-          return { type: 'EXPENSE' } as any;
+          return { type: 'EXPENSE' } as Partial<Account>;
         }
         return undefined;
-      }) as any);
+      }) as unknown as (id: string) => Promise<Partial<Account> | undefined>);
 
       const request: SplitPaymentRequest = {
         transaction_id: 'txn-1',

@@ -50,7 +50,7 @@ describe('Admin Charity Service', () => {
 
   describe('createCharity', () => {
     it('should create a charity with PENDING status', async () => {
-      (db.charities.add as any).mockResolvedValue('charity-id');
+      vi.mocked(db.charities.add).mockResolvedValue('charity-id');
 
       const result = await createCharity({
         name: 'Test Charity',
@@ -125,7 +125,7 @@ describe('Admin Charity Service', () => {
       ];
 
       const mockToArray = vi.fn().mockResolvedValue(mockCharities);
-      (db.charities.toCollection as any).mockReturnValue({
+      vi.mocked(db.charities.toCollection).mockReturnValue({
         toArray: mockToArray,
       });
 
@@ -160,7 +160,7 @@ describe('Admin Charity Service', () => {
       const mockEquals = vi.fn().mockReturnValue({
         toArray: mockToArray,
       });
-      (db.charities.where as any).mockReturnValue({
+      vi.mocked(db.charities.where).mockReturnValue({
         equals: mockEquals,
       });
 
@@ -209,7 +209,7 @@ describe('Admin Charity Service', () => {
       ];
 
       const mockToArray = vi.fn().mockResolvedValue(mockCharities);
-      (db.charities.toCollection as any).mockReturnValue({
+      vi.mocked(db.charities.toCollection).mockReturnValue({
         toArray: mockToArray,
       });
 
@@ -246,7 +246,7 @@ describe('Admin Charity Service', () => {
       const mockEquals = vi.fn().mockReturnValue({
         toArray: mockToArray,
       });
-      (db.charities.where as any).mockReturnValue({
+      vi.mocked(db.charities.where).mockReturnValue({
         equals: mockEquals,
       });
 
@@ -278,8 +278,8 @@ describe('Admin Charity Service', () => {
         active: true,
       };
 
-      (db.charities.get as any).mockResolvedValue(mockCharity);
-      (db.charities.update as any).mockResolvedValue(1);
+      vi.mocked(db.charities.get).mockResolvedValue(mockCharity);
+      vi.mocked(db.charities.update).mockResolvedValue(1);
 
       await addVerificationNote({
         charityId: 'charity-1',
@@ -313,8 +313,8 @@ describe('Admin Charity Service', () => {
         active: true,
       };
 
-      (db.charities.get as any).mockResolvedValue(mockCharity);
-      (db.charities.update as any).mockResolvedValue(1);
+      vi.mocked(db.charities.get).mockResolvedValue(mockCharity);
+      vi.mocked(db.charities.update).mockResolvedValue(1);
 
       await addVerificationNote({
         charityId: 'charity-1',
@@ -350,8 +350,8 @@ describe('Admin Charity Service', () => {
         active: true,
       };
 
-      (db.charities.get as any).mockResolvedValue(mockCharity);
-      (db.charities.update as any).mockResolvedValue(1);
+      vi.mocked(db.charities.get).mockResolvedValue(mockCharity);
+      vi.mocked(db.charities.update).mockResolvedValue(1);
 
       await verifyCharity({
         charityId: 'charity-1',
@@ -386,7 +386,7 @@ describe('Admin Charity Service', () => {
         active: true,
       };
 
-      (db.charities.get as any).mockResolvedValue(mockCharity);
+      vi.mocked(db.charities.get).mockResolvedValue(mockCharity);
 
       await expect(
         verifyCharity({
@@ -417,8 +417,8 @@ describe('Admin Charity Service', () => {
         active: true,
       };
 
-      (db.charities.get as any).mockResolvedValue(mockCharity);
-      (db.charities.update as any).mockResolvedValue(1);
+      vi.mocked(db.charities.get).mockResolvedValue(mockCharity);
+      vi.mocked(db.charities.update).mockResolvedValue(1);
 
       await rejectCharity({
         charityId: 'charity-1',
@@ -455,7 +455,7 @@ describe('Admin Charity Service', () => {
         active: true,
       };
 
-      (db.charities.get as any).mockResolvedValue(mockCharity);
+      vi.mocked(db.charities.get).mockResolvedValue(mockCharity);
 
       await expect(
         rejectCharity({
@@ -487,8 +487,8 @@ describe('Admin Charity Service', () => {
         active: true,
       };
 
-      (db.charities.get as any).mockResolvedValue(mockCharity);
-      (db.charities.update as any).mockResolvedValue(1);
+      vi.mocked(db.charities.get).mockResolvedValue(mockCharity);
+      vi.mocked(db.charities.update).mockResolvedValue(1);
 
       await removeCharity('charity-1');
 
@@ -558,7 +558,7 @@ describe('Admin Charity Service', () => {
         },
       ];
 
-      (db.charities.toArray as any).mockResolvedValue(mockCharities);
+      vi.mocked(db.charities.toArray).mockResolvedValue(mockCharities);
 
       const result = await getCharityStatistics();
 

@@ -19,8 +19,37 @@ import {
   getTutorialStats,
   getEarnedBadges,
 } from './tutorials';
-import type { TutorialDefinition } from '../types/tutorial.types';
+import type { TutorialDefinition, TutorialProgress, TutorialBadge, TutorialStats } from '../types/tutorial.types';
 import { TutorialTrigger, StepPosition } from '../types/tutorial.types';
+
+/**
+ * Type helpers for test assertions
+ */
+interface TestResultSuccess<T> {
+  success: true;
+  data: T;
+}
+
+interface TestResultError {
+  success: false;
+  error: { code: string; message: string };
+}
+
+type TestResult<T> = TestResultSuccess<T> | TestResultError;
+
+function getResultData<T>(result: TestResult<T>): T {
+  if (!result.success) {
+    throw new Error(`Expected success result`);
+  }
+  return result.data;
+}
+
+function getResultError(result: TestResult<unknown>): { code: string; message: string } {
+  if (result.success) {
+    throw new Error('Expected error result');
+  }
+  return result.error;
+}
 
 // Test tutorial definition
 const mockTutorial: TutorialDefinition = {
@@ -66,7 +95,7 @@ describe('Tutorial Store', () => {
       const result = await getTutorialProgress(testUserId, mockTutorial.id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeNull();
+      expect(getResultData(result as TestResult<TutorialProgress | null>)).toBeNull();
     });
 
     it('should return progress when it exists', async () => {
@@ -76,10 +105,11 @@ describe('Tutorial Store', () => {
       const result = await getTutorialProgress(testUserId, mockTutorial.id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.user_id).toBe(testUserId);
-      expect((result as any).data.tutorial_id).toBe(mockTutorial.id);
-      expect((result as any).data.status).toBe('IN_PROGRESS');
+      const progressData = getResultData(result as TestResult<TutorialProgress | null>);
+      expect(progressData).toBeDefined();
+      expect(progressData!.user_id).toBe(testUserId);
+      expect(progressData!.tutorial_id).toBe(mockTutorial.id);
+      expect(progressData!.status).toBe('IN_PROGRESS');
     });
   });
 
@@ -134,7 +164,7 @@ describe('Tutorial Store', () => {
       const result = await updateTutorialStep(testUserId, 'nonexistent', 1);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result as TestResult<unknown>).code).toBe('NOT_FOUND');
     });
   });
 
@@ -172,7 +202,7 @@ describe('Tutorial Store', () => {
       const result = await completeTutorial(testUserId, 'nonexistent');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result as TestResult<unknown>).code).toBe('NOT_FOUND');
     });
   });
 
@@ -218,7 +248,7 @@ describe('Tutorial Store', () => {
 
       // Verify it's deleted
       const progressResult = await getTutorialProgress(testUserId, mockTutorial.id);
-      expect((progressResult as any).data).toBeNull();
+      expect(getResultData(progressResult as TestResult<TutorialProgress | null>)).toBeNull();
     });
 
     it('should succeed when no progress exists', async () => {
@@ -233,7 +263,7 @@ describe('Tutorial Store', () => {
       const result = await shouldShowTutorial(testUserId, mockTutorial.id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBe(true);
+      expect(getResultData(result as TestResult<boolean>)).toBe(true);
     });
 
     it('should return false when dismissed', async () => {
@@ -242,7 +272,7 @@ describe('Tutorial Store', () => {
       const result = await shouldShowTutorial(testUserId, mockTutorial.id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBe(false);
+      expect(getResultData(result as TestResult<boolean>)).toBe(false);
     });
 
     it('should return false when completed', async () => {
@@ -252,7 +282,7 @@ describe('Tutorial Store', () => {
       const result = await shouldShowTutorial(testUserId, mockTutorial.id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBe(false);
+      expect(getResultData(result as TestResult<boolean>)).toBe(false);
     });
 
     it('should return true when in progress', async () => {
@@ -261,7 +291,7 @@ describe('Tutorial Store', () => {
       const result = await shouldShowTutorial(testUserId, mockTutorial.id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBe(true);
+      expect(getResultData(result as TestResult<boolean>)).toBe(true);
     });
 
     it('should return true when skipped (can retry)', async () => {
@@ -270,7 +300,7 @@ describe('Tutorial Store', () => {
       const result = await shouldShowTutorial(testUserId, mockTutorial.id);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBe(true);
+      expect(getResultData(result as TestResult<boolean>)).toBe(true);
     });
   });
 
@@ -284,13 +314,14 @@ describe('Tutorial Store', () => {
       const result = await getTutorialStats(testUserId, tutorials);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.total).toBe(1);
-      expect((result as any).data.inProgress).toBe(1);
-      expect((result as any).data.completed).toBe(0);
-      expect((result as any).data.skipped).toBe(0);
-      expect((result as any).data.dismissed).toBe(0);
-      expect((result as any).data.completionRate).toBe(0);
+      const statsData = getResultData(result as TestResult<TutorialStats>);
+      expect(statsData).toBeDefined();
+      expect(statsData.total).toBe(1);
+      expect(statsData.inProgress).toBe(1);
+      expect(statsData.completed).toBe(0);
+      expect(statsData.skipped).toBe(0);
+      expect(statsData.dismissed).toBe(0);
+      expect(statsData.completionRate).toBe(0);
     });
 
     it('should calculate completion rate correctly', async () => {
@@ -307,8 +338,9 @@ describe('Tutorial Store', () => {
       const result = await getTutorialStats(testUserId, tutorials);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.completed).toBe(1);
-      expect((result as any).data.completionRate).toBe(50); // 1 out of 2
+      const statsData = getResultData(result as TestResult<TutorialStats>);
+      expect(statsData.completed).toBe(1);
+      expect(statsData.completionRate).toBe(50); // 1 out of 2
     });
 
     it('should return available tutorials', async () => {
@@ -324,8 +356,9 @@ describe('Tutorial Store', () => {
       const result = await getTutorialStats(testUserId, tutorials);
 
       expect(result.success).toBe(true);
-      expect((result as any).data.available).toHaveLength(1);
-      expect((result as any).data.available[0].id).toBe('test-tutorial-2');
+      const statsData = getResultData(result as TestResult<TutorialStats>);
+      expect(statsData.available).toHaveLength(1);
+      expect(statsData.available[0].id).toBe('test-tutorial-2');
     });
   });
 
@@ -334,7 +367,7 @@ describe('Tutorial Store', () => {
       const result = await getEarnedBadges(testUserId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toEqual([]);
+      expect(getResultData(result as TestResult<TutorialBadge[]>)).toEqual([]);
     });
 
     it('should return earned badges', async () => {
@@ -352,8 +385,9 @@ describe('Tutorial Store', () => {
       const result = await getEarnedBadges(testUserId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toHaveLength(1);
-      expect((result as any).data[0]).toEqual(badge);
+      const badgesData = getResultData(result as TestResult<TutorialBadge[]>);
+      expect(badgesData).toHaveLength(1);
+      expect(badgesData[0]).toEqual(badge);
     });
 
     it('should sort badges by earned date', async () => {
@@ -385,10 +419,11 @@ describe('Tutorial Store', () => {
       const result = await getEarnedBadges(testUserId);
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toHaveLength(2);
+      const badgesData = getResultData(result as TestResult<TutorialBadge[]>);
+      expect(badgesData).toHaveLength(2);
       // Most recent first
-      expect((result as any).data[0].id).toBe('badge-2');
-      expect((result as any).data[1].id).toBe('badge-1');
+      expect(badgesData[0].id).toBe('badge-2');
+      expect(badgesData[1].id).toBe('badge-1');
     });
   });
 });

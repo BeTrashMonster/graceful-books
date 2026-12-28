@@ -9,6 +9,11 @@ import Decimal from 'decimal.js';
 import { CurrencyService, getSupportedCurrencies, isSupportedCurrency, getCurrencyName, getCurrencySymbol } from './currency.service';
 import type { Currency } from '../types/currency.types';
 
+/**
+ * Type helpers for mock database query values
+ */
+type QueryValue = string | string[];
+
 // Mock encryption service
 class MockEncryptionService {
   async encrypt(plaintext: string): Promise<string> {
@@ -46,7 +51,7 @@ class MockDatabase {
       },
       where: (field: string | string[]) => {
         return {
-          equals: (value: any) => {
+          equals: (value: QueryValue) => {
             return {
               first: async () => {
                 const values = Array.from(this.currencyMap.values());
@@ -54,15 +59,15 @@ class MockDatabase {
                 if (typeof field === 'string' && field.includes('+')) {
                   const fields = field.split('+');
                   const values = Array.isArray(value) ? value : [value];
-                  return Array.from(this.currencyMap.values()).find((c: any) =>
+                  return Array.from(this.currencyMap.values()).find((c: Currency) =>
                     fields.every((f, i) => c[f as keyof Currency] === values[i])
                   );
                 } else if (Array.isArray(field)) {
                   const [field1, field2] = field;
                   const [value1, value2] = value;
-                  return values.find((c: any) => c[field1 as keyof Currency] === value1 && c[field2 as keyof Currency] === value2);
+                  return values.find((c: Currency) => c[field1 as keyof Currency] === value1 && c[field2 as keyof Currency] === value2);
                 } else {
-                  return values.find((c: any) => c[field as keyof Currency] === value);
+                  return values.find((c: Currency) => c[field as keyof Currency] === value);
                 }
               },
               and: (filter: (c: Currency) => boolean) => {
@@ -74,15 +79,15 @@ class MockDatabase {
                     if (typeof field === 'string' && field.includes('+')) {
                       const fields = field.split('+');
                       const values = Array.isArray(value) ? value : [value];
-                      return filtered.find((c: any) =>
+                      return filtered.find((c: Currency) =>
                         fields.every((f, i) => c[f as keyof Currency] === values[i])
                       );
                     } else if (Array.isArray(field)) {
                       const [field1, field2] = field;
                       const [value1, value2] = value;
-                      return filtered.find((c: any) => c[field1 as keyof Currency] === value1 && c[field2 as keyof Currency] === value2);
+                      return filtered.find((c: Currency) => c[field1 as keyof Currency] === value1 && c[field2 as keyof Currency] === value2);
                     } else {
-                      return filtered.find((c: any) => c[field as keyof Currency] === value);
+                      return filtered.find((c: Currency) => c[field as keyof Currency] === value);
                     }
                   },
                   toArray: async () => {
@@ -92,15 +97,15 @@ class MockDatabase {
                     if (typeof field === 'string' && field.includes('+')) {
                       const fields = field.split('+');
                       const values = Array.isArray(value) ? value : [value];
-                      return filtered.filter((c: any) =>
+                      return filtered.filter((c: Currency) =>
                         fields.every((f, i) => c[f as keyof Currency] === values[i])
                       );
                     } else if (Array.isArray(field)) {
                       const [field1, field2] = field;
                       const [value1, value2] = value;
-                      return filtered.filter((c: any) => c[field1 as keyof Currency] === value1 && c[field2 as keyof Currency] === value2);
+                      return filtered.filter((c: Currency) => c[field1 as keyof Currency] === value1 && c[field2 as keyof Currency] === value2);
                     } else {
-                      return filtered.filter((c: any) => c[field as keyof Currency] === value);
+                      return filtered.filter((c: Currency) => c[field as keyof Currency] === value);
                     }
                   },
                 };
@@ -126,7 +131,10 @@ describe('CurrencyService', () => {
   beforeEach(() => {
     mockDb = new MockDatabase();
     mockEncryption = new MockEncryptionService();
-    service = new CurrencyService(mockEncryption as any, mockDb as any);
+    service = new CurrencyService(
+      mockEncryption as unknown as Parameters<typeof CurrencyService.prototype.constructor>[0],
+      mockDb as unknown as Parameters<typeof CurrencyService.prototype.constructor>[1]
+    );
   });
 
   describe('createCurrency', () => {
@@ -226,7 +234,7 @@ describe('CurrencyService', () => {
       const currencies = await service.getActiveCurrencies(companyId);
 
       expect(currencies).toHaveLength(3);
-      expect(currencies.every((c: any) => c.is_active)).toBe(true);
+      expect(currencies.every((c: Currency) => c.is_active)).toBe(true);
     });
 
     it('should exclude inactive currencies', async () => {
@@ -281,7 +289,7 @@ describe('CurrencyService', () => {
       const currency = await service.createCurrency(companyId, 'USD', true);
 
       await expect(
-        service.updateCurrency(currency.id, { code: 'EUR' as any })
+        service.updateCurrency(currency.id, { code: 'EUR' } as Partial<Currency>)
       ).rejects.toThrow('Cannot modify immutable currency fields');
     });
   });

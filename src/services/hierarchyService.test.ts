@@ -97,12 +97,12 @@ describe('Hierarchy Service', () => {
     mockContacts = new Map();
 
     // Setup default mock implementations
-    (vi.mocked(db.contacts.get) as any).mockImplementation(async (id: string) => {
+    vi.mocked(db.contacts.get).mockImplementation(async (id: string) => {
       return mockContacts.get(id) || null;
     });
 
-    (vi.mocked(db.contacts.update) as any).mockImplementation(
-      async (id: string, changes: any) => {
+    vi.mocked(db.contacts.update).mockImplementation(
+      async (id: string, changes: Partial<Contact>) => {
         const contact = mockContacts.get(id);
         if (contact) {
           const updated = { ...contact, ...changes };
@@ -291,7 +291,7 @@ describe('Hierarchy Service', () => {
       const children = await HierarchyService.getChildren(parent.id);
 
       expect(children).toHaveLength(2);
-      expect(children.map((c: any) => c.id)).toEqual(['child-1', 'child-2']);
+      expect(children.map((c: Contact) => c.id)).toEqual(['child-1', 'child-2']);
     });
 
     it('should return empty array if no children', async () => {
@@ -406,7 +406,7 @@ describe('Hierarchy Service', () => {
       const descendants = await HierarchyService.getDescendants(parent.id);
 
       expect(descendants.length).toBeGreaterThanOrEqual(2);
-      const ids = descendants.map((d: any) => d.id);
+      const ids = descendants.map((d: Contact) => d.id);
       expect(ids).toContain('child-1');
       expect(ids).toContain('child-2');
     });
@@ -674,7 +674,7 @@ describe('Hierarchy Service', () => {
 
     it('should handle contacts with null balance', async () => {
       const contact = createMockContact('contact-1', 'Contact');
-      contact.balance = null as any;
+      contact.balance = null!;
       mockContacts.set(contact.id, contact);
 
       const mockWhere = vi.fn().mockReturnValue({
@@ -884,7 +884,7 @@ describe('Hierarchy Service', () => {
       const roots = await HierarchyService.getRootContacts(mockCompanyId);
 
       expect(roots).toHaveLength(2);
-      expect(roots.map((r: any) => r.id)).toEqual(['r1', 'r2']);
+      expect(roots.map((r: Contact) => r.id)).toEqual(['r1', 'r2']);
     });
 
     it('should filter by company ID', async () => {
@@ -1035,7 +1035,7 @@ describe('Hierarchy Service', () => {
       );
 
       mockContacts.set(parent.id, parent);
-      children.forEach((c: any) => mockContacts.set(c.id, c));
+      children.forEach((c: Contact) => mockContacts.set(c.id, c));
 
       const mockWhere = vi.fn().mockReturnValue({
         equals: vi.fn().mockReturnValue({

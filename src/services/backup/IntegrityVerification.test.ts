@@ -557,7 +557,7 @@ describe('IntegrityVerification', () => {
       );
 
       // Remove HMAC
-      delete (bundle.integrity as any).hmac;
+      delete (bundle.integrity as unknown as { hmac?: string }).hmac;
 
       const result = await verifyBackupIntegrity(bundle, testPassword);
 

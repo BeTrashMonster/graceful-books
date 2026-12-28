@@ -28,6 +28,36 @@ import type {
   KeyRotationRequest,
 } from './types';
 
+/**
+ * Type helpers for test assertions
+ */
+interface TestResultSuccess<T> {
+  success: true;
+  data: T;
+}
+
+interface TestResultError {
+  success: false;
+  error: string;
+  errorCode?: string;
+}
+
+type TestResult<T> = TestResultSuccess<T> | TestResultError;
+
+function getResultData<T>(result: TestResult<T>): T {
+  if (!result.success) {
+    throw new Error(`Expected success result but got error: ${result.error}`);
+  }
+  return result.data;
+}
+
+function getResultError(result: TestResult<unknown>): string {
+  if (result.success) {
+    throw new Error('Expected error result');
+  }
+  return result.error;
+}
+
 // Mock the encryption module
 vi.mock('./encryption', () => ({
   encrypt: vi.fn((_data, key) =>
@@ -84,76 +114,79 @@ describe('Key Management', () => {
 
   describe('deriveKey', () => {
     it('should derive key for admin permission level', async () => {
-      const result = await deriveKey(mockMasterKey, 'admin');
+      const result = await deriveKey(mockMasterKey, 'admin') as TestResult<DerivedKey>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.permissionLevel).toBe('admin');
-      expect((result as any).data.masterKeyId).toBe(mockMasterKey.id);
-      expect((result as any).data.keyMaterial).toBeInstanceOf(Uint8Array);
-      expect((result as any).data.keyMaterial.length).toBe(32);
+      const data = getResultData(result);
+      expect(data).toBeDefined();
+      expect(data.permissionLevel).toBe('admin');
+      expect(data.masterKeyId).toBe(mockMasterKey.id);
+      expect(data.keyMaterial).toBeInstanceOf(Uint8Array);
+      expect(data.keyMaterial.length).toBe(32);
     });
 
     it('should derive unique keys for different permission levels', async () => {
-      const adminResult = await deriveKey(mockMasterKey, 'admin');
-      const userResult = await deriveKey(mockMasterKey, 'user');
+      const adminResult = await deriveKey(mockMasterKey, 'admin') as TestResult<DerivedKey>;
+      const userResult = await deriveKey(mockMasterKey, 'user') as TestResult<DerivedKey>;
 
       expect(adminResult.success).toBe(true);
       expect(userResult.success).toBe(true);
-      expect((adminResult as any).data.id).not.toBe(userResult.data?.id);
+      expect(getResultData(adminResult).id).not.toBe(getResultData(userResult).id);
     });
 
     it('should set creation timestamp', async () => {
       const before = Date.now();
-      const result = await deriveKey(mockMasterKey, 'manager');
+      const result = await deriveKey(mockMasterKey, 'manager') as TestResult<DerivedKey>;
       const after = Date.now();
 
       expect(result.success).toBe(true);
-      expect((result as any).data.createdAt).toBeGreaterThanOrEqual(before);
-      expect((result as any).data.createdAt).toBeLessThanOrEqual(after);
+      const data = getResultData(result);
+      expect(data.createdAt).toBeGreaterThanOrEqual(before);
+      expect(data.createdAt).toBeLessThanOrEqual(after);
     });
 
     it('should support optional expiration', async () => {
       const expiresAt = Date.now() + 90 * 24 * 60 * 60 * 1000; // 90 days
-      const result = await deriveKey(mockMasterKey, 'consultant', expiresAt);
+      const result = await deriveKey(mockMasterKey, 'consultant', expiresAt) as TestResult<DerivedKey>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data.expiresAt).toBe(expiresAt);
+      expect(getResultData(result).expiresAt).toBe(expiresAt);
     });
 
     it('should derive keys for all permission levels', async () => {
       const levels: PermissionLevel[] = ['admin', 'manager', 'accountant', 'user', 'consultant'];
 
       for (const level of levels) {
-        const result = await deriveKey(mockMasterKey, level);
+        const result = await deriveKey(mockMasterKey, level) as TestResult<DerivedKey>;
         expect(result.success).toBe(true);
-        expect((result as any).data.permissionLevel).toBe(level);
+        expect(getResultData(result).permissionLevel).toBe(level);
       }
     });
 
     it('should generate unique key IDs', async () => {
-      const result1 = await deriveKey(mockMasterKey, 'admin');
-      const result2 = await deriveKey(mockMasterKey, 'admin');
+      const result1 = await deriveKey(mockMasterKey, 'admin') as TestResult<DerivedKey>;
+      const result2 = await deriveKey(mockMasterKey, 'admin') as TestResult<DerivedKey>;
 
       expect(result1.success).toBe(true);
       expect(result2.success).toBe(true);
       // Keys should have different IDs due to random salt
-      expect((result1 as any).data.id).not.toBe(result2.data?.id);
+      expect(getResultData(result1).id).not.toBe(getResultData(result2).id);
     });
   });
 
   describe('deriveAllKeys', () => {
     it('should derive keys for all permission levels', async () => {
-      const result = await deriveAllKeys(mockMasterKey);
+      const result = await deriveAllKeys(mockMasterKey) as TestResult<Map<PermissionLevel, DerivedKey>>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeInstanceOf(Map);
-      expect((result as any).data.size).toBe(5);
-      expect((result as any).data.has('admin')).toBe(true);
-      expect((result as any).data.has('manager')).toBe(true);
-      expect((result as any).data.has('accountant')).toBe(true);
-      expect((result as any).data.has('user')).toBe(true);
-      expect((result as any).data.has('consultant')).toBe(true);
+      const data = getResultData(result);
+      expect(data).toBeInstanceOf(Map);
+      expect(data.size).toBe(5);
+      expect(data.has('admin')).toBe(true);
+      expect(data.has('manager')).toBe(true);
+      expect(data.has('accountant')).toBe(true);
+      expect(data.has('user')).toBe(true);
+      expect(data.has('consultant')).toBe(true);
     });
 
     it('should set expiration for all keys', async () => {
@@ -183,24 +216,26 @@ describe('Key Management', () => {
   describe('createEncryptionContext', () => {
     it('should create encryption context with all keys', async () => {
       const sessionId = 'session-123';
-      const result = await createEncryptionContext(mockMasterKey, sessionId);
+      const result = await createEncryptionContext(mockMasterKey, sessionId) as TestResult<EncryptionContext>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data.masterKey).toBe(mockMasterKey);
-      expect((result as any).data.derivedKeys).toBeInstanceOf(Map);
-      expect((result as any).data.derivedKeys.size).toBe(5);
-      expect((result as any).data.sessionId).toBe(sessionId);
-      expect((result as any).data.sessionStartedAt).toBeTypeOf('number');
+      const data = getResultData(result);
+      expect(data.masterKey).toBe(mockMasterKey);
+      expect(data.derivedKeys).toBeInstanceOf(Map);
+      expect(data.derivedKeys.size).toBe(5);
+      expect(data.sessionId).toBe(sessionId);
+      expect(data.sessionStartedAt).toBeTypeOf('number');
     });
 
     it('should set session start timestamp', async () => {
       const before = Date.now();
-      const result = await createEncryptionContext(mockMasterKey, 'session-1');
+      const result = await createEncryptionContext(mockMasterKey, 'session-1') as TestResult<EncryptionContext>;
       const after = Date.now();
 
       expect(result.success).toBe(true);
-      expect((result as any).data.sessionStartedAt).toBeGreaterThanOrEqual(before);
-      expect((result as any).data.sessionStartedAt).toBeLessThanOrEqual(after);
+      const data = getResultData(result);
+      expect(data.sessionStartedAt).toBeGreaterThanOrEqual(before);
+      expect(data.sessionStartedAt).toBeLessThanOrEqual(after);
     });
   });
 
@@ -232,20 +267,20 @@ describe('Key Management', () => {
     });
 
     it('should return key for valid permission level', () => {
-      const result = getKeyForPermission(context, 'admin');
+      const result = getKeyForPermission(context, 'admin') as TestResult<DerivedKey>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data.permissionLevel).toBe('admin');
+      expect(getResultData(result).permissionLevel).toBe('admin');
     });
 
     it('should return error for invalid permission level', () => {
       // Remove a key to test error case
       context.derivedKeys.delete('consultant');
 
-      const result = getKeyForPermission(context, 'consultant');
+      const result = getKeyForPermission(context, 'consultant') as TestResult<DerivedKey>;
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('No key found');
+      expect(getResultError(result)).toContain('No key found');
     });
 
     it('should check key expiration', () => {
@@ -260,20 +295,20 @@ describe('Key Management', () => {
 
       context.derivedKeys.set('user', expiredKey);
 
-      const result = getKeyForPermission(context, 'user');
+      const result = getKeyForPermission(context, 'user') as TestResult<DerivedKey>;
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('expired');
-      expect(result.errorCode).toBe('KEY_EXPIRED');
+      expect(getResultError(result)).toContain('expired');
+      expect((result as TestResultError).errorCode).toBe('KEY_EXPIRED');
     });
 
     it('should return all permission levels', () => {
       const levels: PermissionLevel[] = ['admin', 'manager', 'accountant', 'user', 'consultant'];
 
-      levels.forEach((level: any) => {
-        const result = getKeyForPermission(context, level);
+      levels.forEach((level) => {
+        const result = getKeyForPermission(context, level) as TestResult<DerivedKey>;
         expect(result.success).toBe(true);
-        expect((result as any).data.permissionLevel).toBe(level);
+        expect(getResultData(result).permissionLevel).toBe(level);
       });
     });
   });
@@ -347,12 +382,19 @@ describe('Key Management', () => {
         initiatedAt: Date.now(),
       };
 
-      const result = await rotateKeys(oldContext, newMasterKey, request);
+      interface KeyRotationResult {
+        newMasterKeyId: string;
+        newDerivedKeyIds: string[];
+        durationMs: number;
+      }
+
+      const result = await rotateKeys(oldContext, newMasterKey, request) as TestResult<KeyRotationResult>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data.newMasterKeyId).toBe(newMasterKey.id);
-      expect((result as any).data.newDerivedKeyIds).toHaveLength(5);
-      expect((result as any).data.durationMs).toBeTypeOf('number');
+      const data = getResultData(result);
+      expect(data.newMasterKeyId).toBe(newMasterKey.id);
+      expect(data.newDerivedKeyIds).toHaveLength(5);
+      expect(data.durationMs).toBeTypeOf('number');
     });
 
     it('should complete rotation within reasonable time', async () => {
@@ -362,10 +404,14 @@ describe('Key Management', () => {
         initiatedAt: Date.now(),
       };
 
-      const result = await rotateKeys(oldContext, newMasterKey, request);
+      interface KeyRotationResult {
+        durationMs: number;
+      }
+
+      const result = await rotateKeys(oldContext, newMasterKey, request) as TestResult<KeyRotationResult>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data.durationMs).toBeLessThan(5000); // Should be fast in tests
+      expect(getResultData(result).durationMs).toBeLessThan(5000); // Should be fast in tests
     });
 
     it('should reject rotation with mismatched old key ID', async () => {
@@ -375,11 +421,11 @@ describe('Key Management', () => {
         initiatedAt: Date.now(),
       };
 
-      const result = await rotateKeys(oldContext, newMasterKey, request);
+      const result = await rotateKeys(oldContext, newMasterKey, request) as TestResult<unknown>;
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('mismatch');
-      expect(result.errorCode).toBe('INVALID_KEY');
+      expect(getResultError(result)).toContain('mismatch');
+      expect((result as TestResultError).errorCode).toBe('INVALID_KEY');
     });
 
     it('should support all rotation reasons', async () => {
@@ -449,17 +495,17 @@ describe('Key Management', () => {
     it('should reencrypt data with new keys', async () => {
       const encryptedData = [{ data: 'encrypted1' }, { data: 'encrypted2' }];
 
-      const result = await reencryptData(oldContext, newContext, encryptedData, 'manager');
+      const result = await reencryptData(oldContext, newContext, encryptedData, 'manager') as TestResult<unknown[]>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toHaveLength(2);
+      expect(getResultData(result)).toHaveLength(2);
     });
 
     it('should handle empty data array', async () => {
-      const result = await reencryptData(oldContext, newContext, [], 'admin');
+      const result = await reencryptData(oldContext, newContext, [], 'admin') as TestResult<unknown[]>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toHaveLength(0);
+      expect(getResultData(result)).toHaveLength(0);
     });
 
     it('should work with different permission levels', async () => {
@@ -621,10 +667,10 @@ describe('Key Management', () => {
     });
 
     it('should export keys as encrypted backup', async () => {
-      const result = await exportKeysForBackup(context, backupKey);
+      const result = await exportKeysForBackup(context, backupKey) as TestResult<string>;
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeTypeOf('string');
+      expect(getResultData(result)).toBeTypeOf('string');
     });
 
     it('should create valid JSON backup', async () => {

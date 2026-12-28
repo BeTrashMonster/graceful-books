@@ -5,6 +5,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { CSVValidatorService } from './csvValidator.service';
 
+/**
+ * Type for failed validation result
+ */
+interface FailedValidationResult {
+  valid: false;
+  error: string;
+}
+
 describe('CSVValidatorService', () => {
   let service: CSVValidatorService;
 
@@ -23,7 +31,7 @@ describe('CSVValidatorService', () => {
       const file = new File(['test'], 'test.txt', { type: 'text/plain' });
       const result = service.validateFile(file);
       expect(result.valid).toBe(false);
-      expect((result as any).error).toContain('Invalid file type');
+      expect((result as FailedValidationResult).error).toContain('Invalid file type');
     });
 
     it('should reject files larger than 10MB', () => {
@@ -32,7 +40,7 @@ describe('CSVValidatorService', () => {
       const file = new File([new ArrayBuffer(largeSize)], 'large.csv', { type: 'text/csv' });
       const result = service.validateFile(file);
       expect(result.valid).toBe(false);
-      expect((result as any).error).toContain('File too large');
+      expect((result as FailedValidationResult).error).toContain('File too large');
     });
 
     it('should accept files at exactly 10MB', () => {

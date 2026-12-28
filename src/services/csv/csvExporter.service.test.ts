@@ -6,6 +6,14 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CSVExporterService } from './csvExporter.service';
 import type { CSVExportConfig } from '../../types/csv.types';
 
+/**
+ * Type for failed export result
+ */
+interface FailedExportResult {
+  success: false;
+  error: string;
+}
+
 describe('CSVExporterService', () => {
   let service: CSVExporterService;
 
@@ -28,7 +36,7 @@ describe('CSVExporterService', () => {
 
       const result = await service.exportToCSV(config);
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('No data found');
+      expect((result as FailedExportResult).error).toContain('No data found');
     });
   });
 

@@ -476,8 +476,8 @@ describe('BackupRestoration', () => {
   describe('autoDetectBackups', () => {
     it('should return empty when File System Access API not supported', async () => {
       // Mock window without showDirectoryPicker
-      const originalShowDirectoryPicker = (window as any).showDirectoryPicker;
-      delete (window as any).showDirectoryPicker;
+      const originalShowDirectoryPicker = (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker;
+      delete (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker;
 
       const result = await autoDetectBackups();
 
@@ -486,7 +486,7 @@ describe('BackupRestoration', () => {
 
       // Restore
       if (originalShowDirectoryPicker) {
-        (window as any).showDirectoryPicker = originalShowDirectoryPicker;
+        (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker = originalShowDirectoryPicker;
       }
     });
 
@@ -500,7 +500,7 @@ describe('BackupRestoration', () => {
     it('should detect backup files in folder (requires browser support)', async () => {
       // Mock showDirectoryPicker to indicate support
       if (!('showDirectoryPicker' in window)) {
-        (window as any).showDirectoryPicker = vi.fn();
+        (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker = vi.fn();
       }
 
       const mockFileHandle = {
@@ -532,7 +532,7 @@ describe('BackupRestoration', () => {
     it('should filter out non-backup files (requires browser support)', async () => {
       // Mock showDirectoryPicker to indicate support
       if (!('showDirectoryPicker' in window)) {
-        (window as any).showDirectoryPicker = vi.fn();
+        (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker = vi.fn();
       }
 
       const mockBackupFile = {
@@ -573,7 +573,7 @@ describe('BackupRestoration', () => {
     it('should sort backups by timestamp (newest first, requires browser support)', async () => {
       // Mock showDirectoryPicker to indicate support
       if (!('showDirectoryPicker' in window)) {
-        (window as any).showDirectoryPicker = vi.fn();
+        (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker = vi.fn();
       }
 
       const mockOldBackup = {
@@ -670,8 +670,8 @@ describe('BackupRestoration', () => {
   describe('isRestorationSupported', () => {
     it('should return true when File System Access API is supported', () => {
       // Mock window with necessary APIs
-      (window as any).showDirectoryPicker = vi.fn();
-      (window as any).FileSystemFileHandle = class {};
+      (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker = vi.fn();
+      (window as unknown as { FileSystemFileHandle?: unknown }).FileSystemFileHandle = class {};
 
       const supported = isRestorationSupported();
       expect(supported).toBe(true);
@@ -679,21 +679,21 @@ describe('BackupRestoration', () => {
 
     it('should return false when File System Access API is not supported', () => {
       // Remove APIs from window
-      const originalShowDirectoryPicker = (window as any).showDirectoryPicker;
-      const originalFileSystemFileHandle = (window as any).FileSystemFileHandle;
+      const originalShowDirectoryPicker = (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker;
+      const originalFileSystemFileHandle = (window as unknown as { FileSystemFileHandle?: unknown }).FileSystemFileHandle;
 
-      delete (window as any).showDirectoryPicker;
-      delete (window as any).FileSystemFileHandle;
+      delete (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker;
+      delete (window as unknown as { FileSystemFileHandle?: unknown }).FileSystemFileHandle;
 
       const supported = isRestorationSupported();
       expect(supported).toBe(false);
 
       // Restore
       if (originalShowDirectoryPicker) {
-        (window as any).showDirectoryPicker = originalShowDirectoryPicker;
+        (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker = originalShowDirectoryPicker;
       }
       if (originalFileSystemFileHandle) {
-        (window as any).FileSystemFileHandle = originalFileSystemFileHandle;
+        (window as unknown as { FileSystemFileHandle?: unknown }).FileSystemFileHandle = originalFileSystemFileHandle;
       }
     });
   });

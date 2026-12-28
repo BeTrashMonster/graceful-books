@@ -21,7 +21,7 @@ import { CategoryType } from '../../db/schema/categories.schema';
 import type { StatementTransaction } from '../../services/statementParser';
 import type { Transaction } from '../../db/schema/transactions.schema';
 import type { Bill } from '../../db/schema/bills.schema';
-import type { Invoice, InvoiceTemplate, RecurringInvoice, InvoiceLineItem } from '../../db/schema/invoices.schema';
+import type { InvoiceTemplate, InvoiceLineItem } from '../../db/schema/invoices.schema';
 import type { Contact } from '../../db/schema/contacts.schema';
 import type { Category } from '../../db/schema/categories.schema';
 

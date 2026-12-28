@@ -20,45 +20,45 @@ function createMockDatabaseExport(): DatabaseExport {
     exported_at: Date.now(),
     data: {
       accounts: [
-        { id: 'acc1', name: 'Cash', type: 'ASSET', balance: '1000' } as any,
-        { id: 'acc2', name: 'Revenue', type: 'INCOME', balance: '5000' } as any,
+        { id: 'acc1', name: 'Cash', type: 'ASSET', balance: '1000' },
+        { id: 'acc2', name: 'Revenue', type: 'INCOME', balance: '5000' },
       ],
       transactions: [
-        { id: 'txn1', transaction_number: 'TXN-001', status: 'POSTED' } as any,
-        { id: 'txn2', transaction_number: 'TXN-002', status: 'DRAFT' } as any,
+        { id: 'txn1', transaction_number: 'TXN-001', status: 'POSTED' },
+        { id: 'txn2', transaction_number: 'TXN-002', status: 'DRAFT' },
       ],
       transactionLineItems: [
-        { id: 'li1', transaction_id: 'txn1', amount: '100' } as any,
-        { id: 'li2', transaction_id: 'txn1', amount: '-100' } as any,
+        { id: 'li1', transaction_id: 'txn1', amount: '100' },
+        { id: 'li2', transaction_id: 'txn1', amount: '-100' },
       ],
       contacts: [
-        { id: 'cnt1', name: 'ACME Corp', type: 'CUSTOMER' } as any,
-        { id: 'cnt2', name: 'Supplier Inc', type: 'VENDOR' } as any,
+        { id: 'cnt1', name: 'ACME Corp', type: 'CUSTOMER' },
+        { id: 'cnt2', name: 'Supplier Inc', type: 'VENDOR' },
       ],
       products: [
-        { id: 'prd1', name: 'Widget', price: '99.99' } as any,
-        { id: 'prd2', name: 'Gadget', price: '49.99' } as any,
+        { id: 'prd1', name: 'Widget', price: '99.99' },
+        { id: 'prd2', name: 'Gadget', price: '49.99' },
       ],
       users: [
-        { id: 'usr1', email: 'admin@example.com', name: 'Admin User' } as any,
-        { id: 'usr2', email: 'bookkeeper@example.com', name: 'Bookkeeper' } as any,
+        { id: 'usr1', email: 'admin@example.com', name: 'Admin User' },
+        { id: 'usr2', email: 'bookkeeper@example.com', name: 'Bookkeeper' },
       ],
       companies: [
-        { id: 'cmp1', name: 'Test Company', currency: 'USD' } as any,
+        { id: 'cmp1', name: 'Test Company', currency: 'USD' },
       ],
       companyUsers: [
-        { id: 'cu1', company_id: 'cmp1', user_id: 'usr1', role: 'ADMIN' } as any,
-        { id: 'cu2', company_id: 'cmp1', user_id: 'usr2', role: 'ACCOUNTANT' } as any,
+        { id: 'cu1', company_id: 'cmp1', user_id: 'usr1', role: 'ADMIN' },
+        { id: 'cu2', company_id: 'cmp1', user_id: 'usr2', role: 'ACCOUNTANT' },
       ],
       auditLogs: [
-        { id: 'aud1', action: 'CREATE', entity_type: 'TRANSACTION' } as any,
-        { id: 'aud2', action: 'UPDATE', entity_type: 'ACCOUNT' } as any,
+        { id: 'aud1', action: 'CREATE', entity_type: 'TRANSACTION' },
+        { id: 'aud2', action: 'UPDATE', entity_type: 'ACCOUNT' },
       ],
       sessions: [
-        { id: 'ses1', user_id: 'usr1', device_id: 'dev1' } as any,
+        { id: 'ses1', user_id: 'usr1', device_id: 'dev1' },
       ],
       devices: [
-        { id: 'dev1', user_id: 'usr1', device_name: 'Browser' } as any,
+        { id: 'dev1', user_id: 'usr1', device_name: 'Browser' },
       ],
     },
   };
@@ -248,7 +248,7 @@ describe('RoleFilterService', () => {
         expect(filtered.data).toBeDefined();
         if (!filtered.data) return;
         // reports data type exists but may be empty
-        expect((filtered.data as any).reports).toBeUndefined(); // since mockFullData doesn't have reports
+        expect((filtered.data as { reports?: unknown[] }).reports).toBeUndefined(); // since mockFullData doesn't have reports
         // When no reports exist in source data, includedDataTypes will be empty
         expect(filtered.filterMetadata.includedDataTypes).toEqual([]);
       });
@@ -667,11 +667,11 @@ describe('RoleFilterService', () => {
           accounts: Array(1000).fill(null).map((_, i) => ({
             id: `acc${i}`,
             name: `Account ${i}`,
-          })) as any,
+          })),
           transactions: Array(5000).fill(null).map((_, i) => ({
             id: `txn${i}`,
             transaction_number: `TXN-${i}`,
-          })) as any,
+          })),
           transactionLineItems: [],
           contacts: [],
           products: [],
@@ -698,7 +698,7 @@ describe('RoleFilterService', () => {
         version: 1,
         exported_at: Date.now(),
         data: {
-          accounts: [{ id: 'acc1', name: 'Cash' } as any],
+          accounts: [{ id: 'acc1', name: 'Cash' }],
           transactions: [],
           transactionLineItems: [],
           contacts: [],

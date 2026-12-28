@@ -37,8 +37,8 @@ describe('A/R Aging Report Service', () => {
       companyId: mockCompanyId,
       customer_id: 'cust-1',
       invoice_number: 'INV-001',
-      invoice_date: new Date('2025-12-01').getTime() as any,
-      due_date: new Date('2025-12-31').getTime() as any,
+      invoice_date: new Date('2025-12-01').getTime(),
+      due_date: new Date('2025-12-31').getTime(),
       status: 'sent',
       total: '1000.00',
       subtotal: '1000.00',
@@ -49,8 +49,8 @@ describe('A/R Aging Report Service', () => {
       companyId: mockCompanyId,
       customer_id: 'cust-1',
       invoice_number: 'INV-002',
-      invoice_date: new Date('2026-01-01').getTime() as any,
-      due_date: new Date('2026-01-31').getTime() as any,
+      invoice_date: new Date('2026-01-01').getTime(),
+      due_date: new Date('2026-01-31').getTime(),
       status: 'sent',
       total: '500.00',
       subtotal: '500.00',
@@ -61,8 +61,8 @@ describe('A/R Aging Report Service', () => {
       companyId: mockCompanyId,
       customer_id: 'cust-2',
       invoice_number: 'INV-003',
-      invoice_date: new Date('2025-10-01').getTime() as any,
-      due_date: new Date('2025-10-31').getTime() as any,
+      invoice_date: new Date('2025-10-01').getTime(),
+      due_date: new Date('2025-10-31').getTime(),
       status: 'overdue',
       total: '2000.00',
       subtotal: '2000.00',
@@ -73,8 +73,8 @@ describe('A/R Aging Report Service', () => {
       companyId: mockCompanyId,
       customer_id: 'cust-3',
       invoice_number: 'INV-004',
-      invoice_date: new Date('2025-09-01').getTime() as any,
-      due_date: new Date('2025-09-30').getTime() as any,
+      invoice_date: new Date('2025-09-01').getTime(),
+      due_date: new Date('2025-09-30').getTime(),
       status: 'overdue',
       total: '3000.00',
       subtotal: '3000.00',
@@ -85,8 +85,8 @@ describe('A/R Aging Report Service', () => {
       companyId: mockCompanyId,
       customer_id: 'cust-1',
       invoice_number: 'INV-005',
-      invoice_date: new Date('2025-12-15').getTime() as any,
-      due_date: new Date('2025-12-25').getTime() as any,
+      invoice_date: new Date('2025-12-15').getTime(),
+      due_date: new Date('2025-12-25').getTime(),
       status: 'sent',
       total: '750.00',
       subtotal: '750.00',
@@ -97,14 +97,14 @@ describe('A/R Aging Report Service', () => {
       companyId: mockCompanyId,
       customer_id: 'cust-4',
       invoice_number: 'INV-006',
-      invoice_date: new Date('2026-01-10').getTime() as any,
-      due_date: new Date('2026-02-10').getTime() as any,
+      invoice_date: new Date('2026-01-10').getTime(),
+      due_date: new Date('2026-02-10').getTime(),
       status: 'sent',
       total: '1250.00',
       subtotal: '1250.00',
       deleted_at: null,
     },
-  ] as any[]
+  ]
 
   const mockContacts: Partial<Contact>[] = [
     {
@@ -154,9 +154,9 @@ describe('A/R Aging Report Service', () => {
     }
 
     // Setup db mocks
-    ;(db.invoices.where as any).mockReturnValue(mockInvoiceQuery)
-    ;(db.contacts.where as any).mockReturnValue(mockContactQuery)
-    ;(db.companies.get as any).mockResolvedValue({ id: mockCompanyId, name: 'Test Company' })
+    ;vi.mocked(db.invoices.where).mockReturnValue(mockInvoiceQuery)
+    ;vi.mocked(db.contacts.where).mockReturnValue(mockContactQuery)
+    ;vi.mocked(db.companies.get).mockResolvedValue({ id: mockCompanyId, name: 'Test Company' })
   })
 
   describe('generateARAgingReport', () => {
@@ -308,8 +308,8 @@ describe('A/R Aging Report Service', () => {
           companyId: mockCompanyId,
           customer_id: 'cust-1',
           invoice_number: 'INV-H1',
-          invoice_date: mockAsOfDate.getTime() as any,
-          due_date: new Date(mockAsOfDate.getTime() + 30 * 24 * 60 * 60 * 1000).getTime() as any,
+          invoice_date: mockAsOfDate.getTime(),
+          due_date: new Date(mockAsOfDate.getTime() + 30 * 24 * 60 * 60 * 1000).getTime(),
           status: 'sent',
           total: '5000.00',
           subtotal: '5000.00',
@@ -320,14 +320,14 @@ describe('A/R Aging Report Service', () => {
           companyId: mockCompanyId,
           customer_id: 'cust-2',
           invoice_number: 'INV-H2',
-          invoice_date: mockAsOfDate.getTime() as any,
-          due_date: new Date(mockAsOfDate.getTime() - 5 * 24 * 60 * 60 * 1000).getTime() as any,
+          invoice_date: mockAsOfDate.getTime(),
+          due_date: new Date(mockAsOfDate.getTime() - 5 * 24 * 60 * 60 * 1000).getTime(),
           status: 'sent',
           total: '500.00',
           subtotal: '500.00',
           deleted_at: null,
         },
-      ] as any[]
+      ]
 
       const mockHealthyQuery = {
         equals: vi.fn().mockReturnThis(),
@@ -335,7 +335,7 @@ describe('A/R Aging Report Service', () => {
         toArray: vi.fn().mockResolvedValue(healthyInvoices),
       }
 
-      ;(db.invoices.where as any).mockReturnValue(mockHealthyQuery)
+      ;vi.mocked(db.invoices.where).mockReturnValue(mockHealthyQuery)
 
       const options: ARAgingReportOptions = {
         companyId: mockCompanyId,
@@ -356,27 +356,28 @@ describe('A/R Aging Report Service', () => {
           companyId: mockCompanyId,
           customer_id: 'cust-1',
           invoice_number: 'INV-VOID',
-          invoice_date: mockAsOfDate.getTime() as any,
-          due_date: mockAsOfDate.getTime() as any,
+          invoice_date: mockAsOfDate.getTime(),
+          due_date: mockAsOfDate.getTime(),
           status: 'void',
           total: '999.00',
           subtotal: '999.00',
           deleted_at: null,
-        } as any,
+        },
       ]
 
       const mockQueryWithVoid = {
         equals: vi.fn().mockReturnThis(),
-        filter: vi.fn(function (this: any, fn: any) {
+        _filtered: [] as Partial<Invoice>[],
+        filter: vi.fn(function (this: { _filtered: Partial<Invoice>[] }, fn: (inv: Partial<Invoice>) => boolean) {
           this._filtered = invoicesWithVoid.filter(fn)
           return this
         }),
-        toArray: vi.fn(function (this: any) {
+        toArray: vi.fn(function (this: { _filtered: Partial<Invoice>[] }) {
           return Promise.resolve(this._filtered)
         }),
       }
 
-      ;(db.invoices.where as any).mockReturnValue(mockQueryWithVoid)
+      ;vi.mocked(db.invoices.where).mockReturnValue(mockQueryWithVoid)
 
       const options: ARAgingReportOptions = {
         companyId: mockCompanyId,
@@ -400,16 +401,17 @@ describe('A/R Aging Report Service', () => {
 
       const mockFilteredQuery = {
         equals: vi.fn().mockReturnThis(),
-        filter: vi.fn(function (this: any, fn: any) {
+        _filtered: [] as Partial<Invoice>[],
+        filter: vi.fn(function (this: { _filtered: Partial<Invoice>[] }, fn: (inv: Partial<Invoice>) => boolean) {
           this._filtered = mockInvoices.filter(fn)
           return this
         }),
-        toArray: vi.fn(function (this: any) {
+        toArray: vi.fn(function (this: { _filtered: Partial<Invoice>[] }) {
           return Promise.resolve(this._filtered)
         }),
       }
 
-      ;(db.invoices.where as any).mockReturnValue(mockFilteredQuery)
+      ;vi.mocked(db.invoices.where).mockReturnValue(mockFilteredQuery)
 
       const report = await generateARAgingReport(options)
 

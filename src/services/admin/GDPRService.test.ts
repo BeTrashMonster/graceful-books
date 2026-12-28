@@ -97,11 +97,11 @@ describe('GDPRService', () => {
     vi.clearAllMocks()
 
     // Mock users.get
-    vi.mocked(db.users.get).mockImplementation((async (id: string) => {
-      if (id === 'admin-1') return mockAdminUser
-      if (id === 'user-123') return mockTargetUser
+    vi.mocked(db.users.get).mockImplementation(async (id) => {
+      if (id === 'admin-1') return mockAdminUser as User
+      if (id === 'user-123') return mockTargetUser as User
       return undefined
-    }) as any)
+    })
 
     // Mock getRetentionPolicy
     vi.mocked(RetentionService.getRetentionPolicy).mockResolvedValue({
@@ -120,9 +120,10 @@ describe('GDPRService', () => {
     })
 
     // Mock createRevocationAuditLog
-    vi.mocked((UserRevocationService as any).createRevocationAuditLog).mockResolvedValue({
+    const mockCreateRevocationAuditLog = UserRevocationService as unknown as { createRevocationAuditLog: ReturnType<typeof vi.fn> }
+    vi.mocked(mockCreateRevocationAuditLog.createRevocationAuditLog).mockResolvedValue({
       success: true,
-    } as any)
+    })
 
     // Mock purgeRecord
     vi.mocked(RetentionService.purgeRecord).mockResolvedValue({
@@ -130,7 +131,7 @@ describe('GDPRService', () => {
       entity_type: 'TRANSACTION',
       success: true,
       error: null,
-      deletion_method: 'SECURE_DELETE' as any,
+      deletion_method: 'SECURE_DELETE',
     })
 
     // Mock database queries
@@ -140,10 +141,10 @@ describe('GDPRService', () => {
       }),
     }
 
-    vi.mocked(db.transactions.where).mockReturnValue(mockWhere as any)
-    vi.mocked(db.contacts.where).mockReturnValue(mockWhere as any)
-    vi.mocked(db.invoices.where).mockReturnValue(mockWhere as any)
-    vi.mocked(db.receipts.where).mockReturnValue(mockWhere as any)
+    vi.mocked(db.transactions.where).mockReturnValue(mockWhere as ReturnType<typeof db.transactions.where>)
+    vi.mocked(db.contacts.where).mockReturnValue(mockWhere as ReturnType<typeof db.contacts.where>)
+    vi.mocked(db.invoices.where).mockReturnValue(mockWhere as ReturnType<typeof db.invoices.where>)
+    vi.mocked(db.receipts.where).mockReturnValue(mockWhere as ReturnType<typeof db.receipts.where>)
   })
 
   describe('processGDPRErasureRequest', () => {
@@ -153,11 +154,11 @@ describe('GDPRService', () => {
         id: 'manager-1',
       }
 
-      vi.mocked(db.users.get).mockImplementation((async (id: string) => {
-        if (id === 'manager-1') return nonAdminUser
-        if (id === 'user-123') return mockTargetUser
+      vi.mocked(db.users.get).mockImplementation(async (id) => {
+        if (id === 'manager-1') return nonAdminUser as User
+        if (id === 'user-123') return mockTargetUser as User
         return undefined
-      }) as any)
+      })
 
       const request: GDPRErasureRequest = {
         companyId: 'company-1',
@@ -201,7 +202,7 @@ describe('GDPRService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([oldTransaction]),
         }),
-      } as any)
+      } as unknown as ReturnType<typeof db.transactions.where>)
 
       vi.mocked(RetentionTypes.isEligibleForPurge).mockReturnValue(true)
 
@@ -236,10 +237,10 @@ describe('GDPRService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([recentTransaction]),
         }),
-      } as any)
+      } as unknown as ReturnType<typeof db.transactions.where>)
 
       // Mock get/put for anonymization
-      vi.mocked(db.transactions.get).mockResolvedValue(recentTransaction as any)
+      vi.mocked(db.transactions.get).mockResolvedValue(recentTransaction as Awaited<ReturnType<typeof db.transactions.get>>)
       vi.mocked(db.transactions.put).mockResolvedValue('txn-1')
 
       vi.mocked(RetentionTypes.isEligibleForPurge).mockReturnValue(false)
@@ -271,7 +272,7 @@ describe('GDPRService', () => {
 
       await processGDPRErasureRequest(request)
 
-      expect((UserRevocationService as any).createRevocationAuditLog).toHaveBeenCalledWith(
+      expect((UserRevocationService as unknown as { createRevocationAuditLog: ReturnType<typeof vi.fn> }).createRevocationAuditLog).toHaveBeenCalledWith(
         expect.objectContaining({
           companyId: 'company-1',
           action: 'GDPR_ERASURE_REQUEST_PROCESSED',
@@ -294,10 +295,10 @@ describe('GDPRService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([recentTransaction]),
         }),
-      } as any)
+      } as unknown as ReturnType<typeof db.transactions.where>)
 
       // Mock get/put for anonymization
-      vi.mocked(db.transactions.get).mockResolvedValue(recentTransaction as any)
+      vi.mocked(db.transactions.get).mockResolvedValue(recentTransaction as Awaited<ReturnType<typeof db.transactions.get>>)
       vi.mocked(db.transactions.put).mockResolvedValue('txn-1')
 
       vi.mocked(RetentionTypes.isEligibleForPurge).mockReturnValue(false)
@@ -347,7 +348,7 @@ describe('GDPRService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([activeTransaction]),
         }),
-      } as any)
+      } as unknown as ReturnType<typeof db.transactions.where>)
 
       const request: GDPRErasureRequest = {
         companyId: 'company-1',
@@ -418,10 +419,10 @@ describe('GDPRService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([financialRecord]),
         }),
-      } as any)
+      } as unknown as ReturnType<typeof db.transactions.where>)
 
       // Mock get/put for anonymization
-      vi.mocked(db.transactions.get).mockResolvedValue(financialRecord as any)
+      vi.mocked(db.transactions.get).mockResolvedValue(financialRecord as Awaited<ReturnType<typeof db.transactions.get>>)
       vi.mocked(db.transactions.put).mockResolvedValue('txn-1')
 
       // Financial records protected for 7 years
@@ -457,10 +458,10 @@ describe('GDPRService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([protectedRecord]),
         }),
-      } as any)
+      } as unknown as ReturnType<typeof db.transactions.where>)
 
       // Mock get for anonymization
-      vi.mocked(db.transactions.get).mockResolvedValue(protectedRecord as any)
+      vi.mocked(db.transactions.get).mockResolvedValue(protectedRecord as Awaited<ReturnType<typeof db.transactions.get>>)
 
       // Mock put for anonymization
       vi.mocked(db.transactions.put).mockResolvedValue('txn-1')

@@ -17,6 +17,17 @@ import { db } from '../../db/database'
 import type { User } from '../../types/database.types'
 import * as UserRevocationServiceModule from './UserRevocationService'
 
+/**
+ * Type helper for mock chain return values
+ */
+interface MockWhereChain {
+  equals: ReturnType<typeof vi.fn>;
+}
+
+interface MockResultValue {
+  success: boolean;
+}
+
 // Type alias for mocking - the test mocks createRevocationAuditLog which may not exist in production code
 const UserRevocationService = UserRevocationServiceModule as typeof UserRevocationServiceModule & {
   createRevocationAuditLog: ReturnType<typeof vi.fn>
@@ -78,11 +89,11 @@ describe('AdminNotificationService', () => {
       equals: vi.fn().mockReturnValue({
         toArray: vi.fn().mockResolvedValue([...mockAdmins, ...mockNonAdmins]),
       }),
-    } as any)
+    } as MockWhereChain)
 
     vi.mocked(UserRevocationService.createRevocationAuditLog).mockResolvedValue({
       success: true,
-    } as any)
+    } as MockResultValue)
 
     // Spy on console.log to verify email logging
     vi.spyOn(console, 'log').mockImplementation(() => {})
@@ -171,7 +182,7 @@ describe('AdminNotificationService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([]),
         }),
-      } as any)
+      } as MockWhereChain)
 
       const result = await notifyKeyRotation(mockData)
 
@@ -288,7 +299,7 @@ describe('AdminNotificationService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([]),
         }),
-      } as any)
+      } as MockWhereChain)
 
       const result = await notifyFailedRestoration(mockData)
 
@@ -383,7 +394,7 @@ describe('AdminNotificationService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([]),
         }),
-      } as any)
+      } as MockWhereChain)
 
       const result = await notifyAuditChainTampering(mockData)
 
@@ -425,7 +436,7 @@ describe('AdminNotificationService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([adminWithoutEmail]),
         }),
-      } as any)
+      } as MockWhereChain)
 
       const result = await notifyKeyRotation(mockData)
 

@@ -23,6 +23,16 @@ vi.mock('./emailPreviewService');
 vi.mock('../../store/emailPreferences');
 
 /**
+ * Type helper for empty record mock
+ */
+type EmptyRecord = Record<string, never>;
+
+/**
+ * Day of week type
+ */
+type DayOfWeek = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
+/**
  * Create mock email generation context
  */
 function createMockContext(discType: 'D' | 'I' | 'S' | 'C' = 'S'): EmailGenerationContext {
@@ -166,7 +176,7 @@ describe('Email Scheduling Service', () => {
         discType: 'S',
       });
 
-      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as any);
+      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as EmptyRecord);
 
       const result = await scheduleEmail(context);
 
@@ -182,7 +192,7 @@ describe('Email Scheduling Service', () => {
 
       // Set to current day but in the past
       const dayOfWeek = now.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-      context.preferences.dayOfWeek = dayOfWeek as any;
+      context.preferences.dayOfWeek = dayOfWeek as DayOfWeek;
       context.preferences.timeOfDay = '00:00'; // Midnight (already passed)
 
       vi.mocked(emailPreviewService.generateEmailPreview).mockResolvedValue({
@@ -193,7 +203,7 @@ describe('Email Scheduling Service', () => {
         estimatedSendTime: addDays(new Date(), 7),
         discType: 'S',
       });
-      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as any);
+      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as EmptyRecord);
 
       const result = await scheduleEmail(context);
 
@@ -313,7 +323,7 @@ describe('Email Scheduling Service', () => {
         estimatedSendTime: addDays(new Date(), 7),
         discType: 'S',
       });
-      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as any);
+      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as EmptyRecord);
 
       for (const discType of discTypes) {
         const context = createMockContext(discType);
@@ -337,7 +347,7 @@ describe('Email Scheduling Service', () => {
         estimatedSendTime: addDays(new Date(), 7),
         discType: 'S',
       });
-      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as any);
+      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as EmptyRecord);
 
       const result = await scheduleEmail(context);
 
@@ -362,10 +372,10 @@ describe('Email Scheduling Service', () => {
         estimatedSendTime: addDays(new Date(), 7),
         discType: 'S',
       });
-      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as any);
+      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as EmptyRecord);
 
       for (const { day, time } of testCases) {
-        context.preferences.dayOfWeek = day as any;
+        context.preferences.dayOfWeek = day as DayOfWeek;
         context.preferences.timeOfDay = time;
 
         const result = await scheduleEmail(context);
@@ -387,7 +397,7 @@ describe('Email Scheduling Service', () => {
         estimatedSendTime: addDays(new Date(), 7),
         discType: 'S',
       });
-      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as any);
+      vi.mocked(emailPreferencesStore.recordEmailDelivery).mockResolvedValue({} as EmptyRecord);
 
       const result = await scheduleEmail(context);
 
@@ -413,7 +423,7 @@ describe('Email Scheduling Service', () => {
       vi.mocked(emailPreferencesStore.recordEmailDelivery).mockImplementation(
         async (...args) => {
           recordCalls.push(args);
-          return {} as any;
+          return {} as EmptyRecord;
         }
       );
 
@@ -445,7 +455,7 @@ describe('Email Scheduling Service', () => {
       vi.mocked(emailPreferencesStore.recordEmailDelivery).mockImplementation(
         async (...args) => {
           recordCalls.push(args);
-          return {} as any;
+          return {} as EmptyRecord;
         }
       );
 

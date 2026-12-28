@@ -36,14 +36,14 @@ const createMockDB = (): TreasureChestDB => {
       where: (key: string) => ({
         equals: (value: string) => ({
           toArray: async () => {
-            return Array.from(promos.values()).filter((p) => (p as any)[key] === value);
+            return Array.from(promos.values()).filter((p) => (p as Record<string, unknown>)[key] === value);
           },
         }),
       }),
       toArray: async () => Array.from(promos.values()),
       clear: async () => promos.clear(),
     },
-  } as any;
+  } as unknown as TreasureChestDB;
 };
 
 describe('SalesPromoAnalyzerService', () => {

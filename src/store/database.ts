@@ -24,7 +24,7 @@
  *    - Backup: YES - exportAllData() and backupService.ts use that db
  *
  * No cross-database reads/writes exist. Routes enforce product separation.
- * See HANDOFF.md "Architecture Decisions" section 4 for details.
+ * See docs/HANDOFF.md "Architecture Decisions" section 4 for details.
  */
 
 import Dexie, { type Table } from 'dexie'

@@ -673,10 +673,10 @@ describe('BackupEncryption', () => {
 
     it('should handle data with null values', async () => {
       const dataWithNull: BackupData = {
-        transactions: [{ id: 'txn-1', amount: null as any }],
+        transactions: [{ id: 'txn-1', amount: null as unknown }],
         accounts: [],
         reports: [],
-        preferences: { setting: null as any },
+        preferences: { setting: null as unknown },
       };
 
       const result = await generateBackupBundle({

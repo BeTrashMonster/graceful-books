@@ -19,6 +19,33 @@ import {
   WorksheetData,
 } from './worksheetImporter.service';
 
+/**
+ * Type helpers for mock data assertions
+ */
+interface MockCategory {
+  name: string;
+  variants: string[] | null;
+  is_distribution_category?: boolean;
+  version_vector?: Record<string, number>;
+}
+
+interface MockProduct {
+  name: string;
+  sku: string | null;
+}
+
+interface MockRecipe {
+  quantity: string;
+  variant: string | null;
+  unit_of_measurement?: string;
+}
+
+interface MockConversion {
+  conversion_factor: number;
+  from_unit: string;
+  to_unit: string;
+}
+
 // Mock the database
 vi.mock('../../db/database', () => ({
   db: {
@@ -434,10 +461,10 @@ describe('CPG Worksheet Importer Service', () => {
       // Check that cpgCategories.add was called with is_distribution_category
       const addCalls = vi.mocked(db.cpgCategories.add).mock.calls;
       const shCategory = addCalls.find(call =>
-        (call[0] as any).name === 'Shipping & Handling'
+        (call[0] as MockCategory).name === 'Shipping & Handling'
       );
       expect(shCategory).toBeDefined();
-      expect((shCategory![0] as any).is_distribution_category).toBe(true);
+      expect((shCategory![0] as MockCategory).is_distribution_category).toBe(true);
     });
 
     it('should preserve category variants', async () => {
@@ -447,10 +474,10 @@ describe('CPG Worksheet Importer Service', () => {
 
       const addCalls = vi.mocked(db.cpgCategories.add).mock.calls;
       const flourCategory = addCalls.find(call =>
-        (call[0] as any).name === 'Flour'
+        (call[0] as MockCategory).name === 'Flour'
       );
       expect(flourCategory).toBeDefined();
-      expect((flourCategory![0] as any).variants).toEqual(['All Purpose', 'Whole Wheat']);
+      expect((flourCategory![0] as MockCategory).variants).toEqual(['All Purpose', 'Whole Wheat']);
     });
 
     it('should handle empty SKU by converting to null', async () => {
@@ -460,10 +487,10 @@ describe('CPG Worksheet Importer Service', () => {
 
       const addCalls = vi.mocked(db.cpgFinishedProducts.add).mock.calls;
       const sugarCookie = addCalls.find(call =>
-        (call[0] as any).name === 'Sugar Cookie'
+        (call[0] as MockProduct).name === 'Sugar Cookie'
       );
       expect(sugarCookie).toBeDefined();
-      expect((sugarCookie![0] as any).sku).toBeNull();
+      expect((sugarCookie![0] as MockProduct).sku).toBeNull();
     });
 
     it('should import unit conversions with correct mapping', async () => {
@@ -478,11 +505,11 @@ describe('CPG Worksheet Importer Service', () => {
 
       // Verify conversion factor is parsed correctly
       const flourConversion = addCalls.find(call =>
-        (call[0] as any).conversion_factor === 3.5
+        (call[0] as MockConversion).conversion_factor === 3.5
       );
       expect(flourConversion).toBeDefined();
-      expect((flourConversion![0] as any).from_unit).toBe('lb');
-      expect((flourConversion![0] as any).to_unit).toBe('cup');
+      expect((flourConversion![0] as MockConversion).from_unit).toBe('lb');
+      expect((flourConversion![0] as MockConversion).to_unit).toBe('cup');
     });
 
     it('should reject invoices that do not balance', async () => {
@@ -508,8 +535,8 @@ describe('CPG Worksheet Importer Service', () => {
 
       // All recipes should have unit_of_measurement
       addCalls.forEach(call => {
-        expect((call[0] as any).unit_of_measurement).toBeDefined();
-        expect((call[0] as any).unit_of_measurement).not.toBe('');
+        expect((call[0] as MockRecipe).unit_of_measurement).toBeDefined();
+        expect((call[0] as MockRecipe).unit_of_measurement).not.toBe('');
       });
     });
 
@@ -561,7 +588,7 @@ describe('CPG Worksheet Importer Service', () => {
       // Check categories have version vectors
       const catCalls = vi.mocked(db.cpgCategories.add).mock.calls;
       catCalls.forEach(call => {
-        expect((call[0] as any).version_vector).toEqual({ 'device-xyz': 1 });
+        expect((call[0] as MockCategory).version_vector).toEqual({ 'device-xyz': 1 });
       });
     });
   });
@@ -586,10 +613,10 @@ describe('CPG Worksheet Importer Service', () => {
 
       const addCalls = vi.mocked(db.cpgCategories.add).mock.calls;
       const saltCategory = addCalls.find(call =>
-        (call[0] as any).name === 'Salt'
+        (call[0] as MockCategory).name === 'Salt'
       );
       expect(saltCategory).toBeDefined();
-      expect((saltCategory![0] as any).variants).toBeNull();
+      expect((saltCategory![0] as MockCategory).variants).toBeNull();
     });
 
     it('should handle recipes with no variant specified', async () => {
@@ -607,7 +634,7 @@ describe('CPG Worksheet Importer Service', () => {
 
       const addCalls = vi.mocked(db.cpgRecipes.add).mock.calls;
       const recipeWithoutVariant = addCalls.find(call =>
-        (call[0] as any).variant === null && (call[0] as any).quantity === '0.1'
+        (call[0] as MockRecipe).variant === null && (call[0] as MockRecipe).quantity === '0.1'
       );
       expect(recipeWithoutVariant).toBeDefined();
     });

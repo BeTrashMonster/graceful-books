@@ -163,7 +163,7 @@ describe('clearCPGData', () => {
           delete: vi.fn().mockRejectedValue(error),
           count: vi.fn(),
         }),
-      } as any);
+      } as ReturnType<typeof db.cpgCategories.where>);
 
       await expect(clearAllCPGData(testCompanyId)).rejects.toThrow('Database error');
       expect(consoleSpy).toHaveBeenCalledWith(

@@ -15,6 +15,15 @@ import {
 } from '../logger';
 import { CorrelationIdManager } from '../tracing';
 
+/**
+ * Type for log entries used in buffer tests
+ */
+interface LogEntry {
+  timestamp: string;
+  level: string;
+  message: string;
+}
+
 describe('StructuredLogger', () => {
   let logger: StructuredLogger;
   let correlationManager: CorrelationIdManager;
@@ -188,7 +197,7 @@ describe('StructuredLogger', () => {
 
 describe('LogBuffer', () => {
   it('should buffer log entries', () => {
-    const flushedLogs: any[] = [];
+    const flushedLogs: LogEntry[] = [];
     const buffer = new LogBuffer(5, 10000, (logs) => {
       flushedLogs.push(...logs);
     });
@@ -209,7 +218,7 @@ describe('LogBuffer', () => {
   });
 
   it('should flush when buffer is full', () => {
-    const flushedLogs: any[] = [];
+    const flushedLogs: LogEntry[] = [];
     const buffer = new LogBuffer(2, 10000, (logs) => {
       flushedLogs.push(...logs);
     });
@@ -230,7 +239,7 @@ describe('LogBuffer', () => {
   });
 
   it('should flush manually', () => {
-    const flushedLogs: any[] = [];
+    const flushedLogs: LogEntry[] = [];
     const buffer = new LogBuffer(10, 10000, (logs) => {
       flushedLogs.push(...logs);
     });
@@ -247,7 +256,7 @@ describe('LogBuffer', () => {
   });
 
   it('should cleanup on destroy', () => {
-    const flushedLogs: any[] = [];
+    const flushedLogs: LogEntry[] = [];
     const buffer = new LogBuffer(10, 10000, (logs) => {
       flushedLogs.push(...logs);
     });

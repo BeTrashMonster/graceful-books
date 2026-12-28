@@ -18,6 +18,14 @@ import {
 } from './logoUpload';
 import type { LogoConfig } from '../db/schema/invoiceTemplates.schema';
 
+/**
+ * Invalid validation result type
+ */
+interface InvalidValidationResult {
+  valid: false;
+  error: string;
+}
+
 describe('Logo Upload Service', () => {
   describe('validateLogoFile', () => {
     it('should accept valid PNG file', () => {
@@ -26,7 +34,7 @@ describe('Logo Upload Service', () => {
 
       const result = validateLogoFile(file);
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect((result as InvalidValidationResult).error).toBeUndefined();
     });
 
     it('should accept valid JPEG file', () => {
@@ -51,8 +59,8 @@ describe('Logo Upload Service', () => {
 
       const result = validateLogoFile(file);
       expect(result.valid).toBe(false);
-      expect((result as any).error).toContain('exceeds maximum allowed size');
-      expect((result as any).error).toContain('5MB');
+      expect((result as InvalidValidationResult).error).toContain('exceeds maximum allowed size');
+      expect((result as InvalidValidationResult).error).toContain('5MB');
     });
 
     it('should reject unsupported file type', () => {
@@ -61,8 +69,8 @@ describe('Logo Upload Service', () => {
 
       const result = validateLogoFile(file);
       expect(result.valid).toBe(false);
-      expect((result as any).error).toContain('not supported');
-      expect((result as any).error).toContain('PNG, JPEG, GIF, or WebP');
+      expect((result as InvalidValidationResult).error).toContain('not supported');
+      expect((result as InvalidValidationResult).error).toContain('PNG, JPEG, GIF, or WebP');
     });
 
     it('should reject SVG files', () => {

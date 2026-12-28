@@ -12,9 +12,18 @@ import {
   validateWizardData,
   getWizardSummary,
 } from './coaWizardService'
-import type { CoaWizardData } from '../types/wizard.types'
+import type { CoaWizardData, CoaAccountCustomization } from '../types/wizard.types'
+import type { Account } from '../types/database.types'
 import { AccountType } from '../types'
 import * as accountsStore from '../store/accounts'
+
+/**
+ * Type helpers for wizard summary breakdown
+ */
+interface SummaryBreakdownItem {
+  type: AccountType;
+  count: number;
+}
 
 // Mock the accounts store
 vi.mock('../store/accounts', () => ({
@@ -53,7 +62,7 @@ describe('CoaWizardService', () => {
       const customizations = initializeCustomizationsFromTemplate('freelancer')
 
       // Default accounts should be included
-      const defaultAccounts = customizations.filter((c: any) => c.isIncluded)
+      const defaultAccounts = customizations.filter((c: CoaAccountCustomization) => c.isIncluded)
       expect(defaultAccounts.length).toBeGreaterThan(0)
     })
 
@@ -135,7 +144,7 @@ describe('CoaWizardService', () => {
       const counts = getAccountCountsByType(wizardData)
 
       // All counts should be zero
-      expect(Object.values(counts).every((count: any) => count === 0)).toBe(true)
+      expect(Object.values(counts).every((count: number) => count === 0)).toBe(true)
     })
   })
 
@@ -182,7 +191,7 @@ describe('CoaWizardService', () => {
     it('should reject wizard with no accounts', () => {
       const customizations = initializeCustomizationsFromTemplate('freelancer')
       // Exclude all accounts
-      const allExcluded = customizations.map((c: any) => ({
+      const allExcluded = customizations.map((c: CoaAccountCustomization) => ({
         ...c,
         isIncluded: false,
       }))
@@ -224,7 +233,7 @@ describe('CoaWizardService', () => {
         customAccounts: [
           {
             name: 'Custom Account',
-            type: undefined as any, // Missing type
+            type: undefined as unknown as AccountType, // Missing type
           },
         ],
       }
@@ -265,7 +274,7 @@ describe('CoaWizardService', () => {
       const summary = getWizardSummary(wizardData)
 
       // General template might not have all account types
-      const hasZeroCounts = summary.breakdown.some((item: any) => item.count === 0)
+      const hasZeroCounts = summary.breakdown.some((item: SummaryBreakdownItem) => item.count === 0)
       expect(hasZeroCounts).toBe(false)
     })
 
@@ -314,7 +323,7 @@ describe('CoaWizardService', () => {
       ]
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: mockAccounts as any,
+        successful: mockAccounts as Partial<Account>[],
         failed: [],
       })
 
@@ -335,10 +344,10 @@ describe('CoaWizardService', () => {
 
       // Mock partial failure
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: [{ id: '1', name: 'Account 1' } as any],
+        successful: [{ id: '1', name: 'Account 1' } as Partial<Account>],
         failed: [
           {
-            item: { id: '2', name: 'Account 2' } as any,
+            item: { id: '2', name: 'Account 2' } as Partial<Account>,
             error: {
               code: 'VALIDATION_ERROR',
               message: 'Duplicate account name',

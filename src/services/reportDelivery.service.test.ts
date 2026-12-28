@@ -6,6 +6,19 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { db } from '../db/database';
+
+/**
+ * Type helper for result pattern
+ */
+interface ResultError {
+  code: string;
+  message: string;
+}
+function getResultError(result: { success: boolean; error?: ResultError }): ResultError {
+  if (result.success) throw new Error('Expected failure result');
+  return result.error!;
+}
+
 import {
   processPendingDeliveries,
   sendTestEmail,
@@ -62,10 +75,10 @@ describe('ReportDelivery Service', () => {
         toArray: vi.fn().mockResolvedValue(mockSchedules),
       };
 
-      (db.reportSchedules.where as any).mockReturnValue(mockWhere);
-      (db.scheduledReportDeliveries.add as any).mockResolvedValue('delivery-id');
-      (db.scheduledReportDeliveries.update as any).mockResolvedValue(undefined);
-      (db.reportSchedules.update as any).mockResolvedValue(undefined);
+      vi.mocked(db.reportSchedules.where).mockReturnValue(mockWhere);
+      vi.mocked(db.scheduledReportDeliveries.add).mockResolvedValue('delivery-id');
+      vi.mocked(db.scheduledReportDeliveries.update).mockResolvedValue(undefined);
+      vi.mocked(db.reportSchedules.update).mockResolvedValue(undefined);
 
       const result = await processPendingDeliveries();
 
@@ -87,7 +100,7 @@ describe('ReportDelivery Service', () => {
         includeComparison: false,
         includeEducationalContent: true,
         reportParameters: {},
-      } as any;
+      } as Parameters<typeof sendTestEmail>[0];
 
       const result = await sendTestEmail(mockSchedule, 'test@example.com');
 
@@ -122,7 +135,7 @@ describe('ReportDelivery Service', () => {
         toArray: vi.fn().mockResolvedValue(mockDeliveries),
       };
 
-      (db.scheduledReportDeliveries.where as any).mockReturnValue(mockWhere);
+      vi.mocked(db.scheduledReportDeliveries.where).mockReturnValue(mockWhere);
 
       const result = await getDeliveryHistory('schedule-123', 50);
 
@@ -154,7 +167,7 @@ describe('ReportDelivery Service', () => {
         toArray: vi.fn().mockResolvedValue(mockDeliveries),
       };
 
-      (db.scheduledReportDeliveries.where as any).mockReturnValue(mockWhere);
+      vi.mocked(db.scheduledReportDeliveries.where).mockReturnValue(mockWhere);
 
       const result = await getRecentDeliveries('company-123', 20);
 
@@ -186,9 +199,9 @@ describe('ReportDelivery Service', () => {
         deleted_at: null,
       };
 
-      (db.scheduledReportDeliveries.get as any).mockResolvedValue(mockDelivery);
-      (db.reportSchedules.get as any).mockResolvedValue(mockSchedule);
-      (db.scheduledReportDeliveries.update as any).mockResolvedValue(undefined);
+      vi.mocked(db.scheduledReportDeliveries.get).mockResolvedValue(mockDelivery);
+      vi.mocked(db.reportSchedules.get).mockResolvedValue(mockSchedule);
+      vi.mocked(db.scheduledReportDeliveries.update).mockResolvedValue(undefined);
 
       const result = await retryDelivery('delivery-123');
 
@@ -205,12 +218,12 @@ describe('ReportDelivery Service', () => {
         max_retries: 3,
       };
 
-      (db.scheduledReportDeliveries.get as any).mockResolvedValue(mockDelivery);
+      vi.mocked(db.scheduledReportDeliveries.get).mockResolvedValue(mockDelivery);
 
       const result = await retryDelivery('delivery-123');
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('QUOTA_EXCEEDED');
+      expect(getResultError(result).code).toBe('QUOTA_EXCEEDED');
     });
   });
 });

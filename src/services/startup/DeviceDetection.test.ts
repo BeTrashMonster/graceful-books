@@ -17,6 +17,21 @@ import {
 } from './DeviceDetection'
 import { db } from '../../store/database'
 
+/**
+ * Type helper for window with File System Access API
+ */
+interface WindowWithFSA extends Window {
+  showDirectoryPicker?: ReturnType<typeof vi.fn>;
+}
+
+/**
+ * Type helpers for mock database entities
+ */
+type MockUser = Parameters<typeof db.users.add>[0];
+type MockCompany = Parameters<typeof db.companies.add>[0];
+type MockTransaction = Parameters<typeof db.transactions.add>[0];
+type MockBackupPreference = Parameters<typeof db.backupPreferences.add>[0];
+
 describe('DeviceDetection', () => {
   beforeEach(async () => {
     // Clear database before each test
@@ -44,7 +59,7 @@ describe('DeviceDetection', () => {
 
   afterEach(() => {
     // Clean up mocks
-    delete (window as any).showDirectoryPicker
+    delete (window as WindowWithFSA).showDirectoryPicker
   })
 
   describe('detectDeviceStatus', () => {
@@ -70,7 +85,7 @@ describe('DeviceDetection', () => {
         passwordHash: 'hash',
         createdAt: Date.now(),
         lastModifiedAt: Date.now(),
-      } as any)
+      } as unknown as MockUser)
 
       const status = await detectDeviceStatus()
 
@@ -86,7 +101,7 @@ describe('DeviceDetection', () => {
         name: 'Test Company',
         createdAt: Date.now(),
         lastModifiedAt: Date.now(),
-      } as any)
+      } as unknown as MockCompany)
 
       const status = await detectDeviceStatus()
 
@@ -104,7 +119,7 @@ describe('DeviceDetection', () => {
         status: 'posted',
         createdAt: Date.now(),
         lastModifiedAt: Date.now(),
-      } as any)
+      } as unknown as MockTransaction)
 
       const status = await detectDeviceStatus()
 
@@ -120,7 +135,7 @@ describe('DeviceDetection', () => {
         name: 'Test Company',
         createdAt: Date.now(),
         lastModifiedAt: Date.now(),
-      } as any)
+      } as unknown as MockCompany)
 
       const status = await detectDeviceStatus({
         minTransactionThreshold: 5,
@@ -203,7 +218,7 @@ describe('DeviceDetection', () => {
   describe('hasLocalBackups', () => {
     it('should return false when File System Access API unavailable', async () => {
       // Remove the mock to simulate API unavailability
-      delete (window as any).showDirectoryPicker
+      delete (window as WindowWithFSA).showDirectoryPicker
 
       const result = await hasLocalBackups()
 
@@ -233,7 +248,7 @@ describe('DeviceDetection', () => {
         lastBackupAt: Date.now(),
         createdAt: Date.now(),
         updatedAt: Date.now(),
-      } as any)
+      } as unknown as MockBackupPreference)
 
       const result = await hasLocalBackups()
 
@@ -250,7 +265,7 @@ describe('DeviceDetection', () => {
         lastBackupAt: Date.now(),
         createdAt: Date.now(),
         updatedAt: Date.now(),
-      } as any)
+      } as unknown as MockBackupPreference)
 
       const result = await hasLocalBackups()
 
@@ -405,7 +420,7 @@ describe('DeviceDetection', () => {
         passwordHash: 'hash',
         createdAt: Date.now(),
         lastModifiedAt: Date.now(),
-      } as any)
+      } as unknown as MockUser)
 
       await db.transactions.add({
         id: 'txn-1',
@@ -414,7 +429,7 @@ describe('DeviceDetection', () => {
         status: 'posted',
         createdAt: Date.now(),
         lastModifiedAt: Date.now(),
-      } as any)
+      } as unknown as MockTransaction)
 
       const status = await detectDeviceStatus()
       const flow = getRecommendedFlow(status)
@@ -436,7 +451,7 @@ describe('DeviceDetection', () => {
         lastBackupAt: Date.now(),
         createdAt: Date.now(),
         updatedAt: Date.now(),
-      } as any)
+      } as unknown as MockBackupPreference)
 
       const status = await detectDeviceStatus()
       const hasBackups = await hasLocalBackups()

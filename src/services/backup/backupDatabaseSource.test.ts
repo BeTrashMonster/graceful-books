@@ -10,7 +10,7 @@
  * This test exists because SmartAutoBackupService was previously importing
  * from the wrong database, which would have created empty backups.
  *
- * See HANDOFF.md "Architecture Decisions" section 4 for context.
+ * See docs/HANDOFF.md "Architecture Decisions" section 4 for context.
  */
 
 import { describe, it, expect } from 'vitest';

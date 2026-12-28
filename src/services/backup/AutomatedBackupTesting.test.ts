@@ -15,6 +15,19 @@ import { db } from '../../store/database'
 import * as BackupTestingHelpers from './BackupTestingHelpers'
 import * as BackupTestNotificationService from '../admin/BackupTestNotificationService'
 import * as UserRevocationServiceModule from '../admin/UserRevocationService'
+import type { Company } from '../../types/database.types'
+
+/**
+ * Type helper for mock results
+ */
+interface MockResult {
+  success: boolean;
+  backup?: unknown;
+  recordsRestored?: number;
+  errors?: unknown[];
+  notifiedCount?: number;
+  notifiedEmails?: string[];
+}
 
 // Type alias for mocking - the test mocks createRevocationAuditLog which may not exist in production code
 const UserRevocationService = UserRevocationServiceModule as typeof UserRevocationServiceModule & {
@@ -84,7 +97,7 @@ describe('AutomatedBackupTesting', () => {
     vi.clearAllMocks()
 
     // Mock company lookup
-    vi.mocked(db.companies.get).mockResolvedValue(mockCompany as any)
+    vi.mocked(db.companies.get).mockResolvedValue(mockCompany as Company)
 
     // Mock successful backup creation
     vi.mocked(BackupTestingHelpers.createBackup).mockResolvedValue({
@@ -93,22 +106,22 @@ describe('AutomatedBackupTesting', () => {
         ...mockBackupData.metadata,
         data: mockBackupData.data,
       },
-    } as any)
+    } as MockResult)
 
     // Mock successful restoration
     vi.mocked(BackupTestingHelpers.restoreFromBackup).mockResolvedValue({
       success: true,
       recordsRestored: 100,
       errors: [],
-    } as any)
+    } as MockResult)
 
     // Mock transaction/account lookups for validation
-    vi.mocked(db.transactions.get as any).mockImplementation(async (id: unknown) => {
+    vi.mocked(db.transactions.get).mockImplementation(async (id: unknown) => {
       const txn = mockBackupData.data.transactions.find((t) => t.id === id as string)
       return txn || null
     });
 
-    vi.mocked(db.accounts.get as any).mockImplementation(async (id: unknown) => {
+    vi.mocked(db.accounts.get).mockImplementation(async (id: unknown) => {
       const acc = mockBackupData.data.accounts.find((a) => a.id === id as string)
       return acc || null
     })
@@ -123,7 +136,7 @@ describe('AutomatedBackupTesting', () => {
     // Mock audit log
     vi.mocked(UserRevocationService.createRevocationAuditLog).mockResolvedValue({
       success: true,
-    } as any)
+    } as MockResult)
   })
 
   describe('runAutomatedBackupTest', () => {
@@ -238,7 +251,7 @@ describe('AutomatedBackupTesting', () => {
       vi.mocked(BackupTestingHelpers.createBackup).mockResolvedValue({
         success: false,
         error: 'Backup creation failed',
-      } as any)
+      } as MockResult)
 
       const config: BackupTestConfig = {
         companyId: 'company-1',
@@ -256,7 +269,7 @@ describe('AutomatedBackupTesting', () => {
       vi.mocked(BackupTestingHelpers.restoreFromBackup).mockResolvedValue({
         success: false,
         errors: ['Restoration failed: database error'],
-      } as any)
+      } as MockResult)
 
       const config: BackupTestConfig = {
         companyId: 'company-1',
@@ -277,7 +290,7 @@ describe('AutomatedBackupTesting', () => {
         companyId: 'company-1',
         amount: 999, // Different from backup data
         description: 'Wrong data',
-      } as any)
+      } as MockResult)
 
       const config: BackupTestConfig = {
         companyId: 'company-1',
@@ -295,7 +308,7 @@ describe('AutomatedBackupTesting', () => {
       vi.mocked(BackupTestingHelpers.createBackup).mockResolvedValue({
         success: false,
         error: 'Backup failed',
-      } as any)
+      } as MockResult)
 
       const config: BackupTestConfig = {
         companyId: 'company-1',
@@ -346,7 +359,7 @@ describe('AutomatedBackupTesting', () => {
       vi.mocked(BackupTestingHelpers.createBackup).mockImplementation(
         () =>
           new Promise((resolve) => {
-            setTimeout(() => resolve({ success: true } as any), 20000)
+            setTimeout(() => resolve({ success: true } as MockResult), 20000)
           })
       )
 
@@ -453,7 +466,7 @@ describe('AutomatedBackupTesting', () => {
             }),
           }),
         }),
-      } as any)
+      } as MockResult)
 
       const history = await getBackupTestHistory('company-1', 10)
 
@@ -470,7 +483,7 @@ describe('AutomatedBackupTesting', () => {
             }),
           }),
         }),
-      } as any)
+      } as MockResult)
 
       await getBackupTestHistory('company-1', 5)
 
@@ -514,7 +527,7 @@ describe('AutomatedBackupTesting', () => {
       vi.mocked(BackupTestingHelpers.createBackup).mockResolvedValue({
         success: false,
         error: 'Backup failed',
-      } as any)
+      } as MockResult)
 
       const config: BackupTestConfig = {
         companyId: 'company-1',
@@ -536,7 +549,7 @@ describe('AutomatedBackupTesting', () => {
       vi.mocked(BackupTestingHelpers.createBackup).mockResolvedValue({
         success: false,
         error: 'Backup failed',
-      } as any)
+      } as MockResult)
 
       const config: BackupTestConfig = {
         companyId: 'company-1',

@@ -713,7 +713,7 @@ describe('Group D Integration Tests', () => {
       expect(vendor1ExpenseList[0]?.memo).toContain('Office Supply Co')
 
       // STEP 6: Verify 1099-eligible vendor
-      const eligible1099Vendors = vendorsResult.filter((v: any) => v.is1099Eligible === true)
+      const eligible1099Vendors = vendorsResult.filter((v: { is1099Eligible?: boolean }) => v.is1099Eligible === true)
       expect(eligible1099Vendors.length).toBe(1)
       expect(eligible1099Vendors[0]?.name).toBe('Tech Supplies Inc')
 
@@ -860,7 +860,7 @@ describe('Group D Integration Tests', () => {
           createdAt: new Date(),
           updatedAt: new Date(),
         },
-        checklistItems: savedItems as any[], // Database schema items (snake_case)
+        checklistItems: savedItems as EmailGenerationContext['checklistItems'], // Database schema items (snake_case)
         generatedAt: new Date(),
       }
 
@@ -1152,7 +1152,7 @@ describe('Group D Integration Tests', () => {
 
       // STEP 6: Verify audit logs are immutable (no soft delete timestamp)
       const allAuditLogs = await db.auditLogs.toArray()
-      allAuditLogs.forEach((log: any) => {
+      allAuditLogs.forEach((log) => {
         // Audit logs are immutable and don't have deletedAt field
         expect(log.id).toBeDefined()
       })
@@ -1272,7 +1272,7 @@ describe('Group D Integration Tests', () => {
       })
 
       expect(balanceSheet.success).toBe(true)
-      expect((balanceSheet as any).data.totalAssets).toBeGreaterThanOrEqual(0)
+      expect(balanceSheet.data?.totalAssets).toBeGreaterThanOrEqual(0)
 
       // STEP 6: Verify audit trail exists for all operations (if implemented)
       const auditLogs = await queryAuditLogs({ company_id: testCompanyId })

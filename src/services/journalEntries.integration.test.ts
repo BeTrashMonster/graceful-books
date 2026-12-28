@@ -18,6 +18,15 @@ import type {
   CreateJournalEntryRequest,
 } from '../types/journalEntry.types';
 import { STANDARD_JOURNAL_ENTRY_TEMPLATES_EXTENDED } from '../types/journalEntry.types';
+import type { Transaction, TransactionLineItem } from '../types/database.types';
+
+/**
+ * Type helpers for mock database
+ */
+type MockTransaction = Transaction & Record<string, unknown>;
+type MockLineItem = TransactionLineItem & Record<string, unknown>;
+type TransactionFilter = (t: MockTransaction) => boolean;
+type LineItemFilter = (item: MockLineItem) => boolean;
 
 describe('Journal Entries Integration Tests', () => {
   let service: JournalEntriesService;
@@ -33,19 +42,19 @@ describe('Journal Entries Integration Tests', () => {
 
   beforeEach(() => {
     // Create a mock database with in-memory stores
-    const transactionsStore: any[] = [];
-    const lineItemsStore: any[] = [];
+    const transactionsStore: MockTransaction[] = [];
+    const lineItemsStore: MockLineItem[] = [];
 
     mockDb = {
       transactions: {
-        add: async (txn: any) => {
+        add: async (txn: MockTransaction) => {
           transactionsStore.push(txn);
           return txn.id;
         },
         get: async (id: string) => transactionsStore.find((t) => t.id === id),
         where: (field: string) => ({
           equals: (value: string) => ({
-            and: (filter: any) => ({
+            and: (filter: TransactionFilter) => ({
               toArray: async () =>
                 transactionsStore.filter((t) => {
                   if (field === 'company_id' && t.company_id !== value) return false;
@@ -59,7 +68,7 @@ describe('Journal Entries Integration Tests', () => {
             }),
           }),
         }),
-        update: async (id: string, updates: any) => {
+        update: async (id: string, updates: Partial<MockTransaction>) => {
           const index = transactionsStore.findIndex((t) => t.id === id);
           if (index !== -1) {
             transactionsStore[index] = { ...transactionsStore[index], ...updates };
@@ -69,7 +78,7 @@ describe('Journal Entries Integration Tests', () => {
         },
       },
       transactionLineItems: {
-        bulkAdd: async (items: any[]) => {
+        bulkAdd: async (items: MockLineItem[]) => {
           lineItemsStore.push(...items);
         },
         where: (field: string) => ({
@@ -81,7 +90,7 @@ describe('Journal Entries Integration Tests', () => {
                 return true;
               }),
             // Support and() for filtered queries
-            and: (filter: any) => ({
+            and: (filter: LineItemFilter) => ({
               toArray: async () =>
                 lineItemsStore.filter((item) => {
                   if (field === 'transaction_id' && item.transaction_id !== value) return false;
@@ -90,7 +99,7 @@ describe('Journal Entries Integration Tests', () => {
             }),
           }),
         }),
-        update: async (id: string, updates: any) => {
+        update: async (id: string, updates: Partial<MockLineItem>) => {
           const index = lineItemsStore.findIndex((item) => item.id === id);
           if (index !== -1) {
             lineItemsStore[index] = { ...lineItemsStore[index], ...updates };
@@ -99,7 +108,7 @@ describe('Journal Entries Integration Tests', () => {
           return 0;
         },
       },
-    } as any;
+    } as unknown as typeof Database;
 
     service = new JournalEntriesService(mockDb);
   });

@@ -22,7 +22,7 @@
  *    - Backup: NOT YET - must be built when bookkeeping ships
  *
  * No cross-database reads/writes exist. Routes enforce product separation.
- * See HANDOFF.md "Architecture Decisions" section 4 for details.
+ * See docs/HANDOFF.md "Architecture Decisions" section 4 for details.
  *
  * Requirements:
  * - ARCH-003: Local-First Data Store
@@ -2532,7 +2532,7 @@ export class TreasureChestDB extends Dexie {
               const errorMsg = `[DEV GUARD] company_id is NULL/UNDEFINED in ${tableName}!\n` +
                 `  This record will be orphaned and invisible to all sessions.\n` +
                 `  Session company_id: "${sessionCompanyId || 'none'}"\n` +
-                `  See HANDOFF.md "Known Architectural Constraints" for details.`;
+                `  See docs/HANDOFF.md "Known Architectural Constraints" for details.`;
               console.error(errorMsg);
               this.showCompanyIdWarning?.(tableName, 'NULL/UNDEFINED');
               return;
@@ -2547,7 +2547,7 @@ export class TreasureChestDB extends Dexie {
                 `  Record company_id: "${recordCompanyId}"\n` +
                 `  Session company_id: "${sessionCompanyId}"\n` +
                 `  This will cause data to become invisible to the current session.\n` +
-                `  See HANDOFF.md "Known Architectural Constraints" for details.`;
+                `  See docs/HANDOFF.md "Known Architectural Constraints" for details.`;
               console.error(errorMsg);
               this.showCompanyIdWarning?.(tableName, 'MISMATCH');
             }

@@ -20,6 +20,15 @@ import {
 } from './notification.service';
 import { db } from '../../store/database';
 
+/**
+ * Type for service with private methods
+ */
+interface NotificationServicePrivate {
+  getUserDISCType: ReturnType<typeof vi.fn>;
+  getUserPreferences: (userId: string) => Promise<unknown>;
+  sendNotification: ReturnType<typeof vi.fn>;
+}
+
 // Mock dependencies
 vi.mock('../../store/database', () => ({
   db: {
@@ -39,7 +48,7 @@ describe('MultiUserNotificationService', () => {
 
   describe('sendNotification', () => {
     beforeEach(() => {
-      (db.users.get as any).mockResolvedValue({
+      vi.mocked(db.users.get).mockResolvedValue({
         id: 'user-456',
         email: 'user@example.com',
         name: 'Test User',
@@ -69,7 +78,7 @@ describe('MultiUserNotificationService', () => {
 
     it('should use correct DISC variant for Dominance (D)', async () => {
       // Mock Dominance user
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('D');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('D');
 
       await service.sendNotification(
         'user-456',
@@ -84,7 +93,7 @@ describe('MultiUserNotificationService', () => {
     });
 
     it('should use correct DISC variant for Influence (I)', async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('I');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('I');
 
       await service.sendNotification(
         'user-456',
@@ -99,7 +108,7 @@ describe('MultiUserNotificationService', () => {
     });
 
     it('should use correct DISC variant for Steadiness (S)', async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
 
       await service.sendNotification(
         'user-456',
@@ -114,7 +123,7 @@ describe('MultiUserNotificationService', () => {
     });
 
     it('should use correct DISC variant for Conscientiousness (C)', async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('C');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('C');
 
       await service.sendNotification(
         'user-456',
@@ -221,7 +230,7 @@ describe('MultiUserNotificationService', () => {
 
   describe('Notification Types Coverage', () => {
     beforeEach(() => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
     });
 
     const notificationTypes = [
@@ -298,7 +307,7 @@ describe('MultiUserNotificationService', () => {
 
   describe('getUnreadNotifications', () => {
     beforeEach(async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
 
       // Create some notifications
       await service.sendNotification(
@@ -340,7 +349,7 @@ describe('MultiUserNotificationService', () => {
 
   describe('getAllNotifications', () => {
     beforeEach(async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
 
       // Create notifications
       for (let i = 0; i < 5; i++) {
@@ -376,7 +385,7 @@ describe('MultiUserNotificationService', () => {
     let notificationId: string;
 
     beforeEach(async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
 
       notificationId = await service.sendNotification(
         'user-456',
@@ -403,7 +412,7 @@ describe('MultiUserNotificationService', () => {
 
   describe('markAllAsRead', () => {
     beforeEach(async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
 
       // Create multiple notifications
       await service.sendNotification(
@@ -442,7 +451,7 @@ describe('MultiUserNotificationService', () => {
     let notificationId: string;
 
     beforeEach(async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
 
       notificationId = await service.sendNotification(
         'user-456',
@@ -473,7 +482,7 @@ describe('MultiUserNotificationService', () => {
         disabledTypes: [UserEventNotificationType.USER_INVITED],
       });
 
-      const prefs = await (service as any).getUserPreferences('user-456');
+      const prefs = await (service as unknown as NotificationServicePrivate).getUserPreferences('user-456');
       expect(prefs.enableEmail).toBe(false);
       expect(prefs.disabledTypes).toContain(UserEventNotificationType.USER_INVITED);
     });
@@ -487,7 +496,7 @@ describe('MultiUserNotificationService', () => {
         enableInApp: false,
       });
 
-      const prefs = await (service as any).getUserPreferences('user-456');
+      const prefs = await (service as unknown as NotificationServicePrivate).getUserPreferences('user-456');
       expect(prefs.enableEmail).toBe(false);
       expect(prefs.enableInApp).toBe(false);
     });
@@ -495,7 +504,7 @@ describe('MultiUserNotificationService', () => {
 
   describe('sendBatchNotification', () => {
     beforeEach(() => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
     });
 
     it('should send notification to multiple users', async () => {
@@ -514,7 +523,7 @@ describe('MultiUserNotificationService', () => {
 
     it('should filter out failed sends', async () => {
       // Mock one user to fail
-      (service as any).sendNotification = vi
+      (service as unknown as NotificationServicePrivate).sendNotification = vi
         .fn()
         .mockResolvedValueOnce('id-1')
         .mockResolvedValueOnce('')
@@ -535,7 +544,7 @@ describe('MultiUserNotificationService', () => {
 
   describe('Notification Pruning', () => {
     it('should prune old notifications when limit exceeded', async () => {
-      (service as any).getUserDISCType = vi.fn().mockResolvedValue('S');
+      (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue('S');
 
       // Create more than MAX_IN_APP_NOTIFICATIONS
       for (let i = 0; i < 105; i++) {
@@ -555,10 +564,10 @@ describe('MultiUserNotificationService', () => {
   describe('DISC Message Quality', () => {
     it('should have different messages for each DISC type', async () => {
       const discTypes: DISCType[] = ['D', 'I', 'S', 'C'];
-      const messages: Record<DISCType, string> = {} as any;
+      const messages: Record<DISCType, string> = {} as Record<DISCType, string>;
 
       for (const discType of discTypes) {
-        (service as any).getUserDISCType = vi.fn().mockResolvedValue(discType);
+        (service as unknown as NotificationServicePrivate).getUserDISCType = vi.fn().mockResolvedValue(discType);
 
         await service.sendNotification(
           `user-${discType}`,

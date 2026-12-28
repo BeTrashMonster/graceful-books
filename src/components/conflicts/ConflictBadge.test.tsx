@@ -74,7 +74,7 @@ describe('ConflictBadge Component', () => {
 
     it('should render all size variants', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       const sizes = ['sm', 'md', 'lg'] as const
@@ -92,7 +92,7 @@ describe('ConflictBadge Component', () => {
 
     it('should render all variant styles', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       const variants = ['inline', 'floating'] as const
@@ -110,9 +110,9 @@ describe('ConflictBadge Component', () => {
 
     it('should display correct count for multiple conflicts', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
-        { id: '2' } as any,
-        { id: '3' } as any,
+        { id: '1' } as ConflictHistoryEntry,
+        { id: '2' } as ConflictHistoryEntry,
+        { id: '3' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge />)
@@ -124,7 +124,7 @@ describe('ConflictBadge Component', () => {
 
     it('should accept custom className', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       const { container } = render(<ConflictBadge className="custom-class" />)
@@ -142,7 +142,7 @@ describe('ConflictBadge Component', () => {
       const handleClick = vi.fn()
 
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge onClick={handleClick} />)
@@ -176,7 +176,7 @@ describe('ConflictBadge Component', () => {
       const handleClick = vi.fn()
 
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge onClick={handleClick} />)
@@ -197,7 +197,7 @@ describe('ConflictBadge Component', () => {
       const handleClick = vi.fn()
 
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge onClick={handleClick} />)
@@ -217,7 +217,7 @@ describe('ConflictBadge Component', () => {
   describe('accessibility', () => {
     it('should have role="button" when clickable', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge onClick={vi.fn()} />)
@@ -229,7 +229,7 @@ describe('ConflictBadge Component', () => {
 
     it('should have role="status" when not clickable', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge />)
@@ -241,7 +241,7 @@ describe('ConflictBadge Component', () => {
 
     it('should have appropriate aria-label for single conflict', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge onClick={vi.fn()} />)
@@ -257,8 +257,8 @@ describe('ConflictBadge Component', () => {
 
     it('should have appropriate aria-label for multiple conflicts', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
-        { id: '2' } as any,
+        { id: '1' } as ConflictHistoryEntry,
+        { id: '2' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge onClick={vi.fn()} />)
@@ -274,7 +274,7 @@ describe('ConflictBadge Component', () => {
 
     it('should have aria-live="polite" for live updates', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge />)
@@ -287,7 +287,7 @@ describe('ConflictBadge Component', () => {
 
     it('should have aria-atomic="true"', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge />)
@@ -300,7 +300,7 @@ describe('ConflictBadge Component', () => {
 
     it('should be keyboard focusable when clickable', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge onClick={vi.fn()} />)
@@ -313,7 +313,7 @@ describe('ConflictBadge Component', () => {
 
     it('should not be keyboard focusable when not clickable', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge />)
@@ -326,7 +326,7 @@ describe('ConflictBadge Component', () => {
 
     it('should hide icon from screen readers', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       const { container } = render(<ConflictBadge />)
@@ -339,7 +339,7 @@ describe('ConflictBadge Component', () => {
 
     it('should include screen reader only text', async () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([
-        { id: '1' } as any,
+        { id: '1' } as ConflictHistoryEntry,
       ])
 
       render(<ConflictBadge />)
@@ -380,7 +380,7 @@ describe('ConflictBadge Component', () => {
     it('should update count when conflicts change', async () => {
       vi.useFakeTimers()
 
-      let conflictList = [{ id: '1' } as any]
+      let conflictList = [{ id: '1' } as ConflictHistoryEntry]
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockImplementation(
         async () => conflictList
       )
@@ -393,7 +393,7 @@ describe('ConflictBadge Component', () => {
       })
 
       // Update the conflict list
-      conflictList = [{ id: '1' } as any, { id: '2' } as any]
+      conflictList = [{ id: '1' } as ConflictHistoryEntry, { id: '2' } as ConflictHistoryEntry]
 
       // Fast-forward time and wait for update
       await act(async () => {
@@ -410,7 +410,7 @@ describe('ConflictBadge Component', () => {
     it('should hide badge when all conflicts are resolved', async () => {
       vi.useFakeTimers()
 
-      let conflictList: any[] = [{ id: '1' } as any]
+      let conflictList: ConflictHistoryEntry[] = [{ id: '1' } as ConflictHistoryEntry]
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockImplementation(
         async () => conflictList
       )

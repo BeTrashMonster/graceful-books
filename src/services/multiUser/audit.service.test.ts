@@ -41,7 +41,7 @@ describe('MultiUserAuditService', () => {
 
   describe('logEvent', () => {
     it('should log audit event successfully', async () => {
-      (db.auditLogs.add as any).mockResolvedValue('audit-log-123');
+      vi.mocked(db.auditLogs.add).mockResolvedValue('audit-log-123');
 
       const id = await service.logEvent(
         AuditEventType.USER_INVITED,
@@ -69,7 +69,7 @@ describe('MultiUserAuditService', () => {
     });
 
     it('should handle logging errors gracefully', async () => {
-      (db.auditLogs.add as any).mockRejectedValue(new Error('Database error'));
+      vi.mocked(db.auditLogs.add).mockRejectedValue(new Error('Database error'));
 
       const id = await service.logEvent(
         AuditEventType.USER_INVITED,
@@ -82,7 +82,7 @@ describe('MultiUserAuditService', () => {
     });
 
     it('should include IP address and device info', async () => {
-      (db.auditLogs.add as any).mockResolvedValue('audit-log-123');
+      vi.mocked(db.auditLogs.add).mockResolvedValue('audit-log-123');
 
       await service.logEvent(
         AuditEventType.LOGIN_SUCCESS,
@@ -108,7 +108,7 @@ describe('MultiUserAuditService', () => {
 
   describe('Event-Specific Logging', () => {
     beforeEach(() => {
-      (db.auditLogs.add as any).mockResolvedValue('audit-log-123');
+      vi.mocked(db.auditLogs.add).mockResolvedValue('audit-log-123');
     });
 
     it('should log user invitation', async () => {
@@ -383,7 +383,7 @@ describe('MultiUserAuditService', () => {
     ];
 
     beforeEach(() => {
-      (db.auditLogs.orderBy as any).mockReturnValue({
+      vi.mocked(db.auditLogs.orderBy).mockReturnValue({
         reverse: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue(mockLogs),
         }),
@@ -458,7 +458,7 @@ describe('MultiUserAuditService', () => {
     });
 
     it('should handle query errors gracefully', async () => {
-      (db.auditLogs.orderBy as any).mockImplementation(() => {
+      vi.mocked(db.auditLogs.orderBy).mockImplementation(() => {
         throw new Error('Database error');
       });
 
@@ -522,7 +522,7 @@ describe('MultiUserAuditService', () => {
     ];
 
     beforeEach(() => {
-      (db.auditLogs.where as any).mockReturnValue({
+      vi.mocked(db.auditLogs.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           and: vi.fn().mockReturnValue({
             toArray: vi.fn().mockResolvedValue(mockLogs),
@@ -584,7 +584,7 @@ describe('MultiUserAuditService', () => {
         },
       ];
 
-      (db.auditLogs.where as any).mockReturnValue({
+      vi.mocked(db.auditLogs.where).mockReturnValue({
         below: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue(oldLogs),
         }),
@@ -604,7 +604,7 @@ describe('MultiUserAuditService', () => {
     });
 
     it('should handle cleanup errors gracefully', async () => {
-      (db.auditLogs.where as any).mockImplementation(() => {
+      vi.mocked(db.auditLogs.where).mockImplementation(() => {
         throw new Error('Database error');
       });
 
@@ -635,7 +635,7 @@ describe('MultiUserAuditService', () => {
     ];
 
     beforeEach(() => {
-      (db.auditLogs.where as any).mockReturnValue({
+      vi.mocked(db.auditLogs.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           and: vi.fn().mockReturnValue({
             toArray: vi.fn().mockResolvedValue(mockLogs),
@@ -657,7 +657,7 @@ describe('MultiUserAuditService', () => {
     });
 
     it('should handle export errors gracefully', async () => {
-      (db.auditLogs.where as any).mockImplementation(() => {
+      vi.mocked(db.auditLogs.where).mockImplementation(() => {
         throw new Error('Database error');
       });
 

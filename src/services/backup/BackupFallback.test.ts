@@ -27,6 +27,28 @@ import {
 import { BackupService } from './backupService';
 import { AppError, ErrorCode } from '../../utils/errors';
 
+/**
+ * Type for Window with File System Access API
+ */
+interface WindowWithFSA {
+  showDirectoryPicker?: ReturnType<typeof vi.fn>;
+  indexedDB?: IDBFactory;
+}
+
+/**
+ * Type for Crypto with mutable subtle
+ */
+interface CryptoWithMutableSubtle {
+  subtle: SubtleCrypto;
+}
+
+/**
+ * Type for mock File with text method
+ */
+interface MockFile extends File {
+  text: () => Promise<string>;
+}
+
 // Mock the BackupService
 vi.mock('./backupService', () => ({
   BackupService: {
@@ -39,8 +61,8 @@ vi.mock('./backupService', () => ({
 
 describe('BackupFallback', () => {
   // Store original values
-  const originalShowDirectoryPicker = (window as any).showDirectoryPicker;
-  const originalIndexedDB = (window as any).indexedDB;
+  const originalShowDirectoryPicker = (window as unknown as WindowWithFSA).showDirectoryPicker;
+  const originalIndexedDB = (window as unknown as WindowWithFSA).indexedDB;
   const originalCryptoSubtle = window.crypto.subtle;
 
   // Reset mocks before each test
@@ -55,13 +77,13 @@ describe('BackupFallback', () => {
   // Restore original values after all tests
   afterAll(() => {
     if (originalShowDirectoryPicker) {
-      (window as any).showDirectoryPicker = originalShowDirectoryPicker;
+      (window as unknown as WindowWithFSA).showDirectoryPicker = originalShowDirectoryPicker;
     }
     if (originalIndexedDB) {
-      (window as any).indexedDB = originalIndexedDB;
+      (window as unknown as WindowWithFSA).indexedDB = originalIndexedDB;
     }
     if (originalCryptoSubtle) {
-      (window.crypto as any).subtle = originalCryptoSubtle;
+      (window.crypto as unknown as CryptoWithMutableSubtle).subtle = originalCryptoSubtle;
     }
   });
 
@@ -99,7 +121,7 @@ describe('BackupFallback', () => {
 
     it('should detect partial support for Safari', async () => {
       // Mock Safari environment (no File System Access API)
-      delete (window as any).showDirectoryPicker;
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker;
       Object.defineProperty(window, 'indexedDB', {
         value: {},
         configurable: true,
@@ -127,7 +149,7 @@ describe('BackupFallback', () => {
 
     it('should detect partial support for Firefox', async () => {
       // Mock Firefox environment (no File System Access API)
-      delete (window as any).showDirectoryPicker;
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker;
       Object.defineProperty(window, 'indexedDB', {
         value: {},
         configurable: true,
@@ -168,7 +190,7 @@ describe('BackupFallback', () => {
     });
 
     it('should handle unknown browsers gracefully', async () => {
-      delete (window as any).showDirectoryPicker;
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker;
       Object.defineProperty(navigator, 'userAgent', {
         value: 'SomeFutureBrowser/1.0',
         configurable: true,
@@ -342,7 +364,7 @@ describe('BackupFallback', () => {
       const file = new File([blob], name, { type: 'application/json' });
       // Ensure text() method is available in test environment
       if (!file.text) {
-        (file as any).text = async () => content;
+        (file as MockFile).text = async () => content;
       }
       return file;
     };
@@ -379,7 +401,7 @@ describe('BackupFallback', () => {
 
     it('should reject missing file', async () => {
       const result = await restoreFromManualUpload({
-        file: null as any,
+        file: null as unknown as File,
         passphrase: 'test-passphrase',
       });
 
@@ -507,7 +529,7 @@ describe('BackupFallback', () => {
       }
       // Ensure text() method is available in test environment
       if (!file.text) {
-        (file as any).text = async () => content;
+        (file as MockFile).text = async () => content;
       }
       return file;
     };
@@ -527,7 +549,7 @@ describe('BackupFallback', () => {
     });
 
     it('should reject null/undefined file', async () => {
-      const result = await validateBackupFile(null as any);
+      const result = await validateBackupFile(null as unknown as File);
 
       expect(result.valid).toBe(false);
       expect(result.error).toContain('select a file');
@@ -605,7 +627,7 @@ describe('BackupFallback', () => {
         name: 'backup.gbbackup',
         size: 100,
         text: vi.fn().mockRejectedValue(new Error('Read error')),
-      } as any;
+      } as unknown as File;
 
       const result = await validateBackupFile(mockFile);
 
@@ -705,7 +727,7 @@ describe('BackupFallback', () => {
     });
 
     it('should return false when File System Access API is unavailable', async () => {
-      delete (window as any).showDirectoryPicker;
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker;
 
       const result = await isAutomaticBackupSupported();
 
@@ -826,7 +848,7 @@ describe('BackupFallback', () => {
   describe('Integration scenarios', () => {
     it('should handle complete Safari backup flow', async () => {
       // Setup Safari environment
-      delete (window as any).showDirectoryPicker;
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker;
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Safari/17.0',
         configurable: true,

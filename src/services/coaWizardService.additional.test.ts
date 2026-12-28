@@ -21,7 +21,14 @@ import {
 } from './coaWizardService'
 import type { CoaWizardData } from '../types/wizard.types'
 import { AccountType } from '../types'
+import type { Account } from '../types/database.types'
 import * as accountsStore from '../store/accounts'
+
+/** Type helper for batch create result - used for type assertions */
+type _BatchCreateResult = {
+  successful: Partial<Account>[];
+  failed: { item: Partial<Account>; error: string }[];
+};
 
 // Mock encryption context for testing (simplified from full crypto/types definition)
 interface MockEncryptionContext {
@@ -62,11 +69,11 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       }
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: [{ id: '1', name: 'Account 1' } as any],
+        successful: [{ id: '1', name: 'Account 1' } as Partial<Account>],
         failed: [],
       })
 
-      await createAccountsFromWizard('company-1', wizardData, mockEncryptionContext as any)
+      await createAccountsFromWizard('company-1', wizardData, mockEncryptionContext as unknown as Parameters<typeof createAccountsFromWizard>[2])
 
       // Verify encryption context was passed
       expect(accountsStore.batchCreateAccounts).toHaveBeenCalledWith(
@@ -84,7 +91,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       }
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: [{ id: '1', name: 'Account 1' } as any],
+        successful: [{ id: '1', name: 'Account 1' } as Partial<Account>],
         failed: [],
       })
 
@@ -117,7 +124,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       const result = await createAccountsFromWizard(
         'company-1',
         wizardData,
-        mockEncryptionContext as any
+        mockEncryptionContext as unknown as Parameters<typeof createAccountsFromWizard>[2]
       )
 
       expect(result.success).toBe(false)
@@ -148,7 +155,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       }))
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: mockCreatedAccounts as any,
+        successful: mockCreatedAccounts as Partial<Account>[],
         failed: [],
       })
 
@@ -173,13 +180,13 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
         successful: Array.from({ length: 40 }, (_, i) => ({
           id: `success-${i}`,
           name: `Account ${i}`,
-        })) as any,
+        })) as Partial<Account>[],
         failed: Array.from({ length: 10 }, (_, i) => ({
-          item: { name: `Account ${40 + i}` } as any,
+          item: { name: `Account ${40 + i}` } as Partial<Account>,
           error: {
             code: 'DUPLICATE',
             message: `Account ${40 + i} already exists`,
-          } as any,
+          } as { code: string; message: string },
         })),
       })
 
@@ -413,7 +420,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
             name: 'My Primary Operating Account',
             accountNumber: '1000',
             description: 'Main business checking account',
-          } as any,
+          } as Partial<Account>,
         ],
         failed: [],
       })
@@ -447,7 +454,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       }
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: [] as any,
+        successful: [] as Partial<Account>[],
         failed: [],
       })
 
@@ -482,7 +489,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
           },
           {
             name: 'Valid Name',
-            type: undefined as any, // Invalid: missing type
+            type: undefined as unknown as AccountType, // Invalid: missing type
           },
           {
             name: '  ', // Invalid: whitespace only
@@ -573,7 +580,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       }
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: [] as any,
+        successful: [] as Partial<Account>[],
         failed: [],
       })
 
@@ -600,7 +607,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       }
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: [] as any,
+        successful: [] as Partial<Account>[],
         failed: [],
       })
 
@@ -623,7 +630,7 @@ describe('CoaWizardService - Additional Comprehensive Tests', () => {
       }
 
       vi.mocked(accountsStore.batchCreateAccounts).mockResolvedValue({
-        successful: [] as any,
+        successful: [] as Partial<Account>[],
         failed: [],
       })
 

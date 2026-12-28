@@ -13,6 +13,17 @@ import type { TreasureChestDB } from '../../db/database';
 import { TransactionType, TransactionStatus, AccountType } from '../../types/database.types';
 import type { Transaction, TransactionLineItem, Account } from '../../types/database.types';
 
+/**
+ * Type for detection factors in mock detection results
+ */
+interface DetectionFactors {
+  account_is_liability?: boolean;
+  memo_contains_loan_keywords?: boolean;
+  recurring_pattern_detected?: boolean;
+  amount_varies_slightly?: boolean;
+  historical_liability_payments?: boolean;
+}
+
 // Mock database
 const createMockDb = () => {
   const transactions = new Map<string, Transaction>();
@@ -29,7 +40,7 @@ const createMockDb = () => {
           })),
         })),
       })),
-    } as any,
+    } as unknown as TreasureChestDB['transactions'],
     transactionLineItems: {
       where: vi.fn(() => ({
         equals: vi.fn((txnId: string) => ({
@@ -43,10 +54,10 @@ const createMockDb = () => {
           })),
         })),
       })),
-    } as any,
+    } as unknown as TreasureChestDB['transactionLineItems'],
     accounts: {
       get: vi.fn((id: string) => Promise.resolve(accounts.get(id))),
-    } as any,
+    } as unknown as TreasureChestDB['accounts'],
   };
 
   return { mockDb, transactions, lineItems, accounts };
@@ -289,7 +300,7 @@ describe('LiabilityDetectionService', () => {
           is_likely_loan_payment: true,
           confidence: 'HIGH' as const,
           confidence_score: 85,
-          factors: {} as any,
+          factors: {} as DetectionFactors,
           suggested_loan_account_id: null,
           suggested_principal: null,
           suggested_interest: null,
@@ -300,7 +311,7 @@ describe('LiabilityDetectionService', () => {
           is_likely_loan_payment: true,
           confidence: 'MEDIUM' as const,
           confidence_score: 65,
-          factors: {} as any,
+          factors: {} as DetectionFactors,
           suggested_loan_account_id: null,
           suggested_principal: null,
           suggested_interest: null,
@@ -311,7 +322,7 @@ describe('LiabilityDetectionService', () => {
           is_likely_loan_payment: false,
           confidence: 'LOW' as const,
           confidence_score: 45,
-          factors: {} as any,
+          factors: {} as DetectionFactors,
           suggested_loan_account_id: null,
           suggested_principal: null,
           suggested_interest: null,
@@ -349,7 +360,7 @@ describe('LiabilityDetectionService', () => {
           is_likely_loan_payment: true,
           confidence: 'MEDIUM' as const,
           confidence_score: 65,
-          factors: {} as any,
+          factors: {} as DetectionFactors,
           suggested_loan_account_id: null,
           suggested_principal: null,
           suggested_interest: null,

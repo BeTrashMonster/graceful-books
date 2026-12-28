@@ -162,12 +162,12 @@ describe('Contacts Store - Vendor Management', () => {
     it('should create a vendor with encryption', async () => {
       const vendor = createMockVendor()
       const context: EncryptionContext = {
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService as EncryptionContext['encryptionService'],
         companyId: 'company-123',
         userId: 'user-1',
       }
 
-      vi.mocked(db.contacts.add).mockImplementation((_entity: any) => Promise.resolve('vendor-123') as any)
+      vi.mocked(db.contacts.add).mockImplementation(() => Promise.resolve('vendor-123'))
 
       const result = await createContact(vendor, context)
 
@@ -186,7 +186,7 @@ describe('Contacts Store - Vendor Management', () => {
     it('should encrypt vendor address as JSON', async () => {
       const vendor = createMockVendor()
       const context: EncryptionContext = {
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService as EncryptionContext['encryptionService'],
         companyId: 'company-123',
         userId: 'user-1',
       }
@@ -267,12 +267,12 @@ describe('Contacts Store - Vendor Management', () => {
     it('should mark encrypted fields in metadata', async () => {
       const vendor = createMockVendor()
       const context: EncryptionContext = {
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService as EncryptionContext['encryptionService'],
         companyId: 'company-123',
         userId: 'user-1',
       }
 
-      vi.mocked(db.contacts.add).mockImplementation((_entity: any) => Promise.resolve('vendor-123') as any)
+      vi.mocked(db.contacts.add).mockImplementation(() => Promise.resolve('vendor-123'))
 
       await createContact(vendor, context)
 
@@ -364,7 +364,7 @@ describe('Contacts Store - Vendor Management', () => {
       vi.mocked(db.contacts.get).mockResolvedValue(mockEntity)
 
       const context: EncryptionContext = {
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService as EncryptionContext['encryptionService'],
         companyId: 'company-123',
         userId: 'user-1',
       }
@@ -449,7 +449,7 @@ describe('Contacts Store - Vendor Management', () => {
       vi.mocked(db.contacts.put).mockResolvedValue('vendor-123')
 
       const context: EncryptionContext = {
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService as EncryptionContext['encryptionService'],
         companyId: 'company-123',
         userId: 'user-1',
       }
@@ -616,7 +616,7 @@ describe('Contacts Store - Vendor Management', () => {
         }),
       }
 
-      vi.mocked(db.contacts.where).mockReturnValue(mockWhere as any)
+      vi.mocked(db.contacts.where).mockReturnValue(mockWhere as unknown as ReturnType<typeof db.contacts.where>)
 
       const result = await queryContacts(mockCompanyId, { type: ContactType.VENDOR })
 
@@ -659,7 +659,7 @@ describe('Contacts Store - Vendor Management', () => {
         }),
       }
 
-      vi.mocked(db.contacts.where).mockReturnValue(mockWhere as any)
+      vi.mocked(db.contacts.where).mockReturnValue(mockWhere as unknown as ReturnType<typeof db.contacts.where>)
 
       const result = await queryContacts(mockCompanyId, {
         type: ContactType.VENDOR,
@@ -705,7 +705,7 @@ describe('Contacts Store - Vendor Management', () => {
         }),
       }
 
-      vi.mocked(db.contacts.where).mockReturnValue(mockWhere as any)
+      vi.mocked(db.contacts.where).mockReturnValue(mockWhere as unknown as ReturnType<typeof db.contacts.where>)
 
       const result = await queryContacts(mockCompanyId, {
         type: ContactType.VENDOR,
@@ -743,7 +743,7 @@ describe('Contacts Store - Vendor Management', () => {
       ]
 
       const context: EncryptionContext = {
-        encryptionService: mockEncryptionService as any,
+        encryptionService: mockEncryptionService as EncryptionContext['encryptionService'],
         companyId: 'company-123',
         userId: 'user-1',
       }

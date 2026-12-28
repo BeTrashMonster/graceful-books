@@ -36,9 +36,18 @@ vi.mock('../../validators/hierarchyValidator', () => ({
   },
 }))
 
+/**
+ * Props for mocked ParentAccountSelector
+ */
+interface MockParentAccountSelectorProps {
+  value?: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}
+
 // Mock ParentAccountSelector
 vi.mock('../contacts/ParentAccountSelector', () => ({
-  ParentAccountSelector: ({ value: _value, onChange, disabled }: any) => (
+  ParentAccountSelector: ({ value: _value, onChange, disabled }: MockParentAccountSelectorProps) => (
     <div data-testid="parent-account-selector">
       <button
         onClick={() => onChange('parent-123')}

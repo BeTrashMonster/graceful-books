@@ -45,9 +45,40 @@ vi.mock('nanoid', () => ({
   nanoid: () => 'test-id-' + Date.now(),
 }))
 
+/**
+ * Mock security audit log entry
+ */
+interface MockSecurityLogEntry {
+  id?: string;
+  entity_type?: string;
+  action?: string;
+  company_id?: string;
+  user_id?: string;
+  device_id?: string;
+  after_value?: string;
+  created_at?: number;
+  updated_at?: number;
+  deleted_at?: number | null;
+  version_vector?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+/**
+ * Mock database interface for security logger tests
+ */
+interface MockSecurityDb {
+  audit_logs: {
+    add: ReturnType<typeof vi.fn>;
+  };
+  auditLogs: {
+    where: ReturnType<typeof vi.fn>;
+    add?: ReturnType<typeof vi.fn>;
+  };
+}
+
 describe('SecurityLogger', () => {
-  let mockDb: any
-  let auditLogs: any[]
+  let mockDb: MockSecurityDb
+  let auditLogs: MockSecurityLogEntry[]
 
   beforeEach(() => {
     // Reset audit logs
@@ -56,7 +87,7 @@ describe('SecurityLogger', () => {
     // Create mock database
     mockDb = {
       audit_logs: {
-        add: vi.fn(async (entry: any) => {
+        add: vi.fn(async (entry: MockSecurityLogEntry) => {
           auditLogs.push(entry)
           return entry.id
         }),

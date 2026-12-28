@@ -16,27 +16,34 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BackupLocationSetup } from './BackupLocationSetup'
 
+/**
+ * Type for Window with File System Access API
+ */
+interface WindowWithFSA {
+  showDirectoryPicker?: ReturnType<typeof vi.fn>;
+}
+
 describe('BackupLocationSetup', () => {
-  let originalShowDirectoryPicker: any
+  let originalShowDirectoryPicker: ReturnType<typeof vi.fn> | undefined
 
   beforeEach(() => {
     // Store original value
-    originalShowDirectoryPicker = (window as any).showDirectoryPicker
+    originalShowDirectoryPicker = (window as unknown as WindowWithFSA).showDirectoryPicker
   })
 
   afterEach(() => {
     // Restore original value
     if (originalShowDirectoryPicker === undefined) {
-      delete (window as any).showDirectoryPicker
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker
     } else {
-      ;(window as any).showDirectoryPicker = originalShowDirectoryPicker
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = originalShowDirectoryPicker
     }
   })
 
   describe('Browser Support Detection', () => {
     it('should show unsupported browser message when File System Access API not available', () => {
       // Remove API support
-      delete (window as any).showDirectoryPicker
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -50,7 +57,7 @@ describe('BackupLocationSetup', () => {
 
     it('should show folder picker UI when File System Access API is available', () => {
       // Add API support
-      ;(window as any).showDirectoryPicker = vi.fn()
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn()
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -59,7 +66,7 @@ describe('BackupLocationSetup', () => {
     })
 
     it('should show "Continue Setup" button in unsupported browser', () => {
-      delete (window as any).showDirectoryPicker
+      delete (window as unknown as WindowWithFSA).showDirectoryPicker
 
       const onSkip = vi.fn()
       render(<BackupLocationSetup isOnboarding={true} onSkip={onSkip} />)
@@ -72,7 +79,7 @@ describe('BackupLocationSetup', () => {
   describe('Folder Selection Flow', () => {
     beforeEach(() => {
       // Mock File System Access API
-      ;(window as any).showDirectoryPicker = vi.fn()
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn()
     })
 
     it('should render initial state with proper messaging', () => {
@@ -99,7 +106,7 @@ describe('BackupLocationSetup', () => {
 
       // Mock successful folder selection
       const mockHandle = { name: 'AudaciousBackups' }
-      ;(window as any).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
 
       render(<BackupLocationSetup isOnboarding={true} onComplete={onComplete} />)
 
@@ -115,7 +122,7 @@ describe('BackupLocationSetup', () => {
       const user = userEvent.setup()
 
       const mockHandle = { name: 'MyBackups' }
-      ;(window as any).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -138,7 +145,7 @@ describe('BackupLocationSetup', () => {
       const user = userEvent.setup()
 
       // Mock slow picker response
-      ;(window as any).showDirectoryPicker = vi.fn().mockImplementation(
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockImplementation(
         () => new Promise(resolve => setTimeout(() => resolve({ name: 'Test' }), 100))
       )
 
@@ -158,7 +165,7 @@ describe('BackupLocationSetup', () => {
       // Mock user cancelling the picker (AbortError)
       const abortError = new Error('User cancelled')
       abortError.name = 'AbortError'
-      ;(window as any).showDirectoryPicker = vi.fn().mockRejectedValue(abortError)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockRejectedValue(abortError)
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -178,7 +185,7 @@ describe('BackupLocationSetup', () => {
       // Mock permission denied error
       const permissionError = new Error('Permission denied')
       permissionError.name = 'NotAllowedError'
-      ;(window as any).showDirectoryPicker = vi.fn().mockRejectedValue(permissionError)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockRejectedValue(permissionError)
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -197,7 +204,7 @@ describe('BackupLocationSetup', () => {
 
   describe('Skip Flow', () => {
     beforeEach(() => {
-      ;(window as any).showDirectoryPicker = vi.fn()
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn()
     })
 
     it('should show skip warning when "I\'ll do this later" is clicked', async () => {
@@ -262,7 +269,7 @@ describe('BackupLocationSetup', () => {
     })
 
     it('should not show skip button when not in onboarding mode', () => {
-      ;(window as any).showDirectoryPicker = vi.fn()
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn()
 
       render(<BackupLocationSetup isOnboarding={false} />)
 
@@ -272,7 +279,7 @@ describe('BackupLocationSetup', () => {
 
   describe('Success State', () => {
     beforeEach(() => {
-      ;(window as any).showDirectoryPicker = vi.fn()
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn()
     })
 
     it('should display initial path when provided', () => {
@@ -291,7 +298,7 @@ describe('BackupLocationSetup', () => {
       const user = userEvent.setup()
 
       const mockHandle = { name: 'Backups' }
-      ;(window as any).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -307,7 +314,7 @@ describe('BackupLocationSetup', () => {
       const user = userEvent.setup()
 
       const mockHandle = { name: 'Backups' }
-      ;(window as any).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
 
       render(<BackupLocationSetup isOnboarding={false} />)
 
@@ -323,7 +330,7 @@ describe('BackupLocationSetup', () => {
 
   describe('Accessibility', () => {
     beforeEach(() => {
-      ;(window as any).showDirectoryPicker = vi.fn()
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn()
     })
 
     it('should have proper ARIA labels for icons', () => {
@@ -340,7 +347,7 @@ describe('BackupLocationSetup', () => {
 
       const error = new Error('Test error')
       error.name = 'UnknownError'
-      ;(window as any).showDirectoryPicker = vi.fn().mockRejectedValue(error)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockRejectedValue(error)
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -357,7 +364,7 @@ describe('BackupLocationSetup', () => {
       const user = userEvent.setup()
 
       const mockHandle = { name: 'Test' }
-      ;(window as any).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle)
 
       render(<BackupLocationSetup isOnboarding={true} />)
 
@@ -373,7 +380,7 @@ describe('BackupLocationSetup', () => {
     it('should have proper button states during loading', async () => {
       const user = userEvent.setup()
 
-      ;(window as any).showDirectoryPicker = vi.fn().mockImplementation(
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockImplementation(
         () => new Promise(resolve => setTimeout(() => resolve({ name: 'Test' }), 100))
       )
 
@@ -394,7 +401,7 @@ describe('BackupLocationSetup', () => {
 
   describe('Messaging (Steadiness Style)', () => {
     beforeEach(() => {
-      ;(window as any).showDirectoryPicker = vi.fn()
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn()
     })
 
     it('should use patient, supportive language', () => {
@@ -414,7 +421,7 @@ describe('BackupLocationSetup', () => {
 
       const error = new Error('Permission denied')
       error.name = 'NotAllowedError'
-      ;(window as any).showDirectoryPicker = vi.fn().mockRejectedValue(error)
+      ;(window as unknown as WindowWithFSA).showDirectoryPicker = vi.fn().mockRejectedValue(error)
 
       render(<BackupLocationSetup isOnboarding={true} />)
 

@@ -29,6 +29,13 @@ import {
   requiresLegalRetention,
 } from '../types/retention.types';
 import { db } from '../store/database';
+import type { Account, Contact } from '../types/database.types';
+
+/**
+ * Type for mock account with optional properties
+ */
+type MockAccount = Partial<Account> & { id: string; companyId: string };
+type _MockContact = Partial<Contact> & { id: string; company_id: string };
 
 describe('Retention Policy Types and Helpers', () => {
   describe('requiresLegalRetention', () => {
@@ -289,7 +296,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: null,
-      } as any);
+      } as MockAccount);
 
       const result = await purgeRecord(
         testCompanyId,
@@ -319,7 +326,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       const result = await purgeRecord(
         testCompanyId,
@@ -348,7 +355,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       const result = await purgeRecord(
         testCompanyId,
@@ -391,7 +398,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       const result = await purgeRecord(
         testCompanyId,
@@ -431,7 +438,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       // Protected account (financial, not old enough)
       await db.accounts.add({
@@ -444,7 +451,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       // Recent contact (not old enough)
       await db.contacts.add({
@@ -456,7 +463,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: oneDayAgo,
-      } as any);
+      } as MockAccount);
 
       const result = await autoPurgeCompany(testCompanyId, {
         enabled: true,
@@ -486,7 +493,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       const result = await autoPurgeCompany(testCompanyId, {
         enabled: true,
@@ -524,7 +531,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       // Recent contact
       await db.contacts.add({
@@ -536,7 +543,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: oneDayAgo,
-      } as any);
+      } as MockAccount);
 
       const stats = await getRetentionStatistics(testCompanyId);
 
@@ -561,7 +568,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: ninetyDaysAgo,
-      } as any);
+      } as MockAccount);
 
       await upsertRetentionPolicy(testCompanyId, testUserId, 'CONTACT', 30, true);
 
@@ -595,7 +602,7 @@ describe('Retention Policy Service', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deletedAt: Date.now() - 90 * 24 * 60 * 60 * 1000,
-      } as any);
+      } as MockAccount);
 
       await upsertRetentionPolicy(testCompanyId, testUserId, 'CONTACT', 30, true);
       await purgeRecord(testCompanyId, 'CONTACT', contactId, 'AUTO_PURGE' as DeletionMethod);

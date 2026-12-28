@@ -1,4 +1,4 @@
-# Graceful Books - Product Requirements Specification
+# Audacious Money - Product Requirements Specification
 
 **Version:** 1.0.0
 **Status:** Draft
@@ -10,7 +10,7 @@
 
 ### 1.1 Vision Statement
 
-Graceful Books is an immersive, educational accounting platform designed to empower entrepreneurs—especially those who are numbers-adverse—to build, understand, and maintain their financial foundation. The software prioritizes user data ownership through zero-knowledge encryption, progressive feature disclosure based on readiness, and personality-adapted communication.
+Audacious Money is an immersive, educational accounting platform designed to empower entrepreneurs—especially those who are numbers-adverse—to build, understand, and maintain their financial foundation. The software prioritizes user data ownership through zero-knowledge encryption, progressive feature disclosure based on readiness, and personality-adapted communication.
 
 ### 1.2 Core Principles
 
@@ -86,7 +86,7 @@ This Product Requirements Specification is intended for multiple stakeholders wi
 
 ### 1.4 Out of Scope (Version 1.0 Exclusions)
 
-The following features, capabilities, and integrations are **explicitly excluded** from version 1.0 of Graceful Books. This scope definition ensures focused execution and prevents scope creep during initial development.
+The following features, capabilities, and integrations are **explicitly excluded** from version 1.0 of Audacious Money. This scope definition ensures focused execution and prevents scope creep during initial development.
 
 **PLATFORM LIMITATIONS (v1.0):**
 
@@ -272,19 +272,18 @@ This specification references and builds upon several external documents, standa
 - **Requirements Rubric:** `.claude/agents/requirements-reviewer.md`
   - Rubric used to evaluate this SPEC.md document
   - Scoring criteria for completeness and quality
-- **SPEC Evaluation Report:** `SPEC-EVALUATION-REPORT.md`
+- **SPEC Evaluation Report:** `Roadmaps/complete/SPEC-EVALUATION-REPORT.md`
   - Detailed 48-page evaluation of this document against rubric
   - Current score: 78/100 → Target: 95+/100
   - Gap analysis and recommendations
-- **SPEC Gaps Summary:** `SPEC-GAPS-SUMMARY.md`
+- **SPEC Gaps Summary:** `Roadmaps/complete/SPEC-GAPS-SUMMARY.md`
   - Quick reference of critical gaps and priorities
   - P1 blockers, P2 high priority, P3 medium priority items
 
 *Project Planning:*
-- **Product Roadmap:** `ROADMAP.md`
-  - Future feature backlog with IDs (FUTURE-001, AI-001, etc.)
-  - Phase-based feature release plan
-  - Integration priorities
+- **Active Roadmaps:** `Roadmaps/` folder
+  - Current implementation roadmaps and task tracking
+  - Completed roadmaps archived in `Roadmaps/complete/`
 
 **EXTERNAL STANDARDS & SPECIFICATIONS:**
 
@@ -467,7 +466,7 @@ CATEGORY: Architecture
 The system SHALL support multiple sync relay options:
 
 1. HOSTED RELAY (Default)
-   - Managed relay service provided by Graceful Books
+   - Managed relay service provided by Audacious Money
    - Geographic distribution for performance
    - SLA: 99.9% uptime
 
@@ -1228,7 +1227,7 @@ SUPPORTED IMPORT FORMATS:
    - Similar structure to Xero
 
 5. **CSV Templates** (Generic)
-   - Graceful Books-provided templates
+   - Audacious Money-provided templates
    - User can map columns
 
 MIGRATION WORKFLOW:
@@ -1318,7 +1317,7 @@ MIGRATION WORKFLOW:
 
 MAPPING RULES (Examples):
 
-**QuickBooks Account Types → Graceful Books Account Types:**
+**QuickBooks Account Types → Audacious Money Account Types:**
 - "Bank" → ASSET
 - "Accounts Receivable" → ASSET
 - "Other Current Asset" → ASSET
@@ -1334,10 +1333,10 @@ MAPPING RULES (Examples):
 - "Other Expense" → OTHER_EXPENSE
 
 **Transaction Type Mapping:**
-- QuickBooks "Invoice" → Graceful Books INVOICE_PAYMENT transaction
-- QuickBooks "Bill" → Graceful Books BILL_PAYMENT transaction
-- QuickBooks "Journal Entry" → Graceful Books JOURNAL transaction
-- QuickBooks "Transfer" → Graceful Books TRANSFER transaction
+- QuickBooks "Invoice" → Audacious Money INVOICE_PAYMENT transaction
+- QuickBooks "Bill" → Audacious Money BILL_PAYMENT transaction
+- QuickBooks "Journal Entry" → Audacious Money JOURNAL transaction
+- QuickBooks "Transfer" → Audacious Money TRANSFER transaction
 
 DATA CLEANING:
 
@@ -6694,7 +6693,7 @@ SYSTEM FEATURES TO SUPPORT COMPLIANCE:
    - Retention option: [TBD: Offer to keep audit logs for 7 years even after deletion?]
 
 DISCLAIMER:
-"Graceful Books provides tools to manage your financial records but does not
+"Audacious Money provides tools to manage your financial records but does not
 provide tax or legal advice. You are responsible for understanding and complying
 with record retention requirements in your jurisdiction. Please consult a tax
 professional or accountant."
@@ -6734,7 +6733,7 @@ PRIVACY POLICY STRUCTURE (Template):
 
 ## 1. Introduction
 
-Graceful Books ("we," "our," or "us") is committed to protecting your privacy.
+Audacious Money ("we," "our," or "us") is committed to protecting your privacy.
 This Privacy Policy explains how we collect, use, disclose, and safeguard your
 information when you use our accounting application.
 
@@ -6897,12 +6896,12 @@ TERMS OF SERVICE STRUCTURE (Template):
 
 ## 1. Acceptance of Terms
 
-By accessing or using Graceful Books ("Service"), you agree to be bound by
+By accessing or using Audacious Money ("Service"), you agree to be bound by
 these Terms of Service ("Terms"). If you disagree, do not use the Service.
 
 ## 2. Description of Service
 
-Graceful Books is a zero-knowledge accounting application that:
+Audacious Money is a zero-knowledge accounting application that:
 - Stores your financial data encrypted on your device and our servers
 - Syncs encrypted data across your devices
 - Provides accounting tools, reports, and insights
@@ -7444,7 +7443,7 @@ TICKET TRIAGE PROCESS:
 
 6. FOLLOW-UP:
    - Send satisfaction survey (1-5 stars + comment)
-   - Track NPS: "How likely are you to recommend Graceful Books?"
+   - Track NPS: "How likely are you to recommend Audacious Money?"
    - Review feedback weekly
 
 ESCALATION PATHS:
@@ -7700,7 +7699,7 @@ ACCEPTANCE CRITERIA:
 
 ## 23. Design Considerations
 
-This section documents the information architecture, user experience flows, interface design principles, and branding guidelines for Graceful Books.
+This section documents the information architecture, user experience flows, interface design principles, and branding guidelines for Audacious Money.
 
 ### 23.1 Information Architecture
 
@@ -8040,7 +8039,7 @@ BANK RECONCILIATION FLOW:
       │   ├─ Import from CSV/OFX (optional)
       │   ├─ Or manually check off transactions
       │   └─ Show statement balance
-      ├─ RIGHT PANEL: Graceful Books Transactions
+      ├─ RIGHT PANEL: Audacious Money Transactions
       │   ├─ All unreconciled transactions for this account
       │   ├─ Sorted by date
       │   └─ Show book balance
@@ -8207,7 +8206,7 @@ The application SHALL maintain consistent branding that reflects the core values
 - Trust and security (not flashy or unstable)
 
 BRAND PERSONALITY:
-Think of Graceful Books as: A patient, knowledgeable mentor who celebrates your wins,
+Think of Audacious Money as: A patient, knowledgeable mentor who celebrates your wins,
 supports you through challenges, and never makes you feel inadequate.
 
 TONE OF VOICE:
@@ -8594,7 +8593,7 @@ This section establishes the foundation for user experience design, including:
 
 ## 24. Training & Documentation
 
-This section defines the training materials, documentation, and educational resources required to support users at all phases of their journey with Graceful Books.
+This section defines the training materials, documentation, and educational resources required to support users at all phases of their journey with Audacious Money.
 
 ### 24.1 User Training Strategy
 
@@ -8731,7 +8730,7 @@ ACCEPTANCE CRITERIA:
 VIDEO LIBRARY (Self-Paced Learning):
 
 ESSENTIAL VIDEOS (All Users):
-1. "Getting Started with Graceful Books" (5 min)
+1. "Getting Started with Audacious Money" (5 min)
    - Overview of interface, key concepts, where to find help
 2. "Recording Your First Transaction" (3 min)
    - Step-by-step walkthrough with common examples
@@ -8796,7 +8795,7 @@ DOCUMENTATION SITE:
 CONTENT STRUCTURE:
 
 1. GETTING STARTED
-   - Welcome to Graceful Books
+   - Welcome to Audacious Money
    - Your First 30 Minutes
    - Understanding Your Phase (Stabilize, Organize, Build, Grow)
    - Security & Privacy: How Zero-Knowledge Works
@@ -8967,7 +8966,7 @@ REQUIREMENT: TRAIN-004
 PRIORITY: Low (Nice to Have)
 CATEGORY: Training / Education
 
-Beyond software training, Graceful Books MAY provide educational content to build users' financial literacy and accounting knowledge.
+Beyond software training, Audacious Money MAY provide educational content to build users' financial literacy and accounting knowledge.
 
 EDUCATIONAL CONTENT IDEAS (Optional):
 
@@ -9027,7 +9026,7 @@ This section establishes comprehensive training resources:
 
 ## 25. Stakeholder Responsibilities
 
-This section defines the key stakeholders for the Graceful Books project, their roles, responsibilities, and decision authority to ensure clear accountability and efficient execution.
+This section defines the key stakeholders for the Audacious Money project, their roles, responsibilities, and decision authority to ensure clear accountability and efficient execution.
 
 | Role | Responsibilities | Decision Authority | Deliverables | Contact |
 |------|------------------|-------------------|--------------|---------|
@@ -9467,7 +9466,7 @@ Each user story follows this structure:
 
 ### US-007: All Phases - Zero-Knowledge Security
 
-**As any** user of Graceful Books
+**As any** user of Audacious Money
 **I want** my financial data encrypted on my device before it reaches the server
 **So that** I can trust that my sensitive financial information is truly private
 
@@ -9574,7 +9573,7 @@ Based on user story analysis, the following requirement additions are recommende
 
 ## Appendix C: Architecture Diagrams
 
-This appendix provides detailed ASCII/text diagrams for the major architectural components of Graceful Books. These diagrams are designed to be version-control friendly and can be easily updated as the architecture evolves.
+This appendix provides detailed ASCII/text diagrams for the major architectural components of Audacious Money. These diagrams are designed to be version-control friendly and can be easily updated as the architecture evolves.
 
 ### C.1 System Architecture Overview
 

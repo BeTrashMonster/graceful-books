@@ -195,8 +195,8 @@ describe('ConflictListModal Component', () => {
       vi.mocked(conflictsStore.getUnresolvedConflicts).mockResolvedValue([mockConflictEntry])
       vi.mocked(conflictResolutionService.resolveConflictAuto).mockReturnValue({
         conflictId: 'conflict-1',
-        resolvedEntity: {} as any,
-        strategy: 'auto_merge' as any,
+        resolvedEntity: {} as Parameters<typeof conflictResolutionService.applyManualResolution>[0],
+        strategy: ResolutionStrategy.AUTO_MERGE,
         winner: 'merged',
         mergedFields: [],
         resolvedAt: Date.now(),

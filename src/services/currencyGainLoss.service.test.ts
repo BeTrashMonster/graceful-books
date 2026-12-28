@@ -28,7 +28,7 @@ Decimal.set({ precision: 28, rounding: Decimal.ROUND_HALF_UP });
 const createMockExchangeRateService = (): IExchangeRateService => {
   return {
     getExchangeRateForDate: vi.fn(),
-  } as any;
+  } as unknown as IExchangeRateService;
 };
 
 const createMockDb = () => ({
@@ -48,10 +48,18 @@ const createMockDb = () => ({
 // Test Suite
 // ============================================================================
 
+/**
+ * Type for mock database used in tests
+ */
+interface MockDb {
+  transactions: { where: ReturnType<typeof vi.fn> };
+  accounts: { where: ReturnType<typeof vi.fn> };
+}
+
 describe('CurrencyGainLossService', () => {
   let service: ICurrencyGainLossService;
   let mockExchangeRateService: IExchangeRateService;
-  let mockDb: any;
+  let mockDb: MockDb;
 
   const companyId = 'test-company-123';
 

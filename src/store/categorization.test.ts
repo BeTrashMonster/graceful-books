@@ -24,7 +24,36 @@ import {
 } from './categorization'
 import { createDefaultCategory, CategoryType } from '../db/schema/categories.schema'
 import type { Category } from '../db/schema/categories.schema'
-import type { CategorySuggestion } from '../types/categorization.types'
+import type { CategorySuggestion, CategorizationRule, SuggestionHistory, TrainingDataStats, TrainingData } from '../types/categorization.types'
+
+/**
+ * Type helpers for test assertions
+ */
+interface TestResultSuccess<T> {
+  success: true;
+  data: T;
+}
+
+interface TestResultError {
+  success: false;
+  error: string;
+}
+
+type TestResult<T> = TestResultSuccess<T> | TestResultError;
+
+function getResultData<T>(result: TestResult<T>): T {
+  if (!result.success) {
+    throw new Error(`Expected success result but got error: ${result.error}`);
+  }
+  return result.data;
+}
+
+function getResultError(result: TestResult<unknown>): string {
+  if (result.success) {
+    throw new Error('Expected error result');
+  }
+  return result.error;
+}
 
 describe('Categorization Store', () => {
   const companyId = 'test-company-123'
@@ -72,7 +101,7 @@ describe('Categorization Store', () => {
       const result = await initializeSystemRules(companyId)
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toBeGreaterThan(0)
+      expect(getResultData(result as TestResult<number>)).toBeGreaterThan(0)
 
       // Verify rules were created
       const rules = await db.categorizationRules
@@ -129,9 +158,10 @@ describe('Categorization Store', () => {
       })
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toBeDefined()
-      expect((result as any).data.pattern).toBe('facebook')
-      expect((result as any).data.is_system).toBe(false)
+      const ruleData = getResultData(result as TestResult<CategorizationRule>)
+      expect(ruleData).toBeDefined()
+      expect(ruleData.pattern).toBe('facebook')
+      expect(ruleData.is_system).toBe(false)
     })
 
     it('should validate custom rule before creation', async () => {
@@ -147,7 +177,7 @@ describe('Categorization Store', () => {
       })
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toContain('Validation failed')
+      expect(getResultError(result as TestResult<unknown>)).toContain('Validation failed')
     })
 
     it('should validate regex patterns', async () => {
@@ -165,7 +195,7 @@ describe('Categorization Store', () => {
       })
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toContain('valid regular expression')
+      expect(getResultError(result as TestResult<unknown>)).toContain('valid regular expression')
     })
 
     it('should update a custom rule', async () => {
@@ -184,14 +214,15 @@ describe('Categorization Store', () => {
 
       expect(created.success).toBe(true)
 
-      const result = await updateRule((created as any).data.id, {
+      const result = await updateRule(getResultData(created as TestResult<CategorizationRule>).id, {
         pattern: 'facebook ads',
         priority: 150,
       })
 
       expect(result.success).toBe(true)
-      expect((result as any).data.pattern).toBe('facebook ads')
-      expect((result as any).data.priority).toBe(150)
+      const updatedData = getResultData(result as TestResult<CategorizationRule>)
+      expect(updatedData.pattern).toBe('facebook ads')
+      expect(updatedData.priority).toBe(150)
     })
 
     it('should not allow updating system rules', async () => {
@@ -210,7 +241,7 @@ describe('Categorization Store', () => {
       })
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toContain('Cannot modify system-defined rules')
+      expect(getResultError(result as TestResult<unknown>)).toContain('Cannot modify system-defined rules')
     })
 
     it('should delete a custom rule', async () => {
@@ -229,12 +260,12 @@ describe('Categorization Store', () => {
 
       expect(created.success).toBe(true)
 
-      const result = await deleteRule((created as any).data.id)
+      const result = await deleteRule(getResultData(created as TestResult<CategorizationRule>).id)
 
       expect(result.success).toBe(true)
 
       // Verify deletion
-      const deleted = await db.categorizationRules.get((created as any).data.id)
+      const deleted = await db.categorizationRules.get(getResultData(created as TestResult<CategorizationRule>).id)
       expect(deleted).toBeUndefined()
     })
 
@@ -252,7 +283,7 @@ describe('Categorization Store', () => {
       const result = await deleteRule(systemRule!.id)
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toContain('Cannot delete system-defined rules')
+      expect(getResultError(result as TestResult<unknown>)).toContain('Cannot delete system-defined rules')
     })
 
     it('should get rules sorted by priority', async () => {
@@ -284,10 +315,11 @@ describe('Categorization Store', () => {
       const result = await getRulesByCompany(companyId)
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toHaveLength(2)
+      const rulesData = getResultData(result as TestResult<CategorizationRule[]>)
+      expect(rulesData).toHaveLength(2)
 
       // Should be sorted by priority descending
-      expect((result as any).data[0].priority).toBeGreaterThan((result as any).data[1].priority)
+      expect(rulesData[0].priority).toBeGreaterThan(rulesData[1].priority)
     })
 
     it('should filter inactive rules by default', async () => {
@@ -318,8 +350,8 @@ describe('Categorization Store', () => {
       const activeOnly = await getRulesByCompany(companyId, false)
       const all = await getRulesByCompany(companyId, true)
 
-      expect((activeOnly as any).data).toHaveLength(1)
-      expect((all as any).data).toHaveLength(2)
+      expect(getResultData(activeOnly as TestResult<CategorizationRule[]>)).toHaveLength(1)
+      expect(getResultData(all as TestResult<CategorizationRule[]>)).toHaveLength(2)
     })
   })
 
@@ -338,11 +370,12 @@ describe('Categorization Store', () => {
       const result = await recordSuggestion(companyId, 'txn-123', suggestion)
 
       expect(result.success).toBe(true)
-      expect((result as any).data.transaction_id).toBe('txn-123')
-      expect((result as any).data.suggested_category_id).toBe(marketingCategory.id)
-      expect((result as any).data.confidence).toBe(0.85)
-      expect((result as any).data.source).toBe('ml')
-      expect((result as any).data.was_accepted).toBeNull()
+      const historyData = getResultData(result as TestResult<SuggestionHistory>)
+      expect(historyData.transaction_id).toBe('txn-123')
+      expect(historyData.suggested_category_id).toBe(marketingCategory.id)
+      expect(historyData.confidence).toBe(0.85)
+      expect(historyData.source).toBe('ml')
+      expect(historyData.was_accepted).toBeNull()
     })
 
     it('should retrieve suggestion history for a transaction', async () => {
@@ -361,15 +394,16 @@ describe('Categorization Store', () => {
       const result = await getSuggestionHistory('txn-123')
 
       expect(result.success).toBe(true)
-      expect((result as any).data).not.toBeNull()
-      expect((result as any).data.transaction_id).toBe('txn-123')
+      const histData = getResultData(result as TestResult<SuggestionHistory | null>)
+      expect(histData).not.toBeNull()
+      expect(histData!.transaction_id).toBe('txn-123')
     })
 
     it('should return null for transaction with no history', async () => {
       const result = await getSuggestionHistory('non-existent-txn')
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toBeNull()
+      expect(getResultData(result as TestResult<SuggestionHistory | null>)).toBeNull()
     })
   })
 
@@ -407,7 +441,7 @@ describe('Categorization Store', () => {
       const result = await getTrainingData(companyId)
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toHaveLength(2)
+      expect(getResultData(result as TestResult<TrainingData[]>)).toHaveLength(2)
     })
 
     it('should get training data statistics by category', async () => {
@@ -448,10 +482,11 @@ describe('Categorization Store', () => {
       const result = await getTrainingDataStats(companyId)
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toHaveLength(2)
+      const statsData = getResultData(result as TestResult<TrainingDataStats[]>)
+      expect(statsData).toHaveLength(2)
 
-      const marketingStats = (result as any).data.find((s: any) => s.categoryId === marketingCategory.id)
-      const softwareStats = (result as any).data.find((s: any) => s.categoryId === softwareCategory.id)
+      const marketingStats = statsData.find((s) => s.categoryId === marketingCategory.id)
+      const softwareStats = statsData.find((s) => s.categoryId === softwareCategory.id)
 
       expect(marketingStats?.count).toBe(5)
       expect(marketingStats?.correctionCount).toBe(2)
@@ -482,7 +517,7 @@ describe('Categorization Store', () => {
       const result = await clearTrainingData(companyId)
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toBe(5)
+      expect(getResultData(result as TestResult<number>)).toBe(5)
 
       // Verify data was cleared
       const remaining = await db.trainingData.where('company_id').equals(companyId).toArray()
@@ -505,7 +540,7 @@ describe('Categorization Store', () => {
       })
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toBeDefined()
+      expect(getResultError(result as TestResult<unknown>)).toBeDefined()
     })
 
     it('should handle non-existent rule updates', async () => {
@@ -514,14 +549,14 @@ describe('Categorization Store', () => {
       })
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toBe('Rule not found')
+      expect(getResultError(result as TestResult<unknown>)).toBe('Rule not found')
     })
 
     it('should handle non-existent rule deletions', async () => {
       const result = await deleteRule('non-existent-id')
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toBe('Rule not found')
+      expect(getResultError(result as TestResult<unknown>)).toBe('Rule not found')
     })
   })
 })

@@ -23,6 +23,29 @@ import type {
 } from '../../crypto/types';
 import { db } from '../../store/database';
 
+/**
+ * Type helpers for result patterns
+ */
+interface ResultSuccess<T> {
+  success: true;
+  data: T;
+}
+interface ResultError {
+  success: false;
+  error: string;
+}
+type Result<T> = ResultSuccess<T> | ResultError;
+
+function getResultData<T>(result: Result<T>): T {
+  if (!result.success) throw new Error('Expected success result');
+  return result.data;
+}
+
+function getResultError(result: Result<unknown>): string {
+  if (result.success) throw new Error('Expected error result');
+  return result.error;
+}
+
 // Mock dependencies
 vi.mock('../../store/database', () => ({
   db: {
@@ -146,10 +169,11 @@ describe('KeyRotationService', () => {
       );
 
       expect(result.success).toBe(true);
-      expect((result as any).data).toBeDefined();
-      expect((result as any).data.companyId).toBe('company-123');
-      expect((result as any).data.status).toBe(RotationStatus.PENDING);
-      expect((result as any).data.initiatedBy).toBe('admin-user-789');
+      const data = getResultData(result as Result<RotationJob>);
+      expect(data).toBeDefined();
+      expect(data.companyId).toBe('company-123');
+      expect(data.status).toBe(RotationStatus.PENDING);
+      expect(data.initiatedBy).toBe('admin-user-789');
     });
 
     it('should prevent concurrent rotations for the same company', async () => {
@@ -172,7 +196,7 @@ describe('KeyRotationService', () => {
       );
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('already in progress');
+      expect(getResultError(result as Result<unknown>)).toContain('already in progress');
     });
 
     it('should include revoked user ID if provided', async () => {
@@ -184,7 +208,7 @@ describe('KeyRotationService', () => {
         'admin-user-789'
       );
 
-      expect((result as any).data.revokedUserId).toBe('user-456');
+      expect(getResultData(result as Result<RotationJob>).revokedUserId).toBe('user-456');
     });
   });
 
@@ -198,7 +222,7 @@ describe('KeyRotationService', () => {
         'admin-user-789'
       );
 
-      const jobId = (initResult as any).data.id;
+      const jobId = getResultData(initResult as Result<RotationJob>).id;
       const status = service.getJobStatus(jobId);
 
       expect(status).toBeDefined();
@@ -293,13 +317,13 @@ describe('KeyRotationService', () => {
         },
       ];
 
-      (db.companyUsers.where as any).mockReturnValue({
+      vi.mocked(db.companyUsers.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           first: vi.fn().mockResolvedValue(mockCompanyUser),
         }),
       });
 
-      (db.sessions.where as any).mockReturnValue({
+      vi.mocked(db.sessions.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           and: vi.fn().mockReturnValue({
             toArray: vi.fn().mockResolvedValue(mockSessions),
@@ -349,7 +373,7 @@ describe('KeyRotationService', () => {
     });
 
     it('should handle user not found', async () => {
-      (db.companyUsers.where as any).mockReturnValue({
+      vi.mocked(db.companyUsers.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           first: vi.fn().mockResolvedValue(null),
         }),
@@ -362,7 +386,7 @@ describe('KeyRotationService', () => {
       );
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('not found');
+      expect(getResultError(result as Result<unknown>)).toContain('not found');
     });
   });
 
@@ -381,7 +405,7 @@ describe('KeyRotationService', () => {
         version_vector: { 'device-1': 1 },
       };
 
-      (db.companyUsers.where as any).mockReturnValue({
+      vi.mocked(db.companyUsers.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           first: vi.fn().mockResolvedValue(mockCompanyUser),
         }),
@@ -405,7 +429,7 @@ describe('KeyRotationService', () => {
     });
 
     it('should handle user not found', async () => {
-      (db.companyUsers.where as any).mockReturnValue({
+      vi.mocked(db.companyUsers.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           first: vi.fn().mockResolvedValue(null),
         }),
@@ -418,7 +442,7 @@ describe('KeyRotationService', () => {
       );
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('not found');
+      expect(getResultError(result as Result<unknown>)).toContain('not found');
     });
   });
 
@@ -441,7 +465,7 @@ describe('KeyRotationService', () => {
       };
 
       // Manually add to active jobs
-      (service as any).activeJobs.set(oldJob.id, oldJob);
+      (service as unknown as { activeJobs: Map<string, RotationJob> }).activeJobs.set(oldJob.id, oldJob);
 
       // Clean up with 7 day retention
       service.cleanupOldJobs(7);
@@ -467,7 +491,7 @@ describe('KeyRotationService', () => {
         },
       };
 
-      (service as any).activeJobs.set(recentJob.id, recentJob);
+      (service as unknown as { activeJobs: Map<string, RotationJob> }).activeJobs.set(recentJob.id, recentJob);
 
       service.cleanupOldJobs(7);
 
@@ -491,7 +515,7 @@ describe('KeyRotationService', () => {
         },
       };
 
-      (service as any).activeJobs.set(inProgressJob.id, inProgressJob);
+      (service as unknown as { activeJobs: Map<string, RotationJob> }).activeJobs.set(inProgressJob.id, inProgressJob);
 
       service.cleanupOldJobs(7);
 
@@ -515,13 +539,13 @@ describe('KeyRotationService', () => {
         version_vector: { 'device-1': 1 },
       };
 
-      (db.companyUsers.where as any).mockReturnValue({
+      vi.mocked(db.companyUsers.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           first: vi.fn().mockResolvedValue(mockCompanyUser),
         }),
       });
 
-      (db.sessions.where as any).mockReturnValue({
+      vi.mocked(db.sessions.where).mockReturnValue({
         equals: vi.fn().mockReturnValue({
           and: vi.fn().mockReturnValue({
             toArray: vi.fn().mockResolvedValue([]),
@@ -541,7 +565,7 @@ describe('KeyRotationService', () => {
 
   describe('Error Handling', () => {
     it('should handle database errors gracefully during revocation', async () => {
-      (db.companyUsers.where as any).mockImplementation(() => {
+      vi.mocked(db.companyUsers.where).mockImplementation(() => {
         throw new Error('Database error');
       });
 
@@ -552,7 +576,7 @@ describe('KeyRotationService', () => {
       );
 
       expect(result.success).toBe(false);
-      expect((result as any).error).toBeDefined();
+      expect(getResultError(result as Result<unknown>)).toBeDefined();
     });
 
     it('should handle errors during rotation initiation', async () => {

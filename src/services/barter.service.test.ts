@@ -20,6 +20,13 @@ import type { TreasureChestDB } from '../db/database';
 import type { CreateBarterTransactionRequest } from '../types/barter.types';
 import type { Transaction, TransactionLineItem, Account, Contact } from '../types/database.types';
 
+/**
+ * Type helpers for mock database filters
+ */
+type TransactionFilter = (t: Transaction) => boolean;
+type TransactionLineItemFilter = (item: TransactionLineItem) => boolean;
+type AccountFilter = (acc: Account) => boolean;
+
 // Mock database
 const createMockDatabase = (): TreasureChestDB => {
   const transactionsStore: Transaction[] = [];
@@ -38,23 +45,23 @@ const createMockDatabase = (): TreasureChestDB => {
       }),
       where: vi.fn((field: string) => ({
         equals: vi.fn((value: string) => ({
-          and: vi.fn((filter: any) => ({
+          and: vi.fn((filter: TransactionFilter) => ({
             toArray: vi.fn(async () => {
               return transactionsStore.filter((t) => {
-                if (field === 'company_id' && (t as any).company_id !== value) return false;
+                if (field === 'company_id' && t.company_id !== value) return false;
                 return filter(t);
               });
             }),
             count: vi.fn(async () => {
               return transactionsStore.filter((t) => {
-                if (field === 'company_id' && (t as any).company_id !== value) return false;
+                if (field === 'company_id' && t.company_id !== value) return false;
                 return filter(t);
               }).length;
             }),
           })),
           toArray: vi.fn(async () => {
             return transactionsStore.filter((t) => {
-              if (field === 'company_id' && (t as any).company_id !== value) return false;
+              if (field === 'company_id' && t.company_id !== value) return false;
               return true;
             });
           }),
@@ -75,7 +82,7 @@ const createMockDatabase = (): TreasureChestDB => {
       }),
       where: vi.fn((field: string) => ({
         equals: vi.fn((value: string) => ({
-          and: vi.fn((filter: any) => ({
+          and: vi.fn((filter: TransactionLineItemFilter) => ({
             toArray: vi.fn(async () => {
               return lineItemsStore.filter((item) => {
                 if (field === 'transaction_id' && item.transaction_id !== value) return false;
@@ -95,7 +102,7 @@ const createMockDatabase = (): TreasureChestDB => {
     accounts: {
       where: vi.fn((field: string) => ({
         equals: vi.fn((value: string) => ({
-          and: vi.fn((filter: any) => ({
+          and: vi.fn((filter: AccountFilter) => ({
             toArray: vi.fn(async () => {
               return accountsStore.filter((acc) => {
                 if (field === 'company_id' && acc.company_id !== value) return false;
@@ -115,7 +122,7 @@ const createMockDatabase = (): TreasureChestDB => {
         return contactsStore.find((c) => c.id === id);
       }),
     },
-  } as any;
+  } as unknown as TreasureChestDB;
 };
 
 describe('BarterService', () => {
@@ -347,7 +354,7 @@ describe('BarterService', () => {
       const validation = service.validateBarterTransaction(request);
 
       expect(validation.is_valid).toBe(true);
-      expect(validation.warnings.some((w: any) => w.includes('documenting'))).toBe(true);
+      expect(validation.warnings.some((w: string) => w.includes('documenting'))).toBe(true);
     });
 
     it('should warn about 1099-B reporting for large transactions', () => {
@@ -371,7 +378,7 @@ describe('BarterService', () => {
       const validation = service.validateBarterTransaction(request);
 
       expect(validation.is_valid).toBe(true);
-      expect(validation.warnings.some((w: any) => w.includes('1099-B'))).toBe(true);
+      expect(validation.warnings.some((w: string) => w.includes('1099-B'))).toBe(true);
     });
   });
 
@@ -521,7 +528,7 @@ describe('BarterService', () => {
       });
 
       expect(results.length).toBe(2);
-      expect(results.every((txn: any) => txn.type === 'BARTER')).toBe(true);
+      expect(results.every((txn: Transaction) => txn.type === 'BARTER')).toBe(true);
     });
 
     it('should filter by 1099-reportable status', async () => {
@@ -608,7 +615,7 @@ describe('BarterService', () => {
       const contactId = 'contact-123';
 
       // Mock contact
-      (mockDb.contacts.get as any).mockResolvedValue({
+      vi.mocked(mockDb.contacts.get).mockResolvedValue({
         id: contactId,
         name: 'Test Counterparty',
         tax_id: '12-3456789',

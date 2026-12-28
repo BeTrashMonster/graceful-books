@@ -16,15 +16,35 @@ import {
   getUserActivitySummary,
 } from './userActivity'
 import { setAuditContext, clearAuditContext } from './audit'
-import type { AuditAction, AuditEntityType } from '../types/database.types'
+import type { AuditAction, AuditEntityType, AuditLog } from '../types/database.types'
+
+/**
+ * Mock audit log entry for testing
+ */
+interface MockAuditLogEntry extends Partial<AuditLog> {
+  id?: string;
+}
+
+/**
+ * Mock database interface for user activity tests
+ */
+interface MockActivityDb {
+  auditLogs: {
+    add: ReturnType<typeof vi.fn>;
+    where: ReturnType<typeof vi.fn>;
+    toArray: ReturnType<typeof vi.fn>;
+  };
+  _getLogs: () => MockAuditLogEntry[];
+  _clearLogs: () => void;
+}
 
 // Mock database
-const createMockDb = () => {
-  const logs: any[] = []
+const createMockDb = (): MockActivityDb => {
+  const logs: MockAuditLogEntry[] = []
 
   return {
     auditLogs: {
-      add: vi.fn(async (entry: any) => {
+      add: vi.fn(async (entry: MockAuditLogEntry) => {
         const id = `log-${logs.length + 1}`
         logs.push({ ...entry, id })
         return id
@@ -45,7 +65,7 @@ const createMockDb = () => {
 }
 
 describe('User Activity Logging Service', () => {
-  let mockDb: any
+  let mockDb: MockActivityDb
 
   beforeEach(() => {
     mockDb = createMockDb()
@@ -207,7 +227,7 @@ describe('User Activity Logging Service', () => {
         auditLogs: {
           add: vi.fn().mockRejectedValue(new Error('Database error')),
         },
-      }
+      } as unknown as MockActivityDb
 
       const id = await logUserActivity(
         'CREATE' as AuditAction,
@@ -215,7 +235,7 @@ describe('User Activity Logging Service', () => {
         'txn-123',
         null,
         { amount: 100 },
-        failingDb as any
+        failingDb
       )
 
       expect(id).toBeNull()

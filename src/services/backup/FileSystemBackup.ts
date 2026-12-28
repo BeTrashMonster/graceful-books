@@ -1100,7 +1100,7 @@ export async function writeBackupToFile(
 // NOTE: Auto-key functions (writeAutoKeyToFolder, readAutoKeyFromFolder) were removed.
 // Auto-mode encryption was removed because the key file was never reliably written
 // to the backup folder, making backups unrecoverable on other devices.
-// See HANDOFF.md for details on what would be required for unattended backups.
+// See docs/HANDOFF.md for details on what would be required for unattended backups.
 
 // ============================================================================
 // Backup Rotation

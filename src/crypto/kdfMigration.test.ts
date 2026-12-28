@@ -913,7 +913,7 @@ describe('legacy_key_backup storage', () => {
   const mockStorage = new Map<string, string>();
 
   const mockLegacyBackupStorage = {
-    async save(backup: any): Promise<void> {
+    async save(backup: LegacyKeyBackup): Promise<void> {
       const key = `legacy_key_backup_${backup.userId}`;
       // Serialize backup (simplified for testing)
       mockStorage.set(key, JSON.stringify({
@@ -926,7 +926,7 @@ describe('legacy_key_backup storage', () => {
       }));
     },
 
-    async load(userId: string): Promise<any | null> {
+    async load(userId: string): Promise<LegacyKeyBackup | null> {
       const key = `legacy_key_backup_${userId}`;
       const stored = mockStorage.get(key);
       if (!stored) return null;

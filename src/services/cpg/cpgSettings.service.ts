@@ -29,7 +29,7 @@ export class CPGSettingsService {
     deviceId: string
   ): Promise<CPGSettings> {
     // Guard against undefined/null companyId - Dexie throws cryptic error on .equals(undefined)
-    // See HANDOFF.md "Known Architectural Constraints" for why this can happen
+    // See docs/HANDOFF.md "Known Architectural Constraints" for why this can happen
     if (!companyId) {
       throw new Error(
         'companyId is required to access CPG settings. ' +

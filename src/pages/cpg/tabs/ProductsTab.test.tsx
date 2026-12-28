@@ -17,9 +17,19 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ProductsTab from './ProductsTab';
 
+/**
+ * Props type for mocked CPUDisplay component
+ */
+interface MockCPUDisplayProps {
+  isLoading: boolean;
+  selectedProducts: Set<string>;
+  statusFilter: string;
+  sortBy: string;
+}
+
 // Mock CPUDisplay component
 vi.mock('../../../components/cpg/CPUDisplay', () => ({
-  CPUDisplay: ({ isLoading, selectedProducts, statusFilter, sortBy }: any) => (
+  CPUDisplay: ({ isLoading, selectedProducts, statusFilter, sortBy }: MockCPUDisplayProps) => (
     <div data-testid="cpu-display">
       <span data-testid="loading">{isLoading ? 'loading' : 'not-loading'}</span>
       <span data-testid="selected-count">{selectedProducts.size}</span>

@@ -15,6 +15,11 @@ import {
 import type { ExchangeRate } from '../types/currency.types';
 import { ExchangeRateSource } from '../types/currency.types';
 
+/**
+ * Type helpers for mock database query values
+ */
+type QueryValue = string | string[];
+
 // Mock encryption service
 class MockEncryptionService {
   async encrypt(plaintext: string): Promise<string> {
@@ -52,26 +57,26 @@ class MockDatabase {
       },
       where: (field: string | string[]) => {
         return {
-          equals: (value: any) => {
+          equals: (value: QueryValue) => {
             const baseFilters: ((r: ExchangeRate) => boolean)[] = [];
 
             // Handle compound index (e.g., 'company_id+from_currency+to_currency')
             if (typeof field === 'string' && field.includes('+')) {
               const fields = field.split('+');
               const values = Array.isArray(value) ? value : [value];
-              baseFilters.push((r: any) => fields.every((f, i) => r[f] === values[i]));
+              baseFilters.push((r: ExchangeRate) => fields.every((f, i) => r[f] === values[i]));
             } else if (Array.isArray(field)) {
               const [f1, f2, f3] = field;
               const [v1, v2, v3] = value;
               if (f3) {
-                baseFilters.push((r: any) => r[f1!] === v1 && r[f2!] === v2 && r[f3!] === v3);
+                baseFilters.push((r: ExchangeRate) => r[f1!] === v1 && r[f2!] === v2 && r[f3!] === v3);
               } else if (f2) {
-                baseFilters.push((r: any) => r[f1!] === v1 && r[f2!] === v2);
+                baseFilters.push((r: ExchangeRate) => r[f1!] === v1 && r[f2!] === v2);
               } else {
-                baseFilters.push((r: any) => r[f1!] === v1);
+                baseFilters.push((r: ExchangeRate) => r[f1!] === v1);
               }
             } else {
-              baseFilters.push((r: any) => r[field as keyof ExchangeRate] === value);
+              baseFilters.push((r: ExchangeRate) => r[field as keyof ExchangeRate] === value);
             }
 
             const makeQuery = (filters: ((r: ExchangeRate) => boolean)[]) => ({
@@ -81,7 +86,7 @@ class MockDatabase {
                 for (const f of filters) {
                   result = result.filter(f);
                 }
-                return result.sort((a: any, b: any) => a[sortField] - b[sortField]);
+                return result.sort((a: ExchangeRate, b: ExchangeRate) => (a[sortField as keyof ExchangeRate] as number) - (b[sortField as keyof ExchangeRate] as number));
               },
             });
 
@@ -106,7 +111,10 @@ describe('ExchangeRateService', () => {
   beforeEach(() => {
     mockDb = new MockDatabase();
     mockEncryption = new MockEncryptionService();
-    service = new ExchangeRateService(mockEncryption as any, mockDb as any);
+    service = new ExchangeRateService(
+      mockEncryption as unknown as Parameters<typeof ExchangeRateService.prototype.constructor>[0],
+      mockDb as unknown as Parameters<typeof ExchangeRateService.prototype.constructor>[1]
+    );
   });
 
   describe('createExchangeRate', () => {
@@ -311,7 +319,7 @@ describe('ExchangeRateService', () => {
       );
 
       // Should only include rates within range
-      expect(history.every((r: any) => r.effective_date >= startDate && r.effective_date <= endDate)).toBe(true);
+      expect(history.every((r: ExchangeRate) => r.effective_date >= startDate && r.effective_date <= endDate)).toBe(true);
     });
   });
 
@@ -388,7 +396,7 @@ describe('ExchangeRateService', () => {
         rate: 'encrypted_1500.0',
         effective_date: Date.now(),
         source: 'MANUAL',
-      } as any);
+      } as Partial<ExchangeRate>);
 
       expect(validation.warnings).toBeDefined();
     });
@@ -464,7 +472,7 @@ describe('Helper Functions', () => {
         { rate: 'encrypted_0.87' } as ExchangeRate,
       ];
 
-      const average = await calculateAverageRate(rates, mockEncryption as any);
+      const average = await calculateAverageRate(rates, mockEncryption as unknown as Parameters<typeof calculateAverageRate>[1]);
 
       expect(average).toBeInstanceOf(Decimal);
       expect(average.toNumber()).toBeCloseTo(0.86, 2);
@@ -474,7 +482,7 @@ describe('Helper Functions', () => {
       const mockEncryption = new MockEncryptionService();
 
       await expect(
-        calculateAverageRate([], mockEncryption as any)
+        calculateAverageRate([], mockEncryption as unknown as Parameters<typeof calculateAverageRate>[1])
       ).rejects.toThrow('Cannot calculate average of empty rate list');
     });
   });

@@ -2,12 +2,13 @@
  * Tests for Sync Queue
  */
 
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import {
   SyncQueue,
   SyncOperationType,
   SyncEntityType,
   SyncQueueStatus,
+  type SyncQueueItem,
 } from './syncQueue';
 
 describe('SyncQueue', () => {
@@ -148,7 +149,7 @@ describe('SyncQueue', () => {
 
       queue.markCompleted(item.id);
 
-      const completed = queue.getAll().filter((i: any) => i.status === SyncQueueStatus.COMPLETED);
+      const completed = queue.getAll().filter((i: SyncQueueItem) => i.status === SyncQueueStatus.COMPLETED);
       expect(completed).toHaveLength(1);
       expect(completed[0]?.completed_at).toBeGreaterThan(0);
     });

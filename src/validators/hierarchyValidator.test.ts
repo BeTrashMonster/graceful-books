@@ -16,6 +16,27 @@ import { HierarchyValidator } from './hierarchyValidator';
 import type { Contact } from '../types/database.types';
 import { ContactType, ContactAccountType } from '../types/database.types';
 
+/**
+ * Type helpers for validation results
+ */
+interface ValidationResultValid {
+  valid: true;
+}
+
+interface ValidationResultInvalid {
+  valid: false;
+  error: string;
+}
+
+type ValidationResult = ValidationResultValid | ValidationResultInvalid;
+
+function getValidationError(result: ValidationResult): string {
+  if (result.valid) {
+    throw new Error('Expected invalid result');
+  }
+  return result.error;
+}
+
 describe('HierarchyValidator', () => {
   const companyId = nanoid();
 
@@ -69,7 +90,7 @@ describe('HierarchyValidator', () => {
         );
 
         expect(result.valid).toBe(false);
-        expect((result as any).error).toBe('A contact cannot be its own parent.');
+        expect(getValidationError(result as ValidationResult)).toBe('A contact cannot be its own parent.');
       });
     });
 
@@ -101,7 +122,7 @@ describe('HierarchyValidator', () => {
         );
 
         expect(result.valid).toBe(false);
-        expect((result as any).error).toBe('This would create a circular reference.');
+        expect(getValidationError(result as ValidationResult)).toBe('This would create a circular reference.');
       });
     });
 
@@ -136,7 +157,7 @@ describe('HierarchyValidator', () => {
         );
 
         expect(result.valid).toBe(false);
-        expect((result as any).error).toBe('This would create a circular reference.');
+        expect(getValidationError(result as ValidationResult)).toBe('This would create a circular reference.');
       });
 
       it('should reject A → B → C → D → B circular reference', async () => {
@@ -177,7 +198,7 @@ describe('HierarchyValidator', () => {
         );
 
         expect(result.valid).toBe(false);
-        expect((result as any).error).toBe('This would create a circular reference.');
+        expect(getValidationError(result as ValidationResult)).toBe('This would create a circular reference.');
       });
     });
   });
@@ -204,7 +225,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should allow depth 1 (child of root)', async () => {
@@ -228,7 +249,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should allow depth 2 (grandchild)', async () => {
@@ -259,7 +280,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should allow depth 3 (great-grandchild)', async () => {
@@ -297,7 +318,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should reject depth 4 (exceeds maximum)', async () => {
@@ -342,7 +363,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(false);
-      expect((result as any).error).toBe('Maximum hierarchy depth (3 levels) exceeded.');
+      expect(getValidationError(result as ValidationResult)).toBe('Maximum hierarchy depth (3 levels) exceeded.');
     });
 
     it('should verify MAX_DEPTH constant is 3', () => {
@@ -372,7 +393,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should allow valid parent assignment at depth 2', async () => {
@@ -403,7 +424,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should allow valid parent assignment at depth 3', async () => {
@@ -441,7 +462,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should reject self-reference assignment', async () => {
@@ -455,7 +476,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(false);
-      expect((result as any).error).toBe('A contact cannot be its own parent.');
+      expect(getValidationError(result as ValidationResult)).toBe('A contact cannot be its own parent.');
     });
 
     it('should reject circular reference assignment', async () => {
@@ -477,7 +498,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(false);
-      expect((result as any).error).toBe('This would create a circular reference.');
+      expect(getValidationError(result as ValidationResult)).toBe('This would create a circular reference.');
     });
 
     it('should reject assignment exceeding max depth', async () => {
@@ -519,7 +540,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(false);
-      expect((result as any).error).toBe('Maximum hierarchy depth (3 levels) exceeded.');
+      expect(getValidationError(result as ValidationResult)).toBe('Maximum hierarchy depth (3 levels) exceeded.');
     });
   });
 
@@ -533,7 +554,7 @@ describe('HierarchyValidator', () => {
         });
 
         // Use reflection to access private method for testing
-        const getDescendants = (HierarchyValidator as any).getDescendants.bind(
+        const getDescendants = (HierarchyValidator as unknown as { getDescendants: (id: string) => Promise<string[]> }).getDescendants.bind(
           HierarchyValidator
         );
         const descendants = await getDescendants(contact.id);
@@ -562,7 +583,7 @@ describe('HierarchyValidator', () => {
           hierarchy_level: 1,
         });
 
-        const getDescendants = (HierarchyValidator as any).getDescendants.bind(
+        const getDescendants = (HierarchyValidator as unknown as { getDescendants: (id: string) => Promise<string[]> }).getDescendants.bind(
           HierarchyValidator
         );
         const descendants = await getDescendants(parentContact.id);
@@ -607,7 +628,7 @@ describe('HierarchyValidator', () => {
           hierarchy_level: 2,
         });
 
-        const getDescendants = (HierarchyValidator as any).getDescendants.bind(
+        const getDescendants = (HierarchyValidator as unknown as { getDescendants: (id: string) => Promise<string[]> }).getDescendants.bind(
           HierarchyValidator
         );
         const descendants = await getDescendants(rootContact.id);
@@ -647,7 +668,7 @@ describe('HierarchyValidator', () => {
           hierarchy_level: 3,
         });
 
-        const getDescendants = (HierarchyValidator as any).getDescendants.bind(
+        const getDescendants = (HierarchyValidator as unknown as { getDescendants: (id: string) => Promise<string[]> }).getDescendants.bind(
           HierarchyValidator
         );
         const descendants = await getDescendants(rootContact.id);
@@ -679,7 +700,7 @@ describe('HierarchyValidator', () => {
           account_type: ContactAccountType.STANDALONE,
         });
 
-        const getDescendants = (HierarchyValidator as any).getDescendants.bind(
+        const getDescendants = (HierarchyValidator as unknown as { getDescendants: (id: string) => Promise<string[]> }).getDescendants.bind(
           HierarchyValidator
         );
         const descendants = await getDescendants(parentContact.id);
@@ -698,7 +719,7 @@ describe('HierarchyValidator', () => {
         });
 
         const getHierarchyDepth = (
-          HierarchyValidator as any
+          HierarchyValidator as unknown as { getHierarchyDepth: (id: string) => Promise<number> }
         ).getHierarchyDepth.bind(HierarchyValidator);
         const depth = await getHierarchyDepth(contact.id);
 
@@ -713,7 +734,7 @@ describe('HierarchyValidator', () => {
         });
 
         const getHierarchyDepth = (
-          HierarchyValidator as any
+          HierarchyValidator as unknown as { getHierarchyDepth: (id: string) => Promise<number> }
         ).getHierarchyDepth.bind(HierarchyValidator);
         const depth = await getHierarchyDepth(contact.id);
 
@@ -735,7 +756,7 @@ describe('HierarchyValidator', () => {
         });
 
         const getHierarchyDepth = (
-          HierarchyValidator as any
+          HierarchyValidator as unknown as { getHierarchyDepth: (id: string) => Promise<number> }
         ).getHierarchyDepth.bind(HierarchyValidator);
         const depth = await getHierarchyDepth(childContact.id);
 
@@ -764,7 +785,7 @@ describe('HierarchyValidator', () => {
         });
 
         const getHierarchyDepth = (
-          HierarchyValidator as any
+          HierarchyValidator as unknown as { getHierarchyDepth: (id: string) => Promise<number> }
         ).getHierarchyDepth.bind(HierarchyValidator);
         const depth = await getHierarchyDepth(grandchildContact.id);
 
@@ -800,7 +821,7 @@ describe('HierarchyValidator', () => {
         });
 
         const getHierarchyDepth = (
-          HierarchyValidator as any
+          HierarchyValidator as unknown as { getHierarchyDepth: (id: string) => Promise<number> }
         ).getHierarchyDepth.bind(HierarchyValidator);
         const depth = await getHierarchyDepth(greatGrandchildContact.id);
 
@@ -809,7 +830,7 @@ describe('HierarchyValidator', () => {
 
       it('should return 0 for non-existent contact', async () => {
         const getHierarchyDepth = (
-          HierarchyValidator as any
+          HierarchyValidator as unknown as { getHierarchyDepth: (id: string) => Promise<number> }
         ).getHierarchyDepth.bind(HierarchyValidator);
         const depth = await getHierarchyDepth('non-existent-id');
 
@@ -846,7 +867,7 @@ describe('HierarchyValidator', () => {
         });
 
         const getHierarchyDepth = (
-          HierarchyValidator as any
+          HierarchyValidator as unknown as { getHierarchyDepth: (id: string) => Promise<number> }
         ).getHierarchyDepth.bind(HierarchyValidator);
 
         expect(await getHierarchyDepth(root.id)).toBe(0);
@@ -887,7 +908,7 @@ describe('HierarchyValidator', () => {
       }
 
       // None of the siblings should be descendants of each other
-      const getDescendants = (HierarchyValidator as any).getDescendants.bind(
+      const getDescendants = (HierarchyValidator as unknown as { getDescendants: (id: string) => Promise<string[]> }).getDescendants.bind(
         HierarchyValidator
       );
 
@@ -924,7 +945,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should handle promoting standalone to child', async () => {
@@ -946,7 +967,7 @@ describe('HierarchyValidator', () => {
       );
 
       expect(result.valid).toBe(true);
-      expect((result as any).error).toBeUndefined();
+      expect(getValidationError(result as ValidationResult)).toBeUndefined();
     });
 
     it('should handle complex multi-branch hierarchy', async () => {
@@ -986,7 +1007,7 @@ describe('HierarchyValidator', () => {
         hierarchy_level: 2,
       });
 
-      const getDescendants = (HierarchyValidator as any).getDescendants.bind(
+      const getDescendants = (HierarchyValidator as unknown as { getDescendants: (id: string) => Promise<string[]> }).getDescendants.bind(
         HierarchyValidator
       );
 

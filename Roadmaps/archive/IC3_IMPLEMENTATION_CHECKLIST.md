@@ -204,7 +204,7 @@
 
 - [x] Create `docs/IC3_ADMIN_CHARITY_MANAGEMENT_IMPLEMENTATION.md`
 - [x] Create `IC3_COMPLETION_SUMMARY.md`
-- [x] Create `ADMIN_QUICK_START.md`
+- [x] Create `docs/ADMIN_QUICK_START.md`
 - [x] Create `IC3_IMPLEMENTATION_CHECKLIST.md` (this file)
 - [x] Create `src/components/admin/README.md`
 - [x] Document all service methods

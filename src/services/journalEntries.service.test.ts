@@ -23,14 +23,38 @@ import type {
 } from '../types/journalEntry.types';
 import type { Transaction, TransactionLineItem } from '../types/database.types';
 
+/**
+ * Transaction with company_id field for testing
+ */
+interface TransactionWithCompanyId extends Transaction {
+  company_id: string;
+}
+
+/**
+ * Mock database interface for journal entries tests
+ */
+interface MockJournalEntriesDb {
+  transactions: {
+    add: ReturnType<typeof vi.fn>;
+    get: ReturnType<typeof vi.fn>;
+    where: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+  };
+  transactionLineItems: {
+    bulkAdd: ReturnType<typeof vi.fn>;
+    where: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+  };
+}
+
 // Mock database
-const createMockDatabase = (): typeof Database => {
-  const transactionsStore: Transaction[] = [];
+const createMockDatabase = (): MockJournalEntriesDb => {
+  const transactionsStore: TransactionWithCompanyId[] = [];
   const lineItemsStore: TransactionLineItem[] = [];
 
   return {
     transactions: {
-      add: vi.fn(async (txn: Transaction) => {
+      add: vi.fn(async (txn: TransactionWithCompanyId) => {
         transactionsStore.push(txn);
         return txn.id;
       }),
@@ -39,16 +63,16 @@ const createMockDatabase = (): typeof Database => {
       }),
       where: vi.fn((field: string) => ({
         equals: vi.fn((value: string) => ({
-          and: vi.fn((filter: any) => ({
+          and: vi.fn((filter: (t: TransactionWithCompanyId) => boolean) => ({
             toArray: vi.fn(async () => {
               return transactionsStore.filter((t) => {
-                if (field === 'company_id' && (t as any).company_id !== value) return false;
+                if (field === 'company_id' && t.company_id !== value) return false;
                 return filter(t);
               });
             }),
             count: vi.fn(async () => {
               return transactionsStore.filter((t) => {
-                if (field === 'company_id' && (t as any).company_id !== value) return false;
+                if (field === 'company_id' && t.company_id !== value) return false;
                 return filter(t);
               }).length;
             }),
@@ -58,7 +82,7 @@ const createMockDatabase = (): typeof Database => {
       update: vi.fn(async (id: string, updates: Partial<Transaction>) => {
         const index = transactionsStore.findIndex((t) => t.id === id);
         if (index !== -1) {
-          transactionsStore[index] = { ...transactionsStore[index]!, ...updates } as Transaction;
+          transactionsStore[index] = { ...transactionsStore[index]!, ...updates } as TransactionWithCompanyId;
           return 1;
         }
         return 0;
@@ -78,7 +102,7 @@ const createMockDatabase = (): typeof Database => {
             });
           }),
           // Support and() for filtered queries
-          and: vi.fn((filter: any) => ({
+          and: vi.fn((filter: (item: TransactionLineItem) => boolean) => ({
             toArray: vi.fn(async () => {
               return lineItemsStore.filter((item) => {
                 if (field === 'transaction_id' && item.transaction_id !== value) return false;
@@ -97,12 +121,12 @@ const createMockDatabase = (): typeof Database => {
         return 0;
       }),
     },
-  } as any;
+  };
 };
 
 describe('JournalEntriesService', () => {
   let service: JournalEntriesService;
-  let mockDb: typeof Database;
+  let mockDb: MockJournalEntriesDb;
   const deviceId = 'test-device-123';
   const userId = 'test-user-123';
   const companyId = 'test-company-123';
@@ -111,7 +135,7 @@ describe('JournalEntriesService', () => {
 
   beforeEach(() => {
     mockDb = createMockDatabase();
-    service = new JournalEntriesService(mockDb);
+    service = new JournalEntriesService(mockDb as unknown as typeof Database);
   });
 
   describe('createJournalEntry', () => {

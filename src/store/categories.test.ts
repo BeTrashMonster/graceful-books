@@ -4,7 +4,8 @@
  * Comprehensive tests for categories CRUD operations
  */
 
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import type { Category } from '../types/database.types';
 import { nanoid } from 'nanoid';
 import { db } from './database';
 import {
@@ -53,7 +54,7 @@ describe('Categories Store', () => {
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect((result as any).data).toBeDefined();
+        expect(result.data).toBeDefined();
         expect(result.data.name).toBe('Test Category');
         expect(result.data.type).toBe(CategoryType.INCOME);
         expect(result.data.color).toBe('#10B981');
@@ -460,7 +461,7 @@ describe('Categories Store', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.length).toBe(2);
-        expect(result.data.every((c: any) => c.type === CategoryType.EXPENSE)).toBe(true);
+        expect(result.data.every((c: Category) => c.type === CategoryType.EXPENSE)).toBe(true);
       }
     });
 
@@ -473,7 +474,7 @@ describe('Categories Store', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.length).toBe(2);
-        expect(result.data.every((c: any) => c.active === true)).toBe(true);
+        expect(result.data.every((c: Category) => c.active === true)).toBe(true);
       }
     });
   });
@@ -711,7 +712,7 @@ describe('Categories Store', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.length).toBe(2);
-        expect(result.data.every((c: any) => c.parent_id === parent.data.id)).toBe(true);
+        expect(result.data.every((c: Category) => c.parent_id === parent.data.id)).toBe(true);
       }
     });
   });

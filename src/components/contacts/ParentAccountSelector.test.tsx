@@ -21,6 +21,11 @@ import { HierarchyService } from '../../services/hierarchyService'
 import type { Contact } from '../../types/database.types'
 import { ContactAccountType, ContactType } from '../../types/database.types'
 
+/**
+ * Type helper for query functions in useLiveQuery
+ */
+type QueryFn = () => Promise<unknown>;
+
 // Mock the database
 vi.mock('../../db/database', () => ({
   db: {
@@ -141,11 +146,11 @@ describe('ParentAccountSelector', () => {
       filter: vi.fn().mockReturnThis(),
       toArray: vi.fn().mockResolvedValue(mockContacts),
     }
-    ;(db.contacts.where as any).mockReturnValue(mockWhere)
+    vi.mocked(db.contacts.where).mockReturnValue(mockWhere)
 
     // Mock useLiveQuery to return mock data synchronously
     // The component calls useLiveQuery twice: once for contacts, once for descendants
-    ;(useLiveQuery as any).mockImplementation((queryFn: any, _deps: any, _defaultValue: any) => {
+    vi.mocked(useLiveQuery).mockImplementation((queryFn: QueryFn, _deps: unknown[], _defaultValue: unknown) => {
       // First call is for contacts list
       if (queryFn.toString().includes('db.contacts')) {
         return mockContacts
@@ -155,10 +160,10 @@ describe('ParentAccountSelector', () => {
     })
 
     // Mock HierarchyService
-    ;(HierarchyService.getDescendants as any) = vi.fn().mockResolvedValue([])
+    vi.mocked(HierarchyService.getDescendants) = vi.fn().mockResolvedValue([])
 
     // Mock HierarchyValidator
-    ;(HierarchyValidator.validateParentAssignment as any) = vi
+    vi.mocked(HierarchyValidator.validateParentAssignment) = vi
       .fn()
       .mockResolvedValue({ valid: true })
   })
@@ -255,7 +260,7 @@ describe('ParentAccountSelector', () => {
 
     it('should exclude descendants from options', async () => {
       const descendantId = 'contact-descendant'
-      ;(HierarchyService.getDescendants as any) = vi.fn().mockResolvedValue([
+      vi.mocked(HierarchyService.getDescendants) = vi.fn().mockResolvedValue([
         { id: descendantId, name: 'Descendant' },
       ])
 
@@ -361,7 +366,7 @@ describe('ParentAccountSelector', () => {
 
     it('should display validation error', async () => {
       const errorMessage = 'This would create a circular reference.'
-      ;(HierarchyValidator.validateParentAssignment as any) = vi
+      vi.mocked(HierarchyValidator.validateParentAssignment) = vi
         .fn()
         .mockResolvedValue({ valid: false, error: errorMessage })
 
@@ -381,7 +386,7 @@ describe('ParentAccountSelector', () => {
     it('should prevent invalid selection', async () => {
       const user = userEvent.setup()
       const onChange = vi.fn()
-      ;(HierarchyValidator.validateParentAssignment as any) = vi
+      vi.mocked(HierarchyValidator.validateParentAssignment) = vi
         .fn()
         .mockResolvedValue({ valid: false, error: 'Invalid' })
 
@@ -405,7 +410,7 @@ describe('ParentAccountSelector', () => {
 
     it('should show validating message during validation', async () => {
       const user = userEvent.setup()
-      ;(HierarchyValidator.validateParentAssignment as any) = vi
+      vi.mocked(HierarchyValidator.validateParentAssignment) = vi
         .fn()
         .mockImplementation(
           () =>
@@ -448,7 +453,7 @@ describe('ParentAccountSelector', () => {
   describe('Visibility Control', () => {
     it('should not render if user has only one contact', async () => {
       // Mock useLiveQuery to return only one contact (the current one)
-      ;(useLiveQuery as any).mockImplementation((queryFn: any, _deps: any, _defaultValue: any) => {
+      vi.mocked(useLiveQuery).mockImplementation((queryFn: QueryFn, _deps: unknown[], _defaultValue: unknown) => {
         // First call is for contacts list - return only current contact
         if (queryFn.toString().includes('db.contacts')) {
           return [mockContacts[3]]
@@ -561,7 +566,7 @@ describe('ParentAccountSelector', () => {
     })
 
     it('should handle validation errors gracefully', async () => {
-      (HierarchyValidator.validateParentAssignment as any) = vi
+      vi.mocked(HierarchyValidator.validateParentAssignment) = vi
         .fn()
         .mockRejectedValue(new Error('Validation failed'))
 
@@ -585,7 +590,7 @@ describe('ParentAccountSelector', () => {
       let callCount = 0
 
       // Mock useLiveQuery to execute the query function and capture errors
-      ;(useLiveQuery as any).mockImplementation((queryFn: any, _deps: any, _defaultValue: any) => {
+      vi.mocked(useLiveQuery).mockImplementation((queryFn: QueryFn, _deps: unknown[], _defaultValue: unknown) => {
         callCount++
         // First call is for contacts list
         if (callCount === 1) {
@@ -603,7 +608,7 @@ describe('ParentAccountSelector', () => {
       })
 
       // Mock HierarchyService to throw error
-      ;(HierarchyService.getDescendants as any) = vi
+      vi.mocked(HierarchyService.getDescendants) = vi
         .fn()
         .mockRejectedValue(testError)
 

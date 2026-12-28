@@ -410,11 +410,11 @@ describe('KeyDerivation Service', () => {
 
   describe('Error handling', () => {
     it('should handle null password gracefully', async () => {
-      await expect(derivePasswordKey(null as any)).rejects.toThrow();
+      await expect(derivePasswordKey(null as unknown as string)).rejects.toThrow();
     });
 
     it('should handle undefined password gracefully', async () => {
-      await expect(derivePasswordKey(undefined as any)).rejects.toThrow();
+      await expect(derivePasswordKey(undefined as unknown as string)).rejects.toThrow();
     });
 
     it('should validate configuration parameters', async () => {

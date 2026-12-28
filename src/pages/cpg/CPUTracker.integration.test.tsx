@@ -124,9 +124,17 @@ vi.mock('../../contexts/AuthContext', () => ({
   })),
 }));
 
+/**
+ * Mock CPUDisplay component props
+ */
+interface MockCPUDisplayProps {
+  isLoading: boolean;
+  selectedProducts: Set<string> | null;
+}
+
 // Mock CPUDisplay component
 vi.mock('../../components/cpg/CPUDisplay', () => ({
-  CPUDisplay: ({ isLoading, selectedProducts }: any) => (
+  CPUDisplay: ({ isLoading, selectedProducts }: MockCPUDisplayProps) => (
     <div data-testid="cpu-display">
       <span data-testid="cpu-display-loading">{isLoading ? 'loading' : 'ready'}</span>
       <span data-testid="cpu-display-selected">{selectedProducts?.size || 0}</span>
@@ -143,7 +151,7 @@ describe('CPUTracker Integration Tests', () => {
     // Cleanup any event listeners
     const events = ['cpg-data-updated', 'cpg-invoice-added', 'cpg-category-added'];
     events.forEach(event => {
-      window.removeEventListener(event, vi.fn() as any);
+      window.removeEventListener(event, vi.fn() as EventListener);
     });
   });
 

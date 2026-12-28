@@ -108,7 +108,7 @@ describe('CharityDistributionService', () => {
 
       vi.mocked(db.subscriptions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockSubscriptions),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue(mockCharities as Charity[]);
       vi.mocked(db.users.toArray).mockResolvedValue(mockUsers as User[]);
@@ -125,7 +125,7 @@ describe('CharityDistributionService', () => {
     it('should handle month with no contributions', async () => {
       vi.mocked(db.subscriptions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue([]),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue([]);
       vi.mocked(db.users.toArray).mockResolvedValue([]);
@@ -167,7 +167,7 @@ describe('CharityDistributionService', () => {
 
       vi.mocked(db.subscriptions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockSubscriptions),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue(mockCharities as Charity[]);
       vi.mocked(db.users.toArray).mockResolvedValue(mockUsers as User[]);
@@ -221,7 +221,7 @@ describe('CharityDistributionService', () => {
 
       vi.mocked(db.subscriptions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockSubscriptions),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue(mockCharities as Charity[]);
       vi.mocked(db.users.toArray).mockResolvedValue(mockUsers as User[]);
@@ -247,7 +247,7 @@ describe('CharityDistributionService', () => {
             deleted_at: null,
           },
         ]),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue([
         {
@@ -364,7 +364,7 @@ describe('CharityDistributionService', () => {
 
       vi.mocked(db.subscriptions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockSubscriptions),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue(mockCharities as Charity[]);
       vi.mocked(db.users.toArray).mockResolvedValue(mockUsers as User[]);
@@ -373,7 +373,7 @@ describe('CharityDistributionService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([]),
         }),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charityDistributions.add).mockResolvedValue('dist-1');
 
@@ -431,7 +431,7 @@ describe('CharityDistributionService', () => {
 
       vi.mocked(db.subscriptions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockSubscriptions),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue(mockCharities as Charity[]);
       vi.mocked(db.users.toArray).mockResolvedValue(mockUsers as User[]);
@@ -440,7 +440,7 @@ describe('CharityDistributionService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue([existingDistribution]),
         }),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charityDistributions.update).mockResolvedValue(1);
 
@@ -614,7 +614,7 @@ describe('CharityDistributionService', () => {
 
       vi.mocked(db.charityDistributions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue([overdueDistribution]),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       const result = await getUnpaidDistributions();
 
@@ -674,7 +674,7 @@ describe('CharityDistributionService', () => {
 
       vi.mocked(db.subscriptions.filter).mockReturnValue({
         toArray: vi.fn().mockResolvedValue(mockSubscriptions),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       vi.mocked(db.charities.toArray).mockResolvedValue(mockCharities as Charity[]);
       vi.mocked(db.users.toArray).mockResolvedValue(mockUsers as User[]);
@@ -683,7 +683,7 @@ describe('CharityDistributionService', () => {
         equals: vi.fn().mockReturnValue({
           toArray: vi.fn().mockResolvedValue(mockDistributions),
         }),
-      } as any);
+      } as { toArray: ReturnType<typeof vi.fn> });
 
       const result = await reconcileContributions('2026-01');
 

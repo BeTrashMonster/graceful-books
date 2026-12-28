@@ -17,6 +17,33 @@ import {
 import type { Account } from '../../types'
 import { AccountType, TransactionStatus } from '../../types'
 
+/**
+ * Type helpers for balance sheet result assertions
+ */
+interface BalanceSheetLine {
+  accountId: string;
+  balance: number;
+  level?: number;
+  isSubAccount?: boolean;
+}
+
+interface BalanceSheetSection {
+  lines: BalanceSheetLine[];
+}
+
+interface BalanceSheetData {
+  assets: BalanceSheetSection;
+  liabilities: BalanceSheetSection;
+  equity: BalanceSheetSection;
+  isBalanced: boolean;
+  balanceDifference: number;
+}
+
+interface BalanceSheetSuccessResult {
+  success: true;
+  data: BalanceSheetData;
+}
+
 describe('Balance Sheet Calculation Service', () => {
   const testCompanyId = 'test-company-001'
   const testUserId = 'test-user-001'
@@ -215,11 +242,11 @@ describe('Balance Sheet Calculation Service', () => {
       }
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toBeDefined()
-      expect((result as any).data.assets.lines).toHaveLength(0)
-      expect((result as any).data.liabilities.lines).toHaveLength(0)
-      expect((result as any).data.equity.lines).toHaveLength(0)
-      expect((result as any).data.isBalanced).toBe(true)
+      expect((result as BalanceSheetSuccessResult).data).toBeDefined()
+      expect((result as BalanceSheetSuccessResult).data.assets.lines).toHaveLength(0)
+      expect((result as BalanceSheetSuccessResult).data.liabilities.lines).toHaveLength(0)
+      expect((result as BalanceSheetSuccessResult).data.equity.lines).toHaveLength(0)
+      expect((result as BalanceSheetSuccessResult).data.isBalanced).toBe(true)
     })
 
     it('should generate balanced balance sheet with transactions', async () => {
@@ -295,7 +322,7 @@ describe('Balance Sheet Calculation Service', () => {
       })
 
       expect(result.success).toBe(true)
-      expect((result as any).data).toBeDefined()
+      expect((result as BalanceSheetSuccessResult).data).toBeDefined()
 
       const data = result.data!
 
@@ -350,14 +377,14 @@ describe('Balance Sheet Calculation Service', () => {
       expect(result.success).toBe(true)
 
       // AR should not be included
-      const arLine = (result as any).data.assets.lines.find(
-        (line: any) => line.accountId === arAccount.id
+      const arLine = (result as BalanceSheetSuccessResult).data.assets.lines.find(
+        (line: BalanceSheetLine) => line.accountId === arAccount.id
       )
       expect(arLine).toBeUndefined()
 
       // Cash should be included
-      const cashLine = (result as any).data.assets.lines.find(
-        (line: any) => line.accountId === cashAccount.id
+      const cashLine = (result as BalanceSheetSuccessResult).data.assets.lines.find(
+        (line: BalanceSheetLine) => line.accountId === cashAccount.id
       )
       expect(cashLine).toBeDefined()
       expect(cashLine!.balance).toBe(10000)
@@ -399,8 +426,8 @@ describe('Balance Sheet Calculation Service', () => {
       expect(result.success).toBe(true)
 
       // AR should be included even with zero balance
-      const arLine = (result as any).data.assets.lines.find(
-        (line: any) => line.accountId === arAccount.id
+      const arLine = (result as BalanceSheetSuccessResult).data.assets.lines.find(
+        (line: BalanceSheetLine) => line.accountId === arAccount.id
       )
       expect(arLine).toBeDefined()
       expect(arLine!.balance).toBe(0)
@@ -451,14 +478,14 @@ describe('Balance Sheet Calculation Service', () => {
       expect(result.success).toBe(true)
 
       // Should have parent and sub-accounts
-      const parentLine = (result as any).data.assets.lines.find(
-        (line: any) => line.accountId === bankAccount.id
+      const parentLine = (result as BalanceSheetSuccessResult).data.assets.lines.find(
+        (line: BalanceSheetLine) => line.accountId === bankAccount.id
       )
       expect(parentLine).toBeDefined()
       expect(parentLine!.level).toBe(0)
 
-      const checkingLine = (result as any).data.assets.lines.find(
-        (line: any) => line.accountId === checkingAccount.id
+      const checkingLine = (result as BalanceSheetSuccessResult).data.assets.lines.find(
+        (line: BalanceSheetLine) => line.accountId === checkingAccount.id
       )
       expect(checkingLine).toBeDefined()
       expect(checkingLine!.level).toBe(1)

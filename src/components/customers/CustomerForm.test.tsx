@@ -417,7 +417,7 @@ describe('CustomerForm Component', () => {
 
       expect(nameInput).toBeDisabled()
       expect(cancelButton).toBeDisabled()
-      buttons.forEach((button: any) => {
+      buttons.forEach((button: HTMLButtonElement) => {
         expect(button).toBeDisabled()
       })
     })

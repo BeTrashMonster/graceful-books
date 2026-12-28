@@ -13,7 +13,7 @@ import {
   getReconciliationSummary,
 } from './reconciliationService';
 import { MatchConfidence } from '../types/reconciliation.types';
-import type { ParsedStatement, TransactionMatch } from '../types/reconciliation.types';
+import type { ParsedStatement, TransactionMatch, StatementTransaction } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
 import { TransactionStatus } from '../types';
 
@@ -101,7 +101,7 @@ describe('reconciliationService', () => {
 
       // Check statement transaction is marked as matched
       const statement = JSON.parse(updated.statement_data);
-      const tx = statement.transactions.find((t: any) => t.id === 'stmt-1');
+      const tx = statement.transactions.find((t: StatementTransaction) => t.id === 'stmt-1');
       expect(tx.matched).toBe(true);
       expect(tx.matchedTransactionId).toBe('txn-1');
     });
@@ -164,7 +164,7 @@ describe('reconciliationService', () => {
 
       const matchedIds = JSON.parse(updated.matched_transactions);
       const statement = JSON.parse(updated.statement_data);
-      const tx = statement.transactions.find((t: any) => t.id === 'stmt-1');
+      const tx = statement.transactions.find((t: StatementTransaction) => t.id === 'stmt-1');
 
       expect(matchedIds).toContain('txn-manual');
       expect(tx.matched).toBe(true);
@@ -215,7 +215,7 @@ describe('reconciliationService', () => {
       const matchedIds = JSON.parse(removed.matched_transactions);
       const unmatchedStmt = JSON.parse(removed.unmatched_statement_items);
       const statement = JSON.parse(removed.statement_data);
-      const tx = statement.transactions.find((t: any) => t.id === 'stmt-1');
+      const tx = statement.transactions.find((t: StatementTransaction) => t.id === 'stmt-1');
 
       expect(matchedIds).not.toContain('txn-1');
       expect(unmatchedStmt).toContain('stmt-1');

@@ -30,6 +30,11 @@ import type {
 } from '../types/currency.types';
 import type { IExchangeRateService } from './exchangeRate.service';
 
+/**
+ * Type alias for currency codes used in tests
+ */
+type CurrencyCode = ExchangeRate['from_currency'];
+
 // Mock exchange rate service
 class MockExchangeRateService implements Partial<IExchangeRateService> {
   private rates: Map<string, ExchangeRate> = new Map();
@@ -39,8 +44,8 @@ class MockExchangeRateService implements Partial<IExchangeRateService> {
     this.rates.set(key, {
       id: key,
       company_id: 'test-company',
-      from_currency: fromCurrency as any,
-      to_currency: toCurrency as any,
+      from_currency: fromCurrency as CurrencyCode,
+      to_currency: toCurrency as CurrencyCode,
       rate,
       effective_date: date,
       source: ExchangeRateSource.MANUAL,
@@ -54,8 +59,8 @@ class MockExchangeRateService implements Partial<IExchangeRateService> {
 
   async getExchangeRateForDate(
     _companyId: string,
-    fromCurrency: any,
-    toCurrency: any,
+    fromCurrency: CurrencyCode,
+    toCurrency: CurrencyCode,
     date: number
   ): Promise<ExchangeRate | null> {
     // Find the most recent rate on or before the date
@@ -80,7 +85,7 @@ describe('CurrencyConversionService', () => {
   beforeEach(() => {
     mockExchangeRateService = new MockExchangeRateService();
     service = new CurrencyConversionService(
-      mockExchangeRateService as any,
+      mockExchangeRateService as unknown as IExchangeRateService,
       companyId
     );
   });
@@ -448,7 +453,7 @@ describe('Helper Functions', () => {
     });
 
     it('should catch missing required fields', () => {
-      const result = validateConversionMetadata({} as any);
+      const result = validateConversionMetadata({} as unknown as CurrencyConversionMetadata);
 
       expect(result.isValid).toBe(false);
       expect(result.errors.length).toBeGreaterThan(0);
@@ -467,7 +472,7 @@ describe('Helper Functions', () => {
       const result = validateConversionMetadata(metadata);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors.some((e: any) => e.includes('positive'))).toBe(true);
+      expect(result.errors.some((e: string) => e.includes('positive'))).toBe(true);
     });
   });
 

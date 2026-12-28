@@ -58,8 +58,8 @@ const mockTransactions: Partial<Transaction>[] = [
     company_id: 'company-1',
     description: 'Transaction by revoked user',
     transaction_date: Date.parse('2024-01-15'),
-    status: 'DRAFT' as any,
-    type: 'JOURNAL_ENTRY' as any,
+    status: 'DRAFT' as Transaction['status'],
+    type: 'JOURNAL_ENTRY' as Transaction['type'],
     created_at: Date.now(),
     updated_at: Date.now(),
     deleted_at: null,
@@ -70,8 +70,8 @@ const mockTransactions: Partial<Transaction>[] = [
     company_id: 'company-1',
     description: 'Transaction by other user',
     transaction_date: Date.parse('2024-01-16'),
-    status: 'DRAFT' as any,
-    type: 'JOURNAL_ENTRY' as any,
+    status: 'DRAFT' as Transaction['status'],
+    type: 'JOURNAL_ENTRY' as Transaction['type'],
     created_at: Date.now(),
     updated_at: Date.now(),
     deleted_at: null,
@@ -82,8 +82,8 @@ const mockTransactions: Partial<Transaction>[] = [
     company_id: 'company-1',
     description: 'Transaction modified by revoked user',
     transaction_date: Date.parse('2024-01-17'),
-    status: 'DRAFT' as any,
-    type: 'JOURNAL_ENTRY' as any,
+    status: 'DRAFT' as Transaction['status'],
+    type: 'JOURNAL_ENTRY' as Transaction['type'],
     created_at: Date.now(),
     updated_at: Date.now(),
     deleted_at: null,
@@ -96,7 +96,7 @@ const mockAccounts: Partial<Account>[] = [
     id: 'account-1',
     company_id: 'company-1',
     name: 'Test Account',
-    type: 'ASSET' as any,
+    type: 'ASSET' as Account['type'],
     account_number: '1000',
     active: true,
     balance: '1000.00',
@@ -112,7 +112,7 @@ const mockContacts: Partial<Contact>[] = [
     id: 'contact-1',
     company_id: 'company-1',
     name: 'Test Contact',
-    type: 'CUSTOMER' as any,
+    type: 'CUSTOMER' as Contact['type'],
     active: true,
     created_at: Date.now(),
     updated_at: Date.now(),
@@ -133,11 +133,11 @@ describe('HistoricalExport', () => {
     await db.auditLogs.clear()
 
     // Add test data
-    await db.companies.add(mockCompany as any)
-    await db.users.bulkAdd([mockRevokedUser, mockOtherUser] as any[])
-    await db.transactions.bulkAdd(mockTransactions as any[])
-    await db.accounts.bulkAdd(mockAccounts as any[])
-    await db.contacts.bulkAdd(mockContacts as any[])
+    await db.companies.add(mockCompany as Company)
+    await db.users.bulkAdd([mockRevokedUser, mockOtherUser] as User[])
+    await db.transactions.bulkAdd(mockTransactions as Transaction[])
+    await db.accounts.bulkAdd(mockAccounts as Account[])
+    await db.contacts.bulkAdd(mockContacts as Contact[])
   })
 
   afterEach(async () => {
@@ -228,7 +228,7 @@ describe('HistoricalExport', () => {
 
       expect(result.success).toBe(true)
       expect(result.data?.contacts.length).toBe(1)
-      expect((result.data?.contacts[0] as any)?.createdBy).toBe('revoked-user')
+      expect((result.data?.contacts[0] as { createdBy?: string })?.createdBy).toBe('revoked-user')
     })
 
     it('should include all data when includeAllData is true', async () => {
@@ -363,7 +363,7 @@ describe('HistoricalExport', () => {
         deleted_at: null,
         version_vector: {},
       }
-      await db.users.add(newUser as any)
+      await db.users.add(newUser as User)
 
       const result = await generateHistoricalExport({
         userId: 'new-user',

@@ -7,7 +7,19 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { EmailService } from './email.service';
 import { EmailTemplateType, EmailProvider } from '../../types/ic4-email.types';
-import type { EmailServiceConfig } from '../../types/ic4-email.types';
+import type { EmailServiceConfig, TemplateVariables } from '../../types/ic4-email.types';
+
+/**
+ * Type helper for failed email result
+ */
+interface FailedEmailResult {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    retryable?: boolean;
+  };
+}
 
 // Mock the database
 vi.mock('../../store/database', () => ({
@@ -98,7 +110,7 @@ describe('EmailService', () => {
       });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('INVALID_EMAIL');
+      expect((result as FailedEmailResult).error.code).toBe('INVALID_EMAIL');
     });
 
     it('should reject empty email addresses', async () => {
@@ -116,7 +128,7 @@ describe('EmailService', () => {
       });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('INVALID_EMAIL');
+      expect((result as FailedEmailResult).error.code).toBe('INVALID_EMAIL');
     });
   });
 
@@ -147,11 +159,11 @@ describe('EmailService', () => {
         templateType: EmailTemplateType.WELCOME,
         variables: {
           // Missing required variables
-        } as any,
+        } as unknown as TemplateVariables,
       });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('INVALID_TEMPLATE');
+      expect((result as FailedEmailResult).error.code).toBe('INVALID_TEMPLATE');
     });
   });
 
@@ -185,7 +197,7 @@ describe('EmailService', () => {
       testConfig.provider = EmailProvider.RESEND;
       service = new EmailService(testConfig);
 
-      (global.fetch as any).mockResolvedValueOnce({
+      vi.mocked(global.fetch).mockResolvedValueOnce({
         ok: true,
         json: async () => ({ id: 'resend-message-id' }),
       });
@@ -220,7 +232,7 @@ describe('EmailService', () => {
       testConfig.provider = EmailProvider.SENDGRID;
       service = new EmailService(testConfig);
 
-      (global.fetch as any).mockResolvedValueOnce({
+      vi.mocked(global.fetch).mockResolvedValueOnce({
         ok: true,
         headers: {
           get: (name: string) =>
@@ -259,7 +271,7 @@ describe('EmailService', () => {
       testConfig.provider = EmailProvider.RESEND;
       service = new EmailService(testConfig);
 
-      (global.fetch as any).mockResolvedValueOnce({
+      vi.mocked(global.fetch).mockResolvedValueOnce({
         ok: false,
         json: async () => ({ error: 'Rate limited' }),
       });
@@ -278,8 +290,8 @@ describe('EmailService', () => {
       });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('PROVIDER_ERROR');
-      expect((result as any).error.retryable).toBe(true);
+      expect((result as FailedEmailResult).error.code).toBe('PROVIDER_ERROR');
+      expect((result as FailedEmailResult).error.retryable).toBe(true);
     });
   });
 
@@ -459,7 +471,7 @@ describe('EmailService', () => {
           recipientEmail: 'test@example.com',
           recipientName: 'Test User',
           templateType: type,
-          variables: variables as any,
+          variables: variables as TemplateVariables,
         });
 
         expect(result.success).toBe(true);

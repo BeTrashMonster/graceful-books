@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { EmailQueueProcessor } from './emailQueue';
+import { EmailQueueProcessor, type QueuedEmail } from './emailQueue';
 import { EmailDeliveryStatus, EmailPriority } from '../types/ic4-email.types';
 
 // Mock database
@@ -121,7 +121,7 @@ describe('EmailQueueProcessor', () => {
         { id: '4', priority: EmailPriority.HIGH },
       ];
 
-      const sorted = processor['sortByPriority'](emails as any);
+      const sorted = processor['sortByPriority'](emails as unknown as QueuedEmail[]);
 
       expect(sorted[0]!.id).toBe('2'); // URGENT
       expect(sorted[1]!.id).toBe('4'); // HIGH
@@ -153,7 +153,7 @@ describe('EmailQueueProcessor', () => {
 
     it('should not exceed max retries', async () => {
       const { emailService } = await import('../services/email/email.service');
-      (emailService.sendEmail as any).mockResolvedValue({
+      vi.mocked(emailService.sendEmail).mockResolvedValue({
         success: false,
         error: {
           code: 'PROVIDER_ERROR',

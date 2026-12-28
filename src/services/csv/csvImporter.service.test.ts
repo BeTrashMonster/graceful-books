@@ -5,6 +5,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { CSVImporterService } from './csvImporter.service';
 
+/**
+ * Type for failed parse result
+ */
+interface FailedParseResult {
+  success: false;
+  error: string;
+}
+
 describe('CSVImporterService', () => {
   let service: CSVImporterService;
 
@@ -67,7 +75,7 @@ describe('CSVImporterService', () => {
 
       const result = await service.parseCSV(file);
       expect(result.success).toBe(false);
-      expect((result as any).error).toContain('empty');
+      expect((result as FailedParseResult).error).toContain('empty');
     });
 
     it('should handle files with only headers', async () => {

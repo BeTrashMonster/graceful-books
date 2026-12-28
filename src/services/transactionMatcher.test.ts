@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { matchTransactions, getMatchStatistics } from './transactionMatcher';
+import { matchTransactions, getMatchStatistics, type TransactionMatch } from './transactionMatcher';
 import type { StatementTransaction } from '../types/reconciliation.types';
 import type { JournalEntry } from '../types';
 import { TransactionStatus } from '../types';
@@ -460,7 +460,7 @@ describe('transactionMatcher', () => {
         },
       ];
 
-      const stats = getMatchStatistics(matches as any);
+      const stats = getMatchStatistics(matches as TransactionMatch[]);
 
       expect(stats.total).toBe(4);
       expect(stats.exact).toBe(1);

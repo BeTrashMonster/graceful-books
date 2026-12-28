@@ -967,7 +967,7 @@ describe('FileSystemBackup - writeBackupToFile (Task 2.5)', () => {
     await storeDirectoryHandle(mockHandle as unknown as FileSystemDirectoryHandle);
 
     // Create bundle with circular reference
-    const bundle: any = createMockBackupBundle();
+    const bundle = createMockBackupBundle() as SecureBackupBundle & { circular?: unknown };
     bundle.circular = bundle;
 
     const result = await writeBackupToFile({
@@ -991,7 +991,7 @@ describe('FileSystemBackup - writeBackupToFile (Task 2.5)', () => {
       abort: vi.fn().mockResolvedValue(undefined),
     };
 
-    mockFileHandle.createWritable = vi.fn().mockResolvedValue(mockWritable as any);
+    mockFileHandle.createWritable = vi.fn().mockResolvedValue(mockWritable as unknown as FileSystemWritableFileStream);
     mockHandle.getFileHandle = vi.fn().mockResolvedValue(mockFileHandle);
 
     const bundle = createMockBackupBundle();
@@ -1025,7 +1025,7 @@ describe('FileSystemBackup - writeBackupToFile (Task 2.5)', () => {
   });
 
   it('should fail on unsupported browser', async () => {
-    delete (global as any).window.showDirectoryPicker;
+    delete (global as unknown as { window?: { showDirectoryPicker?: unknown } }).window?.showDirectoryPicker;
 
     const bundle = createMockBackupBundle();
 
@@ -1053,7 +1053,7 @@ describe('FileSystemBackup - writeBackupToFile (Task 2.5)', () => {
       abort: vi.fn(),
     };
 
-    mockFileHandle.createWritable = vi.fn().mockResolvedValue(mockWritable as any);
+    mockFileHandle.createWritable = vi.fn().mockResolvedValue(mockWritable as unknown as FileSystemWritableFileStream);
     mockHandle.getFileHandle = vi.fn().mockResolvedValue(mockFileHandle);
 
     const bundle = createMockBackupBundle();
@@ -1201,7 +1201,7 @@ describe('FileSystemBackup - Integration: Full Backup Flow with Write', () => {
 
   it('should complete full backup flow from permission request to file write', async () => {
     const mockHandle = new MockFileSystemDirectoryHandle('MyBackups', 'granted');
-    (global as any).window.showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle);
+    (global as unknown as { window: { showDirectoryPicker: ReturnType<typeof vi.fn> } }).window.showDirectoryPicker = vi.fn().mockResolvedValue(mockHandle);
 
     // Step 1: Request permission
     const permissionResult = await requestFolderPermission();

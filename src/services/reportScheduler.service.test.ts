@@ -16,6 +16,18 @@ import {
 } from './reportScheduler.service';
 import type { CreateScheduleInput } from '../types/scheduledReports.types';
 
+/**
+ * Type helper for result pattern
+ */
+interface ResultError {
+  code: string;
+  message: string;
+}
+function getResultError(result: { success: boolean; error?: ResultError }): ResultError {
+  if (result.success) throw new Error('Expected failure result');
+  return result.error!;
+}
+
 // Mock database
 vi.mock('../db/database', () => ({
   db: {
@@ -53,13 +65,12 @@ describe('ReportScheduler Service', () => {
         },
       };
 
-      const mockAdd = vi.fn().mockResolvedValue('schedule-id');
-      (db.reportSchedules.add as any) = mockAdd;
+      vi.mocked(db.reportSchedules.add).mockResolvedValue('schedule-id');
 
       const result = await createReportSchedule(mockCompanyId, mockUserId, input, mockDeviceId);
 
       expect(result.success).toBe(true);
-      expect(mockAdd).toHaveBeenCalledWith(
+      expect(db.reportSchedules.add).toHaveBeenCalledWith(
         expect.objectContaining({
           company_id: mockCompanyId,
           user_id: mockUserId,
@@ -87,7 +98,7 @@ describe('ReportScheduler Service', () => {
       const result = await createReportSchedule(mockCompanyId, mockUserId, invalidInput);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('VALIDATION_ERROR');
+      expect(getResultError(result).code).toBe('VALIDATION_ERROR');
     });
 
     it('should validate email addresses', async () => {
@@ -106,7 +117,7 @@ describe('ReportScheduler Service', () => {
       const result = await createReportSchedule(mockCompanyId, mockUserId, input);
 
       expect(result.success).toBe(false);
-      expect((result as any).error.message).toContain('Invalid email');
+      expect(getResultError(result).message).toContain('Invalid email');
     });
   });
 
@@ -174,9 +185,9 @@ describe('ReportScheduler Service', () => {
         deleted_at: null,
       };
 
-      (db.reportSchedules.get as any).mockResolvedValueOnce(mockSchedule);
-      (db.reportSchedules.update as any).mockResolvedValue(undefined);
-      (db.reportSchedules.get as any).mockResolvedValueOnce({
+      vi.mocked(db.reportSchedules.get).mockResolvedValueOnce(mockSchedule);
+      vi.mocked(db.reportSchedules.update).mockResolvedValue(undefined);
+      vi.mocked(db.reportSchedules.get).mockResolvedValueOnce({
         ...mockSchedule,
         recipients: ['new@example.com'],
         updated_at: new Date(),
@@ -195,12 +206,12 @@ describe('ReportScheduler Service', () => {
     });
 
     it('should return error for non-existent schedule', async () => {
-      (db.reportSchedules.get as any).mockResolvedValue(null);
+      vi.mocked(db.reportSchedules.get).mockResolvedValue(null);
 
       const result = await updateReportSchedule('nonexistent', { enabled: false });
 
       expect(result.success).toBe(false);
-      expect((result as any).error.code).toBe('NOT_FOUND');
+      expect(getResultError(result).code).toBe('NOT_FOUND');
     });
   });
 
@@ -213,9 +224,9 @@ describe('ReportScheduler Service', () => {
         deleted_at: null,
       };
 
-      (db.reportSchedules.get as any).mockResolvedValueOnce(mockSchedule);
-      (db.reportSchedules.update as any).mockResolvedValue(undefined);
-      (db.reportSchedules.get as any).mockResolvedValueOnce({
+      vi.mocked(db.reportSchedules.get).mockResolvedValueOnce(mockSchedule);
+      vi.mocked(db.reportSchedules.update).mockResolvedValue(undefined);
+      vi.mocked(db.reportSchedules.get).mockResolvedValueOnce({
         ...mockSchedule,
         enabled: false,
         paused_at: new Date(),
@@ -248,9 +259,9 @@ describe('ReportScheduler Service', () => {
         deleted_at: null,
       };
 
-      (db.reportSchedules.get as any).mockResolvedValueOnce(mockSchedule);
-      (db.reportSchedules.update as any).mockResolvedValue(undefined);
-      (db.reportSchedules.get as any).mockResolvedValueOnce({
+      vi.mocked(db.reportSchedules.get).mockResolvedValueOnce(mockSchedule);
+      vi.mocked(db.reportSchedules.update).mockResolvedValue(undefined);
+      vi.mocked(db.reportSchedules.get).mockResolvedValueOnce({
         ...mockSchedule,
         enabled: true,
         paused_at: null,
@@ -278,8 +289,8 @@ describe('ReportScheduler Service', () => {
         deleted_at: null,
       };
 
-      (db.reportSchedules.get as any).mockResolvedValue(mockSchedule);
-      (db.reportSchedules.update as any).mockResolvedValue(undefined);
+      vi.mocked(db.reportSchedules.get).mockResolvedValue(mockSchedule);
+      vi.mocked(db.reportSchedules.update).mockResolvedValue(undefined);
 
       const result = await deleteReportSchedule('schedule-123');
 

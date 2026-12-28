@@ -13,9 +13,34 @@ import { VendorList, type VendorListProps } from './VendorList'
 import type { Vendor } from '../../types/vendor.types'
 import { ContactType, ContactAccountType } from '../../types/database.types'
 
+/**
+ * Type helpers for mocked components
+ */
+interface MockVendorCardProps {
+  vendor: Vendor;
+  onEdit?: (vendor: Vendor) => void;
+  onDelete?: (vendor: Vendor) => void;
+}
+
+interface MockHierarchyIndicatorProps {
+  contact: { id: string };
+}
+
+interface MockSelectOption {
+  value: string;
+  label: string;
+}
+
+interface MockSelectProps {
+  value: string;
+  onChange: React.ChangeEventHandler<HTMLSelectElement>;
+  options: MockSelectOption[];
+  [key: string]: unknown;
+}
+
 // Mock VendorCard component
 vi.mock('./VendorCard', () => ({
-  VendorCard: ({ vendor, onEdit, onDelete }: any) => (
+  VendorCard: ({ vendor, onEdit, onDelete }: MockVendorCardProps) => (
     <div data-testid={`vendor-card-${vendor.id}`}>
       <h3>{vendor.name}</h3>
       <button onClick={() => onEdit?.(vendor)} data-testid={`edit-${vendor.id}`}>
@@ -30,16 +55,16 @@ vi.mock('./VendorCard', () => ({
 
 // Mock HierarchyIndicator component
 vi.mock('../contacts/HierarchyIndicator', () => ({
-  HierarchyIndicator: ({ contact }: any) => (
+  HierarchyIndicator: ({ contact }: MockHierarchyIndicatorProps) => (
     <div data-testid={`hierarchy-${contact.id}`}>Hierarchy</div>
   ),
 }))
 
 // Mock Select component
 vi.mock('../forms/Select', () => ({
-  Select: ({ value, onChange, options, ...props }: any) => (
+  Select: ({ value, onChange, options, ...props }: MockSelectProps) => (
     <select value={value} onChange={onChange} {...props}>
-      {options.map((opt: any) => (
+      {options.map((opt: MockSelectOption) => (
         <option key={opt.value} value={opt.value}>
           {opt.label}
         </option>

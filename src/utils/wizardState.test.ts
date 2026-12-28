@@ -17,7 +17,14 @@ import {
   navigateToStep,
   updateWizardData,
 } from './wizardState'
-import type { WizardProgress, WizardStep } from '../types/wizard.types'
+import type { WizardProgress, WizardStep, WizardState } from '../types/wizard.types'
+
+/**
+ * Extended WizardState type for testing data access
+ */
+interface TestWizardState extends WizardState {
+  data: Record<string, unknown>;
+}
 
 describe('wizardState utilities', () => {
   const wizardId = 'test-wizard'
@@ -219,7 +226,7 @@ describe('wizardState utilities', () => {
       expect(state.currentStepId).toBe('1')
       expect(state.steps[0]!.status).toBe('active')
       expect(state.steps[1]!.status).toBe('pending')
-      expect((state as any).data).toEqual({})
+      expect((state as TestWizardState).data).toEqual({})
     })
 
     it('should set start and modified timestamps', () => {
@@ -336,10 +343,10 @@ describe('wizardState utilities', () => {
       ])
 
       const state1 = updateWizardData(initialState, { field1: 'value1' })
-      expect((state1 as any).data).toEqual({ field1: 'value1' })
+      expect((state1 as unknown as TestWizardState).data).toEqual({ field1: 'value1' })
 
       const state2 = updateWizardData(state1, { field2: 'value2' })
-      expect((state2 as any).data).toEqual({ field1: 'value1', field2: 'value2' })
+      expect((state2 as unknown as TestWizardState).data).toEqual({ field1: 'value1', field2: 'value2' })
     })
 
     it('should overwrite existing fields', () => {
@@ -350,7 +357,7 @@ describe('wizardState utilities', () => {
       const state1 = updateWizardData(initialState, { field1: 'value1' })
       const state2 = updateWizardData(state1, { field1: 'value2' })
 
-      expect((state2 as any).data).toEqual({ field1: 'value2' })
+      expect((state2 as unknown as TestWizardState).data).toEqual({ field1: 'value2' })
     })
 
     it('should update lastModifiedAt timestamp', () => {

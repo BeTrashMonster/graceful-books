@@ -14,6 +14,7 @@ import {
 } from './KeyRotationService';
 import { db } from '../../db';
 import { ErrorCode } from '../../utils/errors';
+import type { Company } from '../../types/database.types';
 
 // Mock the database
 vi.mock('../../db', () => ({
@@ -100,7 +101,7 @@ describe('KeyRotationService', () => {
 
     it('should return 0 for company with undefined epoch', async () => {
       const companyWithoutEpoch = { ...mockCompany, key_rotation_epoch: undefined };
-      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as any);
+      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as Company);
 
       const result = await getCurrentEpoch(testCompanyId);
 
@@ -117,7 +118,7 @@ describe('KeyRotationService', () => {
     });
 
     it('should return error for null companyId', async () => {
-      const result = await getCurrentEpoch(null as any);
+      const result = await getCurrentEpoch(null!);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe(ErrorCode.VALIDATION_ERROR);
@@ -188,7 +189,7 @@ describe('KeyRotationService', () => {
 
     it('should handle company with undefined epoch (treat as 0)', async () => {
       const companyWithoutEpoch = { ...mockCompany, key_rotation_epoch: undefined };
-      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as any);
+      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as Company);
       vi.mocked(db.companies.update).mockResolvedValue(1);
 
       const result = await incrementKeyRotationEpoch(testCompanyId);
@@ -360,7 +361,7 @@ describe('KeyRotationService', () => {
   describe('initializeKeyRotationEpoch', () => {
     it('should initialize epoch to 0 for company without epoch', async () => {
       const companyWithoutEpoch = { ...mockCompany, key_rotation_epoch: undefined };
-      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as any);
+      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as Company);
       vi.mocked(db.companies.update).mockResolvedValue(1);
 
       const result = await initializeKeyRotationEpoch(testCompanyId);
@@ -394,7 +395,7 @@ describe('KeyRotationService', () => {
 
     it('should initialize even if epoch is null', async () => {
       const companyWithNullEpoch = { ...mockCompany, key_rotation_epoch: null };
-      vi.mocked(db.companies.get).mockResolvedValue(companyWithNullEpoch as any);
+      vi.mocked(db.companies.get).mockResolvedValue(companyWithNullEpoch as Company);
       vi.mocked(db.companies.update).mockResolvedValue(1);
 
       const result = await initializeKeyRotationEpoch(testCompanyId);
@@ -460,10 +461,10 @@ describe('KeyRotationService', () => {
     });
 
     it('should prevent access with null companyId', async () => {
-      const result1 = await getCurrentEpoch(null as any);
-      const result2 = await incrementKeyRotationEpoch(null as any);
-      const result3 = await verifyKeyRotationEpoch(null as any, 0);
-      const result4 = await initializeKeyRotationEpoch(null as any);
+      const result1 = await getCurrentEpoch(null!);
+      const result2 = await incrementKeyRotationEpoch(null!);
+      const result3 = await verifyKeyRotationEpoch(null!, 0);
+      const result4 = await initializeKeyRotationEpoch(null!);
 
       expect(result1.success).toBe(false);
       expect(result2.success).toBe(false);
@@ -498,7 +499,7 @@ describe('KeyRotationService', () => {
     it('should support complete key rotation workflow', async () => {
       // Step 1: Initialize epoch
       const companyWithoutEpoch = { ...mockCompany, key_rotation_epoch: undefined };
-      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as any);
+      vi.mocked(db.companies.get).mockResolvedValue(companyWithoutEpoch as Company);
       vi.mocked(db.companies.update).mockResolvedValue(1);
 
       const initResult = await initializeKeyRotationEpoch(testCompanyId);

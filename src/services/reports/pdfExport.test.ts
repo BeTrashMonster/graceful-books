@@ -167,7 +167,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const result = await exportProfitLossToPDF(report)
 
@@ -188,7 +188,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await exportProfitLossToPDF(report)
 
@@ -211,7 +211,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await exportProfitLossToPDF(report)
 
@@ -234,7 +234,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const options: PDFExportOptions = {
         includeEducationalContent: true,
@@ -259,7 +259,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const options: PDFExportOptions = {
         includeEducationalContent: false,
@@ -293,7 +293,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const options: PDFExportOptions = {
         includeComparison: true,
@@ -321,7 +321,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const options: PDFExportOptions = {
         includeEducationalContent: true,
@@ -349,7 +349,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const options: PDFExportOptions = {
         includeEducationalContent: true,
@@ -371,7 +371,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const options: PDFExportOptions = {
         orientation: 'landscape',
@@ -392,7 +392,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await exportProfitLossToPDF(report)
 
@@ -409,7 +409,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       // Test A4
       await exportProfitLossToPDF(report, { pageSize: 'a4' })
@@ -435,7 +435,7 @@ describe('PDF Export Service', () => {
       const result = await exportProfitLossToPDF(report)
 
       expect(result.success).toBe(false)
-      expect((result as any).error).toBe('PDF generation failed')
+      expect((result as { success: false; error: string }).error).toBe('PDF generation failed')
     })
 
     it('should include other income section when present', async () => {
@@ -461,7 +461,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await exportProfitLossToPDF(report)
 
@@ -491,7 +491,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await exportProfitLossToPDF(report)
 
@@ -509,7 +509,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const blob = await generateBalanceSheetPDF(balanceSheet, 'Test Company')
 
@@ -526,7 +526,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await generateBalanceSheetPDF(balanceSheet, 'Test Company')
 
@@ -547,7 +547,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await generateBalanceSheetPDF(balanceSheet, 'Test Company')
 
@@ -568,16 +568,16 @@ describe('PDF Export Service', () => {
 
       // Add createObjectURL and revokeObjectURL to global URL if they don't exist
       if (!URL.createObjectURL) {
-        (URL as any).createObjectURL = vi.fn()
+        (URL as unknown as { createObjectURL: typeof vi.fn }).createObjectURL = vi.fn()
       }
       if (!URL.revokeObjectURL) {
-        (URL as any).revokeObjectURL = vi.fn()
+        (URL as unknown as { revokeObjectURL: typeof vi.fn }).revokeObjectURL = vi.fn()
       }
 
       // Mock DOM methods
-      const createElementSpy = vi.spyOn(document, 'createElement').mockReturnValue(mockLink as any)
-      const appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockLink as any)
-      const removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => mockLink as any)
+      const createElementSpy = vi.spyOn(document, 'createElement').mockReturnValue(mockLink as unknown as HTMLAnchorElement)
+      const appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockLink as unknown as HTMLAnchorElement)
+      const removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => mockLink as unknown as HTMLAnchorElement)
       const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url')
       const revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
 
@@ -609,7 +609,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       const mockLink = {
         href: '',
@@ -619,15 +619,15 @@ describe('PDF Export Service', () => {
 
       // Add createObjectURL and revokeObjectURL to global URL if they don't exist
       if (!URL.createObjectURL) {
-        (URL as any).createObjectURL = vi.fn()
+        (URL as unknown as { createObjectURL: typeof vi.fn }).createObjectURL = vi.fn()
       }
       if (!URL.revokeObjectURL) {
-        (URL as any).revokeObjectURL = vi.fn()
+        (URL as unknown as { revokeObjectURL: typeof vi.fn }).revokeObjectURL = vi.fn()
       }
 
-      const createElementSpy = vi.spyOn(document, 'createElement').mockReturnValue(mockLink as any)
-      const appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockLink as any)
-      const removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => mockLink as any)
+      const createElementSpy = vi.spyOn(document, 'createElement').mockReturnValue(mockLink as unknown as HTMLAnchorElement)
+      const appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockLink as unknown as HTMLAnchorElement)
+      const removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => mockLink as unknown as HTMLAnchorElement)
       vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url')
       vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
 
@@ -674,7 +674,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await exportProfitLossToPDF(report)
 
@@ -696,7 +696,7 @@ describe('PDF Export Service', () => {
       }
 
       const pdfMake = await import('pdfmake/build/pdfmake')
-      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as any)
+      vi.mocked(pdfMake.default.createPdf).mockReturnValue(mockPdfDoc as unknown as ReturnType<typeof pdfMake.default.createPdf>)
 
       await exportProfitLossToPDF(report)
 

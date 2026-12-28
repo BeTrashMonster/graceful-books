@@ -66,7 +66,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             isAuthenticated: !!parsed.token,
             userIdentifier: userEmail,
             // IMPORTANT: companyId = userId is a temporary architectural shortcut.
-            // See HANDOFF.md "Known Architectural Constraints" for implications.
+            // See docs/HANDOFF.md "Known Architectural Constraints" for implications.
             // If null (dev bypass without session), Dexie queries will fail.
             companyId: userId,
             currentCompany: userId ? {

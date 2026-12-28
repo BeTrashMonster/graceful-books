@@ -11,7 +11,7 @@ import {
   getRevocationHistory,
 } from './UserRevocationService'
 import { db } from '../../db/database'
-import type { User, Company, AuditAction } from '../../types/database.types'
+import type { User, Company, AuditAction, Transaction, AuditLog } from '../../types/database.types'
 import * as KeyRotationService from '../backup/KeyRotationService'
 import { ErrorCode, ErrorCategory } from '../../utils/errors'
 
@@ -275,7 +275,7 @@ describe('UserRevocationService', () => {
           deleted_at: null,
           version_vector: {},
         },
-      ] as any)
+      ] as Transaction[])
 
       const result = await revokeUserAccess({
         userId: 'user-to-revoke',
@@ -398,7 +398,7 @@ describe('UserRevocationService', () => {
         deleted_at: null,
         version_vector: {},
       }
-      await db.users.add(anotherUser as any)
+      await db.users.add(anotherUser as User)
 
       vi.mocked(KeyRotationService.incrementKeyRotationEpoch).mockResolvedValue({
         success: true,
@@ -454,7 +454,7 @@ describe('UserRevocationService', () => {
         deleted_at: null,
         version_vector: {},
       }
-      await db.users.add(anotherUser as any)
+      await db.users.add(anotherUser as User)
 
       vi.mocked(KeyRotationService.incrementKeyRotationEpoch).mockResolvedValue({
         success: true,
@@ -511,7 +511,7 @@ describe('UserRevocationService', () => {
         created_at: Date.now(),
         updated_at: Date.now(),
         deleted_at: null,
-      } as any)
+      } as AuditLog)
 
       const history = await getRevocationHistory('company-1')
 

@@ -59,20 +59,20 @@ Object.defineProperty(window, 'localStorage', {
 // Mock FileReader
 class FileReaderMock {
   result: string | null = null
-  onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null
-  onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null = null
+  onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => void) | null = null
+  onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => void) | null = null
 
   readAsDataURL(_blob: Blob) {
     setTimeout(() => {
       this.result = 'data:image/jpeg;base64,mockImageData'
       if (this.onload) {
-        this.onload.call(this as any, {} as ProgressEvent<FileReader>)
+        this.onload.call(this as unknown as FileReader, {} as ProgressEvent<FileReader>)
       }
     }, 0)
   }
 }
 
-global.FileReader = FileReaderMock as any
+global.FileReader = FileReaderMock as unknown as typeof FileReader
 
 // Mock Image
 class ImageMock {
@@ -96,7 +96,7 @@ class ImageMock {
   }
 }
 
-global.Image = ImageMock as any
+global.Image = ImageMock as unknown as typeof Image
 
 // Mock canvas
 const mockCanvas = {
@@ -110,9 +110,9 @@ const mockCanvas = {
 
 global.document.createElement = vi.fn((tagName: string) => {
   if (tagName === 'canvas') {
-    return mockCanvas as any
+    return mockCanvas as unknown as HTMLCanvasElement
   }
-  return {} as any
+  return {} as unknown as HTMLElement
 })
 
 describe('Receipts Store', () => {
@@ -147,7 +147,7 @@ describe('Receipts Store', () => {
       const metadata = {
         company_id: 'company-1',
         file_name: 'file.txt',
-        mime_type: 'text/plain' as any,
+        mime_type: 'text/plain' as unknown as 'image/jpeg',
         file_size: 1024,
       }
 

@@ -90,7 +90,7 @@ async function seedTestData(count: number, companyId: string = 'test-company') {
     );
   }
 
-  await db.auditLogs.bulkAdd(logs as any);
+  await db.auditLogs.bulkAdd(logs as AuditLog[]);
   return logs;
 }
 
@@ -124,7 +124,7 @@ describe('Extended Audit Log Service', () => {
         createTestAuditLog({
           entity_id: 'special-entity-id',
           after_value: JSON.stringify({ description: 'Special Transaction' }),
-        }) as any
+        }) as unknown as AuditLog
       );
       await seedTestData(20);
 
@@ -359,7 +359,7 @@ describe('Extended Audit Log Service', () => {
         logs.push(createTestAuditLog({ timestamp: timestamp.getTime() }));
       }
 
-      await db.auditLogs.bulkAdd(logs as any);
+      await db.auditLogs.bulkAdd(logs as AuditLog[]);
 
       const startOfDay = new Date(now);
       startOfDay.setHours(0, 0, 0, 0);
@@ -439,7 +439,7 @@ describe('Extended Audit Log Service', () => {
       await db.auditLogs.add(
         createTestAuditLog({
           user_agent: 'Browser with "quotes" and, commas',
-        }) as any
+        }) as unknown as AuditLog
       );
 
       const result = await exportAuditLogsToCSV({
@@ -650,7 +650,7 @@ describe('Extended Audit Log Service', () => {
   describe('Security and Data Integrity', () => {
     it('should not allow modification of audit logs', async () => {
       const log = createTestAuditLog();
-      await db.auditLogs.add(log as any);
+      await db.auditLogs.add(log as unknown as AuditLog);
 
       // Attempt to modify (should not be allowed by schema, but test anyway)
       const result = await searchAuditLogs({

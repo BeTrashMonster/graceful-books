@@ -27,7 +27,7 @@ vi.mock('../../utils/wizardState', () => ({
   },
   navigateToNextStep: (state: WizardState) => state,
   navigateToPreviousStep: (state: WizardState) => state,
-  updateWizardData: (state: WizardState, updates: Record<string, any>) => ({
+  updateWizardData: (state: WizardState, updates: Record<string, unknown>) => ({
     ...state,
     data: { ...state.data, ...updates },
   }),

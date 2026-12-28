@@ -94,13 +94,13 @@ describe('Phase 6 Integration Tests', () => {
     vi.clearAllMocks()
 
     // Mock database responses
-    vi.mocked(db.users.get).mockImplementation((async (id: string) => {
-      if (id === 'user-revoked') return mockRevokedUser
-      if (id === 'admin-1') return mockAdminUser
+    vi.mocked(db.users.get).mockImplementation(async (id) => {
+      if (id === 'user-revoked') return mockRevokedUser as User
+      if (id === 'admin-1') return mockAdminUser as User
       return undefined
-    }) as any)
+    })
 
-    vi.mocked(db.companies.get).mockResolvedValue(mockCompany as any)
+    vi.mocked(db.companies.get).mockResolvedValue(mockCompany as Awaited<ReturnType<typeof db.companies.get>>)
 
     vi.mocked(db.users.update).mockResolvedValue(1)
 
@@ -108,7 +108,7 @@ describe('Phase 6 Integration Tests', () => {
       equals: vi.fn().mockReturnValue({
         toArray: vi.fn().mockResolvedValue([mockAdminUser, mockRevokedUser]),
       }),
-    } as any)
+    } as unknown as ReturnType<typeof db.users.where>)
 
     // keyRotationEpoch is part of company metadata, not a separate table
     // The mock is set up in the db mock at the top of the file
@@ -119,19 +119,19 @@ describe('Phase 6 Integration Tests', () => {
       equals: vi.fn().mockReturnValue({
         toArray: vi.fn().mockResolvedValue([]),
       }),
-    } as any)
+    } as unknown as ReturnType<typeof db.transactions.where>)
 
     vi.mocked(db.accounts.where).mockReturnValue({
       equals: vi.fn().mockReturnValue({
         toArray: vi.fn().mockResolvedValue([]),
       }),
-    } as any)
+    } as unknown as ReturnType<typeof db.accounts.where>)
 
     vi.mocked(db.contacts.where).mockReturnValue({
       equals: vi.fn().mockReturnValue({
         toArray: vi.fn().mockResolvedValue([]),
       }),
-    } as any)
+    } as unknown as ReturnType<typeof db.contacts.where>)
 
     vi.mocked(KeyRotationService.incrementKeyRotationEpoch).mockResolvedValue({
       success: true,
@@ -238,8 +238,8 @@ describe('Phase 6 Integration Tests', () => {
           company_id: 'company-1',
           user_id: 'admin-1',
           device_id: 'device-1',
-          action: 'USER_REVOKED' as any,
-          entity_type: 'USER' as any,
+          action: 'USER_REVOKED' as AuditLog['action'],
+          entity_type: 'USER' as AuditLog['entity_type'],
           entity_id: 'user-revoked',
           timestamp: Date.parse('2024-01-15T10:00:00Z'),
           changed_fields: ['deleted_at'],
@@ -252,8 +252,8 @@ describe('Phase 6 Integration Tests', () => {
           company_id: 'company-1',
           user_id: 'admin-1',
           device_id: 'device-1',
-          action: 'KEY_ROTATED' as any,
-          entity_type: 'KEY' as any,
+          action: 'KEY_ROTATED' as AuditLog['action'],
+          entity_type: 'KEY' as AuditLog['entity_type'],
           entity_id: 'epoch-1',
           timestamp: Date.parse('2024-01-15T10:01:00Z'),
           changed_fields: ['epoch'],
@@ -281,8 +281,8 @@ describe('Phase 6 Integration Tests', () => {
           company_id: 'company-1',
           user_id: 'admin-1',
           device_id: 'device-1',
-          action: 'USER_REVOKED' as any,
-          entity_type: 'USER' as any,
+          action: 'USER_REVOKED' as AuditLog['action'],
+          entity_type: 'USER' as AuditLog['entity_type'],
           entity_id: 'user-revoked',
           timestamp: Date.parse('2024-01-15T10:00:00Z'),
           changed_fields: ['deleted_at'],
@@ -295,8 +295,8 @@ describe('Phase 6 Integration Tests', () => {
           company_id: 'company-1',
           user_id: 'admin-1',
           device_id: 'device-1',
-          action: 'KEY_ROTATED' as any,
-          entity_type: 'KEY' as any,
+          action: 'KEY_ROTATED' as AuditLog['action'],
+          entity_type: 'KEY' as AuditLog['entity_type'],
           entity_id: 'epoch-1',
           timestamp: Date.parse('2024-01-15T10:01:00Z'),
           changed_fields: ['epoch'],
@@ -326,10 +326,10 @@ describe('Phase 6 Integration Tests', () => {
         id: 'manager-1',
       }
 
-      vi.mocked(db.users.get).mockImplementation((async (id: string) => {
-        if (id === 'manager-1') return nonAdminUser
+      vi.mocked(db.users.get).mockImplementation(async (id) => {
+        if (id === 'manager-1') return nonAdminUser as User
         return undefined
-      }) as any)
+      })
 
       const result = await revokeUserAccess({
         companyId: 'company-1',
@@ -419,8 +419,8 @@ describe('Phase 6 Integration Tests', () => {
           company_id: 'company-1',
           user_id: 'admin-1',
           device_id: 'device-1',
-          action: 'USER_REVOKED' as any,
-          entity_type: 'USER' as any,
+          action: 'USER_REVOKED' as AuditLog['action'],
+          entity_type: 'USER' as AuditLog['entity_type'],
           entity_id: 'user-1',
           timestamp: Date.now(),
           changed_fields: [],
@@ -433,8 +433,8 @@ describe('Phase 6 Integration Tests', () => {
           company_id: 'company-2', // Different company
           user_id: 'admin-2',
           device_id: 'device-2',
-          action: 'USER_REVOKED' as any,
-          entity_type: 'USER' as any,
+          action: 'USER_REVOKED' as AuditLog['action'],
+          entity_type: 'USER' as AuditLog['entity_type'],
           entity_id: 'user-2',
           timestamp: Date.now(),
           changed_fields: [],
