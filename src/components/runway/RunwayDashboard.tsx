@@ -17,6 +17,7 @@ import type {
   RunwayCalculation,
   RunwayCalculationMethod,
   RunwayDateRangePreset,
+  RunwayTrendDataPoint,
 } from '../../types/runway.types'
 import {
   calculateRunway,
@@ -40,7 +41,7 @@ export const RunwayDashboard: React.FC<RunwayDashboardProps> = ({
   onScenarioClick,
 }) => {
   const [calculation, setCalculation] = useState<RunwayCalculation | null>(null)
-  const [trendHistory, setTrendHistory] = useState<any[]>([])
+  const [trendHistory, setTrendHistory] = useState<RunwayTrendDataPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 

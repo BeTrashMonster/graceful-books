@@ -232,8 +232,8 @@ async function deriveKeyWithArgon2(
   }
 
   // Now check if argon2 is available (should be after loadArgon2())
-  if (typeof window !== 'undefined' && (window as any).argon2) {
-    const argon2 = (window as any).argon2;
+  if (typeof window !== 'undefined' && window.argon2) {
+    const argon2 = window.argon2;
 
     try {
       const result = await argon2.hash({

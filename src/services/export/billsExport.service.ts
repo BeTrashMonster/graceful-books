@@ -492,7 +492,7 @@ class BillsExportService {
       })
 
       // Get the final Y position after the table
-      currentY = (doc as any).lastAutoTable.finalY + 10
+      currentY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10
     }
 
     // Payments table
@@ -570,7 +570,7 @@ class BillsExportService {
         margin: { left: 14, right: 14 },
       })
 
-      currentY = (doc as any).lastAutoTable.finalY + 10
+      currentY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10
     }
 
     // Footer with timestamp
@@ -735,7 +735,7 @@ class BillsExportService {
           margin: { left: 71, right: 14 },
         })
 
-        currentY = (doc as any).lastAutoTable.finalY + 10
+        currentY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10
       })
     }
 
@@ -803,7 +803,7 @@ class BillsExportService {
         margin: { left: 14, right: 14 },
       })
 
-      currentY = (doc as any).lastAutoTable.finalY + 8
+      currentY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8
     }
 
     // Footer with timestamp

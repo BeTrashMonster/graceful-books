@@ -16,10 +16,10 @@ import styles from './AccountCustomizationStep.module.css'
 export interface AccountCustomizationStepProps {
   template?: IndustryTemplate
   customizations: AccountCustomization[]
-  onUpdate: (customizations: AccountCustomization[], formData?: any) => void
+  onUpdate: (customizations: AccountCustomization[], formData?: Record<string, unknown>) => void
   onNext: () => void
   onBack: () => void
-  savedFormData?: any
+  savedFormData?: Record<string, unknown>
 }
 
 interface BankAccountEntry {

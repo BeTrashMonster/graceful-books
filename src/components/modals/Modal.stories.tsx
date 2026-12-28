@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
-import { Modal } from './Modal'
+import { Modal, type ModalProps } from './Modal'
 import { Button } from '../core/Button'
 
 /**
@@ -43,7 +43,7 @@ const meta: Meta<typeof Modal> = {
 export default meta
 type Story = StoryObj<typeof Modal>
 
-const ModalWrapper = (args: any) => {
+const ModalWrapper = (args: Omit<ModalProps, 'isOpen' | 'onClose'>) => {
   const [isOpen, setIsOpen] = useState(false)
 
   return (

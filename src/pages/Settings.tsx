@@ -51,12 +51,12 @@ function getUserProducts(): UserProducts {
       const sessionData = JSON.parse(session);
       const products = sessionData.products || [];
       return {
-        hasCPG: products.some((p: any) =>
+        hasCPG: products.some((p: { slug: string }) =>
           p.slug === 'cpu-cpg-calculator' ||
           p.slug === 'cpg' ||
           p.slug === 'cpu-calculator'
         ),
-        hasBookkeeping: products.some((p: any) =>
+        hasBookkeeping: products.some((p: { slug: string }) =>
           p.slug === 'bookkeeping-suite' ||
           p.slug === 'bookkeeping'
         ),
@@ -331,7 +331,7 @@ export default function Settings() {
       }
 
       // Success - refresh session to get updated products
-      const productNames = data.data.products?.map((p: any) => p.name).join(', ') || 'products';
+      const productNames = data.data.products?.map((p: { name: string }) => p.name).join(', ') || 'products';
       setRedeemSuccess(`Code redeemed! You now have access to: ${productNames}`);
       setRedeemCode('');
 

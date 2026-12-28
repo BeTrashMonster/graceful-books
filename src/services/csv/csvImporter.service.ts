@@ -378,7 +378,7 @@ export class CSVImporterService {
         }
 
         // Import row
-        await this.importRow(row as any, columnMap as any, config.entityType as any);
+        await this.importRow(row, columnMap, config.entityType);
         imported++;
       }
 

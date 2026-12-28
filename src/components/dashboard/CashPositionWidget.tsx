@@ -172,7 +172,7 @@ export function CashPositionWidget({ data, isLoading = false, className }: CashP
                   width={50}
                 />
                 <Tooltip
-                  formatter={((value: number) => formatCurrency(value)) as any}
+                  formatter={(value) => formatCurrency(Number(value))}
                   labelFormatter={(label) => {
                     const dateValue = typeof label === 'string' || typeof label === 'number' ? label : String(label);
                     const date = new Date(dateValue);

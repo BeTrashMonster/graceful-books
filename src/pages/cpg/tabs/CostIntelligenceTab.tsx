@@ -17,7 +17,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import type { CPGCategory, CPGInvoice, CPGRecipe, CPGLaborRole } from '../../../db/schema/cpg.schema';
+import type { CPGCategory, CPGInvoice, CPGRecipe, CPGLaborRole, CPGFinishedProduct } from '../../../db/schema/cpg.schema';
 import { cpuCalculatorService } from '../../../services/cpg/cpuCalculator.service';
 import { LaborRoleService } from '../../../services/cpg/laborRole.service';
 import { db } from '../../../db/database';
@@ -32,10 +32,10 @@ import styles from '../CPUTracker.module.css';
 
 export interface CostIntelligenceTabProps {
   companyId: string;
-  finishedProducts: any[]; // TODO: Add proper type from schema
+  finishedProducts: CPGFinishedProduct[];
   categories: CPGCategory[];
   invoices: CPGInvoice[];
-  recipes?: any[]; // Product recipes that define which variant each product uses
+  recipes?: CPGRecipe[];
   onOpenCategoryManager: () => void;
   onViewInvoice?: (invoiceId: string) => void;
   onEditInvoice?: (invoiceId: string) => void;

@@ -1,6 +1,11 @@
 import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
+interface Product {
+  slug: string;
+  name?: string;
+}
+
 interface ProtectedRouteProps {
   children: ReactNode;
   requireProduct?: string; // 'bookkeeping-suite' | 'cpu-cpg-calculator'
@@ -35,14 +40,14 @@ export function ProtectedRoute({ children, requireProduct }: ProtectedRouteProps
 
   // If a specific product is required, check if user has it
   if (requireProduct) {
-    const products = session.products || [];
-    const hasProduct = products.some((p: any) => p.slug === requireProduct);
+    const products: Product[] = session.products || [];
+    const hasProduct = products.some((p) => p.slug === requireProduct);
 
     if (!hasProduct) {
       // User doesn't have access to this product
       // Redirect to their primary product or show access denied
-      const hasCPG = products.some((p: any) => p.slug === 'cpu-cpg-calculator');
-      const hasBookkeeping = products.some((p: any) => p.slug === 'bookkeeping-suite');
+      const hasCPG = products.some((p) => p.slug === 'cpu-cpg-calculator');
+      const hasBookkeeping = products.some((p) => p.slug === 'bookkeeping-suite');
 
       if (requireProduct === 'bookkeeping-suite' && hasCPG) {
         // User tried to access bookkeeping but only has CPG

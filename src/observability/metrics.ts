@@ -645,9 +645,9 @@ export class ObservabilityMetrics {
   /**
    * Export metrics for external systems
    */
-  exportMetrics(): Record<string, any> {
+  exportMetrics(): Record<string, unknown> {
     const metricNames = this.collector.getMetricNames();
-    const details: Record<string, any> = {};
+    const details: Record<string, unknown> = {};
 
     for (const name of metricNames) {
       details[name] = this.collector.getAggregation(name);

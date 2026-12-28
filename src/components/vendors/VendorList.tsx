@@ -393,7 +393,7 @@ export const VendorList: FC<VendorListProps> = ({
                         </button>
                       )}
                       <HierarchyIndicator
-                        contact={vendor as any}
+                        contact={vendor}
                         view="compact"
                         subAccountCount={childCount}
                         parentName={parentName}

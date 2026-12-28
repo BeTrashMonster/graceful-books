@@ -22,6 +22,7 @@ import { getCustomers } from '../store/contacts';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../db/database';
 import type { Invoice, InvoiceLineItem } from '../db/schema/invoices.schema';
+import type { Contact } from '../types';
 import type { CPGInvoice } from '../db/schema/cpg.schema';
 import { generateInvoiceNumber, calculateInvoiceTotals } from '../db/schema/invoices.schema';
 import { nanoid } from 'nanoid';
@@ -34,7 +35,7 @@ export default function Invoices() {
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [cpgInvoices, setCpgInvoices] = useState<CPGInvoice[]>([]);
-  const [customers, setCustomers] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
 

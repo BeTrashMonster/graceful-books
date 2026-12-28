@@ -267,7 +267,7 @@ export const VendorForm: FC<VendorFormProps> = ({
   }, [companyId])
 
   // Update form data
-  const updateField = useCallback((field: keyof VendorFormData, value: any) => {
+  const updateField = useCallback((field: keyof VendorFormData, value: VendorFormData[keyof VendorFormData]) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
     setTouched((prev) => new Set(prev).add(field))
   }, [])

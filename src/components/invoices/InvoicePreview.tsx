@@ -14,6 +14,7 @@ import React, { useMemo } from 'react';
 import type {
   BrandColors,
   LogoConfig,
+  LogoPosition,
   InvoiceTemplateLayout,
   FontFamily,
 } from '../../db/schema/invoiceTemplates.schema';
@@ -158,7 +159,7 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({
         isDefault: false,
         active: true,
         logo: template.logo,
-        logoPosition: template.logoPosition as any,
+        logoPosition: template.logoPosition as LogoPosition,
         showLogo: template.showLogo,
         colors: JSON.stringify(template.colors),
         layout: template.layout,

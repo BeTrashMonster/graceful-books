@@ -22,7 +22,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { smartAutoBackup } from '../../services/backup/SmartAutoBackupService';
+import { smartAutoBackup, type BackupStats, type BackupFrequency } from '../../services/backup/SmartAutoBackupService';
 import { useDataRecovery } from '../../hooks/useDataRecovery';
 import { DataRecoveryModal } from './DataRecoveryModal';
 import { BackupStatusIndicator } from './BackupStatusIndicator';
@@ -113,7 +113,7 @@ export function BackupSettingsExample() {
           <label>Backup Frequency:</label>
           <select
             value={settings.frequency}
-            onChange={(e) => handleFrequencyChange(e.target.value as any)}
+            onChange={(e) => handleFrequencyChange(e.target.value as BackupFrequency)}
           >
             <option value="aggressive">Aggressive (every 5 changes or 1 min)</option>
             <option value="normal">Normal (every 10 changes or 5 min)</option>
@@ -146,7 +146,7 @@ export function BackupSettingsExample() {
  * Display backup statistics
  */
 function BackupStatsDisplay() {
-  const [stats, setStats] = React.useState<any>(null);
+  const [stats, setStats] = React.useState<BackupStats | null>(null);
 
   React.useEffect(() => {
     loadStats();

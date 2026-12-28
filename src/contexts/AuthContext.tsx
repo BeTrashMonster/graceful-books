@@ -11,6 +11,11 @@
 import { createContext, useContext, ReactNode, useState, useEffect } from 'react'
 import { verifyToken, getAuthToken } from '../services/auth.service'
 
+interface AuthProduct {
+  slug: string
+  name?: string
+}
+
 interface AuthContextValue {
   isAuthenticated: boolean
   userIdentifier: string | null
@@ -19,7 +24,7 @@ interface AuthContextValue {
   deviceId: string | null
   role: string
   isLoading: boolean
-  products: any[] | null
+  products: AuthProduct[] | null
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)

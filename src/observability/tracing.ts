@@ -173,7 +173,7 @@ export class TracingService {
   /**
    * Add an event to a span
    */
-  addSpanEvent(span: Span | null, name: string, attributes?: Record<string, any>): void {
+  addSpanEvent(span: Span | null, name: string, attributes?: Record<string, unknown>): void {
     if (!span) return;
 
     try {
@@ -276,11 +276,11 @@ export class SyncTracer {
   /**
    * Trace encryption operation
    */
-  async traceEncryption(
+  async traceEncryption<T>(
     operation: 'encrypt' | 'decrypt',
-    fn: (span: Span | null) => Promise<any>,
+    fn: (span: Span | null) => Promise<T>,
     dataSize: number = 0
-  ): Promise<any> {
+  ): Promise<T> {
     return this.tracing.traceAsync(
       `crypto.${operation}`,
       async (span) => {

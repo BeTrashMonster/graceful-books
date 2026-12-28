@@ -264,7 +264,7 @@ export const CustomerForm: FC<CustomerFormProps> = ({
   }, [companyId])
 
   // Update form data
-  const updateField = useCallback((field: keyof CustomerFormData, value: any) => {
+  const updateField = useCallback((field: keyof CustomerFormData, value: CustomerFormData[keyof CustomerFormData]) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
     setTouched((prev) => new Set(prev).add(field))
   }, [])

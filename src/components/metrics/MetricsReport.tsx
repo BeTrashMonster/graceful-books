@@ -18,6 +18,7 @@ import type {
   ValuationMetrics,
   MetricCategory,
   ExportFormat,
+  Metric,
 } from '../../types/metrics.types';
 import { TrendChart } from './TrendChart';
 
@@ -699,7 +700,7 @@ function ValuationPanel({ metrics: _metrics }: ValuationPanelProps) {
 
 interface MetricCardProps {
   name: string;
-  metric: any;
+  metric: Metric;
   showExplanation: boolean;
   showBenchmark: boolean;
   onDrillDown?: (metricName: string) => void;

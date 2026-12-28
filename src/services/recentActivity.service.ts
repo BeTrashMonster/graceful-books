@@ -89,7 +89,7 @@ export class RecentActivityService {
     entityType: RecentActivityEntityType,
     entityId: string,
     label: string,
-    context?: Record<string, any>
+    context?: Record<string, unknown>
   ): Promise<void> {
     try {
       const options: CreateRecentActivityOptions = {
@@ -121,7 +121,7 @@ export class RecentActivityService {
     entityType: RecentActivityEntityType,
     entityId: string,
     label: string,
-    context?: Record<string, any>
+    context?: Record<string, unknown>
   ): Promise<void> {
     try {
       const options: CreateRecentActivityOptions = {
@@ -153,7 +153,7 @@ export class RecentActivityService {
     entityType: RecentActivityEntityType,
     entityId: string,
     label: string,
-    context?: Record<string, any>
+    context?: Record<string, unknown>
   ): Promise<void> {
     try {
       const options: CreateRecentActivityOptions = {

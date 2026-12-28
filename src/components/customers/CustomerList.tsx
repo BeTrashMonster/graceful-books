@@ -400,7 +400,7 @@ export const CustomerList: FC<CustomerListProps> = ({
                         </button>
                       )}
                       <HierarchyIndicator
-                        contact={customer as any}
+                        contact={customer}
                         view="compact"
                         subAccountCount={childCount}
                         parentName={parentName}

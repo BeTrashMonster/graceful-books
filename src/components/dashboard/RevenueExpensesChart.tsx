@@ -208,10 +208,10 @@ export function RevenueExpensesChart({
               width={60}
             />
             <Tooltip
-              formatter={((value: number, name: string) => [
-                formatCurrency(value),
+              formatter={(value, name) => [
+                formatCurrency(Number(value)),
                 name === 'revenue' ? 'Revenue' : 'Expenses',
-              ]) as any}
+              ]}
               labelFormatter={(label) => formatDate(String(label))}
               contentStyle={{
                 backgroundColor: 'var(--color-surface)',
