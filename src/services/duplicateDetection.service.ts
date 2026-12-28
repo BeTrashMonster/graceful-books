@@ -273,7 +273,7 @@ export class DuplicateDetectionService {
     records: Array<{ amount: string }>,
     targetAmount: string,
     tolerance: number
-  ): Array<any> {
+  ): Array<{ amount: string }> {
     const target = parseFloat(targetAmount);
     const minAmount = target * (1 - tolerance);
     const maxAmount = target * (1 + tolerance);

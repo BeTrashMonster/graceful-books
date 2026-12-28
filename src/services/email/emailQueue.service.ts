@@ -16,7 +16,7 @@ export async function queueEmail(params: {
   html: string;
   plainText: string;
   template: string;
-  variables: any;
+  variables: Record<string, unknown>;
 }): Promise<void> {
   // TODO: In production, this should properly extract companyId and userId
   // from the context or session. For now, using placeholder values.

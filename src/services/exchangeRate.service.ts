@@ -135,7 +135,7 @@ export class ExchangeRateService implements IExchangeRateService {
 
   constructor(
     private encryptionService: IEncryptionService,
-    private db: any, // Dexie database instance
+    private db: unknown, // Dexie database instance - typed as unknown since not all methods are used
     apiConfig?: ExchangeRateApiConfig
   ) {
     this.apiConfig = apiConfig || {

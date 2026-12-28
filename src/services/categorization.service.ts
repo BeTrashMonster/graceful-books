@@ -145,7 +145,7 @@ export class CategorizationService {
       const features = await this.extractFeatures(input)
 
       // Run neural network
-      const output = this.neuralNetwork.run(this.featureVectorToArray(features)) as any
+      const output = this.neuralNetwork.run(this.featureVectorToArray(features)) as Record<string, number>
 
       // Find highest confidence category
       let maxConfidence = 0

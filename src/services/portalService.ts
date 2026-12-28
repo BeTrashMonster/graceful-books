@@ -184,10 +184,10 @@ export async function createPortalToken(
     const token = await generateSecureToken();
     const deviceId = getDeviceId();
 
-    const portalToken: PortalToken = {
+    const portalToken = {
       id: nanoid(),
       ...createDefaultPortalToken(companyId, invoiceId, email, token, deviceId),
-    } as any;
+    } as PortalToken;
 
     // Validate
     const errors = validatePortalToken(portalToken);

@@ -151,7 +151,7 @@ const createMockWorksheetData = (): WorksheetData => {
 export default function WorksheetImportTest() {
   const { companyId } = useAuth();
   const [status, setStatus] = useState<'idle' | 'running' | 'success' | 'error'>('idle');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [mockData, setMockData] = useState<WorksheetData | null>(null);
 
   const handleGenerateMockData = () => {

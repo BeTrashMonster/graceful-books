@@ -27,6 +27,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useCPGSettings } from '../../../../hooks/useCPGSettings';
 import type { ProductCPUData, ComponentBreakdown, LaborBreakdown } from '../CostIntelligenceTab';
+import type { CPGFinishedProduct, CPGRecipe, CPGInvoice } from '../../../../db/schema/cpg.schema';
 import styles from './ScenarioBuilderTab.module.css';
 import growthCoinsImage from '../../../../assets/images/growth-coins.png';
 
@@ -37,14 +38,14 @@ export interface ScenarioBuilderTabProps {
   companyId: string;
   selectedProducts: Set<string>;
   productCPUData: Map<string, ProductCPUData>;
-  finishedProducts: any[]; // TODO: Add proper type from schema
+  finishedProducts: CPGFinishedProduct[];
   dateRange?: '3mo' | '6mo' | '12mo' | 'last-calendar-year' | 'this-calendar-year' | 'custom' | 'all';
   categoryFilter?: Set<string>;
   variantFilter?: Set<string>;
   vendorFilter?: Set<string>;
   laborFilter?: Set<string>;
-  recipes?: any[];
-  invoices?: any[];
+  recipes?: CPGRecipe[];
+  invoices?: CPGInvoice[];
 }
 
 export default function ScenarioBuilderTab({

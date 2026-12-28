@@ -169,7 +169,7 @@ export async function validateSubAccounts(
       continue
     }
 
-    const parentContactId = (subContact as any).parentContactId
+    const parentContactId = (subContact as unknown as { parentContactId?: string }).parentContactId
     if (parentContactId !== parentAccountId) {
       result.errors.push(
         `Sub-account ${subAccountId} does not belong to parent ${parentAccountId}`

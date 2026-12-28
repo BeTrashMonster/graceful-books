@@ -19,10 +19,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CPUDisplay } from '../../../components/cpg/CPUDisplay';
+import type { CPGFinishedProduct } from '../../../db/schema/cpg.schema';
 import styles from '../CPUTracker.module.css';
 
 export interface ProductsTabProps {
-  finishedProducts: any[]; // TODO: Add proper type from schema
+  finishedProducts: CPGFinishedProduct[];
   isLoading: boolean;
 }
 

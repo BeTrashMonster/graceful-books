@@ -205,7 +205,7 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
     handleNext()
   }, [handleUpdateData, handleNext])
 
-  const handleCustomizationsUpdate = useCallback((customizations: AccountCustomization[], formData?: any) => {
+  const handleCustomizationsUpdate = useCallback((customizations: AccountCustomization[], formData?: Record<string, unknown>) => {
     console.log('=== handleCustomizationsUpdate CALLED ===')
     console.log('Customizations count:', customizations.length)
     console.log('Form data received:', formData)

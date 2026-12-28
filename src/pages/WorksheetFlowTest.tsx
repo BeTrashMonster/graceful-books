@@ -74,7 +74,7 @@ export default function WorksheetFlowTest() {
   const [testCompanyId, setTestCompanyId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [importResult, setImportResult] = useState<any>(null);
+  const [importResult, setImportResult] = useState<Record<string, unknown> | null>(null);
 
   // Set up test company on mount
   useEffect(() => {

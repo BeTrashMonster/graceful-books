@@ -105,7 +105,7 @@ export default function VendorIntelTab({
   }, [categoryFilter, categories]);
 
   // Helper: Should we include this line item based on current filter?
-  const shouldIncludeLineItem = (attr: any): boolean => {
+  const shouldIncludeLineItem = (attr: { category_id: string; variant: string | null; unit_price: string; units_purchased: string }): boolean => {
     // Check if this line item's category is a distribution category (S+H)
     const category = categories.find(c => c.id === attr.category_id);
     const isShippingLine = category?.is_distribution_category === true;
@@ -545,7 +545,7 @@ export default function VendorIntelTab({
   const sortedVendorComponents = useMemo(() => {
     const sorted = [...vendorComponents];
     sorted.sort((a, b) => {
-      let aVal: any, bVal: any;
+      let aVal: string | number, bVal: string | number;
 
       switch (componentSortColumn) {
         case 'component':
@@ -581,7 +581,7 @@ export default function VendorIntelTab({
   const sortedVendorInvoices = useMemo(() => {
     const sorted = [...vendorInvoices];
     sorted.sort((a, b) => {
-      let aVal: any, bVal: any;
+      let aVal: string | number, bVal: string | number;
 
       switch (invoiceSortColumn) {
         case 'invoice':

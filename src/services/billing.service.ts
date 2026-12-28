@@ -11,6 +11,7 @@ import type {
   BillingTier,
   AdvisorClient,
   AdvisorTeamMember,
+  TeamMemberRole,
 } from '../types/billing.types';
 import { PRICING } from '../types/billing.types';
 import { logger } from '../utils/logger';
@@ -349,7 +350,7 @@ export async function addTeamMemberToAdvisor(
     id: crypto.randomUUID(),
     advisor_id: advisorId,
     team_member_user_id: teamMemberUserId,
-    role: role as any,
+    role: role as TeamMemberRole,
     custom_role_name: null,
     status: 'pending_invitation',
     invitation_sent_at: now,
