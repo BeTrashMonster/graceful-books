@@ -20,7 +20,7 @@ import { formatDateRange } from '../../utils/reporting'
 import { format } from 'date-fns'
 
 // Initialize pdfMake with fonts
-pdfMake.vfs = (pdfFonts as any).pdfMake?.vfs ?? pdfFonts
+pdfMake.vfs = (pdfFonts as unknown as { pdfMake?: { vfs?: Record<string, string> } }).pdfMake?.vfs ?? pdfFonts
 
 /**
  * Format a date for display
@@ -364,8 +364,8 @@ function generatePLSectionRows(
   section: PLSection,
   includeComparison: boolean,
   includeEducational: boolean
-): any[] {
-  const rows: any[] = []
+): Content[] {
+  const rows: Content[] = []
 
   // Section header
   rows.push([
@@ -394,7 +394,7 @@ function generatePLSectionRows(
 
   // Line items
   for (const line of section.lineItems) {
-    const row: any[] = [
+    const row: Content[] = [
       {
         text: line.accountNumber
           ? `${line.accountNumber} - ${line.accountName}`
@@ -422,7 +422,7 @@ function generatePLSectionRows(
   }
 
   // Subtotal
-  const subtotalRow: any[] = [
+  const subtotalRow: Content[] = [
     { text: `Total ${section.title}`, style: 'subtotal' },
     {
       text: formatCurrencyPL(section.subtotal),
@@ -474,7 +474,7 @@ export async function exportProfitLossToPDF(
 
     // Document definition
     const docDefinition: TDocumentDefinitions = {
-      pageSize: pageSize.toUpperCase() as any,
+      pageSize: pageSize.toUpperCase() as 'LETTER' | 'A4',
       pageOrientation: orientation,
       pageMargins: [40, 60, 40, 60],
       info: {
@@ -661,7 +661,7 @@ export async function exportProfitLossToPDF(
             ],
           },
           layout: {
-            hLineWidth: function (i: number, node: any) {
+            hLineWidth: function (i: number, node: { table: { body: Content[][] } }) {
               return i === 0 || i === 1 || i === node.table.body.length ? 1 : 0.5
             },
             vLineWidth: function () {

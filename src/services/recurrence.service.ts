@@ -65,7 +65,16 @@ export function createRRule(rule: RecurrenceRule): RRule {
   const interval = getInterval(rule.frequency, rule.interval);
   const dtstart = new Date(rule.startDate);
 
-  const rruleOptions: any = {
+  const rruleOptions: {
+    freq: Frequency;
+    interval: number;
+    dtstart: Date;
+    until?: Date;
+    count?: number;
+    byweekday?: number[];
+    bymonthday?: number;
+    bymonth?: number;
+  } = {
     freq: frequency,
     interval,
     dtstart,
@@ -352,7 +361,7 @@ export async function createRecurringSchedule(params: {
     accountId: string;
     categoryId: string;
   };
-}): Promise<{ success: boolean; data?: any; error?: any }> {
+}): Promise<{ success: boolean; data?: Record<string, unknown>; error?: unknown }> {
   // Stub implementation for integration tests
   return {
     success: true,
@@ -372,7 +381,7 @@ export async function getUpcomingRecurrences(
   _companyId: string,
   startDate: Date,
   _endDate: Date
-): Promise<{ success: boolean; data?: any[]; error?: any }> {
+): Promise<{ success: boolean; data?: Array<{ date: Date; id: string }>; error?: unknown }> {
   // Stub implementation for integration tests
   // Returns 3 mock monthly recurrences for testing
   return {
