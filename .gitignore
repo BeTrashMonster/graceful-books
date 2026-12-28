@@ -50,3 +50,4 @@ build/
 
 # Vercel
 .vercel
+.metrics/
