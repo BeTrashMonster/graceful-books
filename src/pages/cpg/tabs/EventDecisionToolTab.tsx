@@ -4,7 +4,7 @@
  * Plan farmers markets and events - calculate costs, margins, and break-even points
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { nanoid } from 'nanoid';
 import { Button } from '../../../components/core/Button';
 import { Input } from '../../../components/forms/Input';
@@ -132,18 +132,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
 
   // Load products and settings
-  useEffect(() => {
-    loadData();
-  }, [companyId]);
-
-  // Load event for editing
-  useEffect(() => {
-    if (editEventId && companyId) {
-      loadEventForEditing(editEventId);
-    }
-  }, [editEventId, companyId]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     // Don't try to load if companyId or deviceId isn't available yet
     if (!companyId || !deviceId) {
       return;
@@ -207,9 +196,14 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
     } finally {
       setIsLoadingData(false);
     }
-  };
+  }, [companyId, deviceId, laborRoleService]);
 
-  const loadEventForEditing = async (eventId: string) => {
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  // Load event for editing
+  const loadEventForEditing = useCallback(async (eventId: string) => {
     try {
       setError(null);
 
@@ -322,7 +316,13 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
       console.error('Failed to load event:', err);
       setError('Failed to load event for editing');
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (editEventId && companyId) {
+      loadEventForEditing(editEventId);
+    }
+  }, [editEventId, companyId, loadEventForEditing]);
 
   // Calculate dropdown position with viewport awareness
   useEffect(() => {

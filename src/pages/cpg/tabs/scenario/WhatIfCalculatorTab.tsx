@@ -22,7 +22,7 @@
  * - Type safety with proper error handling
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../../components/core/Button';
 import { Input } from '../../../../components/forms/Input';
@@ -258,20 +258,6 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
   const [createdProductName, setCreatedProductName] = useState('');
 
   // ========================================
-  // Load Data on Mount
-  // ========================================
-  useEffect(() => {
-    loadInitialData();
-  }, [companyId]);
-
-  // ========================================
-  // Auto-calculate when calculator values change
-  // ========================================
-  useEffect(() => {
-    calculateUnitCost();
-  }, [calculatorPrice, calculatorQuantity, calculatorFromUnit, calculatorToQuantity, calculatorToUnit, calculatorType]);
-
-  // ========================================
   // Auto-close success notification after 5 seconds
   // ========================================
   useEffect(() => {
@@ -283,7 +269,10 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
     }
   }, [showSuccessNotification]);
 
-  const loadInitialData = async () => {
+  // ========================================
+  // Load Data on Mount
+  // ========================================
+  const loadInitialData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -400,16 +389,16 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId, distributors, laborRoleService, deviceId]);
+
+  useEffect(() => {
+    loadInitialData();
+  }, [loadInitialData]);
 
   // ========================================
   // Auto-populate products when selections change
   // ========================================
-  useEffect(() => {
-    autoPopulateProducts();
-  }, [selectedDistributorId, selectedPromoId]);
-
-  const autoPopulateProducts = async () => {
+  const autoPopulateProducts = useCallback(async () => {
     if (!selectedDistributorId && !selectedPromoId) {
       // No selections - clear products
       setSelectedProducts(new Set());
@@ -482,7 +471,11 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
     } catch (err) {
       console.error('Error auto-populating products:', err);
     }
-  };
+  }, [selectedDistributorId, selectedPromoId, companyId, allProducts, promosList]);
+
+  useEffect(() => {
+    autoPopulateProducts();
+  }, [autoPopulateProducts]);
 
   // ========================================
   // Product Selection Handlers
@@ -798,7 +791,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
   // ========================================
 
   // Unit conversion functions
-  const convertToBaseUnit = (value: number, fromUnit: string, type: 'weight' | 'volume'): number => {
+  const convertToBaseUnit = useCallback((value: number, fromUnit: string, type: 'weight' | 'volume'): number => {
     if (type === 'weight') {
       // Convert to grams as base unit
       const weightConversions: Record<string, number> = {
@@ -824,9 +817,9 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
       };
       return value * (volumeConversions[fromUnit] || 1);
     }
-  };
+  }, []);
 
-  const calculateUnitCost = () => {
+  const calculateUnitCost = useCallback(() => {
     const price = parseFloat(calculatorPrice);
     const fromQty = parseFloat(calculatorQuantity);
     const toQty = parseFloat(calculatorToQuantity);
@@ -845,7 +838,12 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
     const cpu = costPerBaseUnit * toBaseUnits;
 
     setCalculatedCPU(cpu);
-  };
+  }, [calculatorPrice, calculatorQuantity, calculatorToQuantity, calculatorFromUnit, calculatorToUnit, calculatorType, convertToBaseUnit]);
+
+  // Auto-calculate when calculator values change
+  useEffect(() => {
+    calculateUnitCost();
+  }, [calculateUnitCost]);
 
   const insertCalculatedCPU = () => {
     if (calculatedCPU !== null && calculatorToQuantity) {

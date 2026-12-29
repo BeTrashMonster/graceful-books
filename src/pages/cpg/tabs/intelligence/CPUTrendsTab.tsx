@@ -16,7 +16,7 @@
  * - Security: CompanyId validation
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import type { CPGCategory, CPGInvoice, CPGFinishedProduct } from '../../../../db/schema/cpg.schema';
 import { formatCurrency as $ } from '../../../../utils/cpgFormatting';
@@ -92,15 +92,10 @@ export default function CPUTrendsTab({
   const [sortColumn, setSortColumn] = useState<SortColumn>('component');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  // Load trend data when dependencies change
-  useEffect(() => {
-    loadProductTrends();
-  }, [dateRange, selectedProducts, productCPUData, invoices, categoryFilter, variantFilter, vendorFilter, laborFilter]);
-
   /**
    * Load and calculate trend data - shows all components matching filters
    */
-  const loadProductTrends = async () => {
+  const loadProductTrends = useCallback(async () => {
     try {
       const trends: ProductTrendData[] = [];
       const today = Date.now();
@@ -457,7 +452,12 @@ export default function CPUTrendsTab({
     } catch (err) {
       console.error('Failed to load product trends:', err);
     }
-  };
+  }, [dateRange, selectedProducts, productCPUData, invoices, categoryFilter, variantFilter, vendorFilter, laborFilter, categories, products]);
+
+  // Load trend data when dependencies change
+  useEffect(() => {
+    loadProductTrends();
+  }, [loadProductTrends]);
 
   /**
    * Handle sort column change
