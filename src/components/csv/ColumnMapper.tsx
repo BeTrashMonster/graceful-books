@@ -6,7 +6,7 @@
  * WCAG 2.1 AA compliant.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { ColumnMapping, MappingSuggestion, CSVEntityType } from '../../types/csv.types';
 import styles from './ColumnMapper.module.css';
 
@@ -56,6 +56,12 @@ export function ColumnMapper({
     setMappings(initialMappings);
   }, [suggestions]);
 
+  // Get confidence for a suggestion
+  const getSuggestionConfidence = useCallback((csvColumn: string): number => {
+    const suggestion = suggestions.find((s) => s.csvColumn === csvColumn);
+    return suggestion?.confidence ?? 0;
+  }, [suggestions]);
+
   // Notify parent when mappings change
   useEffect(() => {
     const columnMappings: ColumnMapping[] = Array.from(mappings.entries()).map(([csvColumn, entityField]) => ({
@@ -64,13 +70,7 @@ export function ColumnMapper({
       confidence: getSuggestionConfidence(csvColumn),
     }));
     onMappingsChange(columnMappings);
-  }, [mappings, onMappingsChange]);
-
-  // Get confidence for a suggestion
-  const getSuggestionConfidence = (csvColumn: string): number => {
-    const suggestion = suggestions.find((s) => s.csvColumn === csvColumn);
-    return suggestion?.confidence ?? 0;
-  };
+  }, [mappings, onMappingsChange, getSuggestionConfidence]);
 
   // Handle mapping change
   const handleMappingChange = (csvColumn: string, entityField: string) => {

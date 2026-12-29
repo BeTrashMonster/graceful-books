@@ -12,7 +12,7 @@
  * - Click product card to open Recipe Builder
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from '../core/Button';
 import { FrozenGuardButton } from '../frozen/FrozenGuardButton';
 import { db } from '../../db/database';
@@ -80,7 +80,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Load products
-  const loadProducts = async () => {
+  const loadProducts = useCallback(async () => {
     if (!companyId) return;
 
     try {
@@ -168,11 +168,11 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId]);
 
   useEffect(() => {
     loadProducts();
-  }, [companyId]);
+  }, [loadProducts]);
 
   // Load card colors from localStorage
   useEffect(() => {
@@ -258,7 +258,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
     return () => {
       window.removeEventListener('cpg-data-updated', handleDataUpdate as EventListener);
     };
-  }, [companyId]);
+  }, [loadProducts]);
 
   // Listen for external edit product requests (from RecipeBuilder "View batch units" link)
   useEffect(() => {

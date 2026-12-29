@@ -297,8 +297,8 @@ interface Account {
 
 The application has two Dexie databases:
 
-1. **TreasureChest** (`src/store/database.ts`) - Main bookkeeping application
-2. **GracefulBooksDB** (`src/db/database.ts`) - CPU (Product Costing) tool
+1. **TreasureChest** (`src/db/database.ts`) - CPG Tool (Product Costing) - in beta with real users
+2. **GracefulBooksDB** (`src/store/database.ts`) - Bookkeeping Suite - unfinished, no users yet
 
 Both databases use types from `src/types/database.types.ts`.
 

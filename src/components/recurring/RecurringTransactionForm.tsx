@@ -10,7 +10,7 @@
  * - End date options (specific date, after N occurrences, never)
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { format } from 'date-fns';
 import { Input } from '../forms/Input';
 import { Label } from '../forms/Label';
@@ -79,22 +79,7 @@ export function RecurringTransactionForm({
   // Validation error state
   const [validationError, setValidationError] = useState<string>('');
 
-  // Update preview whenever rule changes
-  useEffect(() => {
-    try {
-      const rule = buildRecurrenceRule();
-      const newPreview = getRecurrencePreview(rule, 5);
-      const newDescription = getRecurrenceDescription(rule);
-      setPreview(newPreview);
-      setDescription(newDescription);
-    } catch (error) {
-      logger.error('Error generating recurrence preview', { error });
-      setPreview(null);
-      setDescription('Invalid recurrence rule');
-    }
-  }, [frequency, interval, startDate, endType, endDate, occurrenceCount, dayOfMonth]);
-
-  const buildRecurrenceRule = (): RecurrenceRule => {
+  const buildRecurrenceRule = useCallback((): RecurrenceRule => {
     const rule: RecurrenceRule = {
       frequency,
       interval,
@@ -116,7 +101,22 @@ export function RecurringTransactionForm({
     }
 
     return rule;
-  };
+  }, [frequency, interval, startDate, endType, endDate, occurrenceCount, dayOfMonth]);
+
+  // Update preview whenever rule changes
+  useEffect(() => {
+    try {
+      const rule = buildRecurrenceRule();
+      const newPreview = getRecurrencePreview(rule, 5);
+      const newDescription = getRecurrenceDescription(rule);
+      setPreview(newPreview);
+      setDescription(newDescription);
+    } catch (error) {
+      logger.error('Error generating recurrence preview', { error });
+      setPreview(null);
+      setDescription('Invalid recurrence rule');
+    }
+  }, [buildRecurrenceRule]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

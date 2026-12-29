@@ -17,7 +17,7 @@
  * - WCAG 2.1 AA compliance
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { nanoid } from 'nanoid';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
@@ -126,6 +126,7 @@ export function CategoryManager({
         });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- editingCategory intentionally excluded to prevent re-triggering
   }, [preSelectedCategoryId, categories]);
 
   // Delete a conversion

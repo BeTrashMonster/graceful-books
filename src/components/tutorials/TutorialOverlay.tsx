@@ -226,6 +226,7 @@ export function TutorialOverlay({
       setHighlightedElement(null);
       setSpotlightRect(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- step.element and step.onShow are the specific properties needed
   }, [step.element, step.onShow]);
 
   // Calculate tooltip position

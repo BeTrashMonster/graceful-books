@@ -5,7 +5,7 @@
  * when subscription is paused.
  */
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { getSubscription } from '../services/billing.api';
 import type { Subscription } from '../services/billing.api';
 
@@ -35,7 +35,7 @@ export function SubscriptionProvider({ children }: SubscriptionProviderProps) {
    * Load subscription status
    * Skips API call on admin routes to avoid token type conflicts
    */
-  const loadSubscription = async () => {
+  const loadSubscription = useCallback(async () => {
     // Skip on admin routes - admin uses different auth token type
     if (isAdminRoute) {
       setIsLoading(false);
@@ -69,7 +69,7 @@ export function SubscriptionProvider({ children }: SubscriptionProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [isAdminRoute]);
 
   /**
    * Refresh subscription (call after pause/resume/etc)
@@ -90,7 +90,7 @@ export function SubscriptionProvider({ children }: SubscriptionProviderProps) {
 
     window.addEventListener('subscription-updated', handleSubscriptionUpdate);
     return () => window.removeEventListener('subscription-updated', handleSubscriptionUpdate);
-  }, []);
+  }, [loadSubscription]);
 
   /**
    * Check if user has an active subscription (trial or active)

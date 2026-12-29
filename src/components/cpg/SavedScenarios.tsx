@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '../core/Button';
 import { Loading } from '../feedback/Loading';
 import { ErrorMessage } from '../feedback/ErrorMessage';
@@ -41,11 +41,7 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
   // Get formatting functions from context (respects user decimal settings)
   const { formatCurrency: formatCurrencyFromContext } = useCPGSettingsContext();
 
-  useEffect(() => {
-    loadData();
-  }, [companyId]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -71,7 +67,11 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const getDistributorName = (distributorId: string): string => {
     const distributor = distributors.find((d) => d.id === distributorId);

@@ -5,7 +5,7 @@
  * Includes quick-add flow for creating new roles on-the-fly.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../../modals/Modal';
 import { Input } from '../../forms/Input';
 import { Button } from '../../core/Button';
@@ -64,14 +64,7 @@ export function LaborAssignmentModal({
   const [quickAddHourlyRate, setQuickAddHourlyRate] = useState('20.00');
   const [quickAddSubmitting, setQuickAddSubmitting] = useState(false);
 
-  // Load data
-  useEffect(() => {
-    if (isOpen) {
-      loadData();
-    }
-  }, [isOpen, productId, companyId]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     if (!companyId) return;
 
     try {
@@ -87,7 +80,14 @@ export function LaborAssignmentModal({
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId, productId, service]);
+
+  // Load data
+  useEffect(() => {
+    if (isOpen) {
+      loadData();
+    }
+  }, [isOpen, loadData]);
 
   const handleAddAssignment = () => {
     setEditingAssignment(null);

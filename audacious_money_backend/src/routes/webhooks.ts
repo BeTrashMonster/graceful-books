@@ -25,23 +25,6 @@ import { PostmarkBasePayloadSchema, isKnownRecordType, type PostmarkBasePayload 
 const webhooks = new Hono();
 
 /**
- * DEBUG: Check if webhook secret is loaded
- * TODO: Remove this in production
- */
-webhooks.get('/stripe/debug', async (c) => {
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  return c.json({
-    secretConfigured: !!webhookSecret,
-    secretPrefix: webhookSecret ? webhookSecret.substring(0, 10) + '...' : null,
-    secretSuffix: webhookSecret ? '...' + webhookSecret.substring(webhookSecret.length - 5) : null,
-    secretLength: webhookSecret ? webhookSecret.length : 0,
-    startsWithQuote: webhookSecret ? webhookSecret[0] === '"' || webhookSecret[0] === "'" : false,
-    endsWithQuote: webhookSecret ? webhookSecret[webhookSecret.length - 1] === '"' || webhookSecret[webhookSecret.length - 1] === "'" : false,
-    hasWhitespace: webhookSecret ? webhookSecret !== webhookSecret.trim() : false,
-  });
-});
-
-/**
  * Stripe webhook endpoint
  *
  * SECURITY: This endpoint must be accessible without authentication

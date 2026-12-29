@@ -6,7 +6,7 @@
  * Requirements: I5 - Barter/Trade Transactions (Nice)
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type {
   CreateBarterTransactionRequest,
   BarterTransactionValidationResult,
@@ -72,14 +72,7 @@ export function BarterEntry({
     (acc) => acc.type === 'EXPENSE' || acc.type === 'COGS' || acc.type === 'OTHER_EXPENSE'
   );
 
-  // Validate on field changes
-  useEffect(() => {
-    if (goodsReceivedFMV && goodsProvidedFMV) {
-      validateFMV();
-    }
-  }, [goodsReceivedFMV, goodsProvidedFMV]);
-
-  const validateFMV = () => {
+  const validateFMV = useCallback(() => {
     try {
       const receivedFMV = parseFloat(goodsReceivedFMV || '0');
       const providedFMV = parseFloat(goodsProvidedFMV || '0');
@@ -138,7 +131,14 @@ export function BarterEntry({
         fmv_difference_percentage: '0.00',
       });
     }
-  };
+  }, [goodsReceivedFMV, goodsProvidedFMV, fmvBasis]);
+
+  // Validate on field changes
+  useEffect(() => {
+    if (goodsReceivedFMV && goodsProvidedFMV) {
+      validateFMV();
+    }
+  }, [goodsReceivedFMV, goodsProvidedFMV, validateFMV]);
 
   const handleSave = async () => {
     if (!validation || !validation.is_valid) {

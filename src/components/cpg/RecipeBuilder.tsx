@@ -287,7 +287,7 @@ export function RecipeBuilder({
     };
 
     calculateCosts();
-  }, [components, categories, savedConversions]); // Re-calculate when conversions are saved
+  }, [components, categories, savedConversions, companyId]); // Re-calculate when conversions are saved
 
   // Check unit mismatches for all components when loaded or when conversions change
   useEffect(() => {

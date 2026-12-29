@@ -274,18 +274,18 @@ const GoalCardWrapper: React.FC<{
 }> = ({ goal, onClick, onUpdate: _onUpdate }) => {
   const [cardData, setCardData] = useState<GoalCardData | null>(null);
 
-  useEffect(() => {
-    loadCardData();
-  }, [goal.id]);
-
-  const loadCardData = async () => {
+  const loadCardData = useCallback(async () => {
     try {
       const data = await goalProgressService.getGoalCardData(goal.id);
       setCardData(data);
     } catch (error) {
       console.error('Failed to load goal card data:', error);
     }
-  };
+  }, [goal.id]);
+
+  useEffect(() => {
+    loadCardData();
+  }, [loadCardData]);
 
   if (!cardData) {
     return <div className={styles.cardLoading}>Loading...</div>;

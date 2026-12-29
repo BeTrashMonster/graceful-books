@@ -14,7 +14,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   getWorkshop,
@@ -60,17 +60,7 @@ export default function WorkshopEnrollmentsPage() {
   // Email modal
   const [showEmailModal, setShowEmailModal] = useState(false);
 
-  useEffect(() => {
-    if (workshopId) {
-      loadData();
-    }
-  }, [workshopId]);
-
-  useEffect(() => {
-    filterAndSortEnrollments();
-  }, [enrollments, searchTerm, statusFilter, sortField, sortDirection]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     if (!workshopId) return;
 
     setLoading(true);
@@ -90,9 +80,9 @@ export default function WorkshopEnrollmentsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [workshopId]);
 
-  const filterAndSortEnrollments = () => {
+  const filterAndSortEnrollments = useCallback(() => {
     let filtered = [...enrollments];
 
     // Apply search filter
@@ -146,7 +136,17 @@ export default function WorkshopEnrollmentsPage() {
     });
 
     setFilteredEnrollments(filtered);
-  };
+  }, [enrollments, searchTerm, statusFilter, sortField, sortDirection]);
+
+  useEffect(() => {
+    if (workshopId) {
+      loadData();
+    }
+  }, [workshopId, loadData]);
+
+  useEffect(() => {
+    filterAndSortEnrollments();
+  }, [filterAndSortEnrollments]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -841,13 +841,7 @@ function EnrollmentDetailModal({ enrollment, onClose, onUpdate: _onUpdate }: Enr
   const [emailTracking, setEmailTracking] = useState<EmailTrackingData | null>(null);
   const [loadingEmailTracking, setLoadingEmailTracking] = useState(false);
 
-  useEffect(() => {
-    if (enrollment) {
-      loadEmailTracking();
-    }
-  }, [enrollment]);
-
-  const loadEmailTracking = async () => {
+  const loadEmailTracking = useCallback(async () => {
     if (!enrollment) return;
 
     setLoadingEmailTracking(true);
@@ -862,7 +856,13 @@ function EnrollmentDetailModal({ enrollment, onClose, onUpdate: _onUpdate }: Enr
     } finally {
       setLoadingEmailTracking(false);
     }
-  };
+  }, [enrollment]);
+
+  useEffect(() => {
+    if (enrollment) {
+      loadEmailTracking();
+    }
+  }, [enrollment, loadEmailTracking]);
 
   return (
     <div className={styles.modalOverlay} onClick={onClose}>

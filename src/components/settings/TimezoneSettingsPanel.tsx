@@ -5,7 +5,7 @@
  * Timezone is auto-detected from billing address but can be overridden here.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardHeader, CardBody } from '../ui/Card';
 import { Button } from '../core/Button';
 import { Alert } from '../feedback/ErrorMessage';
@@ -76,19 +76,7 @@ export function TimezoneSettingsPanel() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load current timezone
-  useEffect(() => {
-    if (userIdentifier) {
-      loadCurrentTimezone();
-    } else {
-      // Set browser timezone as fallback
-      const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      setCurrentTimezone(detected);
-      setSelectedTimezone(detected);
-    }
-  }, [userIdentifier]);
-
-  const loadCurrentTimezone = async () => {
+  const loadCurrentTimezone = useCallback(async () => {
     if (!userIdentifier) return;
     try {
       const users = await db.users.where('email').equals(userIdentifier).toArray();
@@ -112,7 +100,19 @@ export function TimezoneSettingsPanel() {
       setCurrentTimezone(detected);
       setSelectedTimezone(detected);
     }
-  };
+  }, [userIdentifier]);
+
+  // Load current timezone
+  useEffect(() => {
+    if (userIdentifier) {
+      loadCurrentTimezone();
+    } else {
+      // Set browser timezone as fallback
+      const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      setCurrentTimezone(detected);
+      setSelectedTimezone(detected);
+    }
+  }, [userIdentifier, loadCurrentTimezone]);
 
   const handleSave = async () => {
     if (!userIdentifier) {

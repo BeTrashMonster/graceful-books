@@ -13,7 +13,7 @@
  * - WCAG 2.1 AA accessible
  */
 
-import { type FC, useState, useEffect } from 'react'
+import { type FC, useState, useEffect, useCallback } from 'react'
 import { ReceiptUpload } from '../receipts/ReceiptUpload'
 import { ReceiptGallery } from '../receipts/ReceiptGallery'
 import { ReceiptViewer } from '../receipts/ReceiptViewer'
@@ -49,13 +49,7 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
   const [uploadError, setUploadError] = useState<string | undefined>()
   const [uploadSuccess, setUploadSuccess] = useState<string | undefined>()
 
-  // Load receipts on mount
-  useEffect(() => {
-    loadReceipts()
-    loadTransactions()
-  }, [companyId])
-
-  const loadReceipts = async () => {
+  const loadReceipts = useCallback(async () => {
     setIsLoading(true)
     try {
       const result = await getReceipts(companyId)
@@ -67,7 +61,13 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [companyId])
+
+  // Load receipts on mount
+  useEffect(() => {
+    loadReceipts()
+    loadTransactions()
+  }, [loadReceipts])
 
   const loadTransactions = async () => {
     // Mock transactions - in real app this would call queryTransactions

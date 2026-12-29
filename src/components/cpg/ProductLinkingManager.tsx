@@ -19,7 +19,7 @@
  * - Must have COGS and Inventory accounts
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '../core/Button';
 import { Select } from '../forms/Select';
 import { Modal } from '../modals/Modal';
@@ -65,11 +65,7 @@ export function ProductLinkingManager({ companyId, categories }: ProductLinkingM
   const [selectedCOGSAccountId, setSelectedCOGSAccountId] = useState('');
   const [selectedInventoryAccountId, setSelectedInventoryAccountId] = useState('');
 
-  useEffect(() => {
-    loadData();
-  }, [companyId]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
@@ -139,7 +135,12 @@ export function ProductLinkingManager({ companyId, categories }: ProductLinkingM
     } finally {
       setIsLoading(false);
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedCOGSAccountId/selectedInventoryAccountId are intentionally excluded to prevent loops
+  }, [companyId, categories]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const handleCreateLink = async () => {
     setError(null);

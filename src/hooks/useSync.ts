@@ -93,7 +93,8 @@ export function useSync(config?: Partial<SyncConfig>): UseSyncReturn {
       client.destroy();
       clientRef.current = null;
     };
-  }, []); // Empty deps - only run once
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- config intentionally excluded to prevent re-initialization
+  }, []);
 
   // Sync action
   const sync = useCallback(async (): Promise<SyncResult> => {

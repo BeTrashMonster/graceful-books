@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { db } from '../../../db';
@@ -39,46 +39,7 @@ export function PromoTrackerTab() {
   const [selectedPromoForComplete, setSelectedPromoForComplete] = useState<CPGSalesPromo | null>(null);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
-  // Load promos on mount and when companyId changes
-  useEffect(() => {
-    loadPromos();
-
-    // Listen for data updates (e.g., when promos are added/edited)
-    const handleDataUpdate = () => {
-      console.log('🔔 PromoTrackerTab: Heard cpg-data-updated event, reloading promos');
-      loadPromos();
-    };
-
-    // Listen for feature toggles (e.g., when Promos feature is reactivated)
-    const handleFeatureUpdate = () => {
-      console.log('🔔 PromoTrackerTab: Heard feature-preferences-updated event, reloading promos');
-      loadPromos();
-    };
-
-    window.addEventListener('cpg-data-updated', handleDataUpdate);
-    window.addEventListener('feature-preferences-updated', handleFeatureUpdate);
-
-    return () => {
-      window.removeEventListener('cpg-data-updated', handleDataUpdate);
-      window.removeEventListener('feature-preferences-updated', handleFeatureUpdate);
-    };
-  }, [companyId]);
-
-  // Close export menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (exportMenuOpen && !(event.target as Element).closest(`.${styles.exportButtonContainer}`)) {
-        setExportMenuOpen(false);
-      }
-    };
-
-    if (exportMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [exportMenuOpen]);
-
-  const loadPromos = async () => {
+  const loadPromos = useCallback(async () => {
     console.log('📊 PromoTrackerTab: loadPromos called, companyId:', companyId);
 
     if (!companyId) {
@@ -111,7 +72,46 @@ export function PromoTrackerTab() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId]);
+
+  // Load promos on mount and when companyId changes
+  useEffect(() => {
+    loadPromos();
+
+    // Listen for data updates (e.g., when promos are added/edited)
+    const handleDataUpdate = () => {
+      console.log('🔔 PromoTrackerTab: Heard cpg-data-updated event, reloading promos');
+      loadPromos();
+    };
+
+    // Listen for feature toggles (e.g., when Promos feature is reactivated)
+    const handleFeatureUpdate = () => {
+      console.log('🔔 PromoTrackerTab: Heard feature-preferences-updated event, reloading promos');
+      loadPromos();
+    };
+
+    window.addEventListener('cpg-data-updated', handleDataUpdate);
+    window.addEventListener('feature-preferences-updated', handleFeatureUpdate);
+
+    return () => {
+      window.removeEventListener('cpg-data-updated', handleDataUpdate);
+      window.removeEventListener('feature-preferences-updated', handleFeatureUpdate);
+    };
+  }, [loadPromos]);
+
+  // Close export menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (exportMenuOpen && !(event.target as Element).closest(`.${styles.exportButtonContainer}`)) {
+        setExportMenuOpen(false);
+      }
+    };
+
+    if (exportMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [exportMenuOpen]);
 
   const getFilteredPromos = (): CPGSalesPromo[] => {
     let filtered = [...promos];

@@ -5,7 +5,7 @@
  * Can be used with or without owner's pay data
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '../core/Button';
 import { db } from '../../db/database';
 import { LaborRoleService } from '../../services/cpg/laborRole.service';
@@ -68,19 +68,7 @@ export function ProductImpactAnalysis({
   });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadProducts();
-  }, [companyId]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(`productImpactAnalysis_testUnits_${companyId}`, JSON.stringify(testUnits));
-    } catch (err) {
-      console.error('Error saving test units:', err);
-    }
-  }, [testUnits, companyId]);
-
-  const loadProducts = async () => {
+  const loadProducts = useCallback(async () => {
     try {
       setLoading(true);
       const allProducts = await db.cpgFinishedProducts
@@ -94,7 +82,19 @@ export function ProductImpactAnalysis({
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(`productImpactAnalysis_testUnits_${companyId}`, JSON.stringify(testUnits));
+    } catch (err) {
+      console.error('Error saving test units:', err);
+    }
+  }, [testUnits, companyId]);
 
   if (loading) {
     return <div className={styles.loading}>Loading products...</div>;
@@ -186,7 +186,7 @@ function ProductImpactContent({
 
   const hasOwnerData = owners.length > 0 && calculateBreakEven && calculateScenario;
 
-  const loadProductData = async (_forceReload = false) => {
+  const loadProductData = useCallback(async (_forceReload = false) => {
     try {
       setLoading(true);
       const data: Record<string, { price: string; cpu: string; laborCostPerUnit: string }> = {};
@@ -243,11 +243,11 @@ function ProductImpactContent({
     } finally {
       setLoading(false);
     }
-  };
+  }, [products, companyId]);
 
   useEffect(() => {
     loadProductData(true);
-  }, [products, companyId, dataVersion]);
+  }, [loadProductData, dataVersion]);
 
   // Reload product data when any related data changes
   useEffect(() => {
