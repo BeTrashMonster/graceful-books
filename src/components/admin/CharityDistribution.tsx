@@ -9,7 +9,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   getDistributionsForMonth,
   markPaymentSent,
@@ -40,12 +40,7 @@ export function CharityDistribution({
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showOverdueOnly, setShowOverdueOnly] = useState(false);
 
-  // Load distributions
-  useEffect(() => {
-    loadDistributions();
-  }, [month, showOverdueOnly]);
-
-  const loadDistributions = async () => {
+  const loadDistributions = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -69,7 +64,12 @@ export function CharityDistribution({
     } finally {
       setLoading(false);
     }
-  };
+  }, [month, showOverdueOnly]);
+
+  // Load distributions
+  useEffect(() => {
+    loadDistributions();
+  }, [loadDistributions]);
 
   const handleMarkAsSent = (distribution: Distribution) => {
     setSelectedDistribution(distribution);

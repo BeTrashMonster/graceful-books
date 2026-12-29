@@ -9,7 +9,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   generateMonthlyReport,
   exportReportToCSV,
@@ -35,14 +35,7 @@ export function MonthlyDistributionReport() {
     is_balanced: boolean;
   } | null>(null);
 
-  // Load report when month changes
-  useEffect(() => {
-    if (selectedMonth) {
-      loadReport();
-    }
-  }, [selectedMonth]);
-
-  const loadReport = async () => {
+  const loadReport = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -62,7 +55,14 @@ export function MonthlyDistributionReport() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedMonth]);
+
+  // Load report when month changes
+  useEffect(() => {
+    if (selectedMonth) {
+      loadReport();
+    }
+  }, [selectedMonth, loadReport]);
 
   const handleCreateDistributions = async () => {
     setLoading(true);

@@ -12,7 +12,7 @@
  * - 7-year enforcement indicator
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import type {
   RetentionPolicy,
   RetentionEntityType,
@@ -62,23 +62,7 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
 
   const isAdmin = userRole === 'admin';
 
-  // Load policies and statistics
-  useEffect(() => {
-    if (!isAdmin) return;
-    loadData();
-  }, [companyId, isAdmin]);
-
-  // Check if user is admin - must come after all hooks
-  if (!isAdmin) {
-    return (
-      <div className={styles.unauthorized}>
-        <h2>Access Denied</h2>
-        <p>Only administrators can configure retention policies.</p>
-      </div>
-    );
-  }
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -98,7 +82,23 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
+
+  // Load policies and statistics
+  useEffect(() => {
+    if (!isAdmin) return;
+    loadData();
+  }, [companyId, isAdmin, loadData]);
+
+  // Check if user is admin - must come after all hooks
+  if (!isAdmin) {
+    return (
+      <div className={styles.unauthorized}>
+        <h2>Access Denied</h2>
+        <p>Only administrators can configure retention policies.</p>
+      </div>
+    );
+  }
 
   const handleSavePolicy = async () => {
     if (!editingPolicy) return;

@@ -9,7 +9,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Charity, CharityStatus } from '../../types/database.types';
 import {
   getAllCharities,
@@ -34,12 +34,7 @@ export function CharityList({ statusFilter, onCharityUpdated, refreshTrigger }: 
   const [selectedCharity, setSelectedCharity] = useState<Charity | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load charities
-  useEffect(() => {
-    loadCharities();
-  }, [statusFilter, searchTerm, refreshTrigger]);
-
-  const loadCharities = async () => {
+  const loadCharities = useCallback(async () => {
     setIsLoading(true);
     try {
       const filters: CharityFilterOptions = {
@@ -53,7 +48,12 @@ export function CharityList({ statusFilter, onCharityUpdated, refreshTrigger }: 
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [statusFilter, searchTerm]);
+
+  // Load charities
+  useEffect(() => {
+    loadCharities();
+  }, [loadCharities, refreshTrigger]);
 
   const handleCharityClick = (charity: Charity) => {
     setSelectedCharity(charity);
