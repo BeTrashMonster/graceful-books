@@ -77,9 +77,9 @@ export const TransactionDetailEdit: FC<TransactionDetailEditProps> = ({
     return new Map(accounts.map(a => [a.id, a]))
   }, [accounts])
 
-  const getAccount = (accountId: string): Account | undefined => {
+  const getAccount = useCallback((accountId: string): Account | undefined => {
     return accountMap.get(accountId)
-  }
+  }, [accountMap])
 
   // Account options for select
   const accountOptions = useMemo(() => {

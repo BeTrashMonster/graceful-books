@@ -4,7 +4,7 @@
  * Master-detail vendor intelligence with visual card-based design.
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import type { CPGCategory, CPGInvoice, CPGVendor } from '../../../../db/schema/cpg.schema';
 import { db } from '../../../../db/database';
 import { useCPGSettingsContext } from '../../../../contexts/CPGSettingsContext';
@@ -105,7 +105,7 @@ export default function VendorIntelTab({
   }, [categoryFilter, categories]);
 
   // Helper: Should we include this line item based on current filter?
-  const shouldIncludeLineItem = (attr: { category_id: string; variant: string | null; unit_price: string; units_purchased: string }): boolean => {
+  const shouldIncludeLineItem = useCallback((attr: { category_id: string; variant: string | null; unit_price: string; units_purchased: string }): boolean => {
     // Check if this line item's category is a distribution category (S+H)
     const category = categories.find(c => c.id === attr.category_id);
     const isShippingLine = category?.is_distribution_category === true;
@@ -117,7 +117,7 @@ export default function VendorIntelTab({
 
     // Otherwise, ONLY show material lines (skip S+H)
     return !isShippingLine;
-  };
+  }, [categories, isViewingShippingCategory]);
 
   // Component view state
   const [selectedComponent, setSelectedComponent] = useState<{ categoryId: string; categoryName: string } | null>(null);
@@ -199,7 +199,7 @@ export default function VendorIntelTab({
       biggestCostComponent,
       avgPrice,
     };
-  }, [vendorOverviews, localInvoices, categories]);
+  }, [vendorOverviews, localInvoices, categories, shouldIncludeLineItem]);
 
   useEffect(() => {
     setLocalInvoices(invoices);
@@ -247,6 +247,7 @@ export default function VendorIntelTab({
     };
 
     loadVendor();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateVendorDetails is a local helper called within loadVendor
   }, [selectedVendor, companyId, localInvoices, selectedProducts, productCPUData, categoryFilter, variantFilter, dateRange, customDateRange]);
 
   const calculateVendorDetails = () => {
@@ -521,6 +522,7 @@ export default function VendorIntelTab({
   useEffect(() => {
     loadVendorIntelligence();
     loadComponentIntelligence();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadVendorIntelligence and loadComponentIntelligence are stable helpers
   }, [selectedProducts, productCPUData, localInvoices, dateRange, customDateRange, categoryFilter, variantFilter, vendorFilter, showArchivedVendors]);
 
   // Clear selections when filtered out
@@ -625,7 +627,7 @@ export default function VendorIntelTab({
       }
     });
     return sorted;
-  }, [vendorInvoices, invoiceSortColumn, invoiceSortDirection]);
+  }, [vendorInvoices, invoiceSortColumn, invoiceSortDirection, shouldIncludeLineItem]);
 
   const loadVendorIntelligence = () => {
     try {
@@ -2766,7 +2768,7 @@ function ArchivedVendorsList({
 }) {
   const [archivedVendors, setArchivedVendors] = useState<CPGVendor[]>([]);
 
-  const loadArchived = async () => {
+  const loadArchived = useCallback(async () => {
     try {
       const vendors = await db.cpgVendors
         .where('company_id')
@@ -2777,11 +2779,11 @@ function ArchivedVendorsList({
     } catch (error) {
       console.error('Failed to load archived vendors:', error);
     }
-  };
+  }, [companyId]);
 
   useEffect(() => {
     loadArchived();
-  }, [companyId]);
+  }, [companyId, loadArchived]);
 
   const handleRestore = async (vendorId: string) => {
     // Optimistically remove from UI

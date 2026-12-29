@@ -273,7 +273,7 @@ export function PromoDetailsForm({
       }
     };
     loadLaborRoles();
-  }, [companyId]);
+  }, [companyId, laborRoleService]);
 
   // Sync form state with initialData when it changes (for edit mode)
   const isInitialMount = useRef(true);

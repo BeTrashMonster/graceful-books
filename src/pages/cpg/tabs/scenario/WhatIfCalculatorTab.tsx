@@ -389,7 +389,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
     } finally {
       setLoading(false);
     }
-  }, [companyId, distributors, laborRoleService, deviceId]);
+  }, [companyId, distributors, laborRoleService]);
 
   useEffect(() => {
     loadInitialData();
@@ -471,7 +471,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
     } catch (err) {
       console.error('Error auto-populating products:', err);
     }
-  }, [selectedDistributorId, selectedPromoId, companyId, allProducts, promosList]);
+  }, [selectedDistributorId, selectedPromoId, companyId, allProducts]);
 
   useEffect(() => {
     autoPopulateProducts();

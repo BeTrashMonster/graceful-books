@@ -61,7 +61,7 @@ export default function Reconciliation() {
     };
 
     loadData();
-  }, [accountId]);
+  }, [accountId, authCompanyId]);
 
   const handleStartReconciliation = () => {
     setShowWizard(true);
