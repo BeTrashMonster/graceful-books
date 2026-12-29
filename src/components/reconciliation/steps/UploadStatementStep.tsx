@@ -99,7 +99,7 @@ export function UploadStatementStep({
         setProgress('');
       }
     },
-    [accountId, companyId, onStatementParsed]
+    [companyId, onStatementParsed]
   );
 
   const handleDrop = useCallback(

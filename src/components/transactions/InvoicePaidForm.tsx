@@ -255,7 +255,7 @@ export function InvoicePaidForm({
     filtered.sort((a, b) => b.date.getTime() - a.date.getTime())
 
     return filtered
-  }, [transactions, customers, customerMap, amountSearch, showDeposits, selectedInvoices, selectedCustomerIds])
+  }, [transactions, customerMap, amountSearch, showDeposits, selectedInvoices, selectedCustomerIds])
 
   // Get customers that have open invoices
   const customersWithInvoices = useMemo(() => {

@@ -277,7 +277,7 @@ export function BillPaidForm({
     filtered.sort((a, b) => b.date.getTime() - a.date.getTime())
 
     return filtered
-  }, [transactions, vendors, vendorMap, selectedVendorIds, amountSearch, showExpenses, selectedBills])
+  }, [transactions, vendorMap, selectedVendorIds, amountSearch, showExpenses, selectedBills])
 
   // Get vendors that have open bills
   const vendorsWithBills = useMemo(() => {
