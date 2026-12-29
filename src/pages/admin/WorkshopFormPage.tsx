@@ -4,7 +4,7 @@
  * Create or edit educational workshop cohorts
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toZonedTime as _toZonedTime, formatInTimeZone } from 'date-fns-tz';
 import styles from './WorkshopFormPage.module.css';
@@ -88,13 +88,7 @@ export default function WorkshopFormPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isEditing) {
-      loadWorkshop();
-    }
-  }, [id]);
-
-  const loadWorkshop = async () => {
+  const loadWorkshop = useCallback(async () => {
     setLoading(true);
     try {
       // Get admin token from sessionStorage
@@ -190,7 +184,13 @@ export default function WorkshopFormPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    if (isEditing) {
+      loadWorkshop();
+    }
+  }, [isEditing, loadWorkshop]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
