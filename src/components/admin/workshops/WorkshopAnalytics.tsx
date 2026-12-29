@@ -15,7 +15,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   LineChart,
   Line,
@@ -64,11 +64,7 @@ export default function WorkshopAnalytics({ workshopId }: WorkshopAnalyticsProps
     endDate: '',
   });
 
-  useEffect(() => {
-    loadAnalytics();
-  }, [workshopId, dateRange]);
-
-  const loadAnalytics = async () => {
+  const loadAnalytics = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -89,7 +85,11 @@ export default function WorkshopAnalytics({ workshopId }: WorkshopAnalyticsProps
     } finally {
       setLoading(false);
     }
-  };
+  }, [workshopId, dateRange]);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
 
   const handleExport = () => {
     if (!analytics) return;

@@ -14,7 +14,7 @@
  * @module components/backup/DataRecoveryModal
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { retrieveDirectoryHandle, storeDirectoryHandle } from '../../services/backup/FileSystemBackup';
 import styles from './DataRecoveryModal.module.css';
 
@@ -39,11 +39,7 @@ export function DataRecoveryModal({ onRestore, onDismiss }: DataRecoveryModalPro
   const [error, setError] = useState<string | null>(null);
   const [needsFolderSelection, setNeedsFolderSelection] = useState(false);
 
-  useEffect(() => {
-    loadAvailableBackups();
-  }, []);
-
-  async function loadAvailableBackups(dirHandle?: FileSystemDirectoryHandle) {
+  const loadAvailableBackups = useCallback(async (dirHandle?: FileSystemDirectoryHandle) => {
     try {
       // Try to get directory handle from storage or use provided one
       const handle = dirHandle || await retrieveDirectoryHandle();
@@ -95,7 +91,11 @@ export function DataRecoveryModal({ onRestore, onDismiss }: DataRecoveryModalPro
       setError('Could not access backup folder');
       setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    loadAvailableBackups();
+  }, [loadAvailableBackups]);
 
   async function handleSelectFolder() {
     try {
