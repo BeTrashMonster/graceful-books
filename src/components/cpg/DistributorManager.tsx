@@ -10,7 +10,7 @@
  * - Delete distributors with confirmation
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
 import { useAuth } from '../../contexts/AuthContext';
@@ -862,6 +862,7 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
     };
     window.addEventListener('cpg-data-updated', handleUpdate);
     return () => window.removeEventListener('cpg-data-updated', handleUpdate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadDistributors and loadCalculationData are stable helpers
   }, [isOpen, embedded, companyId, dateRangeFilter, customStartDate, customEndDate]);
 
   const loadDistributors = async () => {

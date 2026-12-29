@@ -10,7 +10,7 @@
  * Per Group D3: CPG-Specific Reporting
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 import { ReportExportButton } from '../../../components/cpg/reports/ReportExportButton';
@@ -31,19 +31,7 @@ export default function DistributionCostReport() {
   const [allDistributors, setAllDistributors] = useState<CPGDistributor[]>([]);
   const [selectedDistributorIds, setSelectedDistributorIds] = useState<string[]>([]);
 
-  useEffect(() => {
-    loadDistributors();
-  }, [companyId]);
-
-  useEffect(() => {
-    if (selectedDistributorIds.length > 0) {
-      loadComparison();
-    } else {
-      setComparison(null);
-    }
-  }, [selectedDistributorIds]);
-
-  const loadDistributors = async () => {
+  const loadDistributors = useCallback(async () => {
     if (!companyId) return;
 
     try {
@@ -63,9 +51,9 @@ export default function DistributionCostReport() {
       console.error('Failed to load distributors:', err);
       setError('Failed to load distributors. Please try again.');
     }
-  };
+  }, [companyId]);
 
-  const loadComparison = async () => {
+  const loadComparison = useCallback(async () => {
     if (!companyId || selectedDistributorIds.length === 0) return;
 
     setIsLoading(true);
@@ -80,7 +68,19 @@ export default function DistributionCostReport() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId, selectedDistributorIds]);
+
+  useEffect(() => {
+    loadDistributors();
+  }, [loadDistributors]);
+
+  useEffect(() => {
+    if (selectedDistributorIds.length > 0) {
+      loadComparison();
+    } else {
+      setComparison(null);
+    }
+  }, [selectedDistributorIds, loadComparison]);
 
   const handleDistributorToggle = (distributorId: string) => {
     setSelectedDistributorIds((prev) => {

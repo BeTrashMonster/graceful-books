@@ -159,14 +159,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     loadDistributors();
   }, [companyId]);
 
-  // Load distributor trend data
-  useEffect(() => {
-    if (companyId && selectedDistributor !== 'all') {
-      loadDistributorTrend();
-    }
-  }, [companyId, selectedDistributor, dateRange, customStartDate, customEndDate, includeDrafts, showComparison, compareDistributor]);
-
-  const loadDistributorTrend = async () => {
+  const loadDistributorTrend = useCallback(async () => {
     if (!companyId || selectedDistributor === 'all') {
       setDistributorTrend(null);
       setCompareDistributorTrend(null);
@@ -234,7 +227,14 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId, selectedDistributor, dateRange, customStartDate, customEndDate, includeDrafts, showComparison, compareDistributor]);
+
+  // Load distributor trend data
+  useEffect(() => {
+    if (companyId && selectedDistributor !== 'all') {
+      loadDistributorTrend();
+    }
+  }, [companyId, selectedDistributor, loadDistributorTrend]);
 
   // Helper functions
   const formatDate = (timestamp: number): string => {

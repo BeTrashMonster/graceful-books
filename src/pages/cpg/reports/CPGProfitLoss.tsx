@@ -11,7 +11,7 @@
  * Per Group D3: CPG-Specific Reporting
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 import { ReportDateRangePicker, DateRange } from '../../../components/cpg/reports/ReportDateRangePicker';
@@ -37,11 +37,7 @@ export default function CPGProfitLoss() {
     return { startDate: start, endDate: end, label: 'Last 30 Days' };
   });
 
-  useEffect(() => {
-    loadReport();
-  }, [companyId, dateRange]);
-
-  const loadReport = async () => {
+  const loadReport = useCallback(async () => {
     if (!companyId) return;
 
     setIsLoading(true);
@@ -60,7 +56,11 @@ export default function CPGProfitLoss() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId, dateRange]);
+
+  useEffect(() => {
+    loadReport();
+  }, [loadReport]);
 
   const formatPercentage = (value: number): string => {
     return `${value.toFixed(2)}%`;

@@ -168,7 +168,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
     } finally {
       setIsLoading(false);
     }
-  }, [companyId]);
+  }, [companyId, laborService]);
 
   useEffect(() => {
     loadProducts();
