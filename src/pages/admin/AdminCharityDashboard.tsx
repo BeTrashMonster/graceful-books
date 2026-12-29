@@ -13,7 +13,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CharityStatus as _CharityStatus } from '../../types/database.types';
 import type {
@@ -46,11 +46,7 @@ export default function AdminCharityDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
-
-  const loadDashboardData = async () => {
+  const loadDashboardData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -73,7 +69,11 @@ export default function AdminCharityDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
 
   const handleRefresh = () => {
     loadDashboardData();

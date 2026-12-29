@@ -16,7 +16,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toZonedTime } from 'date-fns-tz';
 import styles from './WorkshopsPage.module.css';
@@ -59,11 +59,7 @@ export default function WorkshopsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadWorkshops();
-  }, [statusFilter]);
-
-  const loadWorkshops = async () => {
+  const loadWorkshops = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -96,7 +92,11 @@ export default function WorkshopsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadWorkshops();
+  }, [statusFilter, loadWorkshops]);
 
   const handleCreateWorkshop = () => {
     navigate('/admin/workshops/new');
