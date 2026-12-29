@@ -9,7 +9,7 @@
  * - Delete account
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SubscriptionStatusCard } from '../components/billing/SubscriptionStatusCard';
 import { PaymentMethodCard } from '../components/billing/PaymentMethodCard';
@@ -31,11 +31,7 @@ export default function Billing() {
   const [error, setError] = useState<string | null>(null);
 
   // Load billing data
-  useEffect(() => {
-    loadBillingData();
-  }, []);
-
-  const loadBillingData = async () => {
+  const loadBillingData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -69,7 +65,11 @@ export default function Billing() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadBillingData();
+  }, [loadBillingData]);
 
   /**
    * Handle subscription status change (pause/resume)

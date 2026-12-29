@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PinIcon } from '../../components/common/PinIcon';
 import { useTabPinning } from '../../hooks/useTabPinning';
@@ -221,7 +221,7 @@ export default function Distribution() {
   useEffect(() => {
     loadDistributors();
     loadPaymentAccounts();
-  }, [companyId]);
+  }, [loadDistributors, loadPaymentAccounts]);
 
   // Listen for data updates from modals (e.g., distributor added/edited)
   useEffect(() => {
@@ -236,14 +236,14 @@ export default function Distribution() {
     return () => {
       window.removeEventListener('cpg-data-updated', handleDataUpdate as EventListener);
     };
-  }, [companyId]);
+  }, [loadDistributors]);
 
   // Load calculation from URL parameter (for editing)
   useEffect(() => {
     if (calculationParam && distributors.length > 0) {
       loadCalculationFromUrl(calculationParam);
     }
-  }, [calculationParam, distributors]);
+  }, [calculationParam, distributors, loadCalculationFromUrl]);
 
   // Warn before closing/refreshing if there are unsaved results
   useEffect(() => {
@@ -268,7 +268,7 @@ export default function Distribution() {
     }
   }, [selectedDistributorId, distributors]);
 
-  const loadDistributors = async () => {
+  const loadDistributors = useCallback(async () => {
     if (!companyId) return;
     try {
       setLoading(true);
@@ -286,9 +286,9 @@ export default function Distribution() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
 
-  const loadPaymentAccounts = async () => {
+  const loadPaymentAccounts = useCallback(async () => {
     if (!companyId) return;
     try {
       // Check if they have Chart of Accounts (bookkeeping side)
@@ -344,9 +344,9 @@ export default function Distribution() {
       setPaymentAccounts([]);
       setHasChartOfAccounts(false);
     }
-  };
+  }, [companyId]);
 
-  const loadCalculationFromUrl = async (calculationId: string) => {
+  const loadCalculationFromUrl = useCallback(async (calculationId: string) => {
     try {
       setLoading(true);
       const calculation = await db.cpgDistributionCalculations.get(calculationId);
@@ -467,7 +467,7 @@ export default function Distribution() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   const handleCreateDistributor = async (data: DistributorFormData) => {
     if (!companyId || !deviceId) return;

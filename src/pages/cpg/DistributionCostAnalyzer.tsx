@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { DistributorSelector } from '../../components/cpg/DistributorSelector';
 import { DistributorProfileForm } from '../../components/cpg/DistributorProfileForm';
 import { DistributionCalculatorForm } from '../../components/cpg/DistributionCalculatorForm';
@@ -107,21 +107,7 @@ export default function DistributionCostAnalyzer() {
   }, [showAddDistributorModal, showEditDistributorModal]);
 
   // Load distributors
-  useEffect(() => {
-    loadDistributors();
-  }, []);
-
-  // Update selected distributor when selection changes
-  useEffect(() => {
-    if (selectedDistributorId) {
-      const distributor = distributors.find((d) => d.id === selectedDistributorId);
-      setSelectedDistributor(distributor || null);
-    } else {
-      setSelectedDistributor(null);
-    }
-  }, [selectedDistributorId, distributors]);
-
-  const loadDistributors = async () => {
+  const loadDistributors = useCallback(async () => {
     if (!companyId) return;
     try {
       setLoading(true);
@@ -139,7 +125,21 @@ export default function DistributionCostAnalyzer() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
+
+  useEffect(() => {
+    loadDistributors();
+  }, [loadDistributors]);
+
+  // Update selected distributor when selection changes
+  useEffect(() => {
+    if (selectedDistributorId) {
+      const distributor = distributors.find((d) => d.id === selectedDistributorId);
+      setSelectedDistributor(distributor || null);
+    } else {
+      setSelectedDistributor(null);
+    }
+  }, [selectedDistributorId, distributors]);
 
   const handleCreateDistributor = async (data: DistributorFormData) => {
     if (!companyId || !deviceId) return;

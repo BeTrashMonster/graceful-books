@@ -5,7 +5,7 @@
  * Includes date selection, educational content, and PDF export.
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Breadcrumbs } from '../components/navigation/Breadcrumbs'
 import { BalanceSheetReport } from '../components/reports/BalanceSheetReport'
 import { ReportDatePicker } from '../components/reports/ReportDatePicker'
@@ -24,11 +24,7 @@ export default function BalanceSheet() {
   const [education] = useState<BalanceSheetEducation>(getBalanceSheetEducation())
 
   // Load balance sheet data
-  useEffect(() => {
-    loadBalanceSheet()
-  }, [asOfDate])
-
-  const loadBalanceSheet = async () => {
+  const loadBalanceSheet = useCallback(async () => {
     setIsLoading(true)
     setError(null)
 
@@ -52,7 +48,11 @@ export default function BalanceSheet() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [asOfDate])
+
+  useEffect(() => {
+    loadBalanceSheet()
+  }, [loadBalanceSheet])
 
   const handleDateChange = (date: Date) => {
     setAsOfDate(date)
