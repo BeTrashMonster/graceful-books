@@ -19,7 +19,7 @@ import { Select } from '../forms/Select'
 import { VendorSelect } from '../vendors/VendorSelect'
 import { AccountAutocomplete } from '../accounts/AccountAutocomplete'
 import { VendorModal } from '../vendors/VendorModal'
-import { useNewLineItem } from '../../hooks/useTransactions'
+import { createNewLineItem } from '../../hooks/useTransactions'
 import { toCents } from '../../utils/money'
 import styles from './ExpenseForm.module.css'
 
@@ -364,7 +364,7 @@ export function ExpenseForm({
     // Add category lines (debits) - convert dollars to cents for storage
     for (const catLine of validLines) {
       journalLines.push({
-        ...useNewLineItem(),
+        ...createNewLineItem(),
         accountId: catLine.categoryId,
         debit: toCents(parseFloat(catLine.amount)),
         credit: 0,
@@ -377,7 +377,7 @@ export function ExpenseForm({
       // Bill: Credit Accounts Payable
       if (accountsPayableAccount) {
         journalLines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: accountsPayableAccount.id,
           debit: 0,
           credit: toCents(amountNum),
@@ -388,7 +388,7 @@ export function ExpenseForm({
       // Expense/Check: Credit payment account
       if (paidFromAccount) {
         journalLines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: paidFromAccount,
           debit: 0,
           credit: toCents(amountNum),

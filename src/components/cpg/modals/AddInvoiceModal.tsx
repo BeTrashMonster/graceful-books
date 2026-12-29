@@ -60,17 +60,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
   console.log('AddInvoiceModal - Extracted values:', { companyId, deviceId });
   const { formatCurrency } = useCPGSettingsContext();
 
-  // Type guard - component requires a valid company ID
-  if (!companyId) {
-    return (
-      <div className={styles.modal}>
-        <div className={styles.modalContent}>
-          <p>No company selected. Please select a company first.</p>
-          <button type="button" onClick={onClose}>Close</button>
-        </div>
-      </div>
-    );
-  }
+  // ALL hooks must come before any conditional returns
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceDate, setInvoiceDate] = useState(() => {
     const today = new Date();
@@ -281,6 +271,19 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
 
     loadInvoiceData();
   }, [isOpen, invoiceId, companyId]);
+
+  // Type guard - component requires a valid company ID
+  // Must come after all hooks
+  if (!companyId) {
+    return (
+      <div className={styles.modal}>
+        <div className={styles.modalContent}>
+          <p>No company selected. Please select a company first.</p>
+          <button type="button" onClick={onClose}>Close</button>
+        </div>
+      </div>
+    );
+  }
 
   const addCostItem = () => {
     setCostItems(prev => [

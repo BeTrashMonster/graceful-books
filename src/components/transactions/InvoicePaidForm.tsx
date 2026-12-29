@@ -15,7 +15,7 @@ import type { JournalEntry, Account, Contact } from '../../types'
 import { AccountType, TransactionType, TransactionStatus } from '../../types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
-import { useNewLineItem } from '../../hooks/useTransactions'
+import { createNewLineItem } from '../../hooks/useTransactions'
 import { toCents, fromCents } from '../../utils/money'
 import styles from './InvoicePaidForm.module.css'
 
@@ -420,7 +420,7 @@ export function InvoicePaidForm({
       // Credit Accounts Receivable (reduce asset)
       if (accountsReceivable) {
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: accountsReceivable.id,
           debit: 0,
           credit: amountCents,
@@ -436,7 +436,7 @@ export function InvoicePaidForm({
       const amountCents = toCents(Math.abs(amountDollars))
 
       lines.push({
-        ...useNewLineItem(),
+        ...createNewLineItem(),
         accountId: disc.categoryId,
         debit: amountDollars < 0 ? amountCents : 0,
         credit: amountDollars > 0 ? amountCents : 0,
@@ -446,7 +446,7 @@ export function InvoicePaidForm({
 
     // Debit bank account for total payment received
     lines.push({
-      ...useNewLineItem(),
+      ...createNewLineItem(),
       accountId: paymentAccountId,
       debit: toCents(paymentAmountNum),
       credit: 0,

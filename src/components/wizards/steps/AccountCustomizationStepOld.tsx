@@ -46,25 +46,15 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [currentPart])
 
-  if (!template) {
-    return (
-      <div className={styles.error}>
-        <p>No template selected. Please go back and select a template.</p>
-        <Button variant="outline" onClick={onBack}>
-          Back
-        </Button>
-      </div>
-    )
-  }
-
   const handleToggleAccount = useCallback((index: number) => {
+    if (!template) return
     const updated = [...customizations]
     updated[index] = {
       ...updated[index]!,
       isIncluded: !updated[index]!.isIncluded,
     }
     onUpdate(updated)
-  }, [customizations, onUpdate])
+  }, [customizations, onUpdate, template])
 
   const handleUpdateName = useCallback((index: number, name: string) => {
     const updated = [...customizations]
@@ -145,6 +135,18 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
 
     return { part1, part2, part3, part4, part5, part6 }
   }, [template, customizations])
+
+  // Early return for missing template - must come after all hooks
+  if (!template) {
+    return (
+      <div className={styles.error}>
+        <p>No template selected. Please go back and select a template.</p>
+        <Button variant="outline" onClick={onBack}>
+          Back
+        </Button>
+      </div>
+    )
+  }
 
   const includedCount = customizations.filter((c) => c.isIncluded).length
 

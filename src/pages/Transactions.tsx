@@ -15,7 +15,7 @@ import { BillPaidForm } from '../components/transactions/BillPaidForm'
 import { InvoicePaidForm } from '../components/transactions/InvoicePaidForm'
 import { RecentActivityTable } from '../components/transactions/RecentActivityTable'
 import { Modal } from '../components/modals/Modal'
-import { useTransactions, useNewTransaction } from '../hooks/useTransactions'
+import { useTransactions, createBlankTransaction } from '../hooks/useTransactions'
 import { markTransactionsConsolidated, voidTransaction } from '../store/transactions'
 import { useAccounts } from '../hooks/useAccounts'
 import { useVendors } from '../hooks/useVendors'
@@ -388,7 +388,7 @@ export default function Transactions() {
     if (!type) return
     setSelectedType(type)
     setSelectedSecondaryAction(null)
-    const newTransaction = useNewTransaction(activeCompanyId, activeUserId)
+    const newTransaction = createBlankTransaction(activeCompanyId, activeUserId)
     setCurrentTransaction(newTransaction)
     clearError()
   }
@@ -449,7 +449,7 @@ export default function Transactions() {
 
   const handleOpenAdvanced = () => {
     setShowAdvancedForm(true)
-    const newTransaction = useNewTransaction(activeCompanyId, activeUserId)
+    const newTransaction = createBlankTransaction(activeCompanyId, activeUserId)
     setCurrentTransaction(newTransaction)
     clearError()
   }

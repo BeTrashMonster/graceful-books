@@ -73,21 +73,11 @@ export function UserActivityDashboard() {
   } | null>(null)
   const [expandedActivity, setExpandedActivity] = useState<string | null>(null)
 
-  // Admin role check
-  if (role !== 'admin') {
-    return (
-      <div className={styles.accessDenied} role="alert">
-        <h2>Access Restricted</h2>
-        <p>
-          This area is only available to administrators. If you need to review user activity,
-          please contact your system administrator.
-        </p>
-      </div>
-    )
-  }
+  const isAdmin = role === 'admin'
 
   // Load user activities
   const loadActivities = useCallback(async () => {
+    if (!isAdmin) return
     if (!userCompanyId) {
       setError('Company information is required to view user activity.')
       setIsLoading(false)
@@ -157,15 +147,17 @@ export function UserActivityDashboard() {
     } finally {
       setIsLoading(false)
     }
-  }, [userCompanyId, filters])
+  }, [userCompanyId, filters, isAdmin])
 
   // Load activities on mount and when filters change
   useEffect(() => {
+    if (!isAdmin) return
     loadActivities()
-  }, [loadActivities])
+  }, [loadActivities, isAdmin])
 
   // Apply search and pagination
   useEffect(() => {
+    if (!isAdmin) return
     let filtered = [...activities]
 
     // Apply search query
@@ -198,7 +190,20 @@ export function UserActivityDashboard() {
     const paginated = filtered.slice(startIndex, endIndex)
 
     setDisplayActivities(paginated)
-  }, [activities, filters.searchQuery, pagination.currentPage, pagination.pageSize])
+  }, [activities, filters.searchQuery, pagination.currentPage, pagination.pageSize, isAdmin])
+
+  // Admin role check - must come after all hooks
+  if (!isAdmin) {
+    return (
+      <div className={styles.accessDenied} role="alert">
+        <h2>Access Restricted</h2>
+        <p>
+          This area is only available to administrators. If you need to review user activity,
+          please contact your system administrator.
+        </p>
+      </div>
+    )
+  }
 
   // Handle filter changes
   const handleFilterChange = (key: keyof ActivityFilters, value: string) => {

@@ -90,23 +90,11 @@ export function BackupPermissions({
   const [savingUserId, setSavingUserId] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
-  // Admin role check
-  if (!isAdmin) {
-    return (
-      <div className={styles.accessDenied} role="alert">
-        <h2>Access Restricted</h2>
-        <p>
-          This area is only available to administrators. If you need access to backup permissions
-          management, please contact your system administrator.
-        </p>
-      </div>
-    )
-  }
-
   /**
    * Load backup permissions for all company users
    */
   const loadPermissions = useCallback(async () => {
+    if (!isAdmin) return
     if (!companyId) {
       setError('Company ID is required to load permissions.')
       setIsLoading(false)
@@ -192,12 +180,26 @@ export function BackupPermissions({
     } finally {
       setIsLoading(false)
     }
-  }, [companyId])
+  }, [companyId, isAdmin])
 
   // Load permissions on mount
   useEffect(() => {
+    if (!isAdmin) return
     loadPermissions()
-  }, [loadPermissions])
+  }, [loadPermissions, isAdmin])
+
+  // Admin role check - must come after all hooks
+  if (!isAdmin) {
+    return (
+      <div className={styles.accessDenied} role="alert">
+        <h2>Access Restricted</h2>
+        <p>
+          This area is only available to administrators. If you need access to backup permissions
+          management, please contact your system administrator.
+        </p>
+      </div>
+    )
+  }
 
   /**
    * Toggle email backup permission for a user

@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useTransactions, useNewTransaction, useNewLineItem } from './useTransactions'
+import { useTransactions, createBlankTransaction, createNewLineItem } from './useTransactions'
 import type { JournalEntry } from '../types'
 import { TransactionStatus } from '../types/database.types'
 
@@ -513,10 +513,10 @@ describe('useTransactions', () => {
   })
 })
 
-describe('useNewTransaction', () => {
+describe('createBlankTransaction', () => {
   it('should create a new blank transaction', () => {
     const { result } = renderHook(() =>
-      useNewTransaction('comp-1', 'user-1')
+      createBlankTransaction('comp-1', 'user-1')
     )
 
     expect(result.current.id).toBeDefined()
@@ -527,13 +527,13 @@ describe('useNewTransaction', () => {
   })
 })
 
-describe('useNewLineItem', () => {
+describe('createNewLineItem', () => {
   it('should create a new blank line item', () => {
-    const { result } = renderHook(() => useNewLineItem())
+    const lineItem = createNewLineItem()
 
-    expect(result.current.id).toBeDefined()
-    expect(result.current.accountId).toBe('')
-    expect(result.current.debit).toBe(0)
-    expect(result.current.credit).toBe(0)
+    expect(lineItem.id).toBeDefined()
+    expect(lineItem.accountId).toBe('')
+    expect(lineItem.debit).toBe(0)
+    expect(lineItem.credit).toBe(0)
   })
 })

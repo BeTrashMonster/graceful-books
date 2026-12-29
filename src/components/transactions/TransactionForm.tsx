@@ -12,7 +12,7 @@ import { TransactionStatus } from '../../types'
 import { LineItemInput, LineItemHeader } from './LineItemInput'
 import { TransactionSummary } from './TransactionSummary'
 import { Input } from '../forms/Input'
-import { useNewLineItem } from '../../hooks/useTransactions'
+import { createNewLineItem } from '../../hooks/useTransactions'
 import { validateLineItem } from '../../utils/transactionValidation'
 
 export interface TransactionFormProps {
@@ -75,7 +75,7 @@ export function TransactionForm({
   }
 
   const handleAddLine = () => {
-    const newLine = useNewLineItem()
+    const newLine = createNewLineItem()
     onChange({
       ...transaction,
       lines: [...transaction.lines, newLine],

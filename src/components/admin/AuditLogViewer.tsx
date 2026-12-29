@@ -74,18 +74,11 @@ export function AuditLogViewer() {
   const [verificationResult, setVerificationResult] = useState<ChainVerificationResult | null>(null)
   const [isVerifying, setIsVerifying] = useState(false)
 
-  // Admin role check
-  if (role !== 'admin') {
-    return (
-      <div className={styles.accessDenied} role="alert">
-        <h2>Access Restricted</h2>
-        <p>This area is only available to administrators. If you need access to audit logs, please contact your system administrator.</p>
-      </div>
-    )
-  }
+  const isAdmin = role === 'admin'
 
   // Load audit logs
   const loadLogs = useCallback(async () => {
+    if (!isAdmin) return
     if (!filters.companyId) {
       setError('Please select a company to view audit logs.')
       setIsLoading(false)
@@ -179,30 +172,42 @@ export function AuditLogViewer() {
     } finally {
       setIsLoading(false)
     }
-  }, [filters])
+  }, [filters, isAdmin])
 
   // Update paginated logs when allLogs or pagination changes
   useEffect(() => {
+    if (!isAdmin) return
     const startIndex = (pagination.currentPage - 1) * pagination.pageSize
     const endIndex = startIndex + pagination.pageSize
     setLogs(allLogs.slice(startIndex, endIndex))
-  }, [allLogs, pagination.currentPage, pagination.pageSize])
+  }, [allLogs, pagination.currentPage, pagination.pageSize, isAdmin])
 
   // Load logs on mount and when filters change
   useEffect(() => {
+    if (!isAdmin) return
     loadLogs()
-  }, [loadLogs])
+  }, [loadLogs, isAdmin])
 
   // Auto-refresh every 30 seconds if enabled
   useEffect(() => {
-    if (!autoRefresh) return
+    if (!isAdmin || !autoRefresh) return
 
     const interval = setInterval(() => {
       loadLogs()
     }, 30000) // 30 seconds
 
     return () => clearInterval(interval)
-  }, [autoRefresh, loadLogs])
+  }, [autoRefresh, loadLogs, isAdmin])
+
+  // Admin role check - must come after all hooks
+  if (!isAdmin) {
+    return (
+      <div className={styles.accessDenied} role="alert">
+        <h2>Access Restricted</h2>
+        <p>This area is only available to administrators. If you need access to audit logs, please contact your system administrator.</p>
+      </div>
+    )
+  }
 
   // Verify audit chain integrity
   const handleVerifyIntegrity = async () => {

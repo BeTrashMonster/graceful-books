@@ -10,7 +10,7 @@ import type { JournalEntry, Account } from '../../types'
 import { AccountType, TransactionStatus } from '../../types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
-import { useNewLineItem } from '../../hooks/useTransactions'
+import { createNewLineItem } from '../../hooks/useTransactions'
 import { toCents, fromCents } from '../../utils/money'
 import styles from './SimpleTransactionForm.module.css'
 
@@ -201,14 +201,14 @@ export function SimpleTransactionForm({
         // Spent money: DR Expense, CR Bank Account
         if (!category || !fromAccount) return
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: category, // Expense account (debit)
           debit: amountCents,
           credit: 0,
           memo: description,
         })
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: fromAccount, // Bank account (credit)
           debit: 0,
           credit: amountCents,
@@ -220,14 +220,14 @@ export function SimpleTransactionForm({
         // Received money: DR Bank Account, CR Income
         if (!category || !toAccount) return
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: toAccount, // Bank account (debit)
           debit: amountCents,
           credit: 0,
           memo: description,
         })
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: category, // Income account (credit)
           debit: 0,
           credit: amountCents,
@@ -239,14 +239,14 @@ export function SimpleTransactionForm({
         // Transfer: DR To Account, CR From Account
         if (!fromAccount || !toAccount) return
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: toAccount, // To account (debit)
           debit: amountCents,
           credit: 0,
           memo: description,
         })
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: fromAccount, // From account (credit)
           debit: 0,
           credit: amountCents,
@@ -258,14 +258,14 @@ export function SimpleTransactionForm({
         // Paid credit card: DR Credit Card (liability), CR Bank Account
         if (!category || !fromAccount) return
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: category, // Credit card account (debit - reduces liability)
           debit: amountCents,
           credit: 0,
           memo: description,
         })
         lines.push({
-          ...useNewLineItem(),
+          ...createNewLineItem(),
           accountId: fromAccount, // Bank account (credit)
           debit: 0,
           credit: amountCents,

@@ -416,9 +416,10 @@ export function useTransactions(): UseTransactionsReturn {
 }
 
 /**
- * Helper hook to create a new blank transaction
+ * Helper function to create a new blank transaction template
+ * Note: This is NOT a hook - it's a factory function. Named without "use" prefix.
  */
-export function useNewTransaction(companyId: string, userId: string): JournalEntry {
+export function createBlankTransaction(companyId: string, userId: string): JournalEntry {
   return {
     id: nanoid(),
     companyId,
@@ -432,9 +433,10 @@ export function useNewTransaction(companyId: string, userId: string): JournalEnt
 }
 
 /**
- * Helper hook to create a new blank line item
+ * Helper function to create a new blank line item
+ * Note: This is NOT a hook - it's a factory function. Named without "use" prefix.
  */
-export function useNewLineItem(): JournalEntryLine {
+export function createNewLineItem(): JournalEntryLine {
   return {
     id: nanoid(),
     accountId: '',

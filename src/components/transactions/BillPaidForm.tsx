@@ -16,7 +16,7 @@ import { AccountType, TransactionType, TransactionStatus } from '../../types'
 import type { Vendor } from '../../types/vendor.types'
 import { Input } from '../forms/Input'
 import { Select } from '../forms/Select'
-import { useNewLineItem } from '../../hooks/useTransactions'
+import { createNewLineItem } from '../../hooks/useTransactions'
 import { toCents, fromCents } from '../../utils/money'
 import styles from './BillPaidForm.module.css'
 
@@ -486,7 +486,7 @@ export function BillPaidForm({
           const expenseLines = bill.transaction.lines.filter(l => l.debit > 0)
           expenseLines.forEach(expLine => {
             lines.push({
-              ...useNewLineItem(),
+              ...createNewLineItem(),
               accountId: expLine.accountId,
               debit: expLine.debit,
               credit: 0,
@@ -501,7 +501,7 @@ export function BillPaidForm({
         // Debit Accounts Payable (reduce liability)
         if (accountsPayable) {
           lines.push({
-            ...useNewLineItem(),
+            ...createNewLineItem(),
             accountId: accountsPayable.id,
             debit: amountCents,
             credit: 0,
@@ -519,7 +519,7 @@ export function BillPaidForm({
       const amountCents = toCents(Math.abs(amountDollars))
 
       lines.push({
-        ...useNewLineItem(),
+        ...createNewLineItem(),
         accountId: disc.categoryId,
         debit: amountDollars > 0 ? amountCents : 0,
         credit: amountDollars < 0 ? amountCents : 0,
@@ -535,7 +535,7 @@ export function BillPaidForm({
     // Only add cash credit line if there's new cash being spent (> 1 cent)
     if (newCashCreditCents > 1) {
       lines.push({
-        ...useNewLineItem(),
+        ...createNewLineItem(),
         accountId: paymentAccountId,
         debit: 0,
         credit: newCashCreditCents,

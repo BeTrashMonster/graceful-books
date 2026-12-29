@@ -22,7 +22,7 @@ import { Modal } from '../modals/Modal'
 import { ExpenseForm } from '../transactions/ExpenseForm'
 import { BillPaidForm } from '../transactions/BillPaidForm'
 import { BillsExportModal } from './BillsExportModal'
-import { useTransactions, useNewTransaction } from '../../hooks/useTransactions'
+import { useTransactions, createBlankTransaction } from '../../hooks/useTransactions'
 import { useAccounts } from '../../hooks/useAccounts'
 import { useVendors } from '../../hooks/useVendors'
 import { useAuth } from '../../contexts/AuthContext'
@@ -542,7 +542,7 @@ export const VendorBills: FC<VendorBillsProps> = ({
 
   // Handler to open the new bill modal
   const handleNewBill = () => {
-    const newTransaction = useNewTransaction(companyId, activeUserId)
+    const newTransaction = createBlankTransaction(companyId, activeUserId)
     setCurrentTransaction(newTransaction)
     setShowBillModal(true)
   }

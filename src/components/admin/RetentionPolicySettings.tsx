@@ -60,8 +60,16 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
     description: string;
   } | null>(null);
 
-  // Check if user is admin
-  if (userRole !== 'admin') {
+  const isAdmin = userRole === 'admin';
+
+  // Load policies and statistics
+  useEffect(() => {
+    if (!isAdmin) return;
+    loadData();
+  }, [companyId, isAdmin]);
+
+  // Check if user is admin - must come after all hooks
+  if (!isAdmin) {
     return (
       <div className={styles.unauthorized}>
         <h2>Access Denied</h2>
@@ -69,11 +77,6 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
       </div>
     );
   }
-
-  // Load policies and statistics
-  useEffect(() => {
-    loadData();
-  }, [companyId]);
 
   const loadData = async () => {
     setLoading(true);

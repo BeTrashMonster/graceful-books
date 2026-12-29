@@ -21,7 +21,7 @@ vi.mock('../hooks/useTransactions', () => ({
     setCurrentTransaction: vi.fn(),
     clearError: vi.fn(),
   }),
-  useNewTransaction: () => ({
+  createBlankTransaction: () => ({
     id: 'new-1',
     companyId: 'comp-1',
     date: new Date(),
@@ -31,7 +31,7 @@ vi.mock('../hooks/useTransactions', () => ({
     createdAt: new Date(),
     updatedAt: new Date(),
   }),
-  useNewLineItem: () => ({
+  createNewLineItem: () => ({
     id: 'line-1',
     accountId: '',
     debit: 0,
