@@ -298,7 +298,7 @@ export async function getChecklists(
       collection = collection.filter((c) => !c.is_archived);
     }
 
-    let checklists = await collection.toArray();
+    const checklists = await collection.toArray();
 
     // Sort
     checklists.sort((a, b) => {

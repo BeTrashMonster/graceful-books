@@ -3,6 +3,9 @@ import clsx from 'clsx'
 import { Button } from '../core/Button'
 import styles from './ReceiptUpload.module.css'
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'application/pdf']
+
 export interface ReceiptUploadProps {
   /**
    * Callback when file is selected
@@ -56,9 +59,6 @@ export const ReceiptUpload = ({
 }: ReceiptUploadProps) => {
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
-  const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'application/pdf']
 
   const validateFile = useCallback((file: File): string | null => {
     if (!ACCEPTED_TYPES.includes(file.type)) {

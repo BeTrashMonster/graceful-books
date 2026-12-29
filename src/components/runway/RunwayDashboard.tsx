@@ -12,7 +12,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import type {
   RunwayCalculation,
   RunwayCalculationMethod,
@@ -49,11 +49,7 @@ export const RunwayDashboard: React.FC<RunwayDashboardProps> = ({
   const [selectedDateRange, setSelectedDateRange] = useState<RunwayDateRangePreset>('last-365-days')
   const [showMethodInfo, setShowMethodInfo] = useState(false)
 
-  useEffect(() => {
-    loadRunwayData()
-  }, [companyId, selectedMethod, selectedDateRange])
-
-  async function loadRunwayData() {
+  const loadRunwayData = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -74,7 +70,11 @@ export const RunwayDashboard: React.FC<RunwayDashboardProps> = ({
       setError('Oops! We had trouble calculating your runway. Please try again.')
       setLoading(false)
     }
-  }
+  }, [companyId, selectedMethod, selectedDateRange, targetMonths])
+
+  useEffect(() => {
+    loadRunwayData()
+  }, [loadRunwayData])
 
   function formatRunwayMonths(months: number | null): string {
     if (months === null) {

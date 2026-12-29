@@ -97,7 +97,6 @@ export default function AdminDashboard() {
   const getAdminSession = () => {
     const sessionData = sessionStorage.getItem('graceful_books_admin_session');
     if (!sessionData) {
-      navigate('/admin/login');
       return null;
     }
     return JSON.parse(sessionData);
@@ -105,16 +104,24 @@ export default function AdminDashboard() {
 
   const session = getAdminSession();
 
+  // Redirect to login if no session
+  useEffect(() => {
+    if (!session) {
+      navigate('/admin/login');
+    }
+  }, [session, navigate]);
+
   // Fetch users and products
   useEffect(() => {
     const fetchData = async () => {
-      if (!session) return;
+      const currentSession = getAdminSession();
+      if (!currentSession) return;
 
       try {
         // Fetch users
         const usersResponse = await fetch(`${API_URL}/admin/users`, {
           headers: {
-            'Authorization': `Bearer ${session.token}`,
+            'Authorization': `Bearer ${currentSession.token}`,
           },
         });
 
@@ -129,7 +136,7 @@ export default function AdminDashboard() {
         // Fetch CPG launch signups
         const cpgSignupsResponse = await fetch(`${API_URL}/admin/cpg-launch-signups`, {
           headers: {
-            'Authorization': `Bearer ${session.token}`,
+            'Authorization': `Bearer ${currentSession.token}`,
           },
         });
 
@@ -143,7 +150,7 @@ export default function AdminDashboard() {
         const tagParam = tagFilter ? `?tag=${tagFilter}` : '';
         const allSignupsResponse = await fetch(`${API_URL}/admin/all-signups${tagParam}`, {
           headers: {
-            'Authorization': `Bearer ${session.token}`,
+            'Authorization': `Bearer ${currentSession.token}`,
           },
         });
 
