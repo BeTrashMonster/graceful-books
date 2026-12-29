@@ -17,7 +17,7 @@
  * - BackupService - manual backup creation and download
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Card, CardHeader, CardBody } from '../ui/Card'
 import { Button } from '../core/Button'
 import { Alert } from '../feedback/ErrorMessage'
@@ -109,16 +109,10 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
   const [showBackupModal, setShowBackupModal] = useState(false)
   const [hasPassphrase, setHasPassphrase] = useState(false)
 
-  // Load backup status and history on mount
-  useEffect(() => {
-    console.log('🔄 DataSafetyPanel mounted, loading backup data...')
-    loadBackupData()
-  }, [companyId])
-
   /**
    * Load backup status and history
    */
-  const loadBackupData = async () => {
+  const loadBackupData = useCallback(async () => {
     setLoading(true)
     setError(null)
 
@@ -166,7 +160,13 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
     } finally {
       setLoading(false)
     }
-  }
+  }, [companyId])
+
+  // Load backup status and history on mount
+  useEffect(() => {
+    console.log('🔄 DataSafetyPanel mounted, loading backup data...')
+    loadBackupData()
+  }, [loadBackupData])
 
   /**
    * Handle folder selection for backups

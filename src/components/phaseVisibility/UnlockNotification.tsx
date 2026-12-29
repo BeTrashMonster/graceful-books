@@ -10,7 +10,7 @@
  * - WCAG 2.1 AA: Accessible notifications
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import type { FeatureId } from '../../features/phaseVisibility/types';
 import { getFeatureMetadata } from '../../features/phaseVisibility/visibilityRules';
 import './UnlockNotification.css';
@@ -58,6 +58,14 @@ export function UnlockNotification({
 
   const metadata = getFeatureMetadata(featureId);
 
+  const handleDismiss = useCallback(() => {
+    setIsExiting(true);
+    setTimeout(() => {
+      setIsVisible(false);
+      onDismiss();
+    }, 300); // Match CSS animation duration
+  }, [onDismiss]);
+
   // Auto-dismiss after duration
   useEffect(() => {
     if (show && duration > 0) {
@@ -67,7 +75,7 @@ export function UnlockNotification({
 
       return () => clearTimeout(timer);
     }
-  }, [show, duration]);
+  }, [show, duration, handleDismiss]);
 
   // Sync with show prop
   useEffect(() => {
@@ -76,14 +84,6 @@ export function UnlockNotification({
       setIsExiting(false);
     }
   }, [show]);
-
-  const handleDismiss = () => {
-    setIsExiting(true);
-    setTimeout(() => {
-      setIsVisible(false);
-      onDismiss();
-    }, 300); // Match CSS animation duration
-  };
 
   const handleExplore = () => {
     if (onExplore) {
@@ -193,6 +193,14 @@ export function UnlockNotificationBatch({
   const [isVisible, setIsVisible] = useState(show);
   const [isExiting, setIsExiting] = useState(false);
 
+  const handleDismiss = useCallback(() => {
+    setIsExiting(true);
+    setTimeout(() => {
+      setIsVisible(false);
+      onDismiss();
+    }, 300);
+  }, [onDismiss]);
+
   // Auto-dismiss after duration
   useEffect(() => {
     if (show && duration > 0) {
@@ -202,7 +210,7 @@ export function UnlockNotificationBatch({
 
       return () => clearTimeout(timer);
     }
-  }, [show, duration]);
+  }, [show, duration, handleDismiss]);
 
   // Sync with show prop
   useEffect(() => {
@@ -211,14 +219,6 @@ export function UnlockNotificationBatch({
       setIsExiting(false);
     }
   }, [show]);
-
-  const handleDismiss = () => {
-    setIsExiting(true);
-    setTimeout(() => {
-      setIsVisible(false);
-      onDismiss();
-    }, 300);
-  };
 
   if (!isVisible || featureIds.length === 0) {
     return null;

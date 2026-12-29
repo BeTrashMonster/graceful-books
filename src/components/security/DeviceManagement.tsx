@@ -11,7 +11,7 @@
  * Task: S5-6: Session Security Hardening
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { DeviceSessionInfo } from '../../auth/sessionSecurity.types';
 import {
   getDeviceSessionsForManagement,
@@ -48,15 +48,10 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = ({
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loggingOutAll, setLoggingOutAll] = useState(false);
 
-  // Load sessions on mount
-  useEffect(() => {
-    loadSessions();
-  }, [userId, companyId, currentSessionId]);
-
   /**
    * Load active sessions for user
    */
-  const loadSessions = async () => {
+  const loadSessions = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -77,7 +72,12 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, companyId, currentSessionId]);
+
+  // Load sessions on mount
+  useEffect(() => {
+    loadSessions();
+  }, [loadSessions]);
 
   /**
    * Revoke a specific session

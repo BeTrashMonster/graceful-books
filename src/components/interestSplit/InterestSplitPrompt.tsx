@@ -10,7 +10,7 @@
  * - WCAG 2.1 AA Compliance
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
 import { Input } from '../forms/Input';
@@ -95,17 +95,10 @@ export const InterestSplitPrompt = ({
     setValidationError(null);
   }, [detection]);
 
-  // Validate amounts when they change
-  useEffect(() => {
-    if (manualMode) {
-      validateAmounts();
-    }
-  }, [principalAmount, interestAmount, manualMode]);
-
   /**
    * Validate that principal + interest equals total payment
    */
-  const validateAmounts = (): boolean => {
+  const validateAmounts = useCallback((): boolean => {
     try {
       const principal = new Decimal(principalAmount);
       const interest = new Decimal(interestAmount);
@@ -123,7 +116,14 @@ export const InterestSplitPrompt = ({
       setValidationError('Please enter valid numbers');
       return false;
     }
-  };
+  }, [principalAmount, interestAmount]);
+
+  // Validate amounts when they change
+  useEffect(() => {
+    if (manualMode) {
+      validateAmounts();
+    }
+  }, [manualMode, validateAmounts]);
 
   /**
    * Handle split now action

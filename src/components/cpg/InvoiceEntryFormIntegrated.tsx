@@ -18,7 +18,7 @@
  * - Must have chart of accounts set up
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Decimal from 'decimal.js';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
@@ -122,6 +122,7 @@ export function InvoiceEntryFormIntegrated({
     if (createAccountingTransaction) {
       loadProductLinks();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadProductLinks is stable within companyId scope
   }, [createAccountingTransaction, companyId]);
 
   // Update preview whenever form data changes
@@ -130,6 +131,7 @@ export function InvoiceEntryFormIntegrated({
     if (createAccountingTransaction) {
       validateProductLinks();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculatePreview and validateProductLinks use form state only
   }, [lines, additionalCosts, createAccountingTransaction]);
 
   const loadProductLinks = async () => {

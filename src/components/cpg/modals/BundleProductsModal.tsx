@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../../modals/Modal';
 import { Button } from '../../core/Button';
 import { db } from '../../../db/database';
@@ -125,6 +125,7 @@ export function BundleProductsModal({ isOpen, onClose, onSuccess, editingBundle 
     if (!bundleMsrp && msrpTotal > 0) {
       setBundleMsrp(msrpTotal.toFixed(2));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- bundleMsrp intentionally excluded to prevent infinite loop
   }, [bundleItems]);
 
   const handleAddProduct = (productId: string) => {
