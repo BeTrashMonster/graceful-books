@@ -11,7 +11,7 @@
  * Per Group D3: CPG-Specific Reporting
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 import { ReportDateRangePicker, DateRange } from '../../../components/cpg/reports/ReportDateRangePicker';
@@ -48,17 +48,7 @@ export default function TradeSpendReport() {
   // Available retailers for filter
   const [retailers, setRetailers] = useState<string[]>([]);
 
-  useEffect(() => {
-    loadReport();
-  }, [companyId, dateRange]);
-
-  useEffect(() => {
-    if (summary) {
-      extractRetailers();
-    }
-  }, [summary]);
-
-  const loadReport = async () => {
+  const loadReport = useCallback(async () => {
     if (!companyId) return;
 
     setIsLoading(true);
@@ -77,9 +67,9 @@ export default function TradeSpendReport() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId, dateRange]);
 
-  const extractRetailers = () => {
+  const extractRetailers = useCallback(() => {
     if (!summary) return;
 
     const uniqueRetailers = new Set<string>();
@@ -89,7 +79,17 @@ export default function TradeSpendReport() {
       }
     });
     setRetailers(Array.from(uniqueRetailers).sort());
-  };
+  }, [summary]);
+
+  useEffect(() => {
+    loadReport();
+  }, [loadReport]);
+
+  useEffect(() => {
+    if (summary) {
+      extractRetailers();
+    }
+  }, [summary, extractRetailers]);
 
   const getFilteredPromos = () => {
     if (!summary) return [];

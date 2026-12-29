@@ -11,7 +11,7 @@
  * Per Group D3: CPG-Specific Reporting
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useCPGSettingsContext } from '../../../contexts/CPGSettingsContext';
 import { ReportExportButton } from '../../../components/cpg/reports/ReportExportButton';
@@ -44,16 +44,7 @@ export default function GrossMarginReport() {
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [variants, setVariants] = useState<string[]>([]);
 
-  useEffect(() => {
-    loadReport();
-    loadFilterOptions();
-  }, [companyId]);
-
-  useEffect(() => {
-    applyFiltersAndSort();
-  }, [marginData, selectedCategory, selectedVariant, selectedMarginQuality, sortField, sortOrder]);
-
-  const loadReport = async () => {
+  const loadReport = useCallback(async () => {
     if (!companyId) return;
 
     setIsLoading(true);
@@ -68,9 +59,9 @@ export default function GrossMarginReport() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId]);
 
-  const loadFilterOptions = async () => {
+  const loadFilterOptions = useCallback(async () => {
     if (!companyId) return;
 
     try {
@@ -94,9 +85,9 @@ export default function GrossMarginReport() {
     } catch (err) {
       console.error('Failed to load filter options:', err);
     }
-  };
+  }, [companyId]);
 
-  const applyFiltersAndSort = () => {
+  const applyFiltersAndSort = useCallback(() => {
     let filtered = [...marginData];
 
     // Apply category filter
@@ -134,7 +125,16 @@ export default function GrossMarginReport() {
     });
 
     setFilteredData(filtered);
-  };
+  }, [marginData, selectedCategory, selectedVariant, selectedMarginQuality, sortField, sortOrder]);
+
+  useEffect(() => {
+    loadReport();
+    loadFilterOptions();
+  }, [loadReport, loadFilterOptions]);
+
+  useEffect(() => {
+    applyFiltersAndSort();
+  }, [applyFiltersAndSort]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
