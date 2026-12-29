@@ -227,6 +227,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
     } finally {
       setIsLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- service is stable (created from db singleton)
   }, [companyId, selectedDistributor, dateRange, customStartDate, customEndDate, includeDrafts, showComparison, compareDistributor]);
 
   // Load distributor trend data

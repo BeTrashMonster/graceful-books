@@ -342,7 +342,7 @@ export default function SalesPromoDecisionTool() {
     };
 
     loadProductsAndCPUs();
-  }, [companyId]);
+  }, [companyId, deviceId]);
 
   // Load draft promo if editing
   useEffect(() => {

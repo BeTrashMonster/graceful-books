@@ -160,6 +160,7 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
     } finally {
       setLoading(false)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- backupStatus?.lastBackup intentionally excluded to prevent loop
   }, [companyId])
 
   // Load backup status and history on mount
