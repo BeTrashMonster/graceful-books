@@ -41,6 +41,9 @@ export function StripePricingTable({
   const scriptLoaded = useRef(false);
 
   useEffect(() => {
+    // Capture ref value for cleanup
+    const containerElement = containerRef.current;
+
     // Load Stripe Pricing Table script if not already loaded
     if (!scriptLoaded.current && !document.querySelector('script[src*="pricing-table.js"]')) {
       const script = document.createElement('script');
@@ -51,9 +54,9 @@ export function StripePricingTable({
     }
 
     // Create the pricing table element
-    if (containerRef.current) {
+    if (containerElement) {
       // Clear any existing content
-      containerRef.current.innerHTML = '';
+      containerElement.innerHTML = '';
 
       // Create the stripe-pricing-table element
       const pricingTable = document.createElement('stripe-pricing-table');
@@ -72,13 +75,13 @@ export function StripePricingTable({
         console.error('[StripePricingTable] WARNING: No userId provided - webhook will not be able to link checkout to user!');
       }
 
-      containerRef.current.appendChild(pricingTable);
+      containerElement.appendChild(pricingTable);
     }
 
-    // Cleanup function
+    // Cleanup function (uses captured containerElement)
     return () => {
-      if (containerRef.current) {
-        containerRef.current.innerHTML = '';
+      if (containerElement) {
+        containerElement.innerHTML = '';
       }
     };
   }, [userEmail, userId]);

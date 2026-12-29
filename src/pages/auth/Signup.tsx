@@ -62,6 +62,9 @@ export default function Signup() {
   useEffect(() => {
     if (step !== 'pricing' || !createdUser) return;
 
+    // Capture ref value for cleanup
+    const containerElement = pricingTableContainerRef.current;
+
     // Load Stripe Pricing Table script if not already loaded
     if (!scriptLoaded.current && !document.querySelector('script[src*="pricing-table.js"]')) {
       const script = document.createElement('script');
@@ -72,9 +75,9 @@ export default function Signup() {
     }
 
     // Create the pricing table element
-    if (pricingTableContainerRef.current) {
+    if (containerElement) {
       // Clear any existing content
-      pricingTableContainerRef.current.innerHTML = '';
+      containerElement.innerHTML = '';
 
       // Create the stripe-pricing-table element
       const pricingTable = document.createElement('stripe-pricing-table');
@@ -85,13 +88,13 @@ export default function Signup() {
       pricingTable.setAttribute('customer-email', createdUser.email);
       pricingTable.setAttribute('client-reference-id', createdUser.id);
 
-      pricingTableContainerRef.current.appendChild(pricingTable);
+      containerElement.appendChild(pricingTable);
     }
 
-    // Cleanup function
+    // Cleanup function (uses captured containerElement)
     return () => {
-      if (pricingTableContainerRef.current) {
-        pricingTableContainerRef.current.innerHTML = '';
+      if (containerElement) {
+        containerElement.innerHTML = '';
       }
     };
   }, [step, createdUser]);
