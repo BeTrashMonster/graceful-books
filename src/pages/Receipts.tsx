@@ -12,7 +12,7 @@
  * - Accessibility compliant
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { ReceiptUpload } from '../components/receipts/ReceiptUpload'
 import { ReceiptGallery } from '../components/receipts/ReceiptGallery'
 import { ReceiptViewer } from '../components/receipts/ReceiptViewer'
@@ -47,13 +47,7 @@ export default function Receipts() {
   const [uploadError, setUploadError] = useState<string | undefined>()
   const [uploadSuccess, setUploadSuccess] = useState<string | undefined>()
 
-  // Load receipts on mount
-  useEffect(() => {
-    loadReceipts()
-    loadTransactions()
-  }, [])
-
-  const loadReceipts = async () => {
+  const loadReceipts = useCallback(async () => {
     setIsLoading(true)
     try {
       const result = await getReceipts(companyId)
@@ -65,9 +59,9 @@ export default function Receipts() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [companyId])
 
-  const loadTransactions = async () => {
+  const loadTransactions = useCallback(async () => {
     // Mock transactions - in real app this would call queryTransactions
     setTransactions([
       {
@@ -91,7 +85,13 @@ export default function Receipts() {
         totalAmount: 67.25,
       },
     ])
-  }
+  }, [])
+
+  // Load receipts on mount
+  useEffect(() => {
+    loadReceipts()
+    loadTransactions()
+  }, [loadReceipts, loadTransactions])
 
   const handleFileSelect = async (file: File) => {
     setIsUploading(true)

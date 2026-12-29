@@ -4,7 +4,7 @@
  * Main page for managing invoices with create, view, edit, send, and pay functionality
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '../components/core/Button';
 import { Input } from '../components/forms/Input';
 import { Select } from '../components/forms/Select';
@@ -58,26 +58,7 @@ export default function Invoices() {
   const [taxRate, setTaxRate] = useState(0);
   const [currentStep, setCurrentStep] = useState<'details' | 'items' | 'template' | 'preview'>('details');
 
-  useEffect(() => {
-    loadData();
-
-    // Listen for CPG invoice updates from CPU Tracker
-    const handleCPGUpdate = (event: Event) => {
-      const customEvent = event as CustomEvent<{ type: string }>;
-      if (customEvent.detail.type === 'invoice') {
-        console.log('🔄 CPG invoice updated, reloading...');
-        loadData();
-      }
-    };
-
-    window.addEventListener('cpg-data-updated', handleCPGUpdate);
-
-    return () => {
-      window.removeEventListener('cpg-data-updated', handleCPGUpdate);
-    };
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       // SECURITY: Pass companyId for authorization
@@ -113,7 +94,26 @@ export default function Invoices() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
+
+  useEffect(() => {
+    loadData();
+
+    // Listen for CPG invoice updates from CPU Tracker
+    const handleCPGUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent<{ type: string }>;
+      if (customEvent.detail.type === 'invoice') {
+        console.log('🔄 CPG invoice updated, reloading...');
+        loadData();
+      }
+    };
+
+    window.addEventListener('cpg-data-updated', handleCPGUpdate);
+
+    return () => {
+      window.removeEventListener('cpg-data-updated', handleCPGUpdate);
+    };
+  }, [loadData]);
 
   const handleCreateInvoice = async () => {
     if (!customerId) {

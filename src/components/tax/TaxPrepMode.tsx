@@ -7,7 +7,7 @@
  * Per ROADMAP J8 specification
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Button } from '../core/Button'
 import { Radio } from '../forms/Radio'
 import { Label } from '../forms/Label'
@@ -39,17 +39,7 @@ export function TaxPrepMode({ userId, onClose }: TaxPrepModeProps) {
   const [businessStructure, setBusinessStructure] = useState<BusinessStructure>('sole-proprietor')
   const [workingWithCPA, setWorkingWithCPA] = useState<boolean>(true)
 
-  useEffect(() => {
-    loadSession()
-  }, [userId])
-
-  useEffect(() => {
-    if (session) {
-      loadProgress()
-    }
-  }, [session])
-
-  async function loadSession() {
+  const loadSession = useCallback(async () => {
     try {
       setIsLoading(true)
       setError(null)
@@ -69,9 +59,9 @@ export function TaxPrepMode({ userId, onClose }: TaxPrepModeProps) {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [userId])
 
-  async function loadProgress() {
+  const loadProgress = useCallback(async () => {
     if (!session) return
 
     try {
@@ -80,7 +70,17 @@ export function TaxPrepMode({ userId, onClose }: TaxPrepModeProps) {
     } catch (err) {
       console.error('Error loading progress:', err)
     }
-  }
+  }, [session, userId])
+
+  useEffect(() => {
+    loadSession()
+  }, [loadSession])
+
+  useEffect(() => {
+    if (session) {
+      loadProgress()
+    }
+  }, [session, loadProgress])
 
   async function handleActivate() {
     try {

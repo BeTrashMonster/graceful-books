@@ -20,7 +20,7 @@
  */
 
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/core/Button';
 import { FrozenGuardButton } from '../../components/frozen/FrozenGuardButton';
@@ -108,6 +108,70 @@ export default function CPUTracker() {
   // Vendor Intel Navigation
   const [vendorIntelRequest, setVendorIntelRequest] = useState<{ vendorName: string } | null>(null);
 
+  const loadData = useCallback(async () => {
+    if (!companyId) {
+      console.warn('No companyId available, skipping data load');
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      // Load categories (include archived - CategoryManager handles filtering)
+      const categoriesData = await db.cpgCategories
+        .where('company_id')
+        .equals(companyId)
+        .sortBy('sort_order');
+
+      setCategories(categoriesData);
+
+      // Load invoices (include archived if showArchived is true)
+      const invoicesData = await db.cpgInvoices
+        .where('company_id')
+        .equals(companyId)
+        .filter(inv => showArchived || (inv.active && inv.deleted_at === null))
+        .reverse()
+        .sortBy('invoice_date');
+
+      setInvoices(invoicesData);
+
+      // Check if any invoices are missing calculated_cpus and fix them
+      const invoicesNeedingRecalculation = invoicesData.filter(inv => !inv.calculated_cpus);
+      if (invoicesNeedingRecalculation.length > 0) {
+        console.log(`🔧 Found ${invoicesNeedingRecalculation.length} invoices without CPU calculations. Recalculating...`);
+        await cpuCalculatorService.recalculateAllCPUs(companyId);
+        // Notify other components to reload
+        window.dispatchEvent(new CustomEvent('cpg-data-updated', { detail: { type: 'auto-recalculation' } }));
+      }
+
+      // Load finished products
+      const productsData = await db.cpgFinishedProducts
+        .where('company_id')
+        .equals(companyId)
+        .filter(prod => prod.active && prod.deleted_at === null)
+        .toArray();
+
+      setFinishedProducts(productsData);
+
+      // TODO: Reserved for future CPU Timeline feature
+      // Load CPU history
+      // const history = await cpuCalculatorService.getCPUHistory(
+      //   companyId,
+      //   selectedCategoryFilter,
+      //   showArchived
+      // );
+      // setCPUHistory(history);
+
+    } catch (err) {
+      console.error('Failed to load CPU tracker data:', err);
+      setError('Oops! We had trouble loading your cost data. Let\'s try that again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [companyId, showArchived]);
+
   // Load pinned tabs state
   useEffect(() => {
     const loadPinnedState = async () => {
@@ -127,7 +191,7 @@ export default function CPUTracker() {
   // Load data
   useEffect(() => {
     loadData();
-  }, [companyId, showArchived]);
+  }, [loadData]);
 
   // Listen for data updates from modals (e.g., category added from Getting Started card)
   useEffect(() => {
@@ -138,7 +202,7 @@ export default function CPUTracker() {
 
     window.addEventListener('cpg-data-updated', handleDataUpdate);
     return () => window.removeEventListener('cpg-data-updated', handleDataUpdate);
-  }, [companyId]);
+  }, [loadData]);
 
   // Listen for vendor intel navigation requests
   useEffect(() => {
@@ -203,70 +267,6 @@ export default function CPUTracker() {
       });
     }
   }, [searchParams, setSearchParams]);
-
-  const loadData = async () => {
-    if (!companyId) {
-      console.warn('No companyId available, skipping data load');
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      // Load categories (include archived - CategoryManager handles filtering)
-      const categoriesData = await db.cpgCategories
-        .where('company_id')
-        .equals(companyId)
-        .sortBy('sort_order');
-
-      setCategories(categoriesData);
-
-      // Load invoices (include archived if showArchived is true)
-      const invoicesData = await db.cpgInvoices
-        .where('company_id')
-        .equals(companyId)
-        .filter(inv => showArchived || (inv.active && inv.deleted_at === null))
-        .reverse()
-        .sortBy('invoice_date');
-
-      setInvoices(invoicesData);
-
-      // Check if any invoices are missing calculated_cpus and fix them
-      const invoicesNeedingRecalculation = invoicesData.filter(inv => !inv.calculated_cpus);
-      if (invoicesNeedingRecalculation.length > 0) {
-        console.log(`🔧 Found ${invoicesNeedingRecalculation.length} invoices without CPU calculations. Recalculating...`);
-        await cpuCalculatorService.recalculateAllCPUs(companyId);
-        // Notify other components to reload
-        window.dispatchEvent(new CustomEvent('cpg-data-updated', { detail: { type: 'auto-recalculation' } }));
-      }
-
-      // Load finished products
-      const productsData = await db.cpgFinishedProducts
-        .where('company_id')
-        .equals(companyId)
-        .filter(prod => prod.active && prod.deleted_at === null)
-        .toArray();
-
-      setFinishedProducts(productsData);
-
-      // TODO: Reserved for future CPU Timeline feature
-      // Load CPU history
-      // const history = await cpuCalculatorService.getCPUHistory(
-      //   companyId,
-      //   selectedCategoryFilter,
-      //   showArchived
-      // );
-      // setCPUHistory(history);
-
-    } catch (err) {
-      console.error('Failed to load CPU tracker data:', err);
-      setError('Oops! We had trouble loading your cost data. Let\'s try that again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleInvoiceSaved = async () => {
     setShowInvoiceForm(false);

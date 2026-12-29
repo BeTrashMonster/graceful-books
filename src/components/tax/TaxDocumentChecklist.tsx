@@ -7,7 +7,7 @@
  * Per ROADMAP J8 specification
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { TaxDocumentUpload } from './TaxDocumentUpload'
 import {
   getTaxDocumentCategories,
@@ -35,11 +35,7 @@ export function TaxDocumentChecklist({
   const [documentCounts, setDocumentCounts] = useState<Map<string, number>>(new Map())
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null)
 
-  useEffect(() => {
-    loadCategoryStatuses()
-  }, [userId, taxYear])
-
-  async function loadCategoryStatuses() {
+  const loadCategoryStatuses = useCallback(async () => {
     const statuses = new Map<string, CategoryStatus>()
     const counts = new Map<string, number>()
 
@@ -51,7 +47,11 @@ export function TaxDocumentChecklist({
 
     setCategoryStatuses(statuses)
     setDocumentCounts(counts)
-  }
+  }, [userId, taxYear, categories])
+
+  useEffect(() => {
+    loadCategoryStatuses()
+  }, [loadCategoryStatuses])
 
   async function handleStatusChange(categoryId: string, status: CategoryStatus) {
     await setCategoryStatus(userId, taxYear, categoryId, status)

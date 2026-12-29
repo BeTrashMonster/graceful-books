@@ -11,7 +11,7 @@
  * Per D6 specifications and ACCT-009
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Breadcrumbs } from '../../components/navigation/Breadcrumbs'
 import { Button } from '../../components/core/Button'
 import { Select } from '../../components/forms/Select'
@@ -47,12 +47,7 @@ export default function ProfitLoss() {
   // Temporary company ID - would come from auth context
   const companyId = 'temp-company-id'
 
-  // Generate report when settings change
-  useEffect(() => {
-    generateReport()
-  }, [datePreset, showComparison, comparisonType])
-
-  async function generateReport() {
+  const generateReport = useCallback(async () => {
     setLoading(true)
     setError(null)
 
@@ -77,7 +72,12 @@ export default function ProfitLoss() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [datePreset, showComparison, comparisonType, companyId, showEducational])
+
+  // Generate report when settings change
+  useEffect(() => {
+    generateReport()
+  }, [generateReport])
 
   async function handleExportPDF() {
     if (!report) return

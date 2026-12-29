@@ -14,7 +14,7 @@
  * Joy Engineering: "Complete control, complete transparency 🛡️"
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { db } from '../../store/database'
 import type { User } from '../../types/database.types'
 import { UserRole } from '../../types/database.types'
@@ -169,15 +169,10 @@ export function TeamAccessManagement({
     confirming: false,
   })
 
-  // Load users
-  useEffect(() => {
-    loadUsers()
-  }, [companyId])
-
   /**
    * Load all users for the company
    */
-  async function loadUsers() {
+  const loadUsers = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -204,7 +199,12 @@ export function TeamAccessManagement({
     } finally {
       setLoading(false)
     }
-  }
+  }, [companyId])
+
+  // Load users
+  useEffect(() => {
+    loadUsers()
+  }, [loadUsers])
 
   /**
    * Open revocation confirmation modal

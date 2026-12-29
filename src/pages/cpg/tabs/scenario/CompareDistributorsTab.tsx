@@ -5,7 +5,7 @@
  * based on costs, margins, and overall value.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '../../../../components/core/Button';
 import { ErrorMessage } from '../../../../components/feedback/ErrorMessage';
 import { MarginQualityBadge } from '../../../../components/cpg/MarginQualityBadge';
@@ -53,36 +53,7 @@ export function CompareDistributorsTab({ distributors, companyId, service }: Com
     percentage_basis?: string;
   }>>>({});
 
-  // Load finished products and build product options
-  useEffect(() => {
-    loadProducts();
-  }, [companyId]);
-
-  // Initialize custom fees when distributors are selected
-  useEffect(() => {
-    const newCustomFees: typeof customFees = {};
-
-    selectedDistributorIds.forEach(distId => {
-      const distributor = distributors.find(d => d.id === distId);
-      if (distributor && !customFees[distId]) {
-        newCustomFees[distId] = distributor.fee_structure.map(fee => ({
-          feeId: fee.id,
-          description: fee.description,
-          amount: fee.amount,
-          unit: fee.unit,
-          quantity: '1', // Default all to 1
-          enabled: true,
-          percentage_basis: fee.percentage_basis,
-        }));
-      }
-    });
-
-    if (Object.keys(newCustomFees).length > 0) {
-      setCustomFees({ ...customFees, ...newCustomFees });
-    }
-  }, [selectedDistributorIds]);
-
-  const loadProducts = async () => {
+  const loadProducts = useCallback(async () => {
     try {
       const allProducts = await db.cpgFinishedProducts
         .where('company_id')
@@ -115,7 +86,36 @@ export function CompareDistributorsTab({ distributors, companyId, service }: Com
     } catch (err) {
       console.error('Error loading products:', err);
     }
-  };
+  }, [companyId]);
+
+  // Load finished products and build product options
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  // Initialize custom fees when distributors are selected
+  useEffect(() => {
+    const newCustomFees: typeof customFees = {};
+
+    selectedDistributorIds.forEach(distId => {
+      const distributor = distributors.find(d => d.id === distId);
+      if (distributor && !customFees[distId]) {
+        newCustomFees[distId] = distributor.fee_structure.map(fee => ({
+          feeId: fee.id,
+          description: fee.description,
+          amount: fee.amount,
+          unit: fee.unit,
+          quantity: '1', // Default all to 1
+          enabled: true,
+          percentage_basis: fee.percentage_basis,
+        }));
+      }
+    });
+
+    if (Object.keys(newCustomFees).length > 0) {
+      setCustomFees({ ...customFees, ...newCustomFees });
+    }
+  }, [selectedDistributorIds, distributors, customFees]);
 
   const handleCompareDistributors = async () => {
     if (selectedDistributorIds.length < 2) {

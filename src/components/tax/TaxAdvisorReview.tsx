@@ -5,7 +5,7 @@
  * Per ROADMAP J8 and J7 specifications
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Button } from '../core/Button'
 import { db } from '../../db'
 import type { TaxYear, TaxAdvisorAccess } from '../../types/tax.types'
@@ -21,17 +21,17 @@ export function TaxAdvisorReview({ advisorUserId, clientUserId, taxYear }: TaxAd
   const [access, setAccess] = useState<TaxAdvisorAccess | null>(null)
   const [notes, setNotes] = useState('')
 
-  useEffect(() => {
-    loadAccess()
-  }, [advisorUserId, clientUserId, taxYear])
-
-  async function loadAccess() {
+  const loadAccess = useCallback(async () => {
     const accessRecord = await db.taxAdvisorAccess.where({ advisorUserId, clientUserId, taxYear }).first()
     if (accessRecord) {
       setAccess(accessRecord)
       setNotes(accessRecord.advisorNotes || '')
     }
-  }
+  }, [advisorUserId, clientUserId, taxYear])
+
+  useEffect(() => {
+    loadAccess()
+  }, [loadAccess])
 
   async function handleStatusUpdate(status: 'reviewed' | 'needs-info') {
     if (!access) return

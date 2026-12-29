@@ -11,7 +11,7 @@
  * - Track products assigned to each role
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '../../../../components/core/Button';
 import { FrozenGuardButton } from '../../../../components/frozen/FrozenGuardButton';
 import { Loading } from '../../../../components/feedback/Loading';
@@ -50,24 +50,7 @@ export function LaborRolesTab() {
   const [deletingRoleId, setDeletingRoleId] = useState<string | null>(null);
   const [confirmDeleteRole, setConfirmDeleteRole] = useState<CPGLaborRole | null>(null);
 
-  // Load roles
-  useEffect(() => {
-    loadRoles();
-  }, [companyId]);
-
-  // Listen for data updates
-  useEffect(() => {
-    const handleDataUpdate = (event: CustomEvent) => {
-      if (event.detail?.type === 'labor-role') {
-        loadRoles();
-      }
-    };
-
-    window.addEventListener('cpg-data-updated', handleDataUpdate as EventListener);
-    return () => window.removeEventListener('cpg-data-updated', handleDataUpdate as EventListener);
-  }, [companyId]);
-
-  const loadRoles = async () => {
+  const loadRoles = useCallback(async () => {
     if (!companyId) return;
     try {
       setLoading(true);
@@ -81,7 +64,24 @@ export function LaborRolesTab() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId, service]);
+
+  // Load roles
+  useEffect(() => {
+    loadRoles();
+  }, [loadRoles]);
+
+  // Listen for data updates
+  useEffect(() => {
+    const handleDataUpdate = (event: CustomEvent) => {
+      if (event.detail?.type === 'labor-role') {
+        loadRoles();
+      }
+    };
+
+    window.addEventListener('cpg-data-updated', handleDataUpdate as EventListener);
+    return () => window.removeEventListener('cpg-data-updated', handleDataUpdate as EventListener);
+  }, [loadRoles]);
 
   const handleAddRole = () => {
     setEditingRole(null);

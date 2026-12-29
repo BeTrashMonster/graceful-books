@@ -5,7 +5,7 @@
  * Per ROADMAP J8 specification
  */
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import { Button } from '../core/Button'
 import { uploadTaxDocument, getTaxDocumentsByCategory, deleteTaxDocument } from '../../services/tax/taxDocumentManager.service'
 import type { TaxYear, TaxDocument } from '../../types/tax.types'
@@ -26,14 +26,14 @@ export function TaxDocumentUpload({ userId, taxYear, categoryId, categoryName, o
   const [notes, setNotes] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  React.useEffect(() => {
-    loadDocuments()
-  }, [userId, taxYear, categoryId])
-
-  async function loadDocuments() {
+  const loadDocuments = useCallback(async () => {
     const docs = await getTaxDocumentsByCategory(userId, taxYear, categoryId)
     setDocuments(docs)
-  }
+  }, [userId, taxYear, categoryId])
+
+  React.useEffect(() => {
+    loadDocuments()
+  }, [loadDocuments])
 
   async function handleFileSelect(files: FileList | null) {
     if (!files || files.length === 0) return
