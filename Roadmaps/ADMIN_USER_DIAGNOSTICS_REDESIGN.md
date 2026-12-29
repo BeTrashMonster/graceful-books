@@ -2,6 +2,98 @@
 
 > Comprehensive redesign of the admin user management interface for better diagnostics and support
 
+---
+
+## Status Summary (Updated 2026-12-29)
+
+### Progress Tracker
+
+| Phase | Description | Status |
+|-------|-------------|--------|
+| Phase 1 | Email Storage Infrastructure | COMPLETE |
+| Phase 2 | Admin API Endpoints | COMPLETE |
+| Phase 3 | User Deletion & GDPR | Backend COMPLETE / Frontend FAILING |
+| Phase 4 | Activity Logging | COMPLETE |
+| Phase 5 | UI/UX Implementation | COMPLETE |
+| Phase 6 | Tag Management | COMPLETE |
+| Phase 7 | Performance & Security | COMPLETE |
+
+### Overall Status
+
+| Component | Status | Notes |
+|-----------|--------|-------|
+| **Backend (PostgreSQL)** | **COMPLETE** | All 7 phases implemented and working |
+| **Backend Deletion Tests** | **PASSING** | 72 tests (anonymization: 60, deletionRecovery: 12) |
+| **Frontend Admin UI** | **COMPLETE** | UserDetailsPage, filters, badges, all working |
+| **Frontend Deletion Tests** | **FAILING** | 58 tests need fixing (mocks vs schema alignment) |
+| **End-to-End Deletion** | **BLOCKED** | Needs frontend tests passing for complete flow |
+
+### What's Working
+- Email storage infrastructure (sent_emails, suppressions, scheduled_emails tables)
+- All admin API endpoints (user details, emails, notes, tags, freeze/unfreeze, delete)
+- User list with filtering (product, workshop, status, beta, needs attention, tags)
+- User detail page with all tabs (overview, subscription, emails, activity, actions)
+- GDPR export and user deletion with confirmation
+- Status badge computation and workshop badges
+- Notes and tags CRUD operations
+- Activity logging and history
+
+### What's Not Ready
+**Frontend admin services have 58 failing tests:**
+
+| Test File | Failures | Purpose |
+|-----------|----------|---------|
+| GDPRService.test.ts | 10 | Local data erasure (GDPR compliance) |
+| HistoricalExport.test.ts | 16 | Snapshot export for revoked users |
+| Phase6Integration.test.ts | 5 | Multi-user revocation flow |
+| UserRevocationService.test.ts | 2 | Key rotation on user removal |
+| AdminNotificationService.test.ts | 25 | Various notification tests |
+
+**These services are needed for BOTH products:**
+- **Product Costing Tool (CPU)** - In beta with real users, uses TreasureChest
+- **Bookkeeping Suite** - Future product, uses GracefulBooksDB
+
+**What these services handle:**
+- GDPR erasure of user data from local IndexedDB
+- Removing a user from a shared company
+- Re-encrypting data with new keys after revocation
+- Historical exports when users leave
+
+**Root Cause of Failures:** Test mocks don't align with current database schema/implementation. Needs investigation to determine if:
+1. Tests need updated mocks to match current code
+2. Implementation has drifted from intended behavior
+3. Database type conventions (snake_case) need alignment
+
+**This is SEPARATE from backend user account deletion** (which handles Stripe, PostgreSQL PII removal, etc.) but BOTH are needed for complete deletion.
+
+### Architecture Note
+
+**Complete user deletion requires BOTH backend AND frontend:**
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ BACKEND (audacious_money_backend/)                                      │
+│ ├── Database: PostgreSQL                                                │
+│ ├── Handles: User accounts, Stripe subscriptions, workshops, PII        │
+│ ├── Deletion: anonymization.service.ts (60 passing tests)               │
+│ └── Status: COMPLETE                                                    │
+├─────────────────────────────────────────────────────────────────────────┤
+│ FRONTEND (src/services/admin/)                                          │
+│ ├── Database: IndexedDB (TreasureChest for CPU, GracefulBooksDB later)  │
+│ ├── Handles: Local data erasure, key rotation, historical exports       │
+│ ├── Deletion: GDPRService.ts, UserRevocationService.ts (58 failing)     │
+│ └── Status: NEEDS WORK - tests failing, blocks complete deletion        │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+**Both layers needed for complete GDPR-compliant deletion:**
+1. Backend: Cancel Stripe, anonymize PostgreSQL user record
+2. Frontend: Erase user's local data contributions from IndexedDB
+
+**Last Audit:** 2026-12-29
+
+---
+
 ## Overview
 
 This roadmap covers the complete redesign of the admin user list and detail views to provide better diagnostic capabilities for customer support while keeping the interface clean and scannable.
@@ -1358,5 +1450,35 @@ After implementation, measure:
 ---
 
 **Created:** October 24, 2026
-**Last Updated:** October 24, 2026
-**Status:** Planning
+**Last Updated:** December 29, 2026
+**Status:** Backend Complete / Frontend Deletion Tests Failing (58 tests need fixing)
+
+---
+
+## Audit History
+
+### 2026-12-28 Audit
+
+**Auditor:** Claude Code (Opus 4.5)
+
+**Findings:**
+1. All 7 backend phases are implemented and working
+2. Backend deletion (anonymization.service.ts) has 60 passing tests
+3. Frontend admin UI components are complete and functional
+4. 58 frontend admin service tests are failing
+
+**Root Cause of Failing Tests:**
+The frontend admin services (GDPRService, UserRevocationService, HistoricalExport) handle local IndexedDB data deletion. The tests are failing due to:
+- Mock setup not matching current database schema
+- Possible implementation drift during type consolidation work
+- Need to verify alignment with snake_case conventions in database.types.ts
+
+**Complete deletion requires BOTH layers:**
+1. **Backend** (working): Stripe cancellation, PostgreSQL PII removal, GracefulExit ID
+2. **Frontend** (failing tests): Local IndexedDB data erasure, key rotation, exports
+
+**Recommendation:**
+- Do NOT delete the frontend admin services - they are needed for BOTH products
+- Fix the 58 failing tests by aligning mocks with current database schema
+- Ensure type conventions match the single source of truth (src/types/database.types.ts)
+- Test complete deletion flow end-to-end once both layers pass

@@ -11,7 +11,7 @@
  * Route: /cpg/strategy-planning
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '../../components/core/Button';
 import { Loading } from '../../components/feedback/Loading';
 import { PinIcon } from '../../components/common/PinIcon';
@@ -106,12 +106,7 @@ export default function ScenarioPlanning() {
     }
   };
 
-  // Load distributors
-  useEffect(() => {
-    loadDistributors();
-  }, [companyId]);
-
-  const loadDistributors = async () => {
+  const loadDistributors = useCallback(async () => {
     if (!companyId) return;
     try {
       setLoading(true);
@@ -130,7 +125,12 @@ export default function ScenarioPlanning() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
+
+  // Load distributors
+  useEffect(() => {
+    loadDistributors();
+  }, [loadDistributors]);
 
   if (loading) {
     return <Loading message="Loading distributors..." />;

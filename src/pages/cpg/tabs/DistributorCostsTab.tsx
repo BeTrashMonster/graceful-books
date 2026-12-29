@@ -14,7 +14,7 @@
  * - Draft inclusion toggle
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ComposedChart,

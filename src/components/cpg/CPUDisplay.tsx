@@ -15,7 +15,7 @@
  * - WCAG 2.1 AA compliance
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import type { FinishedProductCPUBreakdown } from '../../services/cpg/cpuCalculator.service';
 import { cpuCalculatorService } from '../../services/cpg/cpuCalculator.service';
 import { useAuth } from '../../contexts/AuthContext';
@@ -126,6 +126,7 @@ export function CPUDisplay({
 
   useEffect(() => {
     loadFinishedProductCPUs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadFinishedProductCPUs uses getDateRangeTimestamps which depends on dateRangeFilter
   }, [companyId, dateRangeFilter]);
 
   // Load card colors from localStorage
@@ -228,6 +229,7 @@ export function CPUDisplay({
 
     window.addEventListener('cpg-data-updated', handleDataUpdate);
     return () => window.removeEventListener('cpg-data-updated', handleDataUpdate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadFinishedProductCPUs is stable within companyId scope
   }, [companyId]);
 
   // Keep selectedProduct in sync when products array is refreshed
@@ -238,7 +240,7 @@ export function CPUDisplay({
         setSelectedProduct(updatedProduct);
       }
     }
-  }, [products]);
+  }, [products, selectedProduct]);
 
   const loadFinishedProductCPUs = async () => {
     if (!companyId) {

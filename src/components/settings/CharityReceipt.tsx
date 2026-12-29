@@ -9,7 +9,7 @@
  * - WCAG 2.1 AA compliant
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { getUserAnnualContribution, type UserAnnualContribution } from '../../services/admin/charityDistribution.service';
 import styles from './CharityReceipt.module.css';
 
@@ -26,12 +26,7 @@ export function CharityReceipt({ userId, userName, userAddress }: CharityReceipt
   const [error, setError] = useState<string | null>(null);
   const receiptRef = useRef<HTMLDivElement>(null);
 
-  // Load contribution data when year changes
-  useEffect(() => {
-    loadContribution();
-  }, [selectedYear, userId]);
-
-  const loadContribution = async () => {
+  const loadContribution = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -44,7 +39,12 @@ export function CharityReceipt({ userId, userName, userAddress }: CharityReceipt
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, selectedYear]);
+
+  // Load contribution data when year changes
+  useEffect(() => {
+    loadContribution();
+  }, [loadContribution]);
 
   const handlePrint = () => {
     window.print();

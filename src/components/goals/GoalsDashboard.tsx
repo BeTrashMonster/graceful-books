@@ -10,7 +10,7 @@
  * - Confetti celebration on achievement
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { goalProgressService } from '../../services/goals';
 import { triggerCelebration } from '../../utils/confetti';
 import type { FinancialGoal, GoalsDashboardResponse, CreateGoalRequest, GoalCardData } from '../../types/goals.types';
@@ -30,11 +30,7 @@ export const GoalsDashboard: React.FC<GoalsDashboardProps> = ({ companyId }) => 
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [celebrationMessage, setCelebrationMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadDashboard();
-  }, [companyId]);
-
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     try {
       setLoading(true);
       const data = await goalProgressService.getGoalsDashboard({ company_id: companyId });
@@ -44,7 +40,11 @@ export const GoalsDashboard: React.FC<GoalsDashboardProps> = ({ companyId }) => 
     } finally {
       setLoading(false);
     }
-  };
+  }, [companyId]);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   const handleCreateGoal = async (request: CreateGoalRequest) => {
     try {

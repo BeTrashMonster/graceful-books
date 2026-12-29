@@ -127,6 +127,24 @@ The brand uses sophisticated, muted autumn colors - NOT bright spring colors. Al
 7. **SECURITY: Before running `npm install`, ALWAYS run `npm audit` first** - See `NPM_INSTALL_CHECKLIST.md` for detailed security protocol.
 8. **Check active roadmaps** - See `Roadmaps/` folder for current implementation tasks
 
+
+## 🚨 Ethics & Security Considerations
+
+### Security:
+- Never disable type checks to "fix" errors
+- Ensure null checks don't accidentally allow malicious input
+- Validate that type fixes don't weaken data validation
+
+### Ethics:
+- Be honest about what's a fix vs. what's hiding an error
+- Document decisions for future developers
+- Leave code better than we found it
+
+### Integrity:
+- Fix root causes, not symptoms
+- If uncertain, investigate rather than guess
+- Maintain or improve test coverage
+
 ## TypeScript Conventions
 
 ### Truthy vs Existence Checks

@@ -5,7 +5,7 @@
  * actions, and export capabilities.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { db } from '../../../db';
@@ -46,46 +46,7 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
   const [selectedEventForComplete, setSelectedEventForComplete] = useState<CPGEvent | null>(null);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
-  // Load events on mount and when companyId changes
-  useEffect(() => {
-    loadEvents();
-
-    // Listen for data updates (e.g., when events are added/edited)
-    const handleDataUpdate = () => {
-      console.log('🔔 EventTrackerTab: Heard cpg-data-updated event, reloading events');
-      loadEvents();
-    };
-
-    // Listen for feature toggles (e.g., when Events feature is reactivated)
-    const handleFeatureUpdate = () => {
-      console.log('🔔 EventTrackerTab: Heard feature-preferences-updated event, reloading events');
-      loadEvents();
-    };
-
-    window.addEventListener('cpg-data-updated', handleDataUpdate);
-    window.addEventListener('feature-preferences-updated', handleFeatureUpdate);
-
-    return () => {
-      window.removeEventListener('cpg-data-updated', handleDataUpdate);
-      window.removeEventListener('feature-preferences-updated', handleFeatureUpdate);
-    };
-  }, [companyId]);
-
-  // Close export menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (exportMenuOpen && !(event.target as Element).closest(`.${styles.exportButtonContainer}`)) {
-        setExportMenuOpen(false);
-      }
-    };
-
-    if (exportMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [exportMenuOpen]);
-
-  const loadEvents = async () => {
+  const loadEvents = useCallback(async () => {
     console.log('📊 EventTrackerTab: loadEvents called, companyId:', companyId);
 
     if (!companyId) {
@@ -117,7 +78,46 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId]);
+
+  // Load events on mount and when companyId changes
+  useEffect(() => {
+    loadEvents();
+
+    // Listen for data updates (e.g., when events are added/edited)
+    const handleDataUpdate = () => {
+      console.log('🔔 EventTrackerTab: Heard cpg-data-updated event, reloading events');
+      loadEvents();
+    };
+
+    // Listen for feature toggles (e.g., when Events feature is reactivated)
+    const handleFeatureUpdate = () => {
+      console.log('🔔 EventTrackerTab: Heard feature-preferences-updated event, reloading events');
+      loadEvents();
+    };
+
+    window.addEventListener('cpg-data-updated', handleDataUpdate);
+    window.addEventListener('feature-preferences-updated', handleFeatureUpdate);
+
+    return () => {
+      window.removeEventListener('cpg-data-updated', handleDataUpdate);
+      window.removeEventListener('feature-preferences-updated', handleFeatureUpdate);
+    };
+  }, [loadEvents]);
+
+  // Close export menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (exportMenuOpen && !(event.target as Element).closest(`.${styles.exportButtonContainer}`)) {
+        setExportMenuOpen(false);
+      }
+    };
+
+    if (exportMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [exportMenuOpen]);
 
   const getFilteredEvents = (): CPGEvent[] => {
     let filtered = [...events];

@@ -1,5 +1,82 @@
 # Impact Share Feature - Implementation Roadmap
 
+**Last Audit:** 2026-12-29
+**Status:** ⚠️ PARTIALLY COMPLETE (~60%) - Core feature built, not integrated
+
+---
+
+## ✅ Progress Tracker
+
+### Phase Completion Summary
+
+| Phase | Description | Status | Completion |
+|-------|-------------|--------|------------|
+| Phase 1 | Database & Schema | ✅ Complete | 100% |
+| Phase 2 | Impact Share Service | ✅ Complete | 100% |
+| Phase 3 | Impact Share Page UI | ✅ Complete | 100% |
+| Phase 4 | Integration Points | ❌ Not Started | 0% |
+| Phase 5 | Helper Functions & Utilities | ❌ Not Started | 0% |
+| Phase 6 | Navigation & Routes | ❌ Not Started | 0% |
+| Phase 7 | Testing & Validation | ❌ Not Started | 0% |
+
+### Detailed Implementation Status
+
+#### ✅ COMPLETE - Core Feature (Phases 1-3)
+
+| Item | File | Status |
+|------|------|--------|
+| Database interface | `src/db/schema/cpg.schema.ts` | ✅ `CPGImpactScenario` |
+| Validation function | `src/db/schema/cpg.schema.ts` | ✅ `validateCPGImpactScenario` |
+| Default creator | `src/db/schema/cpg.schema.ts` | ✅ `createDefaultCPGImpactScenario` |
+| Database table | `src/db/database.ts` | ✅ `cpgImpactScenarios` |
+| Service | `src/services/cpg/impactShare.service.ts` | ✅ Full CRUD + calculations |
+| Main page | `src/pages/cpg/ImpactShare.tsx` | ✅ 3-tab layout |
+| Styling | `src/pages/cpg/ImpactShare.module.css` | ✅ |
+| Tab 1: Scenario Builder | `src/pages/cpg/tabs/impactShare/ScenarioBuilderTab.tsx` | ✅ |
+| Tab 2: Compare Scenarios | `src/pages/cpg/tabs/impactShare/CompareScenariosTab.tsx` | ✅ |
+| Tab 3: Manage Scenarios | `src/pages/cpg/tabs/impactShare/ManageScenariosTab.tsx` | ✅ |
+
+#### ❌ NOT STARTED - Integration & Activation (Phases 4-7)
+
+| Item | File to Modify | Roadmap Section |
+|------|----------------|-----------------|
+| Add route | `src/App.tsx` | 6.1 |
+| Add sidebar link | CPG sidebar component | 6.2 |
+| What-If Calculator toggle | `src/pages/cpg/tabs/scenario/WhatIfCalculatorTab.tsx` | 4.1 |
+| Cost a New Idea toggle | `src/pages/cpg/tabs/scenario/WhatIfCalculatorTab.tsx` | 4.2 |
+| Product Costs toggle | `src/pages/cpg/tabs/CostIntelligenceTab.tsx` | 4.3 |
+| Scenario Builder toggle | `src/pages/cpg/tabs/CostIntelligenceTab.tsx` | 4.4 |
+| CPU Trends toggle | `src/pages/cpg/tabs/CostIntelligenceTab.tsx` | 4.5 |
+| Events Decision Tool toggle | `src/pages/cpg/tabs/EventDecisionToolTab.tsx` | 4.6 |
+| Promo Decision Tool toggle | `src/pages/cpg/SalesPromoDecisionTool.tsx` | 4.7 |
+| Distribution Analyzer toggle | `src/pages/cpg/DistributionCostAnalyzer.tsx` | 4.8 |
+| Utility functions | `src/utils/cpg/impactShare.utils.ts` | 5.1, 5.2 |
+| Unit tests | Various test files | 7.1 |
+| Integration tests | Various test files | 7.2 |
+| User flow tests | E2E tests | 7.3 |
+
+### To Activate This Feature
+
+**Minimum steps to make Impact Share accessible:**
+
+1. **Add Route** (5 min)
+   ```tsx
+   // In App.tsx
+   <Route path="/cpg/impact-share" element={<ImpactShare />} />
+   ```
+
+2. **Add Sidebar Link** (5 min)
+   ```tsx
+   // In CPG sidebar
+   <NavLink to="/cpg/impact-share">Impact Share</NavLink>
+   ```
+
+3. **Integration Toggles** (2-3 hours)
+   - Add "Include Impact Share" checkbox to each of the 8 integration points
+   - When checked, fetch active scenario and add impact amount to calculations
+
+---
+
 ## Overview
 
 Impact Share is a feature that allows CPG entrepreneurs to model, plan, and implement social/environmental impact pricing into their product costs. This empowers mission-driven businesses to give back confidently by seeing exactly how impact pricing affects their margins and profitability.

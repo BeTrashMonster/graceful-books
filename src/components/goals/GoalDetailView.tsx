@@ -9,7 +9,7 @@
  * - Clear visual hierarchy
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { goalProgressService } from '../../services/goals';
 import type { GoalProgressSnapshot, GoalCardData } from '../../types/goals.types';
 import { GoalCard } from './GoalCard';
@@ -33,11 +33,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadGoalData();
-  }, [goalId]);
-
-  const loadGoalData = async () => {
+  const loadGoalData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -52,7 +48,11 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [goalId]);
+
+  useEffect(() => {
+    loadGoalData();
+  }, [loadGoalData]);
 
   if (loading) {
     return (
