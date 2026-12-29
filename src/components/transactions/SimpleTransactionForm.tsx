@@ -5,7 +5,7 @@
  * Compact layout with fields side-by-side for efficient data entry.
  */
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import type { JournalEntry, Account } from '../../types'
 import { AccountType, TransactionStatus } from '../../types'
 import { Input } from '../forms/Input'
@@ -126,7 +126,10 @@ export function SimpleTransactionForm({
   )
 
   // Helper to check if account is selectable (not a parent)
-  const isSelectable = (acc: Account) => !parentAccountIds.has(acc.id)
+  const isSelectable = useCallback(
+    (acc: Account) => !parentAccountIds.has(acc.id),
+    [parentAccountIds]
+  )
 
   // Categorize accounts for easier selection (excluding parent accounts)
   const bankAccounts = useMemo(
@@ -139,7 +142,7 @@ export function SimpleTransactionForm({
             acc.name.toLowerCase().includes('savings') ||
             acc.name.toLowerCase().includes('cash'))
       ),
-    [accounts, parentAccountIds]
+    [accounts, isSelectable]
   )
 
   const expenseAccounts = useMemo(
@@ -151,7 +154,7 @@ export function SimpleTransactionForm({
             acc.type === AccountType.COGS ||
             acc.type === AccountType.OTHER_EXPENSE)
       ),
-    [accounts, parentAccountIds]
+    [accounts, isSelectable]
   )
 
   const incomeAccounts = useMemo(
@@ -161,7 +164,7 @@ export function SimpleTransactionForm({
           isSelectable(acc) &&
           (acc.type === AccountType.INCOME || acc.type === AccountType.OTHER_INCOME)
       ),
-    [accounts, parentAccountIds]
+    [accounts, isSelectable]
   )
 
   const creditCardAccounts = useMemo(
@@ -172,7 +175,7 @@ export function SimpleTransactionForm({
           acc.type === AccountType.LIABILITY &&
           acc.name.toLowerCase().includes('credit')
       ),
-    [accounts, parentAccountIds]
+    [accounts, isSelectable]
   )
 
   const handleTransactionTypeChange = (

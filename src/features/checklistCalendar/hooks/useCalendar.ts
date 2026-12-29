@@ -185,7 +185,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     } catch {
       // Use default preferences
     }
-  }, [userId]);
+  }, [userId, companyId]);
 
   // Initial load
   useEffect(() => {
@@ -494,7 +494,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
         setError('Failed to toggle sub-task');
       }
     },
-    [selectedTask]
+    [selectedTask, userId]
   );
 
   const deleteSubTask = useCallback(
@@ -592,7 +592,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
         }
       }
     },
-    [userId]
+    [userId, companyId]
   );
 
   const toggleViewModeHandler = useCallback(async () => {
