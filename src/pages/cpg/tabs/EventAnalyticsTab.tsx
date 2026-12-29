@@ -7,7 +7,7 @@
  * - Performance by Location: Visual ranking of venues
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { db } from '../../../db';
 import type { CPGEvent } from '../../../db/schema/cpg.schema';
@@ -82,42 +82,7 @@ export function EventAnalyticsTab() {
   const [laborImpact, setLaborImpact] = useState<LaborImpactData | null>(null);
   const [locationPerformance, setLocationPerformance] = useState<LocationPerformance[]>([]);
 
-  useEffect(() => {
-    loadAllEvents();
-
-    const handleDataUpdate = () => {
-      loadAllEvents();
-    };
-
-    window.addEventListener('cpg-data-updated', handleDataUpdate);
-    return () => window.removeEventListener('cpg-data-updated', handleDataUpdate);
-  }, [companyId]);
-
-  useEffect(() => {
-    if (allCompletedEvents.length > 0) {
-      // Set default date range to last 12 months
-      if (!startDate && !endDate) {
-        const now = new Date();
-        const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-        setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
-        setEndDate(now.toISOString().split('T')[0] ?? '');
-      }
-
-      // Extract locations
-      const locations = Array.from(
-        new Set(allCompletedEvents.map(e => e.location).filter(Boolean))
-      ).sort() as string[];
-      setAvailableLocations(locations);
-    }
-  }, [allCompletedEvents]);
-
-  useEffect(() => {
-    if (allCompletedEvents.length > 0 && startDate && endDate) {
-      calculateAnalytics();
-    }
-  }, [allCompletedEvents, startDate, endDate, selectedLocation, compareYearEnabled]);
-
-  const loadAllEvents = async () => {
+  const loadAllEvents = useCallback(async () => {
     if (!companyId) return;
 
     try {
@@ -135,7 +100,44 @@ export function EventAnalyticsTab() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId]);
+
+  useEffect(() => {
+    loadAllEvents();
+
+    const handleDataUpdate = () => {
+      loadAllEvents();
+    };
+
+    window.addEventListener('cpg-data-updated', handleDataUpdate);
+    return () => window.removeEventListener('cpg-data-updated', handleDataUpdate);
+  }, [loadAllEvents]);
+
+  useEffect(() => {
+    if (allCompletedEvents.length > 0) {
+      // Set default date range to last 12 months
+      if (!startDate && !endDate) {
+        const now = new Date();
+        const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+        setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
+        setEndDate(now.toISOString().split('T')[0] ?? '');
+      }
+
+      // Extract locations
+      const locations = Array.from(
+        new Set(allCompletedEvents.map(e => e.location).filter(Boolean))
+      ).sort() as string[];
+      setAvailableLocations(locations);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startDate/endDate intentionally excluded to only run on initial load
+  }, [allCompletedEvents]);
+
+  useEffect(() => {
+    if (allCompletedEvents.length > 0 && startDate && endDate) {
+      calculateAnalytics();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateAnalytics is a complex helper
+  }, [allCompletedEvents, startDate, endDate, selectedLocation, compareYearEnabled]);
 
   const getFilteredEvents = (): CPGEvent[] => {
     let filtered = allCompletedEvents;

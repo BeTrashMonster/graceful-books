@@ -7,7 +7,7 @@
  * - Performance by Person: Visual ranking of demo performers
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { db } from '../../../db';
 import type { CPGSalesPromo } from '../../../db/schema/cpg.schema';
@@ -73,42 +73,7 @@ export function PromoAnalyticsTab() {
   const [demoImpact, setDemoImpact] = useState<DemoImpactData | null>(null);
   const [personPerformance, setPersonPerformance] = useState<PersonPerformance[]>([]);
 
-  useEffect(() => {
-    loadAllPromos();
-
-    const handleDataUpdate = () => {
-      loadAllPromos();
-    };
-
-    window.addEventListener('cpg-data-updated', handleDataUpdate);
-    return () => window.removeEventListener('cpg-data-updated', handleDataUpdate);
-  }, [companyId]);
-
-  useEffect(() => {
-    if (allCompletedPromos.length > 0) {
-      // Set default date range to last 12 months
-      if (!startDate && !endDate) {
-        const now = new Date();
-        const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-        setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
-        setEndDate(now.toISOString().split('T')[0] ?? '');
-      }
-
-      // Extract retailers
-      const retailers = Array.from(
-        new Set(allCompletedPromos.map(p => p.retailer_name).filter(Boolean))
-      ).sort() as string[];
-      setAvailableRetailers(retailers);
-    }
-  }, [allCompletedPromos]);
-
-  useEffect(() => {
-    if (allCompletedPromos.length > 0 && startDate && endDate) {
-      calculateAnalytics();
-    }
-  }, [allCompletedPromos, startDate, endDate, selectedRetailer, compareYearEnabled]);
-
-  const loadAllPromos = async () => {
+  const loadAllPromos = useCallback(async () => {
     if (!companyId) return;
 
     try {
@@ -126,7 +91,44 @@ export function PromoAnalyticsTab() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [companyId]);
+
+  useEffect(() => {
+    loadAllPromos();
+
+    const handleDataUpdate = () => {
+      loadAllPromos();
+    };
+
+    window.addEventListener('cpg-data-updated', handleDataUpdate);
+    return () => window.removeEventListener('cpg-data-updated', handleDataUpdate);
+  }, [loadAllPromos]);
+
+  useEffect(() => {
+    if (allCompletedPromos.length > 0) {
+      // Set default date range to last 12 months
+      if (!startDate && !endDate) {
+        const now = new Date();
+        const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+        setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
+        setEndDate(now.toISOString().split('T')[0] ?? '');
+      }
+
+      // Extract retailers
+      const retailers = Array.from(
+        new Set(allCompletedPromos.map(p => p.retailer_name).filter(Boolean))
+      ).sort() as string[];
+      setAvailableRetailers(retailers);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startDate/endDate intentionally excluded to only run on initial load
+  }, [allCompletedPromos]);
+
+  useEffect(() => {
+    if (allCompletedPromos.length > 0 && startDate && endDate) {
+      calculateAnalytics();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateAnalytics is a complex helper
+  }, [allCompletedPromos, startDate, endDate, selectedRetailer, compareYearEnabled]);
 
   const getFilteredPromos = (): CPGSalesPromo[] => {
     let filtered = allCompletedPromos;
