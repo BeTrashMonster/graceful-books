@@ -237,16 +237,18 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
         case 'price':
           comparison = parseFloat(a.unit_price) - parseFloat(b.unit_price)
           break
-        case 'cost':
+        case 'cost': {
           const aCost = a.cost ? parseFloat(a.cost) : -Infinity
           const bCost = b.cost ? parseFloat(b.cost) : -Infinity
           comparison = aCost - bCost
           break
-        case 'margin':
+        }
+        case 'margin': {
           const aMargin = getMarginValue(a.unit_price, a.cost) ?? -Infinity
           const bMargin = getMarginValue(b.unit_price, b.cost) ?? -Infinity
           comparison = aMargin - bMargin
           break
+        }
       }
 
       return sortDirection === 'asc' ? comparison : -comparison

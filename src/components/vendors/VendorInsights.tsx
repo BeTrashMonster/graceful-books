@@ -822,10 +822,11 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
           return direction * a.description.localeCompare(b.description)
         case 'type':
           return direction * a.type.localeCompare(b.type)
-        case 'classification':
+        case 'classification': {
           const aFirst = a.classifications[0]?.name || ''
           const bFirst = b.classifications[0]?.name || ''
           return direction * aFirst.localeCompare(bFirst)
+        }
         case 'amount':
           return direction * (a.amount - b.amount)
         default:

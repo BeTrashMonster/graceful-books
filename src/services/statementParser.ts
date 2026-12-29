@@ -92,7 +92,7 @@ function parseDate(dateStr: string): number | null {
   }
 
   // Try common US formats: MM/DD/YYYY, M/D/YYYY
-  const usDateMatch = dateStr.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  const usDateMatch = dateStr.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (usDateMatch) {
     const [, month, day, year] = usDateMatch;
     date = new Date(Number(year), Number(month) - 1, Number(day));
@@ -102,7 +102,7 @@ function parseDate(dateStr: string): number | null {
   }
 
   // Try UK/European formats: DD/MM/YYYY
-  const ukDateMatch = dateStr.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  const ukDateMatch = dateStr.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (ukDateMatch) {
     const [, day, month, year] = ukDateMatch;
     date = new Date(Number(year), Number(month) - 1, Number(day));

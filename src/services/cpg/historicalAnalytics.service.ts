@@ -721,18 +721,20 @@ export class HistoricalAnalyticsService {
       case '12mo':
         startDate = now - 365.25 * 24 * 60 * 60 * 1000; // 12 months (365 days)
         break;
-      case 'last-calendar-year':
+      case 'last-calendar-year': {
         // January 1 to December 31 of last year
         const lastYear = new Date().getFullYear() - 1;
         startDate = new Date(lastYear, 0, 1).getTime(); // Jan 1
         endDate = new Date(lastYear, 11, 31, 23, 59, 59, 999).getTime(); // Dec 31
         break;
-      case 'this-calendar-year':
+      }
+      case 'this-calendar-year': {
         // January 1 of this year to now
         const thisYear = new Date().getFullYear();
         startDate = new Date(thisYear, 0, 1).getTime(); // Jan 1
         endDate = now;
         break;
+      }
       case 'all':
         startDate = 0; // All time
         break;

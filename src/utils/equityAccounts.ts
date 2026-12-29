@@ -126,7 +126,7 @@ export function generateEquityAccounts(
       break
 
     case 'multi-member-llc':
-    case 'partnership':
+    case 'partnership': {
       // Multi-member LLC and Partnership use individual capital accounts for each member/partner
       const capitalLabel = entityType === 'multi-member-llc' ? 'Member' : 'Partner'
 
@@ -171,6 +171,7 @@ export function generateEquityAccounts(
         accountNumber += 10
       })
       break
+    }
 
     case 'c-corp':
     case 's-corp':

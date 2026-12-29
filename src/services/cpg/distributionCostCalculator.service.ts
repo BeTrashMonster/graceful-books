@@ -701,13 +701,14 @@ export class DistributionCostCalculatorService {
           break;
 
         case 'per_day_full':
-        case 'per_day_half':
+        case 'per_day_half': {
           const days = fee.quantity ? new Decimal(fee.quantity) : new Decimal(1);
           totalFeeAmount = feeAmount.times(days);
           if (days.greaterThan(1)) {
             feeName = `${feeName} (${days} days)`;
           }
           break;
+        }
 
         case 'per_shipment':
         case 'per_zone':

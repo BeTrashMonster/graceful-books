@@ -301,12 +301,13 @@ export class ImpactShareService {
         method = `${scenario.percentage}% of base CPU`;
         break;
 
-      case 'percent_profit':
+      case 'percent_profit': {
         const grossProfit = retailPrice.minus(baseCPU);
         impactAmount = grossProfit.times(new Decimal(scenario.percentage).div(100));
         baseValue = `${scenario.percentage}% of $${grossProfit.toFixed(6)}`;
         method = `${scenario.percentage}% of gross profit`;
         break;
+      }
 
       default:
         throw new Error(`Unknown method type: ${scenario.method_type}`);

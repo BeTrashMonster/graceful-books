@@ -104,11 +104,11 @@ export default function ScenarioBuilderTab({
       const cleaned = expression.trim().replace(/[$,]/g, '');
 
       // If it starts with an operator, prepend the current value
-      const mathExpression = /^[\+\-\*\/]/.test(cleaned) ? `${currentValue}${cleaned}` : cleaned;
+      const mathExpression = /^[+\-*/]/.test(cleaned) ? `${currentValue}${cleaned}` : cleaned;
 
       // Simple expression validation to prevent eval abuse
       // Only allow numbers, operators, parentheses, and decimal points
-      if (!/^[\d\.\+\-\*\/\(\)\s]+$/.test(mathExpression)) {
+      if (!/^[\d.+\-*/()\s]+$/.test(mathExpression)) {
         return null;
       }
 

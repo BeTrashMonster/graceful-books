@@ -10,6 +10,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { UserActivityDashboard } from './UserActivityDashboard'
 import * as userActivityService from '../../services/userActivity'
 import { type AuditLog, AuditEntityType, AuditAction } from '../../types/database.types'
+import { useAuth } from '../../contexts/AuthContext'
 
 // Mock the auth context
 vi.mock('../../contexts/AuthContext', () => ({
@@ -396,7 +397,7 @@ describe('UserActivityDashboard', () => {
 
   it('should deny access for non-admin users', () => {
     // Mock non-admin role
-    vi.mocked(require('../../contexts/AuthContext').useAuth).mockReturnValue({
+    vi.mocked(useAuth).mockReturnValue({
       role: 'user',
       companyId: 'company-123',
       userId: 'user-123',

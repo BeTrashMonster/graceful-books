@@ -192,10 +192,11 @@ export function ScenarioBuilderTab({ editScenarioId }: ScenarioBuilderTabProps) 
               impactAmount = baseCPU.times(new Decimal(percentage || '0').div(100));
               break;
 
-            case 'percent_profit':
+            case 'percent_profit': {
               const grossProfit = retailPrice.minus(baseCPU);
               impactAmount = grossProfit.times(new Decimal(percentage || '0').div(100));
               break;
+            }
 
             default:
               impactAmount = new Decimal(0);

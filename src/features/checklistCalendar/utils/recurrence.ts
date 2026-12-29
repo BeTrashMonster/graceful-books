@@ -763,7 +763,7 @@ export function getRecurrenceDescription(checklist: AdminChecklist): string {
     case 'daily':
       return 'Every day';
 
-    case 'weekly':
+    case 'weekly': {
       if (!checklist.weekly_days || checklist.weekly_days.length === 0) {
         return 'Weekly';
       }
@@ -775,6 +775,7 @@ export function getRecurrenceDescription(checklist: AdminChecklist): string {
         return `Every ${days[0]}`;
       }
       return `Every ${days.join(', ')}`;
+    }
 
     case 'monthly':
       if (checklist.monthly_day === -1) {

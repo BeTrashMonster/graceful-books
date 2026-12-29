@@ -67,7 +67,7 @@ export function ContactFormWithValidationExample() {
     setContact(prev => ({ ...prev, parent_id: parentId }))
     // Clear error when user makes a change
     setFormErrors(prev => {
-      const { parent_id, ...rest } = prev
+      const { parent_id: _parent_id, ...rest } = prev
       return rest
     })
   }

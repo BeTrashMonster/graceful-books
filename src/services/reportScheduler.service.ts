@@ -483,7 +483,7 @@ export function calculateNextRunTime(
         });
         break;
 
-      case 'weekly':
+      case 'weekly': {
         if (!options.dayOfWeek) {
           return {
             nextRun: new Date(),
@@ -501,6 +501,7 @@ export function calculateNextRunTime(
           byminute: minutes,
         });
         break;
+      }
 
       case 'monthly':
         if (!options.dayOfMonth) {

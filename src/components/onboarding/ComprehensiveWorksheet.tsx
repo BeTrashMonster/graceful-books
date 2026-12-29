@@ -1172,10 +1172,11 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
       case 'recipes':
         // Recipes are optional - can always proceed
         return true;
-      case 'invoices':
+      case 'invoices': {
         // Block if any invoice has errors (doesn't balance)
         const validInvoices = invoices.filter(i => i.vendor_id || i.vendor_name.trim());
         return validInvoices.every(inv => getInvoiceErrors(inv).length === 0);
+      }
       case 'review':
         return true;
       default:
@@ -1504,8 +1505,8 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
                   </button>
                 )}
 
-                {/* Recipe section - moved to recipes step */}
-                {false && (
+                {/* Recipe section - moved to recipes step
+                NOTE: This block is commented out because recipe entry now happens in the 'recipes' step below.
                 <div className={styles.recipeSection}>
                   <h4 className={styles.recipeTitle}>What goes into this product?</h4>
                   <p className={styles.recipeHint}>
@@ -1823,7 +1824,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
                     + Add Item
                   </button>
                 </div>
-                )}
+                */}
               </div>
             ))}
 

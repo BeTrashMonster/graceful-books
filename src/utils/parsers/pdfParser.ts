@@ -22,7 +22,7 @@ async function getPdfParseClass() {
   try {
     const module = await import('pdf-parse');
     return module.PDFParse;
-  } catch (error) {
+  } catch (_error) {
     throw new AppError(
       ErrorCode.VALIDATION_ERROR,
       'PDF parsing is not available in this environment. Please use CSV format instead.'

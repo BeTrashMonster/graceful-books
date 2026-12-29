@@ -117,14 +117,16 @@ export default function CPUTrendsTab({
         case '12mo':
           startDate = today - (365 * 24 * 60 * 60 * 1000);
           break;
-        case 'last-calendar-year':
+        case 'last-calendar-year': {
           const lastYear = new Date().getFullYear() - 1;
           startDate = new Date(lastYear, 0, 1).getTime();
           break;
-        case 'this-calendar-year':
+        }
+        case 'this-calendar-year': {
           const thisYear = new Date().getFullYear();
           startDate = new Date(thisYear, 0, 1).getTime();
           break;
+        }
         case 'custom':
         case 'all':
           startDate = 0;

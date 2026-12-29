@@ -136,8 +136,8 @@ export function getGreeting(userName?: string, discType?: DISCType): string {
 
   if (userName) {
     // Add personalized name for Steadiness style (personal and supportive)
-    return greeting.replace(/^(Hello|Hi|Good morning|Welcome|Hey there|Here\'s|Your|Focus|Let\'s)/, (match) => {
-      if (match === 'Here\'s' || match === 'Your' || match === 'Focus' || match === 'Let\'s') {
+    return greeting.replace(/^(Hello|Hi|Good morning|Welcome|Hey there|Here's|Your|Focus|Let's)/, (match) => {
+      if (match === "Here's" || match === 'Your' || match === 'Focus' || match === "Let's") {
         return `${userName}, ${match.toLowerCase()}`;
       }
       return `${match}, ${userName}`;

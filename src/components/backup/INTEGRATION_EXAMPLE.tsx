@@ -26,6 +26,7 @@ import { smartAutoBackup, type BackupStats, type BackupFrequency } from '../../s
 import { useDataRecovery } from '../../hooks/useDataRecovery';
 import { DataRecoveryModal } from './DataRecoveryModal';
 import { BackupStatusIndicator } from './BackupStatusIndicator';
+import { requestFolderPermission, storeDirectoryHandle } from '../../services/backup/FileSystemBackup';
 
 /**
  * STEP 1: Add to your main App component or layout
@@ -178,8 +179,6 @@ function BackupStatsDisplay() {
  * STEP 3: Add to your existing backup folder selection UI
  */
 export function BackupFolderSetupExample() {
-  const { requestFolderPermission, storeDirectoryHandle } = require('../../services/backup/FileSystemBackup');
-
   const handleSetupBackupFolder = async () => {
     // Request folder permission
     const result = await requestFolderPermission();

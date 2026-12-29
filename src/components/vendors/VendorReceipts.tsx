@@ -123,7 +123,7 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
             "We couldn't upload that receipt. Please check the file and try again."
         )
       }
-    } catch (error) {
+    } catch (_error) {
       setUploadError(
         'Something went wrong while uploading. Please try again in a moment.'
       )

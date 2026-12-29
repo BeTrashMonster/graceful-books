@@ -346,7 +346,7 @@ export default function Settings() {
           window.location.reload();
         }, 2000);
       }
-    } catch (err) {
+    } catch (_err) {
       setRedeemError('Failed to redeem code. Please try again.');
     } finally {
       setIsRedeeming(false);

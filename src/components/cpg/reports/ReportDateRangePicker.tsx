@@ -202,7 +202,7 @@ function getPresetRange(preset: DateRangePreset): DateRange {
       label = 'Year to Date';
       break;
 
-    case 'last-year':
+    case 'last-year': {
       startDate = new Date(now.getFullYear() - 1, 0, 1, 0, 0, 0, 0);
       const lastYearEnd = new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59, 999);
       return {
@@ -210,6 +210,7 @@ function getPresetRange(preset: DateRangePreset): DateRange {
         endDate: lastYearEnd,
         label: 'Last Year',
       };
+    }
 
     default:
       startDate = new Date(now);
