@@ -263,9 +263,9 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
         if (savedFormData.creditCards) setCreditCards(savedFormData.creditCards)
         if (savedFormData.loans) setLoans(savedFormData.loans)
         if (savedFormData.incomeSources) setIncomeSources(savedFormData.incomeSources)
-        if (savedFormData.commonExpenses) setCommonExpenses({...commonExpenses, ...savedFormData.commonExpenses})
+        if (savedFormData.commonExpenses) setCommonExpenses(prev => ({...prev, ...savedFormData.commonExpenses}))
         if (savedFormData.customExpenses) setCustomExpenses(savedFormData.customExpenses)
-        if (savedFormData.commonCogs) setCommonCogs({...commonCogs, ...savedFormData.commonCogs})
+        if (savedFormData.commonCogs) setCommonCogs(prev => ({...prev, ...savedFormData.commonCogs}))
         if (savedFormData.customCogs) setCustomCogs(savedFormData.customCogs)
       }
       setInitialized(true)

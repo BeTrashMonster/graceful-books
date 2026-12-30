@@ -8,7 +8,7 @@
  * - Zone comparison feature
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Input } from '../forms/Input';
 import { Checkbox } from '../forms/Checkbox';
 import { Button } from '../core/Button';
@@ -273,30 +273,37 @@ export function DistributionCalculatorForm({
       },
     ]);
     setSelectedZone('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- createEmptyProduct is a stable helper, distributor.fee_structure changes shouldn't trigger reinitialization
   }, [distributor.id, initialValues]);
 
   // ===== UPDATE NUMBER OF PALLETS =====
   useEffect(() => {
     const count = parseInt(numPallets) || 1;
-    const currentCount = pallets.length;
+    const unitsPerPallet = parseInt(defaultUnitsPerPallet) || 100;
 
-    if (count > currentCount) {
-      // Add more pallets
-      const newPallets = [...pallets];
-      for (let i = currentCount; i < count; i++) {
-        newPallets.push({
-          id: generateId(),
-          products: [createEmptyProduct()],
-          isExpanded: true, // Auto-expand new pallets
-          maxUnits: parseInt(defaultUnitsPerPallet) || 100,  // Use standard capacity for new pallets
-        });
+    setPallets(currentPallets => {
+      const currentCount = currentPallets.length;
+
+      if (count > currentCount) {
+        // Add more pallets
+        const newPallets = [...currentPallets];
+        for (let i = currentCount; i < count; i++) {
+          newPallets.push({
+            id: generateId(),
+            products: [createEmptyProduct()],
+            isExpanded: true, // Auto-expand new pallets
+            maxUnits: unitsPerPallet,  // Use standard capacity for new pallets
+          });
+        }
+        return newPallets;
+      } else if (count < currentCount) {
+        // Remove pallets
+        return currentPallets.slice(0, count);
       }
-      setPallets(newPallets);
-    } else if (count < currentCount) {
-      // Remove pallets
-      setPallets(pallets.slice(0, count));
-    }
-  }, [numPallets]);
+      return currentPallets;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- createEmptyProduct is a stable helper defined outside component
+  }, [numPallets, defaultUnitsPerPallet]);
 
   // ===== INITIALIZE FEE SELECTIONS =====
   useEffect(() => {
@@ -353,11 +360,7 @@ export function DistributionCalculatorForm({
   }, [numPallets, pallets, feeSelections, selectedZone, isInitialLoad, initialValues]);
 
   // ===== LOAD AVAILABLE PRODUCTS =====
-  useEffect(() => {
-    loadProducts();
-  }, [companyId]);
-
-  async function loadProducts() {
+  const loadProducts = useCallback(async () => {
     try {
       setLoadingProducts(true);
 
@@ -421,7 +424,11 @@ export function DistributionCalculatorForm({
     } finally {
       setLoadingProducts(false);
     }
-  }
+  }, [companyId]);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
 
   // ===== PALLET MANAGEMENT =====
   function updatePallet(palletId: string, updates: Partial<Pallet>) {

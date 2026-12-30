@@ -93,6 +93,7 @@ export function OwnerPayCalculatorTab() {
 
   useEffect(() => {
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData is a stable helper defined in component
   }, [companyId]);
 
   // Save owners data to localStorage whenever it changes

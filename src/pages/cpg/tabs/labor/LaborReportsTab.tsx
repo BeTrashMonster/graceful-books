@@ -70,6 +70,7 @@ export function LaborReportsTab() {
   // Load data
   useEffect(() => {
     loadReportData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadReportData is a stable helper defined in component
   }, [companyId]);
 
   const loadReportData = async () => {

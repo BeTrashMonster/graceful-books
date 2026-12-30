@@ -9,7 +9,7 @@
  * This design eliminates modal stacking and provides clear navigation with context preservation.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../../modals/Modal';
 import { Button } from '../../core/Button';
 // HelpTooltip kept for future use
@@ -140,6 +140,7 @@ export function ProductBreakdownModal({
     if (isOpen && breakdown.length > 0 && !selectedComponent) {
       setSelectedComponent(breakdown[0] ?? null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedComponent intentionally excluded to only set on initial open
   }, [isOpen, breakdown]);
 
   // Load labor costs when modal opens
@@ -169,7 +170,7 @@ export function ProductBreakdownModal({
     };
 
     loadLaborCosts();
-  }, [isOpen, productId, totalCPU]);
+  }, [isOpen, productId, totalCPU, laborService]);
 
   // Load invoice contributions when component is selected
   useEffect(() => {

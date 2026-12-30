@@ -231,7 +231,7 @@ export function CreateChecklistModal({
     } finally {
       setIsCreating(false);
     }
-  }, [name, color, recurrence, excludeWeekends, scheduleConfig, tasks, onCreated, onClose]);
+  }, [name, color, recurrence, excludeWeekends, scheduleConfig, tasks, onCreated, onClose, checklistType, resetForm]);
 
   const resetForm = useCallback(() => {
     setStep(1);

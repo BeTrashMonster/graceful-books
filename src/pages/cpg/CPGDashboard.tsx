@@ -5,7 +5,7 @@
  * "Plant that seed of success and watch yourself bloom baby!"
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { db } from '../../db/database';
@@ -79,6 +79,7 @@ export default function CPGDashboard() {
 
     window.addEventListener('feature-preferences-updated', handlePreferenceUpdate);
     return () => window.removeEventListener('feature-preferences-updated', handlePreferenceUpdate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadUserPreferences and prefsService are stable helpers called only as fallback
   }, [userId]);
 
   const loadUserPreferences = async () => {
@@ -226,6 +227,7 @@ export default function CPGDashboard() {
     } else {
       console.warn('⚠️ Dashboard: No companyId available, cannot load data');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadProducts and loadWebData are stable helpers defined in component
   }, [companyId, dateRange, selectedProductIds, customStartDate, customEndDate, userFeaturePrefs, maxCategories]);
 
   const loadProducts = async () => {

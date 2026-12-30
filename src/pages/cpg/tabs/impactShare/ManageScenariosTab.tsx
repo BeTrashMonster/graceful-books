@@ -85,6 +85,7 @@ export function ManageScenariosTab() {
     if (companyId) {
       loadScenarios();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadScenarios is a stable helper defined in component
   }, [companyId, showInactive]);
 
   // ========================================

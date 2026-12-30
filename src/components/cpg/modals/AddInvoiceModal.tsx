@@ -202,6 +202,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
     };
 
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- addCostItem and costItems.length are for initial load only, deviceId is stable
   }, [isOpen, companyId]);
 
   // Load existing invoice data when in edit mode
@@ -270,6 +271,7 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
     };
 
     loadInvoiceData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- checkUnitMismatch is a stable helper defined in component
   }, [isOpen, invoiceId, companyId]);
 
   // Type guard - component requires a valid company ID

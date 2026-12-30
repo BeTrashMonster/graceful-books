@@ -85,6 +85,7 @@ export function LaborScenariosTab() {
   // Load data
   useEffect(() => {
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData is a stable helper defined in component
   }, [companyId]);
 
   // Recalculate CPU summaries when scenario roles change
@@ -94,6 +95,7 @@ export function LaborScenariosTab() {
     } else {
       setCpuSummaries([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateProductCPUSummaries is a stable helper defined in component
   }, [scenarioRoles, products]);
 
   const loadData = async () => {

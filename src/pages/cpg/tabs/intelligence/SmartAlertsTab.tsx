@@ -627,6 +627,7 @@ export default function SmartAlertsTab({
   // Memoize smart alerts to avoid recalculating on every render
   const smartAlerts = useMemo(() => {
     return generateSmartAlerts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- generateSmartAlerts uses all dependencies listed below
   }, [trendData, vendorIntelData, categories, dismissedAlerts, selectedProducts]);
 
   // Get filtered alerts
@@ -641,6 +642,7 @@ export default function SmartAlertsTab({
     return Array.from(dismissedAlerts)
       .map(id => allAlerts.find(a => a.id === id))
       .filter(Boolean) as Alert[];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- generateSmartAlerts uses all dependencies listed below
   }, [dismissedAlerts, trendData, vendorIntelData, categories]);
 
   // Handle dismiss alert

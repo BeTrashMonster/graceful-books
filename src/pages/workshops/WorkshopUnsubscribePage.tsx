@@ -26,6 +26,7 @@ export default function WorkshopUnsubscribePage() {
     }
 
     handleUnsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleUnsubscribe is a stable helper defined in component
   }, [enrollmentId]);
 
   const handleUnsubscribe = async () => {

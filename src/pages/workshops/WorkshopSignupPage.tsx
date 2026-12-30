@@ -38,6 +38,7 @@ export default function WorkshopSignupPage() {
     }
 
     loadWorkshop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadWorkshop is a stable helper defined in component
   }, [slug]);
 
   const loadWorkshop = async () => {

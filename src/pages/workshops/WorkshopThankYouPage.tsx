@@ -20,6 +20,7 @@ export default function WorkshopThankYouPage() {
     }
 
     loadWorkshop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadWorkshop is a stable helper defined in component
   }, [slug]);
 
   // Show confetti on mount

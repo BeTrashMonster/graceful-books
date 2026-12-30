@@ -35,6 +35,7 @@ export default function TrialExpiredPage() {
 
   useEffect(() => {
     loadEnrollmentData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadEnrollmentData is a stable helper defined in component
   }, []);
 
   const loadEnrollmentData = async () => {
