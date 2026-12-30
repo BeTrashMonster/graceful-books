@@ -1,0 +1,29 @@
+{
+  // Fail on HIGH and CRITICAL vulnerabilities...
+  "high": true,
+  // ...in production dependencies only (what actually ships to users).
+  "skip-dev": true,
+  "allowlist": [
+    // Temporary. Each entry expires; fix it before the expiry date.
+    // axios vulnerabilities (13) - upgrade axios to fix
+    { "GHSA-35jp-ww65-95wh": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-3g43-6gmg-66jw": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-3pq3-5fj3-cg6v": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-542g-h47m-68v8": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-6746-99mh-37fc": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-6chq-wfr3-2hj9": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-777c-7fjr-54vf": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-hfxv-24rg-xrqf": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-j5f8-grm9-p9fc": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-p92q-9vqr-4j8v": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-pf86-5x62-jrwf": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-pmwg-cvhr-8vh7": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    { "GHSA-q8qp-cvcw-x6jj": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    // hono vulnerability (1) - upgrade @hono/node-server to fix
+    { "GHSA-88fw-hqm2-52qc": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    // form-data vulnerability (1)
+    { "GHSA-hmw2-7cc7-3qxx": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } },
+    // zod vulnerability (1)
+    { "GHSA-mrhx-c7xc-m3w5": { "active": true, "notes": "Tracked", "expiry": "2027-01-28" } }
+  ]
+}
