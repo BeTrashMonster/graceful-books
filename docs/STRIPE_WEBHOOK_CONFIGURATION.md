@@ -140,7 +140,7 @@ After creating the webhook endpoint:
 
 **Example format:**
 ```
-whsec_1234567890abcdefghijklmnopqrstuvwxyz1234567890
+whsec_YOUR_SIGNING_SECRET_HERE
 ```
 
 ### Step 5: Update Backend Environment
