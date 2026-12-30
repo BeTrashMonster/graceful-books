@@ -274,6 +274,7 @@ export function FloatingCardsProvider({ children }: FloatingCardsProviderProps) 
  * const { openCard, closeCard, openCards } = useFloatingCards();
  * openCard({ transactionId: '123', companyId: 'abc', runningBalance: 5000 });
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFloatingCards(): FloatingCardsContextValue {
   const context = useContext(FloatingCardsContext)
   if (context === undefined) {

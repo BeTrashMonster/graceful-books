@@ -58,6 +58,7 @@ function parseAddressString(address: string | null): VendorFormData['address'] {
 /**
  * Serialize form address object to string for database storage
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function serializeAddress(address: VendorFormData['address']): string | null {
   if (!address) return null
   const parts = [
@@ -325,6 +326,7 @@ export const VendorForm: FC<VendorFormProps> = ({
   useEffect(() => {
     if (touched.size > 0) {
       const validationErrors = validateForm(formData)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: computing validation errors from form data
       setErrors(validationErrors)
     }
   }, [formData, touched])

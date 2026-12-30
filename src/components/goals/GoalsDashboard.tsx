@@ -43,6 +43,7 @@ export const GoalsDashboard: React.FC<GoalsDashboardProps> = ({ companyId }) => 
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: async operation sets state
     loadDashboard();
   }, [loadDashboard]);
 
@@ -284,6 +285,7 @@ const GoalCardWrapper: React.FC<{
   }, [goal.id]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: async operation sets state
     loadCardData();
   }, [loadCardData]);
 

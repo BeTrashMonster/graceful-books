@@ -64,6 +64,7 @@ export default function ScenarioPlanning() {
   // Update active tab when pinned default loads
   useEffect(() => {
     if (!isPinningLoading && defaultTab) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset tab when pinned default changes
       setAnalysisType(fromSchemaTab(defaultTab));
     }
   }, [defaultTab, isPinningLoading]);
@@ -129,6 +130,7 @@ export default function ScenarioPlanning() {
 
   // Load distributors
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadDistributors is async and sets state in callback
     loadDistributors();
   }, [loadDistributors]);
 

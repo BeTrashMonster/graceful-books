@@ -132,6 +132,7 @@ export const ChartOfAccounts: FC<ChartOfAccountsProps> = ({ companyId: propsComp
   // Check for saved wizard progress
   useEffect(() => {
     const saved = loadWizardProgress('coa-setup', companyId)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: load persisted wizard progress on mount
     setHasSavedWizardProgress(!!saved && !saved.isComplete)
   }, [companyId])
 

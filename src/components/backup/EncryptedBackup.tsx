@@ -139,6 +139,7 @@ export function EncryptedBackup({
 
   useEffect(() => {
     if (isOpen && mode === 'backup') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadBackupPreferences is async and sets state in callback
       loadBackupPreferences();
     }
   }, [isOpen, mode, loadBackupPreferences]);

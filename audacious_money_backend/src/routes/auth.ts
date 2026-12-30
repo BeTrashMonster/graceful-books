@@ -80,9 +80,9 @@ auth.post('/signup', validate(signupSchema), async (c) => {
       data.email,
     ]);
 
-    console.log('[Auth] Email check complete. Exists:', existingUser.rowCount > 0);
+    console.log('[Auth] Email check complete. Exists:', (existingUser.rowCount ?? 0) > 0);
 
-    if (existingUser.rowCount > 0) {
+    if ((existingUser.rowCount ?? 0) > 0) {
       console.log('[Auth] Email already exists, returning conflict');
       return conflict(c, ErrorCodes.EMAIL_EXISTS, ErrorMessages.EMAIL_EXISTS);
     }
@@ -152,7 +152,7 @@ auth.post('/signup', validate(signupSchema), async (c) => {
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
-    const ipAddress = ipAddressRaw.split(',')[0].trim() || null;
+    const ipAddress = (ipAddressRaw.split(',')[0] ?? '').trim() || null;
 
     await db.query(
       `
@@ -225,7 +225,7 @@ auth.post('/login', validate(loginSchema), async (c) => {
     if (result.rowCount === 0) {
       // Track failed login attempt
       const ipAddress =
-        c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+        (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
@@ -242,7 +242,7 @@ auth.post('/login', validate(loginSchema), async (c) => {
     if (!isValidPassword) {
       // Track failed login attempt
       const ipAddress =
-        c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+        (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
@@ -262,7 +262,7 @@ auth.post('/login', validate(loginSchema), async (c) => {
       );
 
       const ipAddress =
-        c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+        (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
@@ -351,7 +351,7 @@ auth.post('/login', validate(loginSchema), async (c) => {
 
     // Create audit log entry
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -424,7 +424,7 @@ auth.post('/beta-signup', validate(signupSchema), async (c) => {
       data.email,
     ]);
 
-    if (existingUser.rowCount > 0) {
+    if ((existingUser.rowCount ?? 0) > 0) {
       console.log('[Auth] Email already exists, returning conflict');
       return conflict(c, ErrorCodes.EMAIL_EXISTS, ErrorMessages.EMAIL_EXISTS);
     }
@@ -496,7 +496,7 @@ auth.post('/beta-signup', validate(signupSchema), async (c) => {
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
-    const ipAddress = ipAddressRaw.split(',')[0].trim() || null;
+    const ipAddress = (ipAddressRaw.split(',')[0] ?? '').trim() || null;
 
     await db.query(
       `
@@ -613,7 +613,7 @@ auth.post('/forgot-password', validate(passwordResetRequestSchema), async (c) =>
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
-    const ipAddress = ipAddressRaw.split(',')[0].trim() || null;
+    const ipAddress = (ipAddressRaw.split(',')[0] ?? '').trim() || null;
 
     await db.query(
       `
@@ -725,7 +725,7 @@ auth.post('/reset-password', validate(passwordResetSchema), async (c) => {
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
-      const ipAddress = ipAddressRaw.split(',')[0].trim() || null;
+      const ipAddress = (ipAddressRaw.split(',')[0] ?? '').trim() || null;
 
       await db.query(
         `
@@ -794,7 +794,7 @@ auth.post('/cpg-launch-signup', async (c) => {
 
     let signupId: string;
 
-    if (existingSignup.rowCount > 0) {
+    if ((existingSignup.rowCount ?? 0) > 0) {
       const existing = existingSignup.rows[0];
 
       // If they previously unsubscribed, allow them to re-subscribe
@@ -966,7 +966,7 @@ auth.post('/home-email-signup', async (c) => {
 
     let signupId: string;
 
-    if (existingSignup.rowCount > 0) {
+    if ((existingSignup.rowCount ?? 0) > 0) {
       const existing = existingSignup.rows[0];
 
       // If they previously unsubscribed, allow them to re-subscribe
@@ -1053,7 +1053,7 @@ auth.post('/bookkeeping-signup', async (c) => {
 
     let signupId: string;
 
-    if (existingSignup.rowCount > 0) {
+    if ((existingSignup.rowCount ?? 0) > 0) {
       const existing = existingSignup.rows[0];
 
       // If they previously unsubscribed, allow them to re-subscribe
@@ -1191,7 +1191,7 @@ auth.post('/check-email', async (c) => {
       [email.toLowerCase().trim()]
     );
 
-    const exists = result.rowCount > 0;
+    const exists = (result.rowCount ?? 0) > 0;
     const firstName = exists ? result.rows[0].first_name : null;
 
     return success(c, { exists, firstName });
@@ -1274,7 +1274,7 @@ auth.post('/workshop-login-enroll', async (c) => {
     );
 
     let enrollmentId;
-    if (enrollmentCheck.rowCount > 0) {
+    if ((enrollmentCheck.rowCount ?? 0) > 0) {
       // Already enrolled - just return success
       enrollmentId = enrollmentCheck.rows[0].id;
       console.log('[Auth] User already enrolled in workshop:', { userId: user.id, workshopId, enrollmentId });
@@ -1303,7 +1303,7 @@ auth.post('/workshop-login-enroll', async (c) => {
 
       // Schedule welcome email
       try {
-        const { scheduleWorkshopEmails } = await import('../services/emailScheduler.service');
+        const { scheduleWorkshopEmails } = await import('../services/emailScheduler.service.js');
         await scheduleWorkshopEmails(
           db,
           {
@@ -1357,7 +1357,7 @@ auth.post('/workshop-login-enroll', async (c) => {
       },
       products,
       enrollmentId,
-      alreadyEnrolled: enrollmentCheck.rowCount > 0,
+      alreadyEnrolled: (enrollmentCheck.rowCount ?? 0) > 0,
     });
   } catch (error: unknown) {
     console.error('[Auth] Workshop login-enroll error:', error);

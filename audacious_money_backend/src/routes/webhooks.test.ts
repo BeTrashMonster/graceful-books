@@ -9,7 +9,7 @@
  * - Env vars missing → 503 (service unavailable)
  */
 
-import { describe, expect, test, beforeAll, afterAll, vi, beforeEach } from 'vitest';
+import { describe, expect, test, beforeAll, afterAll, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { requirePostmarkAuth, checkPostmarkWebhookConfig, resetPostmarkWebhookConfig } from '../middleware/postmarkAuth.js';
 import { PostmarkBasePayloadSchema, PostmarkWebhookPayloadSchema, isKnownRecordType } from '../schemas/postmarkWebhook.js';
@@ -302,7 +302,7 @@ describe('Postmark Webhook Authentication', () => {
 });
 
 describe('Postmark Webhook - Missing Env Vars', () => {
-  let app: Hono;
+  let _app: Hono;
 
   beforeAll(() => {
     // Clear credentials to simulate missing config

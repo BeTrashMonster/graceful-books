@@ -198,6 +198,7 @@ export function TutorialOverlay({
   // Find and highlight the target element
   useEffect(() => {
     if (!step.element) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Initialization pattern: clearing highlight state when no element
       setHighlightedElement(null);
       setSpotlightRect(null);
       return;

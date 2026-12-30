@@ -101,6 +101,7 @@ export function ProcedureInstanceView({
   }, [instanceId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: loading procedure instance on mount
     loadInstance();
   }, [loadInstance]);
 
@@ -153,6 +154,7 @@ export function ProcedureInstanceView({
   // Load comment counts when instance is loaded
   useEffect(() => {
     if (instance?.tasks) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: async operation sets state
       loadCommentCounts(instance.tasks);
     }
   }, [instance?.tasks, loadCommentCounts]);

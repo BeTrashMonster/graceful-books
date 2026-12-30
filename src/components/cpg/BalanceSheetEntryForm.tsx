@@ -198,6 +198,7 @@ export function BalanceSheetEntryForm({
       ...equityItems,
     ];
     const calculated = calculateBalanceSheetTotals(allItems);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: totals are computed from line items; useMemo not suitable due to external calculateBalanceSheetTotals function
     setTotals(calculated);
   }, [currentAssets, fixedAssets, currentLiabilities, longTermLiabilities, equityItems]);
 
@@ -220,6 +221,7 @@ export function BalanceSheetEntryForm({
       JSON.stringify(allItems) !== JSON.stringify(initialData.lineItems);
 
     if (hasChanges) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State tracking: compare form state against initial to detect unsaved changes
       setJustSaved(false); // Clear saved message when user makes changes
     }
 
@@ -232,6 +234,7 @@ export function BalanceSheetEntryForm({
   useEffect(() => {
     if (wasSaving && !isSaving) {
       // Save just completed
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State tracking: detect prop transition from saving to not-saving to show success message
       setJustSaved(true);
     }
     setWasSaving(isSaving);
@@ -260,12 +263,14 @@ export function BalanceSheetEntryForm({
         return;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: auto-calculate end date based on period type selection
     setPeriodEnd(formatDateLocal(endDate));
   }, [periodType, periodStart]);
 
   // Update period dates when initialData changes (e.g., when user clicks a month in timeline)
   useEffect(() => {
     if (initialData?.periodStart) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset form state when initialData changes from parent
       _setPeriodStart(formatDateLocal(new Date(initialData.periodStart)));
     }
     if (initialData?.periodEnd) {

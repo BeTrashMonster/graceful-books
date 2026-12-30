@@ -185,6 +185,7 @@ export function CharityConfirmation({
   const [error, setError] = useState<string | null>(null);
 
   // Load available charities
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- Intentional: callback only needs to reload when charityId changes
   const loadCharities = useCallback(async () => {
     try {
       setIsLoadingCharities(true);
@@ -221,6 +222,7 @@ export function CharityConfirmation({
 
   // Initial load
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadCharities sets state internally
     loadCharities();
   }, [loadCharities]);
 

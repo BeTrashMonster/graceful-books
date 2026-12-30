@@ -41,6 +41,9 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = ({
   currentSessionId,
   onLogoutAll,
 }) => {
+  // Capture current time once to avoid Date.now() calls during render
+  const [now] = useState(() => Date.now());
+
   const [sessions, setSessions] = useState<DeviceSessionInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +79,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = ({
 
   // Load sessions on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: async operation sets state
     loadSessions();
   }, [loadSessions]);
 
@@ -144,8 +148,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = ({
   /**
    * Format relative time (e.g., "5 minutes ago")
    */
-  const formatRelativeTime = (timestamp: number): string => {
-    const now = Date.now();
+  const formatRelativeTime = useCallback((timestamp: number): string => {
     const diff = now - timestamp;
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
@@ -160,7 +163,7 @@ export const DeviceManagement: React.FC<DeviceManagementProps> = ({
     } else {
       return `${days} day${days !== 1 ? 's' : ''} ago`;
     }
-  };
+  }, [now]);
 
   /**
    * Get device icon based on type

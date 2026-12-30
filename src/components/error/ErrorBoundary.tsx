@@ -70,6 +70,7 @@ interface FallbackProps {
   level?: 'root' | 'route' | 'component'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 function DefaultErrorFallback({ error, reset, level = 'component' }: FallbackProps) {
   const isRoot = level === 'root'
 

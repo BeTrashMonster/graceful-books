@@ -108,6 +108,7 @@ export function ProceduresTab({
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData is async and sets state
     loadData();
   }, [loadData, refreshKey]);
 

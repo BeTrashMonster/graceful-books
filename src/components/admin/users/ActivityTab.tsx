@@ -116,6 +116,7 @@ export function ActivityTab({ userId }: ActivityTabProps) {
   }, [userId, getSession]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: fetchActivities and fetchStats are async and set state in callbacks
     fetchActivities();
     fetchStats();
   }, [fetchActivities, fetchStats]);

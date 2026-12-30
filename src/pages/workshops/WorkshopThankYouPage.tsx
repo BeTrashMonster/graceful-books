@@ -11,27 +11,6 @@ export default function WorkshopThankYouPage() {
   const [error, setError] = useState<string | null>(null);
   const [_showConfetti, setShowConfetti] = useState(false);
 
-  // Load workshop on mount
-  useEffect(() => {
-    if (!slug) {
-      setError('Invalid workshop URL');
-      setIsLoading(false);
-      return;
-    }
-
-    loadWorkshop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadWorkshop is a stable helper defined in component
-  }, [slug]);
-
-  // Show confetti on mount
-  useEffect(() => {
-    if (workshop) {
-      setShowConfetti(true);
-      // Trigger confetti animation
-      triggerConfetti();
-    }
-  }, [workshop]);
-
   const loadWorkshop = async () => {
     setIsLoading(true);
     setError(null);
@@ -63,6 +42,29 @@ export default function WorkshopThankYouPage() {
       }
     }
   };
+
+  // Load workshop on mount
+  useEffect(() => {
+    if (!slug) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Error handling: set error state when slug is invalid
+      setError('Invalid workshop URL');
+      setIsLoading(false);
+      return;
+    }
+
+    loadWorkshop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
+
+  // Show confetti on mount
+  useEffect(() => {
+    if (workshop) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Celebration effect: show confetti when workshop loads
+      setShowConfetti(true);
+      // Trigger confetti animation
+      triggerConfetti();
+    }
+  }, [workshop]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

@@ -49,6 +49,7 @@ export const DateRangePopover: FC<DateRangePopoverProps> = ({
   // Reset values when popover opens
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset form state when popover opens with new initial values
       setStartDate(initialStartDate ? formatDateForInput(initialStartDate) : '')
       setEndDate(initialEndDate ? formatDateForInput(initialEndDate) : '')
       setError(null)

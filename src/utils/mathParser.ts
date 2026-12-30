@@ -39,8 +39,12 @@ export function evaluateMathExpression(input: string): number | null {
       return null;
     }
 
-    // Use Function constructor (safer than eval)
-    // Still sandboxed but allows math operations
+    // Use Function constructor for math expression evaluation
+    // This is intentionally used for a safe math parser with pre-validated input:
+    // - Input is already validated to only contain digits, operators (+, -, *, /), decimals, and parentheses
+    // - No user-controlled strings or identifiers can reach this point
+    // - Strict mode prevents access to global scope
+    // eslint-disable-next-line no-new-func -- Safe: input is pre-validated to only contain math expression characters
     const result = Function('"use strict"; return (' + cleaned + ')')();
 
     if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {

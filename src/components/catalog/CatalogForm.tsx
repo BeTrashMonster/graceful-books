@@ -248,6 +248,7 @@ export const CatalogForm: FC<CatalogFormProps> = ({
   // Auto-select first income account if none selected and accounts loaded
   useEffect(() => {
     if (!formData.incomeAccountId && incomeAccountOptions.length > 0 && !isEditMode) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: set default income account when accounts load
       setFormData((prev) => ({
         ...prev,
         incomeAccountId: incomeAccountOptions[0]!.value,
@@ -258,6 +259,7 @@ export const CatalogForm: FC<CatalogFormProps> = ({
   // Clear cost and expense account when switching to service
   useEffect(() => {
     if (formData.type === 'service') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset cost fields when type changes to service
       setFormData((prev) => ({
         ...prev,
         cost: undefined,
@@ -282,6 +284,7 @@ export const CatalogForm: FC<CatalogFormProps> = ({
   useEffect(() => {
     if (touched.size > 0) {
       const validationErrors = validateForm(formData)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute validation errors from form data
       setErrors(validationErrors)
     }
   }, [formData, touched])

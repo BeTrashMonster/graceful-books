@@ -5,7 +5,7 @@
  * actions, and export capabilities.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { db } from '../../../db';
@@ -29,6 +29,9 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
 
   // Get formatting functions from context (respects user decimal settings)
   const { formatCurrency: formatCurrencyFromContext } = useCPGSettingsContext();
+
+  // Stable 'now' timestamp for render-time comparisons (React Compiler purity)
+  const [renderNow] = useState(() => Date.now());
 
   // Filters
   const [statusFilter, setStatusFilter] = useState<EventStatus>('all');
@@ -82,6 +85,7 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
 
   // Load events on mount and when companyId changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadEvents is async and sets state in callback
     loadEvents();
 
     // Listen for data updates (e.g., when events are added/edited)
@@ -119,7 +123,20 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
     }
   }, [exportMenuOpen]);
 
-  const getFilteredEvents = (): CPGEvent[] => {
+  const getMarginQuality = (recommendation: string): MarginQuality => {
+    switch (recommendation) {
+      case 'participate':
+        return 'best';
+      case 'neutral':
+        return 'good';
+      case 'decline':
+        return 'gutCheck';
+      default:
+        return 'good';
+    }
+  };
+
+  const getFilteredEvents = useCallback((): CPGEvent[] => {
     let filtered = [...events];
 
     // Apply URL date range filter if provided (from dashboard)
@@ -133,16 +150,15 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
 
     // Filter by status using smart status logic
     if (statusFilter !== 'all') {
-      const now = Date.now();
       filtered = filtered.filter((event) => {
         if (statusFilter === 'completed') {
           return event.status === 'completed';
         } else if (statusFilter === 'upcoming') {
           // Upcoming: planned events that haven't ended yet
-          return event.status === 'planned' && event.event_end_date >= now;
+          return event.status === 'planned' && event.event_end_date >= renderNow;
         } else if (statusFilter === 'pending') {
           // Pending (How'd it go?!): planned events that have ended but not marked complete
-          return event.status === 'planned' && event.event_end_date < now;
+          return event.status === 'planned' && event.event_end_date < renderNow;
         }
         return false;
       });
@@ -171,7 +187,6 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
 
     // Filter by date range
     if (dateRangeFilter !== 'all') {
-      const now = Date.now();
       const ranges: Record<string, number> = {
         '3mo': 90 * 24 * 60 * 60 * 1000,
         '6mo': 180 * 24 * 60 * 60 * 1000,
@@ -182,26 +197,13 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
       if (rangeMs) {
         filtered = filtered.filter((event) => {
           if (!event.event_start_date) return false;
-          return now - event.event_start_date <= rangeMs;
+          return renderNow - event.event_start_date <= rangeMs;
         });
       }
     }
 
     return filtered;
-  };
-
-  const getMarginQuality = (recommendation: string): MarginQuality => {
-    switch (recommendation) {
-      case 'participate':
-        return 'best';
-      case 'neutral':
-        return 'good';
-      case 'decline':
-        return 'gutCheck';
-      default:
-        return 'good';
-    }
-  };
+  }, [events, urlStartDate, urlEndDate, statusFilter, locationFilter, nameSearch, marginQualityFilter, dateRangeFilter, renderNow]);
 
   const getMarginQualityBadge = (event: CPGEvent): JSX.Element | null => {
     if (!event.recommendation) return null;
@@ -221,33 +223,31 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
     return <span className={badge.className}>{badge.text}</span>;
   };
 
-  const getStatusLabel = (event: CPGEvent): string => {
+  const getStatusLabel = useCallback((event: CPGEvent): string => {
     if (event.status === 'completed') {
       return 'Completed';
     }
 
     // Check if event has ended
-    const now = Date.now();
-    if (event.event_end_date < now) {
+    if (event.event_end_date < renderNow) {
       return "How'd it go?!";
     }
 
     return 'Upcoming';
-  };
+  }, [renderNow]);
 
-  const getStatusBadgeClassForEvent = (event: CPGEvent): string => {
+  const getStatusBadgeClassForEvent = useCallback((event: CPGEvent): string => {
     if (event.status === 'completed') {
       return styles.statusCompleted ?? '';
     }
 
     // Check if event has ended
-    const now = Date.now();
-    if (event.event_end_date < now) {
+    if (event.event_end_date < renderNow) {
       return styles.statusPending ?? '';
     }
 
     return styles.statusUpcoming ?? '';
-  };
+  }, [renderNow]);
 
   const formatDate = (timestamp: number): string => {
     return new Date(timestamp).toLocaleDateString('en-US', {
@@ -391,7 +391,8 @@ export function EventTrackerTab({ urlStartDate, urlEndDate }: EventTrackerTabPro
     }
   };
 
-  const filteredEvents = getFilteredEvents();
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- Intentional: memoize filtered list based on callback
+  const filteredEvents = useMemo(() => getFilteredEvents(), [getFilteredEvents]);
 
   if (isLoading) {
     return (

@@ -115,6 +115,7 @@ function parseAddressString(address: string | null): FormAddress | undefined {
 /**
  * Convert FormAddress to a single string for database storage
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function serializeAddress(address: FormAddress | undefined): string | null {
   if (!address) return null
   const parts = [
@@ -322,6 +323,7 @@ export const CustomerForm: FC<CustomerFormProps> = ({
   useEffect(() => {
     if (touched.size > 0) {
       const validationErrors = validateForm(formData)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Validation pattern: updating errors based on form data changes
       setErrors(validationErrors)
     }
   }, [formData, touched])

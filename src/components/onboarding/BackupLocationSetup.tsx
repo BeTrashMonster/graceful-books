@@ -106,6 +106,7 @@ export const BackupLocationSetup: React.FC<BackupLocationSetupProps> = ({
   // Check for existing permission on mount
   useEffect(() => {
     if (initialPath) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping state in sync with initialPath prop
       setState(prev => ({ ...prev, directoryPath: initialPath, hasPermission: true }))
     }
   }, [initialPath])

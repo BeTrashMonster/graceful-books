@@ -153,6 +153,9 @@ export default function VendorIntelTab({
   const [invoiceSortColumn, setInvoiceSortColumn] = useState<'invoice' | 'date' | 'total' | 'components'>('date');
   const [invoiceSortDirection, setInvoiceSortDirection] = useState<'asc' | 'desc'>('desc');
 
+  // Stable timestamp for date range calculations to avoid Date.now() during render
+  const [currentTimestamp] = useState(() => Date.now());
+
   // Aggregate stats across ALL vendors
   const aggregateStats = useMemo(() => {
     const totalSpend = vendorOverviews.reduce((sum, v) => sum + v.totalSpend, 0);
@@ -202,53 +205,9 @@ export default function VendorIntelTab({
   }, [vendorOverviews, localInvoices, categories, shouldIncludeLineItem]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Prop synchronization: updating state when prop changes
     setLocalInvoices(invoices);
   }, [invoices]);
-
-  useEffect(() => {
-    if (!selectedVendor) {
-      setCurrentVendorRecord(null);
-      setSelectedVendorStats(null);
-      setVendorComponents([]);
-      setVendorInvoices([]);
-      return;
-    }
-
-    const loadVendor = async () => {
-      try {
-        const existing = await db.cpgVendors
-          .where('company_id')
-          .equals(companyId)
-          .filter(v => v.name === selectedVendor.vendorName && !v.deleted_at)
-          .first();
-
-        if (existing) {
-          setCurrentVendorRecord(existing);
-        } else {
-          const newVendor: CPGVendor = {
-            id: crypto.randomUUID(),
-            company_id: companyId,
-            name: selectedVendor.vendorName,
-            notes: null,
-            active: true,
-            created_at: Date.now(),
-            updated_at: Date.now(),
-            deleted_at: null,
-            version_vector: { [companyId]: 1 },
-          };
-          await db.cpgVendors.add(newVendor);
-          setCurrentVendorRecord(newVendor);
-        }
-
-        calculateVendorDetails();
-      } catch (error) {
-        console.error('Failed to load/create vendor:', error);
-      }
-    };
-
-    loadVendor();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateVendorDetails is a local helper called within loadVendor
-  }, [selectedVendor, companyId, localInvoices, selectedProducts, productCPUData, categoryFilter, variantFilter, dateRange, customDateRange]);
 
   const calculateVendorDetails = () => {
     if (!selectedVendor) return;
@@ -520,10 +479,50 @@ export default function VendorIntelTab({
   };
 
   useEffect(() => {
-    loadVendorIntelligence();
-    loadComponentIntelligence();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadVendorIntelligence and loadComponentIntelligence are stable helpers
-  }, [selectedProducts, productCPUData, localInvoices, dateRange, customDateRange, categoryFilter, variantFilter, vendorFilter, showArchivedVendors]);
+    if (!selectedVendor) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: clearing state when vendor deselected
+      setCurrentVendorRecord(null);
+      setSelectedVendorStats(null);
+      setVendorComponents([]);
+      setVendorInvoices([]);
+      return;
+    }
+
+    const loadVendor = async () => {
+      try {
+        const existing = await db.cpgVendors
+          .where('company_id')
+          .equals(companyId)
+          .filter(v => v.name === selectedVendor.vendorName && !v.deleted_at)
+          .first();
+
+        if (existing) {
+          setCurrentVendorRecord(existing);
+        } else {
+          const newVendor: CPGVendor = {
+            id: crypto.randomUUID(),
+            company_id: companyId,
+            name: selectedVendor.vendorName,
+            notes: null,
+            active: true,
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            deleted_at: null,
+            version_vector: { [companyId]: 1 },
+          };
+          await db.cpgVendors.add(newVendor);
+          setCurrentVendorRecord(newVendor);
+        }
+
+        calculateVendorDetails();
+      } catch (error) {
+        console.error('Failed to load/create vendor:', error);
+      }
+    };
+
+    loadVendor();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateVendorDetails is a local helper called within loadVendor
+  }, [selectedVendor, companyId, localInvoices, selectedProducts, productCPUData, categoryFilter, variantFilter, dateRange, customDateRange]);
 
   // Clear selections when filtered out
   useEffect(() => {
@@ -531,6 +530,7 @@ export default function VendorIntelTab({
     if (selectedVendor) {
       const stillExists = vendorOverviews.some(v => v.vendorName === selectedVendor.vendorName);
       if (!stillExists) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: clearing selection when filtered out
         setSelectedVendor(null);
         setCurrentVendorRecord(null);
       }
@@ -788,7 +788,7 @@ export default function VendorIntelTab({
   const getComponentVendorPricing = (categoryId: string) => {
     if (!categoryId) return [];
 
-    const today = Date.now();
+    const today = currentTimestamp;
     let startDate = 0;
     let endDate = today;
 
@@ -1099,6 +1099,13 @@ export default function VendorIntelTab({
       console.error('Failed to load component intelligence:', err);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadVendorIntelligence();
+    loadComponentIntelligence();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadVendorIntelligence and loadComponentIntelligence are stable helpers
+  }, [selectedProducts, productCPUData, localInvoices, dateRange, customDateRange, categoryFilter, variantFilter, vendorFilter, showArchivedVendors]);
 
   const handleSaveVendor = async () => {
     if (!currentVendorRecord) return;
@@ -2092,7 +2099,7 @@ export default function VendorIntelTab({
                                 const dropdownDateRange = invoiceDropdownDateRange.get(componentKey) || dateRange;
 
                                 // Filter invoices by dropdown date range
-                                const today = Date.now();
+                                const today = currentTimestamp;
                                 let startDate = 0;
                                 let endDate = today;
 
@@ -2782,6 +2789,7 @@ function ArchivedVendorsList({
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Page initialization: loading data on mount
     loadArchived();
   }, [companyId, loadArchived]);
 

@@ -94,6 +94,7 @@ export function DataRecoveryModal({ onRestore, onDismiss }: DataRecoveryModalPro
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadAvailableBackups is async and sets state in callback
     loadAvailableBackups();
   }, [loadAvailableBackups]);
 

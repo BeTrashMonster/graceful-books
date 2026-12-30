@@ -52,6 +52,7 @@ export function CharityList({ statusFilter, onCharityUpdated, refreshTrigger }: 
 
   // Load charities
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadCharities is async and sets state in callback
     loadCharities();
   }, [loadCharities, refreshTrigger]);
 

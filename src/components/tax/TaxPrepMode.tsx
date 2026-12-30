@@ -73,11 +73,13 @@ export function TaxPrepMode({ userId, onClose }: TaxPrepModeProps) {
   }, [session, userId])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadSession is async and sets state
     loadSession()
   }, [loadSession])
 
   useEffect(() => {
     if (session) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadProgress is async and sets state
       loadProgress()
     }
   }, [session, loadProgress])

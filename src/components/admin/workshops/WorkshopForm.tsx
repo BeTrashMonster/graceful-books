@@ -115,23 +115,6 @@ export function WorkshopForm({ workshopId, onSave, onCancel }: WorkshopFormProps
   const [customEmailTemplates, setCustomEmailTemplates] = useState<EmailTemplates>({});
   const [selectedEmailType, _setSelectedEmailType] = useState<'welcome' | 'reminder' | 'week1' | 'week2' | 'week3' | 'week4' | 'wrapUp' | 'trialEnding'>('welcome');
 
-  useEffect(() => {
-    if (workshopId) {
-      loadWorkshop();
-    }
-  }, [workshopId]);
-
-  // Auto-generate slug from cohort name
-  useEffect(() => {
-    if (!workshopId && cohortName) {
-      const generatedSlug = cohortName
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-      setSlug(generatedSlug);
-    }
-  }, [cohortName, workshopId]);
-
   const loadWorkshop = async () => {
     setLoading(true);
     try {
@@ -145,6 +128,25 @@ export function WorkshopForm({ workshopId, onSave, onCancel }: WorkshopFormProps
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (workshopId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading workshop data on mount
+      loadWorkshop();
+    }
+  }, [workshopId]);
+
+  // Auto-generate slug from cohort name
+  useEffect(() => {
+    if (!workshopId && cohortName) {
+      const generatedSlug = cohortName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute slug from cohortName
+      setSlug(generatedSlug);
+    }
+  }, [cohortName, workshopId]);
 
   const handleSubmit = async (e: FormEvent, saveAsDraft = false) => {
     e.preventDefault();

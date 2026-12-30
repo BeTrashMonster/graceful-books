@@ -33,6 +33,7 @@ export default function CheckoutSuccess() {
 
     if (!sessionId) {
       console.error('No session_id in URL');
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: update step based on URL params on mount
       setStep('success');
       return;
     }

@@ -258,6 +258,7 @@ export function RestorationProgress({
 /**
  * Default restoration steps for common flows
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export const DEFAULT_RESTORATION_STEPS: RestorationStep[] = [
   {
     id: 'connect',

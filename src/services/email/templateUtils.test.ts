@@ -207,6 +207,7 @@ describe('createButton', () => {
   });
 
   it('should sanitize button URL', () => {
+    // eslint-disable-next-line no-script-url -- Testing XSS prevention with script URL
     const button = createButton('Click', 'javascript:alert("xss")');
     // URL is HTML-escaped but still contains "javascript:" as text
     // This is acceptable since it's in a safe HTML context

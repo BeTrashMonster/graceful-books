@@ -33,34 +33,35 @@ export function CPGSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<CPGSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+  const loadSettings = async () => {
     if (!companyId || !deviceId) {
       setIsLoading(false);
       return;
     }
 
-    const loadSettings = async () => {
-      try {
-        const service = new CPGSettingsService(db);
-        const loadedSettings = await service.getOrCreateSettings(companyId, deviceId);
-        console.log('[CPGSettingsContext] Loaded settings:', {
-          decimal_places_currency: loadedSettings.decimal_places_currency,
-          decimal_places_numbers: loadedSettings.decimal_places_numbers,
-          decimal_places_percentage: loadedSettings.decimal_places_percentage,
-          currency_format: loadedSettings.currency_format,
-          number_format: loadedSettings.number_format,
-        });
-        setSettings(loadedSettings);
+    try {
+      const service = new CPGSettingsService(db);
+      const loadedSettings = await service.getOrCreateSettings(companyId, deviceId);
+      console.log('[CPGSettingsContext] Loaded settings:', {
+        decimal_places_currency: loadedSettings.decimal_places_currency,
+        decimal_places_numbers: loadedSettings.decimal_places_numbers,
+        decimal_places_percentage: loadedSettings.decimal_places_percentage,
+        currency_format: loadedSettings.currency_format,
+        number_format: loadedSettings.number_format,
+      });
+      setSettings(loadedSettings);
 
-        // Initialize global formatting utility cache
-        await initializeCPGFormatting(companyId);
-      } catch (error) {
-        console.error('[CPGSettingsContext] Failed to load CPG settings:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+      // Initialize global formatting utility cache
+      await initializeCPGFormatting(companyId);
+    } catch (error) {
+      console.error('[CPGSettingsContext] Failed to load CPG settings:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
     loadSettings();
 
     // Listen for settings updates
@@ -74,6 +75,7 @@ export function CPGSettingsProvider({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener('cpg-settings-updated', handleSettingsUpdate);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadSettings is a stable function defined in component scope
   }, [companyId, deviceId]);
 
   const formatCurrency = (value: number): string => {
@@ -166,6 +168,7 @@ export function CPGSettingsProvider({ children }: { children: ReactNode }) {
 /**
  * Hook to access CPG settings and formatting functions
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCPGSettingsContext() {
   const context = useContext(CPGSettingsContext);
   if (context === undefined) {

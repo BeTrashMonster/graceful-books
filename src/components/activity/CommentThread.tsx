@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import clsx from 'clsx'
 import type { Comment } from '../../db/schema/comments.schema'
 import { CommentComposer } from './CommentComposer'
@@ -94,16 +94,25 @@ export function CommentThread({
   const [isEditing, setIsEditing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [editContent, setEditContent] = useState(comment.content)
+  // Store current time in state to avoid calling Date.now() during render
+  const [currentTime, setCurrentTime] = useState(() => Date.now())
+
+  // Update current time periodically for relative timestamps
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now())
+    }, 60000) // Update every minute
+    return () => clearInterval(interval)
+  }, [])
 
   const isAuthor = comment.author_user_id === currentUserId
   const isDeleted = comment.status === 'DELETED' || comment.deleted_at !== null
   const isEdited = comment.edited_at !== null && comment.status === 'EDITED'
   const canReply = depth < maxDepth && !isDeleted
 
-  // Format timestamp
+  // Format timestamp using currentTime state to avoid Date.now() during render
   const formatTimestamp = (timestamp: number): string => {
-    const now = Date.now()
-    const diff = now - timestamp
+    const diff = currentTime - timestamp
     const seconds = Math.floor(diff / 1000)
     const minutes = Math.floor(seconds / 60)
     const hours = Math.floor(minutes / 60)
@@ -117,7 +126,7 @@ export function CommentThread({
     return new Date(timestamp).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
-      year: now - timestamp > 365 * 24 * 60 * 60 * 1000 ? 'numeric' : undefined,
+      year: currentTime - timestamp > 365 * 24 * 60 * 60 * 1000 ? 'numeric' : undefined,
     })
   }
 

@@ -104,6 +104,7 @@ export default function SalesPromoDecisionTool() {
     // Priority: URL param > edit mode > pinned default
     if (tabParam) {
       if (tabParam === 'promo-tracker') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset tab when URL params or pinned default changes
         setActiveTab('promo-tracker');
       } else if (tabParam === 'decision-tool') {
         setActiveTab('decision-tool');
@@ -348,6 +349,7 @@ export default function SalesPromoDecisionTool() {
   useEffect(() => {
     if (!editPromoId) {
       // Clear form when not editing
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: clear form when not editing
       setInitialFormData(undefined);
       setAnalysisResult(null);
       setSubmittedFormData(null);

@@ -83,6 +83,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
 
   // Update local value when prop changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping local state in sync with controlled prop
     setLocalValue(value);
   }, [value]);
 
@@ -90,6 +91,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   useEffect(() => {
     if (contrastAgainst && validateHexColor(value) && validateHexColor(contrastAgainst)) {
       const validation = validateColorContrast(value, contrastAgainst, fontSize);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: contrast info computed from props
       setContrastInfo(validation);
     } else {
       setContrastInfo(null);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { db } from '../../../db';
@@ -22,6 +22,9 @@ export function PromoTrackerTab() {
 
   // Get formatting functions from context (respects user decimal settings)
   const { formatCurrency: formatCurrencyFromContext } = useCPGSettingsContext();
+
+  // Stable 'now' timestamp for render-time comparisons (React Compiler purity)
+  const [renderNow] = useState(() => Date.now());
 
   // Filters
   const [statusFilter, setStatusFilter] = useState<PromoStatus>('all');
@@ -76,6 +79,7 @@ export function PromoTrackerTab() {
 
   // Load promos on mount and when companyId changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadPromos is async and sets state in callback
     loadPromos();
 
     // Listen for data updates (e.g., when promos are added/edited)
@@ -113,7 +117,23 @@ export function PromoTrackerTab() {
     }
   }, [exportMenuOpen]);
 
-  const getFilteredPromos = (): CPGSalesPromo[] => {
+  const getMarginQuality = (recommendation: string): MarginQuality => {
+    switch (recommendation) {
+      case 'approve':
+      case 'strong-approve':
+        return 'best';
+      case 'neutral':
+        return 'good';
+      case 'caution':
+        return 'gutCheck';
+      case 'decline':
+        return 'gutCheck';
+      default:
+        return 'good';
+    }
+  };
+
+  const getFilteredPromos = useCallback((): CPGSalesPromo[] => {
     let filtered = [...promos];
 
     // Filter by status
@@ -144,7 +164,6 @@ export function PromoTrackerTab() {
 
     // Filter by date range
     if (promoDateRangeFilter !== 'all') {
-      const now = Date.now();
       const ranges: Record<string, number> = {
         '3mo': 90 * 24 * 60 * 60 * 1000,
         '6mo': 180 * 24 * 60 * 60 * 1000,
@@ -155,29 +174,13 @@ export function PromoTrackerTab() {
       if (rangeMs) {
         filtered = filtered.filter((promo) => {
           if (!promo.promo_start_date) return false;
-          return now - promo.promo_start_date <= rangeMs;
+          return renderNow - promo.promo_start_date <= rangeMs;
         });
       }
     }
 
     return filtered;
-  };
-
-  const getMarginQuality = (recommendation: string): MarginQuality => {
-    switch (recommendation) {
-      case 'approve':
-      case 'strong-approve':
-        return 'best';
-      case 'neutral':
-        return 'good';
-      case 'caution':
-        return 'gutCheck';
-      case 'decline':
-        return 'gutCheck';
-      default:
-        return 'good';
-    }
-  };
+  }, [promos, statusFilter, retailerFilter, nameSearch, marginQualityFilter, promoDateRangeFilter, renderNow]);
 
   const getMarginQualityBadge = (promo: CPGSalesPromo): JSX.Element | null => {
     if (!promo.recommendation) return null;
@@ -335,7 +338,8 @@ export function PromoTrackerTab() {
     }
   };
 
-  const filteredPromos = getFilteredPromos();
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- Intentional: memoize filtered list based on callback
+  const filteredPromos = useMemo(() => getFilteredPromos(), [getFilteredPromos]);
 
   if (isLoading) {
     return (

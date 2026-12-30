@@ -53,6 +53,7 @@ export function ColumnMapper({
     suggestions.forEach((suggestion) => {
       initialMappings.set(suggestion.csvColumn, suggestion.suggestedField);
     });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: initialize mappings when suggestions prop changes
     setMappings(initialMappings);
   }, [suggestions]);
 

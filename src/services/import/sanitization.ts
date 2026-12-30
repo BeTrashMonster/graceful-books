@@ -418,6 +418,7 @@ const INVISIBLE_CHARS = [
 /**
  * Control characters that should never appear in transaction data
  */
+// eslint-disable-next-line no-control-regex -- Intentional: detecting dangerous control characters for security sanitization
 const CONTROL_CHAR_PATTERN = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g;
 
 /**

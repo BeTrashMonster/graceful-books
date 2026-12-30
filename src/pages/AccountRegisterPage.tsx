@@ -41,6 +41,7 @@ export const AccountRegisterPage: FC = () => {
   useEffect(() => {
     // Reset states when starting fresh
     if (isLoading || accounts.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: resetting state when accounts change
       setAccount(null)
       setNotFound(false)
       return

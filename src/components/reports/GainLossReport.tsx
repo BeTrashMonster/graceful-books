@@ -67,19 +67,6 @@ export function GainLossReport({
   const [sortBy, setSortBy] = useState<'date' | 'amount' | 'currency'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  // Load gain/loss data
-  useEffect(() => {
-    loadGainLossData();
-  }, [companyId, startDate, endDate]);
-
-  // Calculate summary when data changes
-  useEffect(() => {
-    if (gainLosses.length > 0) {
-      const summaryData = calculateSummary(gainLosses);
-      setSummary(summaryData);
-    }
-  }, [gainLosses]);
-
   const loadGainLossData = async () => {
     setLoading(true);
     try {
@@ -93,6 +80,21 @@ export function GainLossReport({
       setLoading(false);
     }
   };
+
+  // Load gain/loss data
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadGainLossData();
+  }, [companyId, startDate, endDate]);
+
+  // Calculate summary when data changes
+  useEffect(() => {
+    if (gainLosses.length > 0) {
+      const summaryData = calculateSummary(gainLosses);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: summary computed from gainLosses data
+      setSummary(summaryData);
+    }
+  }, [gainLosses]);
 
   const filteredAndSortedData = () => {
     let data = [...gainLosses];

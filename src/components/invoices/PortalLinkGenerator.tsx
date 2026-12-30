@@ -36,6 +36,9 @@ export const PortalLinkGenerator: React.FC<PortalLinkGeneratorProps> = ({
   customerEmail,
   onLinkGenerated,
 }) => {
+  // Capture current time once to avoid Date.now() calls during render
+  const [expirationDate] = useState(() => Date.now() + 90 * 24 * 60 * 60 * 1000);
+
   const [loading, setLoading] = useState(false);
   const [portalUrl, setPortalUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -186,7 +189,7 @@ export const PortalLinkGenerator: React.FC<PortalLinkGeneratorProps> = ({
             <div className={styles.infoItem}>
               <span className={styles.infoLabel}>Expires:</span>
               <span className={styles.infoValue}>
-                {formatDate(Date.now() + 90 * 24 * 60 * 60 * 1000)}
+                {formatDate(expirationDate)}
               </span>
             </div>
           </div>

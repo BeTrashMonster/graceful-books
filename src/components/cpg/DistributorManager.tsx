@@ -10,7 +10,7 @@
  * - Delete distributors with confirmation
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
 import { useAuth } from '../../contexts/AuthContext';
@@ -849,22 +849,6 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
     }
   };
 
-  useEffect(() => {
-    if ((!isOpen && !embedded) || !companyId) return;
-
-    loadDistributors();
-    loadCalculationData();
-
-    // Listen for changes
-    const handleUpdate = () => {
-      loadDistributors();
-      loadCalculationData();
-    };
-    window.addEventListener('cpg-data-updated', handleUpdate);
-    return () => window.removeEventListener('cpg-data-updated', handleUpdate);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadDistributors and loadCalculationData are stable helpers
-  }, [isOpen, embedded, companyId, dateRangeFilter, customStartDate, customEndDate]);
-
   const loadDistributors = async () => {
     if (!companyId) return;
 
@@ -882,6 +866,23 @@ export function DistributorManager({ isOpen, onClose, embedded = false }: Distri
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if ((!isOpen && !embedded) || !companyId) return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadDistributors();
+    loadCalculationData();
+
+    // Listen for changes
+    const handleUpdate = () => {
+      loadDistributors();
+      loadCalculationData();
+    };
+    window.addEventListener('cpg-data-updated', handleUpdate);
+    return () => window.removeEventListener('cpg-data-updated', handleUpdate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadDistributors and loadCalculationData are stable helpers
+  }, [isOpen, embedded, companyId, dateRangeFilter, customStartDate, customEndDate]);
 
   const handleArchive = async (distributor: CPGDistributor) => {
     if (!companyId || !deviceId) return;

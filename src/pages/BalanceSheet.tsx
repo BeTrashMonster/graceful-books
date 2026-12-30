@@ -51,6 +51,7 @@ export default function BalanceSheet() {
   }, [asOfDate])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadBalanceSheet is async and sets state in callback
     loadBalanceSheet()
   }, [loadBalanceSheet])
 

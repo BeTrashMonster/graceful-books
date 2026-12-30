@@ -36,6 +36,7 @@ export default function LaborRoles() {
   // Update active tab when pinned default loads
   useEffect(() => {
     if (!isPinningLoading && defaultTab) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset state when defaultTab changes
       setActiveTab(defaultTab as TabType);
     }
   }, [defaultTab, isPinningLoading]);

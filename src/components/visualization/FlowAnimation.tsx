@@ -37,6 +37,7 @@ export const FlowAnimation: React.FC<FlowAnimationProps> = ({
   // Check for reduced motion preference
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Media query sync: initial state from browser preference
     setPrefersReducedMotion(mediaQuery.matches)
 
     const handleChange = (e: MediaQueryListEvent) => {
@@ -51,6 +52,7 @@ export const FlowAnimation: React.FC<FlowAnimationProps> = ({
   useEffect(() => {
     if (prefersReducedMotion) {
       // Skip animation, show final state immediately
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Animation skip: synchronously sets final state when motion disabled
       setProgress(1)
       if (onAnimationComplete) {
         onAnimationComplete()
@@ -250,6 +252,7 @@ export const FlowAnimationQueue: React.FC<FlowAnimationQueueProps> = ({
   useEffect(() => {
     const initial = flows.slice(0, maxConcurrent)
     const remaining = flows.slice(maxConcurrent)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Flow initialization: synchronously partitions flows on mount/update
     setActiveFlows(initial)
     setQueuedFlows(remaining)
   }, [flows, maxConcurrent])

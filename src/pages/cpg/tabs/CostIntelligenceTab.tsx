@@ -162,6 +162,7 @@ export default function CostIntelligenceTab({
     if (!isPinningLoading) {
       // PRIORITY 1: URL navigation params (from dashboard clicks)
       if (initialIntelligenceTab) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Prop synchronization: updating state when prop changes
         setIntelligenceTab(initialIntelligenceTab);
       }
       // PRIORITY 2: User's pinned default tab
@@ -197,30 +198,32 @@ export default function CostIntelligenceTab({
   // const [msrpAdjustmentMode, setMsrpAdjustmentMode] = useState<Map<string, 'percentage' | 'dollar'>>(new Map());
 
   // Track the last valid date range to prevent reload when switching to incomplete custom
-  const lastValidDateRangeRef = useRef<string>('12mo');
+  const [lastValidDateRange, setLastValidDateRange] = useState<string>('12mo');
 
   // Stable date range - only updates when there's an actual complete date range change
   // This prevents reload when switching to 'custom' without dates filled
   const stableDateRangeKey = useMemo(() => {
-    let newValue: string;
-
     if (comparisonDateRange === 'custom') {
       // Only update if BOTH dates are filled
       if (comparisonCustomStartDate && comparisonCustomEndDate) {
-        newValue = `custom|${comparisonCustomStartDate}|${comparisonCustomEndDate}`;
+        return `custom|${comparisonCustomStartDate}|${comparisonCustomEndDate}`;
       } else {
         // If custom selected but incomplete, keep using the last valid date range
-        return lastValidDateRangeRef.current;
+        return lastValidDateRange;
       }
     } else {
       // For all other date ranges, use the value directly
-      newValue = comparisonDateRange;
+      return comparisonDateRange;
     }
+  }, [comparisonDateRange, comparisonCustomStartDate, comparisonCustomEndDate, lastValidDateRange]);
 
-    // Update the ref with the new valid value
-    lastValidDateRangeRef.current = newValue;
-    return newValue;
-  }, [comparisonDateRange, comparisonCustomStartDate, comparisonCustomEndDate]);
+  // Update the last valid date range when we have a new complete value
+  useEffect(() => {
+    if (comparisonDateRange !== 'custom' || (comparisonCustomStartDate && comparisonCustomEndDate)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: tracking last valid selection
+      setLastValidDateRange(stableDateRangeKey);
+    }
+  }, [stableDateRangeKey, comparisonDateRange, comparisonCustomStartDate, comparisonCustomEndDate]);
 
   // Load CPU data for selected products
   const loadProductCPUData = useCallback(async (productIds: string[]) => {
@@ -356,7 +359,9 @@ export default function CostIntelligenceTab({
 
     const parts = value.split('-');
     if (parts.length === 3) {
-      let [year = '', month = '', day = ''] = parts;
+      let year = parts[0] || '';
+      const month = parts[1] || '';
+      const day = parts[2] || '';
 
       // Parse year as integer
       const yearNum = parseInt(year, 10);
@@ -407,6 +412,7 @@ export default function CostIntelligenceTab({
   // Load CPU data for ALL products on mount (needed for filtering)
   useEffect(() => {
     if (finishedProducts.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Page initialization: loading data on mount
       loadProductCPUData(finishedProducts.map(p => p.id));
     }
   }, [finishedProducts, loadProductCPUData]);
@@ -417,6 +423,7 @@ export default function CostIntelligenceTab({
       const selectedIds = Array.from(selectedProductsForComparison);
       const missingData = selectedIds.filter(id => !productCPUData.has(id));
       if (missingData.length > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: async operation sets state
         loadProductCPUData(missingData);
       }
     }

@@ -69,6 +69,7 @@ export function useRecentActivity(companyId: string, limit = 5): {
     if (companyId) {
       fetchRecentActivity();
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: setting loading state when no companyId
       setIsLoading(false);
     }
 

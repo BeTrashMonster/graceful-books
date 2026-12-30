@@ -166,6 +166,7 @@ export function DataSafetyPanel({ companyId, onSettingsChange }: DataSafetyPanel
   // Load backup status and history on mount
   useEffect(() => {
     console.log('🔄 DataSafetyPanel mounted, loading backup data...')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadBackupData is async and sets state
     loadBackupData()
   }, [loadBackupData])
 

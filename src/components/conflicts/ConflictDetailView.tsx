@@ -71,6 +71,7 @@ export function ConflictDetailView<T extends CRDTEntity = CRDTEntity>({
   // Load field-level conflict details
   useEffect(() => {
     const fields = getFieldConflicts(conflict)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: compute field conflicts and initial selections when conflict changes
     setFieldConflicts(fields)
 
     // Initialize selections to local by default

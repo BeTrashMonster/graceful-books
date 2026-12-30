@@ -34,6 +34,7 @@ export function SKUTracker({ companyId: _companyId, skuCount, onManageProducts }
 
   useEffect(() => {
     const cost = calculateMonthlyCost(skuCount);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: derive computed state from skuCount prop
     setMonthlyCost(cost);
     setIsAtCap(parseFloat(cost) >= 50);
   }, [skuCount]);

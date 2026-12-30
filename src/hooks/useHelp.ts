@@ -2,7 +2,7 @@
  * useHelp - Hook for accessing help content
  */
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { getContextualHelp, type HelpContext, type ContextualHelpResult } from '../features/helpers/contextualHelp';
 import { getHelpDefinition, type HelpDefinition } from '../features/helpers/helpDefinitions';
 import { getHelpContent, type HelpContent } from '../features/helpers/helpContent';
@@ -110,8 +110,9 @@ export function useHelp(options: UseHelpOptions = {}): UseHelpReturn {
   }, []);
 
   // Auto-load contextual help if context provided and autoLoad enabled
-  useMemo(() => {
+  useEffect(() => {
     if (context && autoLoad) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading help content on mount
       loadContextualHelp(context);
     }
   }, [context, autoLoad, loadContextualHelp]);

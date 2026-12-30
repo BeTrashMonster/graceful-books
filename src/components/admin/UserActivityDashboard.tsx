@@ -152,6 +152,7 @@ export function UserActivityDashboard() {
   // Load activities on mount and when filters change
   useEffect(() => {
     if (!isAdmin) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadActivities is async and sets state in callback
     loadActivities()
   }, [loadActivities, isAdmin])
 
@@ -179,6 +180,7 @@ export function UserActivityDashboard() {
     }
 
     // Update pagination total
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute filtered and paginated activities from raw data
     setPagination(prev => ({
       ...prev,
       totalRecords: filtered.length,

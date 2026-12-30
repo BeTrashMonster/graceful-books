@@ -63,16 +63,6 @@ export function CharitySelector({
   const [selectedCategory, setSelectedCategory] = useState<CharityCategory | 'all'>('all');
   const [hoveredCharity, setHoveredCharity] = useState<Charity | null>(null);
 
-  // Load charities on mount (or use provided ones)
-  useEffect(() => {
-    if (providedCharities) {
-      setCharities(providedCharities);
-      setLoading(false);
-    } else {
-      loadCharities();
-    }
-  }, [providedCharities]);
-
   const loadCharities = async () => {
     setLoading(true);
     try {
@@ -84,6 +74,17 @@ export function CharitySelector({
       setLoading(false);
     }
   };
+
+  // Load charities on mount (or use provided ones)
+  useEffect(() => {
+    if (providedCharities) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadCharities is async and sets state in callback
+      setCharities(providedCharities);
+      setLoading(false);
+    } else {
+      loadCharities();
+    }
+  }, [providedCharities]);
 
   // Filter charities based on search and category
   const filteredCharities = useMemo(() => {

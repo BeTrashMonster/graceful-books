@@ -83,6 +83,8 @@ export function ActivityFeed({
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedFilter, setSelectedFilter] = useState<CommentableType | 'ALL'>(filterType)
+  // Store current time in state to avoid calling Date.now() during render
+  const [currentTime, setCurrentTime] = useState(() => Date.now())
 
   // Load comments
   const loadComments = useCallback(async () => {
@@ -125,18 +127,26 @@ export function ActivityFeed({
 
   // Load comments on mount and when filters change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadComments is async and sets state in callback
     loadComments()
   }, [loadComments])
+
+  // Update current time periodically for relative timestamps
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now())
+    }, 60000) // Update every minute
+    return () => clearInterval(interval)
+  }, [])
 
   // Filter comments by type
   const filteredComments = selectedFilter === 'ALL'
     ? comments
     : comments.filter((comment) => comment.commentable_type === selectedFilter)
 
-  // Format timestamp
+  // Format timestamp using currentTime state to avoid Date.now() during render
   const formatTimestamp = (timestamp: number): string => {
-    const now = Date.now()
-    const diff = now - timestamp
+    const diff = currentTime - timestamp
     const seconds = Math.floor(diff / 1000)
     const minutes = Math.floor(seconds / 60)
     const hours = Math.floor(minutes / 60)
@@ -150,7 +160,7 @@ export function ActivityFeed({
     return new Date(timestamp).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
-      year: now - timestamp > 365 * 24 * 60 * 60 * 1000 ? 'numeric' : undefined,
+      year: currentTime - timestamp > 365 * 24 * 60 * 60 * 1000 ? 'numeric' : undefined,
     })
   }
 

@@ -185,6 +185,7 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
   // Set initial tab from URL param, then pinned preference
   useEffect(() => {
     if (tabFromUrl && ['customer-center', 'invoices', 'estimates', 'products', 'services'].includes(tabFromUrl)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: set tab from URL param on load
       setCurrentTab(tabFromUrl)
     } else if (!isPinningLoading && defaultTab) {
       setCurrentTab(mapSchemaToTab(defaultTab))
@@ -256,6 +257,7 @@ const Customers: FC<CustomersProps> = ({ companyId: propCompanyId }) => {
     if (customers.length > previousCount) {
       const milestones = [1, 10, 25, 50, 100]
       if (milestones.includes(customers.length)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Milestone tracking: show celebration when milestone reached
         setShowCelebration(true)
         // Hide celebration after 5 seconds
         const timer = setTimeout(() => setShowCelebration(false), 5000)

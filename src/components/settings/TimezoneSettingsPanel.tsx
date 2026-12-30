@@ -105,6 +105,7 @@ export function TimezoneSettingsPanel() {
   // Load current timezone
   useEffect(() => {
     if (userIdentifier) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadCurrentTimezone is async and sets state
       loadCurrentTimezone();
     } else {
       // Set browser timezone as fallback

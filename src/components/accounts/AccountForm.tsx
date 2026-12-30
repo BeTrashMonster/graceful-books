@@ -187,6 +187,7 @@ export const AccountForm: FC<AccountFormProps> = ({
   useEffect(() => {
     if (touched.size > 0) {
       const validationErrors = validateForm(formData, currentParent)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Validation errors are derived from form state; useMemo not suitable as we need to skip validation until fields are touched
       setErrors(validationErrors)
     }
   }, [formData, currentParent, touched])

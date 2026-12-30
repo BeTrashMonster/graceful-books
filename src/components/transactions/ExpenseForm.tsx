@@ -121,6 +121,7 @@ export function ExpenseForm({
 
     // Set transaction type from the transaction
     if (transaction.transactionType === TransactionType.CHECK) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Form initialization: populating form state from existing data
       setExpenseType('check')
     } else if (transaction.transactionType === TransactionType.BILL) {
       setExpenseType('bill')

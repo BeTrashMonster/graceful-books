@@ -221,6 +221,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
 
   // Load transaction on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading transaction on mount
     setIsLoading(true)
     setError(null)
     loadTransaction(transactionId, companyId)

@@ -122,6 +122,7 @@ export function DistributionCalculatorForm({
     // If initialValues provided, use those (for loading scenarios)
     if (initialValues) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: load saved form state when distributor changes
         setNumPallets(initialValues.numPallets);
         setDefaultUnitsPerPallet(initialValues.unitsPerPallet);
 
@@ -273,7 +274,7 @@ export function DistributionCalculatorForm({
       },
     ]);
     setSelectedZone('');
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- createEmptyProduct is a stable helper, distributor.fee_structure changes shouldn't trigger reinitialization
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- createEmptyProduct is a stable helper, fee_structure changes handled separately
   }, [distributor.id, initialValues]);
 
   // ===== UPDATE NUMBER OF PALLETS =====
@@ -281,6 +282,7 @@ export function DistributionCalculatorForm({
     const count = parseInt(numPallets) || 1;
     const unitsPerPallet = parseInt(defaultUnitsPerPallet) || 100;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: sync pallet count with numPallets input
     setPallets(currentPallets => {
       const currentCount = currentPallets.length;
 
@@ -302,7 +304,7 @@ export function DistributionCalculatorForm({
       }
       return currentPallets;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- createEmptyProduct is a stable helper defined outside component
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- createEmptyProduct is a stable helper
   }, [numPallets, defaultUnitsPerPallet]);
 
   // ===== INITIALIZE FEE SELECTIONS =====
@@ -323,6 +325,7 @@ export function DistributionCalculatorForm({
           : (needsQuantityInput(fee.unit) ? '1' : undefined),
       };
     });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: set up fee selections when distributor changes
     setFeeSelections(initialSelections);
   }, [distributor, initialValues]);
 
@@ -342,6 +345,7 @@ export function DistributionCalculatorForm({
   useEffect(() => {
     // Skip the first render (initial load)
     if (isInitialLoad) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State tracking: detect when user modifies form to track dirty state
       setIsInitialLoad(false);
       previousInitialValuesRef.current = initialValues;
       return;
@@ -427,6 +431,7 @@ export function DistributionCalculatorForm({
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadProducts is async and sets state in callback
     loadProducts();
   }, [loadProducts]);
 

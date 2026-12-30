@@ -9,7 +9,7 @@
  * This design eliminates modal stacking and provides clear navigation with context preservation.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Modal } from '../../modals/Modal';
 import { Button } from '../../core/Button';
 // HelpTooltip kept for future use
@@ -138,6 +138,7 @@ export function ProductBreakdownModal({
   // Select first component by default when modal opens
   useEffect(() => {
     if (isOpen && breakdown.length > 0 && !selectedComponent) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: select first component when modal opens
       setSelectedComponent(breakdown[0] ?? null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedComponent intentionally excluded to only set on initial open

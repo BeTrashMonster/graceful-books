@@ -101,6 +101,7 @@ export function CodeDetailsModal({ codeId, onClose, onDeactivate }: CodeDetailsM
   }, [codeId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: fetchCodeDetails is async and sets state in callback
     fetchCodeDetails();
   }, [fetchCodeDetails]);
 

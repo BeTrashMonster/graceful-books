@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- Required for File System Access API types
 /// <reference path="../../types/fileSystemAccess.d.ts" />
 
 /**

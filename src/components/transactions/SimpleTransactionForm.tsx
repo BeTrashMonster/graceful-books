@@ -105,6 +105,7 @@ export function SimpleTransactionForm({
     })
 
     // Set form fields
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Initialization: setting amount from existing transaction
     if (foundAmount > 0) setAmount(fromCents(foundAmount).toFixed(2))
     if (foundFromAccount) setFromAccount(foundFromAccount)
     if (foundToAccount) setToAccount(foundToAccount)

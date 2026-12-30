@@ -289,6 +289,7 @@ export const WhatISell: FC<WhatISellProps> = ({ companyId }) => {
 
     // If no selection or selection not in filtered list, select first item
     if (!selectedInFiltered && filteredItems.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: auto-select first item when filtered list changes
       setSelectedItemId(filteredItems[0]!.id)
     }
   }, [filteredItems, selectedItemId, viewMode])

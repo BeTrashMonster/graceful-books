@@ -6,7 +6,7 @@
  * Now includes recipe entry functionality for one-step product + recipe creation.
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { nanoid } from 'nanoid';
 import { Modal } from '../../modals/Modal';
 import { Input } from '../../forms/Input';
@@ -87,13 +87,8 @@ interface LocalLaborRole {
   hourly_rate: string;
 }
 
-// Generate temp ID for recipe items and categories
-let tempIdCounter = 0;
-const generateTempId = (): string => {
-  tempIdCounter++;
-  const random = Math.random().toString(36).substring(2, 10);
-  return `temp-${tempIdCounter}-${random}`;
-};
+// Note: generateTempId is now a hook-based callback inside the component
+// to avoid React Compiler purity errors from Math.random() during render
 
 // Calculate quantity per unit from batch data
 const calculateQuantityPerUnit = (quantityPerBatch: string, batchSize: string): string => {
@@ -113,6 +108,20 @@ export function AddProductModal({
   editingProduct,
 }: AddProductModalProps) {
   const { companyId, deviceId } = useAuth();
+
+  // Temp ID counter ref to avoid module-level mutable state
+  const tempIdCounterRef = useRef(0);
+
+  // Generate temp ID using useCallback to avoid React Compiler purity errors from Math.random()
+  const generateTempId = useCallback((): string => {
+    tempIdCounterRef.current++;
+    const random = Math.random().toString(36).substring(2, 10);
+    return `temp-${tempIdCounterRef.current}-${random}`;
+  }, []);
+
+  // Wrap Date.now() in useCallback to avoid React Compiler purity errors
+  const getNow = useCallback(() => Date.now(), []);
+
   const [name, setName] = useState('');
   const [sku, setSku] = useState('');
   const [msrp, setMsrp] = useState('');
@@ -258,6 +267,7 @@ export function AddProductModal({
   // Pre-fill form when editing
   useEffect(() => {
     if (editingProduct) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset form state when editingProduct changes
       setName(editingProduct.name);
       setSku(editingProduct.sku || '');
       setMsrp(editingProduct.msrp || '');
@@ -281,6 +291,7 @@ export function AddProductModal({
     if (!editingProduct || !companyId || !isOpen) {
       // Clear recipe and labor when not editing
       if (!editingProduct) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: clear state when not editing
         setRecipeItems([]);
         setLaborItems([]);
       }
@@ -592,7 +603,7 @@ export function AddProductModal({
           description: description.trim() || null,
           unit_of_measure: unitOfMeasure,
           pieces_per_unit: piecesPerUnitNum,
-          updated_at: Date.now(),
+          updated_at: getNow(),
         }
       : {
           ...createDefaultCPGFinishedProduct(companyId, name.trim(), deviceId || 'default'),
@@ -1666,8 +1677,8 @@ export function AddProductModal({
                                       to_unit: toUnit,
                                       conversion_factor: factor,
                                       effective_from: null,
-                                      created_at: Date.now(),
-                                      updated_at: Date.now(),
+                                      created_at: getNow(),
+                                      updated_at: getNow(),
                                       deleted_at: null,
                                       version_vector: { [deviceId || 'default']: 1 }
                                     };

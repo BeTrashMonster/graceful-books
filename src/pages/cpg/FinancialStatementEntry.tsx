@@ -83,6 +83,7 @@ export default function FinancialStatementEntry() {
   // Update active tab when pinned default loads
   useEffect(() => {
     if (!isPinningLoading && defaultTab) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset state when defaultTab changes
       setActiveTab(fromSchemaTab(defaultTab));
     }
   }, [defaultTab, isPinningLoading]);

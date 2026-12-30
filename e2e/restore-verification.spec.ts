@@ -17,6 +17,16 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Type for CPG category records used in CRUD tests
+interface CPGCategoryRecord {
+  id: string;
+  name: string;
+  type: string;
+  companyId: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 // Real backup file with known counts
 const BACKUP_FILE = 'C:\\Users\\Admin\\Downloads\\graceful-books-backup-2026-09-08T03-03-53.gbbackup';
 
@@ -111,9 +121,9 @@ async function testCRUDOperations(page: Page): Promise<{
           // READ - verify we can read existing data
           const readTx = db.transaction('cpgCategories', 'readonly');
           const readStore = readTx.objectStore('cpgCategories');
-          const allItems = await new Promise<any[]>((res, rej) => {
+          const allItems = await new Promise<CPGCategoryRecord[]>((res, rej) => {
             const req = readStore.getAll();
-            req.onsuccess = () => res(req.result);
+            req.onsuccess = () => res(req.result as CPGCategoryRecord[]);
             req.onerror = () => rej(req.error);
           });
 
@@ -137,7 +147,7 @@ async function testCRUDOperations(page: Page): Promise<{
               id: newId,
               name: 'E2E CRUD Test Category',
               type: 'raw_material',
-              companyId: allItems[0]?.companyId || 'test',
+              companyId: allItems[0]?.companyId ?? 'test',
               createdAt: now,
               updatedAt: now,
             });
@@ -148,9 +158,9 @@ async function testCRUDOperations(page: Page): Promise<{
           // Verify create
           const verifyCreateTx = db.transaction('cpgCategories', 'readonly');
           const verifyCreateStore = verifyCreateTx.objectStore('cpgCategories');
-          const created = await new Promise<any>((res, rej) => {
+          const created = await new Promise<CPGCategoryRecord | undefined>((res, rej) => {
             const req = verifyCreateStore.get(newId);
-            req.onsuccess = () => res(req.result);
+            req.onsuccess = () => res(req.result as CPGCategoryRecord | undefined);
             req.onerror = () => rej(req.error);
           });
 
@@ -174,9 +184,9 @@ async function testCRUDOperations(page: Page): Promise<{
           // Verify update
           const verifyUpdateTx = db.transaction('cpgCategories', 'readonly');
           const verifyUpdateStore = verifyUpdateTx.objectStore('cpgCategories');
-          const updated = await new Promise<any>((res, rej) => {
+          const updated = await new Promise<CPGCategoryRecord | undefined>((res, rej) => {
             const req = verifyUpdateStore.get(newId);
-            req.onsuccess = () => res(req.result);
+            req.onsuccess = () => res(req.result as CPGCategoryRecord | undefined);
             req.onerror = () => rej(req.error);
           });
 
@@ -196,9 +206,9 @@ async function testCRUDOperations(page: Page): Promise<{
           // Verify delete
           const verifyDeleteTx = db.transaction('cpgCategories', 'readonly');
           const verifyDeleteStore = verifyDeleteTx.objectStore('cpgCategories');
-          const deleted = await new Promise<any>((res, rej) => {
+          const deleted = await new Promise<CPGCategoryRecord | undefined>((res, rej) => {
             const req = verifyDeleteStore.get(newId);
-            req.onsuccess = () => res(req.result);
+            req.onsuccess = () => res(req.result as CPGCategoryRecord | undefined);
             req.onerror = () => rej(req.error);
           });
 

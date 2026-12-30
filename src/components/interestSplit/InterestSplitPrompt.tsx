@@ -89,6 +89,7 @@ export const InterestSplitPrompt = ({
 
   // Reset state when detection changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- State reset pattern: resetting form state when detection changes
     setPrincipalAmount(detection.suggested_principal || '0.00');
     setInterestAmount(detection.suggested_interest || '0.00');
     setManualMode(false);
@@ -121,6 +122,7 @@ export const InterestSplitPrompt = ({
   // Validate amounts when they change
   useEffect(() => {
     if (manualMode) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: computing validation from amounts
       validateAmounts();
     }
   }, [manualMode, validateAmounts]);

@@ -467,7 +467,7 @@ admin.patch('/me/password', requireAdmin, validate(changePasswordSchema), async 
  * Get preview of what will be deleted (for confirmation modal)
  */
 admin.get('/users/:userId/deletion-preview', requireAdmin, async (c) => {
-  const { userId } = c.req.param();
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -499,7 +499,7 @@ admin.get('/users/:userId/deletion-preview', requireAdmin, async (c) => {
  * - Creates compliance audit log entry
  */
 admin.delete('/users/:userId', requireAdmin, async (c) => {
-  const { userId } = c.req.param();
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -557,7 +557,7 @@ admin.delete('/users/:userId', requireAdmin, async (c) => {
 
     // Get IP address for audit
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       undefined;
@@ -600,7 +600,7 @@ admin.delete('/users/:userId', requireAdmin, async (c) => {
  * Export all user data (GDPR "right to access")
  */
 admin.get('/users/:userId/export', requireAdmin, async (c) => {
-  const { userId } = c.req.param();
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -613,7 +613,7 @@ admin.get('/users/:userId/export', requireAdmin, async (c) => {
 
     // Log the export action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -637,7 +637,7 @@ admin.get('/users/:userId/export', requireAdmin, async (c) => {
  * Get all products for a user (admin only)
  */
 admin.get('/users/:userId/products', requireAdmin, async (c) => {
-  const { userId } = c.req.param();
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -695,7 +695,7 @@ const addProductSchema = z.object({
 });
 
 admin.post('/users/:userId/products', requireAdmin, validate(addProductSchema), async (c) => {
-  const { userId } = c.req.param();
+  const userId = c.req.param('userId')!;
   const { productId, status } = c.get('validatedData') as {
     productId: string;
     status: string;
@@ -728,7 +728,7 @@ admin.post('/users/:userId/products', requireAdmin, validate(addProductSchema), 
       [userId, productId]
     );
 
-    if (existingResult.rowCount > 0) {
+    if ((existingResult.rowCount ?? 0) > 0) {
       return badRequest(
         c,
         ErrorCodes.VALIDATION_ERROR,
@@ -749,7 +749,7 @@ admin.post('/users/:userId/products', requireAdmin, validate(addProductSchema), 
     // Log the action
     const adminId = c.get('adminId');
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -787,7 +787,8 @@ admin.post('/users/:userId/products', requireAdmin, validate(addProductSchema), 
  * Remove a product from a user (admin only)
  */
 admin.delete('/users/:userId/products/:productId', requireAdmin, async (c) => {
-  const { userId, productId } = c.req.param();
+  const userId = c.req.param('userId')!;
+  const productId = c.req.param('productId')!;
   const db = c.get('db');
 
   try {
@@ -815,7 +816,7 @@ admin.delete('/users/:userId/products/:productId', requireAdmin, async (c) => {
     // Log the action
     const adminId = c.get('adminId');
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -927,8 +928,8 @@ admin.get('/bookkeeping-signups', requireAdmin, async (c) => {
  */
 admin.patch('/signups/:tag/:id/unsubscribe', requireAdmin, async (c) => {
   const db = c.get('db');
-  const tag = c.req.param('tag');
-  const id = c.req.param('id');
+  const tag = c.req.param('tag')!;
+  const id = c.req.param('id')!;
 
   if (!['cpg', 'home', 'bookkeeping'].includes(tag)) {
     return badRequest(c, ErrorCodes.VALIDATION_ERROR, 'Invalid tag');
@@ -978,8 +979,8 @@ admin.patch('/signups/:tag/:id/unsubscribe', requireAdmin, async (c) => {
  */
 admin.delete('/signups/:tag/:id', requireAdmin, async (c) => {
   const db = c.get('db');
-  const tag = c.req.param('tag');
-  const id = c.req.param('id');
+  const tag = c.req.param('tag')!;
+  const id = c.req.param('id')!;
 
   if (!['cpg', 'home', 'bookkeeping'].includes(tag)) {
     return badRequest(c, ErrorCodes.VALIDATION_ERROR, 'Invalid tag');
@@ -1011,8 +1012,8 @@ admin.delete('/signups/:tag/:id', requireAdmin, async (c) => {
  */
 admin.patch('/signups/:tag/:id', requireAdmin, async (c) => {
   const db = c.get('db');
-  const tag = c.req.param('tag');
-  const id = c.req.param('id');
+  const tag = c.req.param('tag')!;
+  const id = c.req.param('id')!;
 
   if (!['cpg', 'home', 'bookkeeping'].includes(tag)) {
     return badRequest(c, ErrorCodes.VALIDATION_ERROR, 'Invalid tag');
@@ -1194,7 +1195,7 @@ admin.get('/charities', requireAdmin, async (c) => {
  * Get specific charity details (admin only)
  */
 admin.get('/charities/:id', requireAdmin, async (c) => {
-  const { id } = c.req.param();
+  const id = c.req.param('id')!;
   const db = c.get('db');
 
   try {
@@ -1293,7 +1294,7 @@ admin.post('/charities', requireAdmin, validate(createCharitySchema), async (c) 
       [data.name, data.ein]
     );
 
-    if (duplicateCheck.rowCount > 0) {
+    if ((duplicateCheck.rowCount ?? 0) > 0) {
       return badRequest(
         c,
         ErrorCodes.VALIDATION_ERROR,
@@ -1331,7 +1332,7 @@ admin.post('/charities', requireAdmin, validate(createCharitySchema), async (c) 
 
     // Log action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -1367,7 +1368,7 @@ const updateCharitySchema = createCharitySchema.partial();
 
 admin.patch('/charities/:id', requireAdmin, validate(updateCharitySchema), async (c) => {
   const adminId = c.get('adminId');
-  const { id } = c.req.param();
+  const id = c.req.param('id')!;
   const data = c.get('validatedData') as z.infer<typeof updateCharitySchema>;
   const db = c.get('db');
 
@@ -1450,7 +1451,7 @@ admin.patch('/charities/:id', requireAdmin, validate(updateCharitySchema), async
 
     // Log action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -1478,7 +1479,7 @@ admin.patch('/charities/:id', requireAdmin, validate(updateCharitySchema), async
  */
 admin.delete('/charities/:id', requireAdmin, async (c) => {
   const adminId = c.get('adminId');
-  const { id } = c.req.param();
+  const id = c.req.param('id')!;
   const db = c.get('db');
 
   try {
@@ -1518,7 +1519,7 @@ admin.delete('/charities/:id', requireAdmin, async (c) => {
 
     // Log action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -1547,7 +1548,7 @@ const verifyCharitySchema = z.object({
 
 admin.post('/charities/:id/verify', requireAdmin, validate(verifyCharitySchema), async (c) => {
   const adminId = c.get('adminId');
-  const { id } = c.req.param();
+  const id = c.req.param('id')!;
   const { verificationNotes } = c.get('validatedData') as z.infer<typeof verifyCharitySchema>;
   const db = c.get('db');
 
@@ -1568,7 +1569,7 @@ admin.post('/charities/:id/verify', requireAdmin, validate(verifyCharitySchema),
 
     // Log action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -1604,7 +1605,7 @@ const rejectCharitySchema = z.object({
 
 admin.post('/charities/:id/reject', requireAdmin, validate(rejectCharitySchema), async (c) => {
   const adminId = c.get('adminId');
-  const { id } = c.req.param();
+  const id = c.req.param('id')!;
   const { rejectionReason } = c.get('validatedData') as z.infer<typeof rejectCharitySchema>;
   const db = c.get('db');
 
@@ -1625,7 +1626,7 @@ admin.post('/charities/:id/reject', requireAdmin, validate(rejectCharitySchema),
 
     // Log action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -1768,7 +1769,7 @@ admin.post(
         [data.charityId]
       );
 
-      if (existingTransitionResult.rowCount > 0) {
+      if ((existingTransitionResult.rowCount ?? 0) > 0) {
         return badRequest(
           c,
           ErrorCodes.VALIDATION_ERROR,
@@ -1799,7 +1800,7 @@ admin.post(
 
       // Log action
       const ipAddress =
-        c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+        (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
@@ -1843,7 +1844,7 @@ admin.patch(
   validate(updatePhaseTransitionSchema),
   async (c) => {
     const adminId = c.get('adminId');
-    const { id } = c.req.param();
+    const id = c.req.param('id')!;
     const data = c.get('validatedData') as z.infer<typeof updatePhaseTransitionSchema>;
     const db = c.get('db');
 
@@ -1886,7 +1887,7 @@ admin.patch(
 
       // Log action
       const ipAddress =
-        c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+        (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
@@ -1915,7 +1916,7 @@ admin.patch(
  */
 admin.post('/charity-transitions/:id/notify', requireAdmin, async (c) => {
   const adminId = c.get('adminId');
-  const { id } = c.req.param();
+  const id = c.req.param('id')!;
   const db = c.get('db');
 
   try {
@@ -1948,7 +1949,7 @@ admin.post('/charity-transitions/:id/notify', requireAdmin, async (c) => {
 
     // Log action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -2059,7 +2060,7 @@ admin.post(
   validate(markDistributionPaidSchema),
   async (c) => {
     const adminId = c.get('adminId');
-    const { id } = c.req.param();
+    const id = c.req.param('id')!;
     const data = c.get('validatedData') as z.infer<typeof markDistributionPaidSchema>;
     const db = c.get('db');
 
@@ -2095,7 +2096,7 @@ admin.post(
 
       // Log action
       const ipAddress =
-        c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+        (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
@@ -2247,7 +2248,7 @@ admin.post(
 
       // Log action
       const ipAddress =
-        c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+        (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
         c.req.header('x-real-ip') ||
         c.req.header('cf-connecting-ip') ||
         '';
@@ -2471,7 +2472,7 @@ admin.post('/broadcast-email', requireAdmin, validate(broadcastEmailSchema), asy
         [
           templateId,
           adminId,
-          c.req.header('x-forwarded-for')?.split(',')[0].trim() || c.req.header('x-real-ip') || '',
+          (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() || c.req.header('x-real-ip') || '',
           JSON.stringify({ testEmail, subject: template.subject, success: result.success }),
         ]
       );
@@ -2526,7 +2527,7 @@ admin.post('/broadcast-email', requireAdmin, validate(broadcastEmailSchema), asy
 
     // Log to audit
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -2594,7 +2595,7 @@ admin.get('/broadcast-templates', requireAdmin, async (c) => {
  * Returns tiered data: summary, cards (account, subscription, workshop, health, emailHealth)
  */
 admin.get('/users/:userId/details', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -2618,7 +2619,7 @@ admin.get('/users/:userId/details', requireAdmin, async (c) => {
  * Includes sent emails, scheduled emails, and suppression status
  */
 admin.get('/users/:userId/emails', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   // Parse query parameters
@@ -2648,8 +2649,8 @@ admin.get('/users/:userId/emails', requireAdmin, async (c) => {
  * Resend a previously sent email to the user
  */
 admin.post('/users/:userId/emails/:emailId/resend', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const emailId = c.req.param('emailId');
+  const userId = c.req.param('userId')!;
+  const emailId = c.req.param('emailId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -2721,8 +2722,8 @@ admin.post('/users/:userId/emails/:emailId/resend', requireAdmin, async (c) => {
  * Cancel a scheduled email
  */
 admin.delete('/users/:userId/scheduled-emails/:scheduledEmailId', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const scheduledEmailId = c.req.param('scheduledEmailId');
+  const userId = c.req.param('userId')!;
+  const scheduledEmailId = c.req.param('scheduledEmailId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -2749,7 +2750,7 @@ admin.delete('/users/:userId/scheduled-emails/:scheduledEmailId', requireAdmin, 
     const cancelled = await cancelScheduledEmail(db, scheduledEmailId, adminId, reason);
 
     if (!cancelled) {
-      return badRequest(c, ErrorCodes.INVALID_REQUEST, 'Email could not be cancelled (may already be sent or cancelled)');
+      return badRequest(c, ErrorCodes.VALIDATION_ERROR, 'Email could not be cancelled (may already be sent or cancelled)');
     }
 
     return success(c, {
@@ -2768,7 +2769,7 @@ admin.delete('/users/:userId/scheduled-emails/:scheduledEmailId', requireAdmin, 
  * Add user to email suppression list
  */
 admin.post('/users/:userId/email-suppression', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -2811,7 +2812,7 @@ admin.post('/users/:userId/email-suppression', requireAdmin, async (c) => {
  * Remove user from email suppression list (reactivate)
  */
 admin.delete('/users/:userId/email-suppression', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -2847,7 +2848,7 @@ admin.delete('/users/:userId/email-suppression', requireAdmin, async (c) => {
  * Get all notes for a user
  */
 admin.get('/users/:userId/notes', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -2865,7 +2866,7 @@ admin.get('/users/:userId/notes', requireAdmin, async (c) => {
  * Create a new note for a user
  */
 admin.post('/users/:userId/notes', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -2901,7 +2902,7 @@ admin.post('/users/:userId/notes', requireAdmin, async (c) => {
  * Update an existing note
  */
 admin.patch('/users/:userId/notes/:noteId', requireAdmin, async (c) => {
-  const noteId = c.req.param('noteId');
+  const noteId = c.req.param('noteId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -2940,7 +2941,7 @@ admin.patch('/users/:userId/notes/:noteId', requireAdmin, async (c) => {
  * Delete a note
  */
 admin.delete('/users/:userId/notes/:noteId', requireAdmin, async (c) => {
-  const noteId = c.req.param('noteId');
+  const noteId = c.req.param('noteId')!;
   const db = c.get('db');
 
   try {
@@ -2987,7 +2988,7 @@ admin.get('/tags', requireAdmin, async (c) => {
  * Get all tags for a user
  */
 admin.get('/users/:userId/tags', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -3005,7 +3006,7 @@ admin.get('/users/:userId/tags', requireAdmin, async (c) => {
  * Add a tag to a user
  */
 admin.post('/users/:userId/tags', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
   const adminId = c.get('adminId');
 
@@ -3048,8 +3049,8 @@ admin.post('/users/:userId/tags', requireAdmin, async (c) => {
  * Remove a tag from a user
  */
 admin.delete('/users/:userId/tags/:tag', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const tag = c.req.param('tag');
+  const userId = c.req.param('userId')!;
+  const tag = c.req.param('tag')!;
   const db = c.get('db');
 
   try {
@@ -3079,7 +3080,7 @@ admin.delete('/users/:userId/tags/:tag', requireAdmin, async (c) => {
  * Freeze a user's account, preventing access
  */
 admin.post('/users/:userId/freeze', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3110,7 +3111,7 @@ admin.post('/users/:userId/freeze', requireAdmin, async (c) => {
  * Unfreeze a user's account, restoring access
  */
 admin.post('/users/:userId/unfreeze', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3137,7 +3138,7 @@ admin.post('/users/:userId/unfreeze', requireAdmin, async (c) => {
  * Set or clear the needs attention flag on a user
  */
 admin.patch('/users/:userId/needs-attention', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -3193,7 +3194,7 @@ admin.get('/filter-options', requireAdmin, async (c) => {
  * Get all subscriptions for a user
  */
 admin.get('/users/:userId/subscriptions', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -3211,8 +3212,8 @@ admin.get('/users/:userId/subscriptions', requireAdmin, async (c) => {
  * Pause a user's subscription
  */
 admin.post('/users/:userId/subscriptions/:subscriptionId/pause', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const subscriptionId = c.req.param('subscriptionId');
+  const userId = c.req.param('userId')!;
+  const subscriptionId = c.req.param('subscriptionId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3239,8 +3240,8 @@ admin.post('/users/:userId/subscriptions/:subscriptionId/pause', requireAdmin, a
  * Resume a paused subscription
  */
 admin.post('/users/:userId/subscriptions/:subscriptionId/resume', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const subscriptionId = c.req.param('subscriptionId');
+  const userId = c.req.param('userId')!;
+  const subscriptionId = c.req.param('subscriptionId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3264,8 +3265,8 @@ admin.post('/users/:userId/subscriptions/:subscriptionId/resume', requireAdmin, 
  * Cancel a subscription
  */
 admin.post('/users/:userId/subscriptions/:subscriptionId/cancel', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const subscriptionId = c.req.param('subscriptionId');
+  const userId = c.req.param('userId')!;
+  const subscriptionId = c.req.param('subscriptionId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3293,8 +3294,8 @@ admin.post('/users/:userId/subscriptions/:subscriptionId/cancel', requireAdmin, 
  * Extend a user's trial period
  */
 admin.post('/users/:userId/subscriptions/:subscriptionId/extend-trial', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const subscriptionId = c.req.param('subscriptionId');
+  const userId = c.req.param('userId')!;
+  const subscriptionId = c.req.param('subscriptionId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3325,7 +3326,7 @@ admin.post('/users/:userId/subscriptions/:subscriptionId/extend-trial', requireA
  * Grant complimentary product access to a user
  */
 admin.post('/users/:userId/grant-access', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3358,8 +3359,8 @@ admin.post('/users/:userId/grant-access', requireAdmin, async (c) => {
  * Revoke a user's product access
  */
 admin.post('/users/:userId/subscriptions/:subscriptionId/revoke', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
-  const subscriptionId = c.req.param('subscriptionId');
+  const userId = c.req.param('userId')!;
+  const subscriptionId = c.req.param('subscriptionId')!;
   const adminId = c.get('adminId');
   const db = c.get('db');
 
@@ -3390,7 +3391,7 @@ admin.post('/users/:userId/subscriptions/:subscriptionId/revoke', requireAdmin, 
  * Get activity history for a user
  */
 admin.get('/users/:userId/activity', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   // Parse query parameters
@@ -3422,7 +3423,7 @@ admin.get('/users/:userId/activity', requireAdmin, async (c) => {
  * Get recent activity summary for a user (for overview display)
  */
 admin.get('/users/:userId/activity/recent', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
   const limit = parseInt(c.req.query('limit') || '10');
 
@@ -3441,7 +3442,7 @@ admin.get('/users/:userId/activity/recent', requireAdmin, async (c) => {
  * Get activity statistics for a user
  */
 admin.get('/users/:userId/activity/stats', requireAdmin, async (c) => {
-  const userId = c.req.param('userId');
+  const userId = c.req.param('userId')!;
   const db = c.get('db');
 
   try {
@@ -3510,7 +3511,7 @@ admin.get('/products', requireAdmin, async (c) => {
  */
 admin.patch('/products/:slug', requireAdmin, validate(updateProductSchema), async (c) => {
   const adminId = c.get('adminId');
-  const { slug } = c.req.param();
+  const slug = c.req.param('slug')!;
   const data = c.get('validatedData') as z.infer<typeof updateProductSchema>;
   const db = c.get('db');
 
@@ -3565,7 +3566,7 @@ admin.patch('/products/:slug', requireAdmin, validate(updateProductSchema), asyn
 
     // Log action
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';
@@ -3612,7 +3613,7 @@ admin.patch('/products/:slug', requireAdmin, validate(updateProductSchema), asyn
  * Shows all enrollees and their status so you can verify before sending.
  */
 admin.get('/workshops/:workshopId/trial-ending-preview', requireAdmin, async (c) => {
-  const workshopId = c.req.param('workshopId');
+  const workshopId = c.req.param('workshopId')!;
   const db = c.get('db');
 
   try {
@@ -3701,7 +3702,7 @@ admin.get('/workshops/:workshopId/trial-ending-preview', requireAdmin, async (c)
       if (reasons.length === 0) {
         wouldReceive.push(enrollee);
       } else {
-        excluded.push({ ...enrollee, excludeReasons: reasons });
+        excluded.push({ ...enrollee, excludeReason: reasons.join(', ') });
       }
     }
 
@@ -3829,7 +3830,7 @@ admin.post('/send-trial-ending-to-list', requireAdmin, async (c) => {
  * Requires confirmation in request body.
  */
 admin.post('/workshops/:workshopId/send-trial-ending-now', requireAdmin, async (c) => {
-  const workshopId = c.req.param('workshopId');
+  const workshopId = c.req.param('workshopId')!;
   const db = c.get('db');
 
   try {
@@ -3989,7 +3990,7 @@ admin.post('/lifetime-codes', requireAdmin, async (c) => {
     return success(c, {
       code: result.code,
       redemptionUrl: `https://app.audacious.money/redeem?code=${result.code?.code}`,
-    }, 201);
+    });
   } catch (error) {
     console.error('[Admin] Error creating lifetime code:', error);
     return badRequest(c, ErrorCodes.INTERNAL_ERROR, 'Failed to create lifetime code');
@@ -4003,7 +4004,7 @@ admin.post('/lifetime-codes', requireAdmin, async (c) => {
  */
 admin.get('/lifetime-codes/:id', requireAdmin, async (c) => {
   const db = c.get('db');
-  const codeId = c.req.param('id');
+  const codeId = c.req.param('id')!;
 
   try {
     const details = await getLifetimeCodeDetails(db, codeId);
@@ -4030,7 +4031,7 @@ admin.get('/lifetime-codes/:id', requireAdmin, async (c) => {
  */
 admin.patch('/lifetime-codes/:id', requireAdmin, async (c) => {
   const db = c.get('db');
-  const codeId = c.req.param('id');
+  const codeId = c.req.param('id')!;
 
   try {
     const body = await c.req.json();
@@ -4062,7 +4063,7 @@ admin.patch('/lifetime-codes/:id', requireAdmin, async (c) => {
  */
 admin.delete('/lifetime-codes/:id', requireAdmin, async (c) => {
   const db = c.get('db');
-  const codeId = c.req.param('id');
+  const codeId = c.req.param('id')!;
 
   try {
     const result = await deactivateLifetimeCode(db, codeId);
@@ -4162,7 +4163,7 @@ admin.post('/check-email-hash', requireAdmin, async (c) => {
 
     // Log this lookup in the audit log (security-sensitive action)
     const ipAddress =
-      c.req.header('x-forwarded-for')?.split(',')[0].trim() ||
+      (c.req.header('x-forwarded-for')?.split(',')[0] ?? '').trim() ||
       c.req.header('x-real-ip') ||
       c.req.header('cf-connecting-ip') ||
       '';

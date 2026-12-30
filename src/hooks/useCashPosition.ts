@@ -149,6 +149,7 @@ export function useCashPosition(companyId: string): {
     if (companyId) {
       fetchCashPosition();
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: setting loading state when no companyId
       setIsLoading(false);
     }
 

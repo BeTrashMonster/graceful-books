@@ -51,6 +51,7 @@ export const GoalDetailView: React.FC<GoalDetailViewProps> = ({
   }, [goalId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: async operation sets state
     loadGoalData();
   }, [loadGoalData]);
 

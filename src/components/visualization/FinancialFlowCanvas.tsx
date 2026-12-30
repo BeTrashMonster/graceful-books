@@ -88,6 +88,7 @@ export const FinancialFlowCanvas: React.FC<FinancialFlowCanvasProps> = ({
       positions.set('expenses', { x: padding + bottomSpacing * 3, y: bottomY })
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Layout calculation: synchronously computes positions on dimension/mode change
     setNodePositions(positions)
   }, [width, height, isCompact])
 

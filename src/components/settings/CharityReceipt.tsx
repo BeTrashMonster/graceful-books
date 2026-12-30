@@ -43,6 +43,7 @@ export function CharityReceipt({ userId, userName, userAddress }: CharityReceipt
 
   // Load contribution data when year changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadContribution is async and sets state
     loadContribution();
   }, [loadContribution]);
 

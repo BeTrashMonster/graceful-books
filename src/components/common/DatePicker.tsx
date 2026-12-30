@@ -5,7 +5,7 @@
  * Supports easy 2-digit year selection by defaulting to 2000s.
  */
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import styles from './DatePicker.module.css';
 
 interface DatePickerProps {
@@ -40,6 +40,7 @@ export function DatePicker({ value, onChange, placeholder = 'Select date...', cl
   // Initialize view to selected date or current date
   useEffect(() => {
     if (selectedDate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: update view state when value prop changes
       setViewYear(selectedDate.getFullYear());
       setViewMonth(selectedDate.getMonth());
     }

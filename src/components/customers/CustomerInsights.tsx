@@ -14,7 +14,7 @@
  * - WCAG 2.1 AA accessible
  */
 
-import { type FC, useState, useMemo, useEffect, useRef } from 'react'
+import { type FC, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { Select, type SelectOption } from '../forms/Select'
 import { Button } from '../core/Button'
 import type { Contact } from '../../types'
@@ -211,6 +211,17 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
   onEditCustomer,
   onCreateCustomer,
 }) => {
+  // Capture current time and random seed at component mount for deterministic rendering
+  const [initialTimestamp] = useState(() => Date.now())
+  const [randomSeed] = useState(() => Math.random())
+
+  // Seeded random function for deterministic transaction generation
+  const seededRandom = useCallback((seed: number) => {
+    // Simple seeded random using sine
+    const x = Math.sin(seed) * 10000
+    return x - Math.floor(x)
+  }, [])
+
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
   const [dateRange, setDateRange] = useState<DateRangeFilter>('12mo')
 
@@ -267,22 +278,25 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
     ]
 
     const transactions: TransactionDetail[] = []
-    const today = new Date()
+    const today = new Date(initialTimestamp)
+
+    // Use seeded random for deterministic generation
+    let seedCounter = randomSeed * 1000
 
     customers.forEach((customer, customerIndex) => {
-      const txnCount = 10 + Math.floor(Math.random() * 40)
+      const txnCount = 10 + Math.floor(seededRandom(seedCounter++) * 40)
 
       for (let i = 0; i < txnCount; i++) {
         // Generate amount in CENTS (500-10500 dollars = 50000-1050000 cents)
-        const amount = toCents(Math.random() * 10000 + 500)
-        const daysAgo = Math.floor(Math.random() * 730)
-        const date = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000)
-        const dueDaysAfter = 30 + Math.floor(Math.random() * 30)
+        const amount = toCents(seededRandom(seedCounter++) * 10000 + 500)
+        const daysAgo = Math.floor(seededRandom(seedCounter++) * 730)
+        const date = new Date(initialTimestamp - daysAgo * 24 * 60 * 60 * 1000)
+        const dueDaysAfter = 30 + Math.floor(seededRandom(seedCounter++) * 30)
         const dueDate = new Date(date.getTime() + dueDaysAfter * 24 * 60 * 60 * 1000)
 
-        const type = types[Math.floor(Math.random() * types.length)]!
-        const isPaid = type === 'invoice-payment' || Math.random() > 0.3
-        const amountPaid = isPaid ? amount : Math.random() > 0.5 ? amount * Math.random() : 0
+        const type = types[Math.floor(seededRandom(seedCounter++) * types.length)]!
+        const isPaid = type === 'invoice-payment' || seededRandom(seedCounter++) > 0.3
+        const amountPaid = isPaid ? amount : seededRandom(seedCounter++) > 0.5 ? amount * seededRandom(seedCounter++) : 0
         const amountDue = amount - amountPaid
 
         let status: 'current' | 'overdue' | 'paid' = 'current'
@@ -295,13 +309,13 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
           daysLate = daysBetween(dueDate, today)
         }
 
-        const productService = PRODUCTS_SERVICES[Math.floor(Math.random() * PRODUCTS_SERVICES.length)]!
+        const productService = PRODUCTS_SERVICES[Math.floor(seededRandom(seedCounter++) * PRODUCTS_SERVICES.length)]!
         // Generate quantity based on unit type
         const quantity = productService.unitType === 'hours'
-          ? Math.floor(Math.random() * 40) + 1  // 1-40 hours
+          ? Math.floor(seededRandom(seedCounter++) * 40) + 1  // 1-40 hours
           : productService.unitType === 'licenses'
-          ? Math.floor(Math.random() * 10) + 1  // 1-10 licenses
-          : Math.floor(Math.random() * 5) + 1   // 1-5 packages/units
+          ? Math.floor(seededRandom(seedCounter++) * 10) + 1  // 1-10 licenses
+          : Math.floor(seededRandom(seedCounter++) * 5) + 1   // 1-5 packages/units
 
         transactions.push({
           id: `txn-${customerIndex}-${i}`,
@@ -309,7 +323,7 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
           date,
           dueDate,
           reference: `INV-${String(2000 + customerIndex * 100 + i).padStart(4, '0')}`,
-          description: descriptions[Math.floor(Math.random() * descriptions.length)]!,
+          description: descriptions[Math.floor(seededRandom(seedCounter++) * descriptions.length)]!,
           amount,
           amountPaid,
           amountDue,
@@ -324,7 +338,7 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
     })
 
     return transactions.sort((a, b) => b.date.getTime() - a.date.getTime())
-  }, [customers])
+  }, [customers, initialTimestamp, randomSeed, seededRandom])
 
   // Filter ALL transactions by date range
   const filteredTransactions = useMemo(() => {
@@ -424,6 +438,7 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
     if (!hasAutoSelected.current && sortedCustomers.length > 0 && !selectedCustomerId) {
       const topCustomer = sortedCustomers[0]
       if (topCustomer && topCustomer.totalRevenue > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: auto-selecting top customer on initial load
         setSelectedCustomerId(topCustomer.customerId)
         hasAutoSelected.current = true
       }
@@ -432,6 +447,7 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
 
   // Reset breakdown selection when customer changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: clearing breakdown selection when customer changes
     setSelectedBreakdownItem(null)
   }, [selectedCustomerId])
 
@@ -578,6 +594,7 @@ export const CustomerInsights: FC<CustomerInsightsProps> = ({
   }, [selectedCustomerTransactions])
 
   // Get selected customer summary
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- Intentional: simple find operation with explicit dependencies
   const selectedCustomer = useMemo(() => {
     if (!selectedCustomerId) return null
     return customerSummaries.find((c) => c.customerId === selectedCustomerId) || null

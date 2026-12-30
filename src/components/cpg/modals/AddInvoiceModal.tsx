@@ -150,6 +150,157 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
     return () => clearTimeout(timer);
   }, [isOpen]);
 
+  // Helper function to add a cost item - declared before useEffect that uses it
+  const addCostItem = () => {
+    setCostItems(prev => [
+      ...prev,
+      {
+        id: uuidv4(),
+        category_id: categories[0]?.id || '',
+        variant: null,
+        description: '',
+        units_purchased: '',
+        unit_of_measurement: 'each' as Unit, // Default to 'each'
+        unit_price: '',
+        units_received: '',
+        distribution_method: undefined,
+      },
+    ]);
+  };
+
+  /**
+   * Check for unit mismatches between invoice entry and existing recipes
+   * Queries recipes table and shows warning if units are incompatible
+   */
+  const checkUnitMismatch = async (itemId: string, categoryId: string, variant: string | null, invoiceUnit: Unit) => {
+    if (!companyId || !categoryId) {
+      // Clear warning for this item
+      setUnitWarnings(prev => {
+        const updated = { ...prev };
+        delete updated[itemId];
+        return updated;
+      });
+      return;
+    }
+
+    try {
+      // Query recipes that use this category+variant
+      const recipes = await db.cpgRecipes
+        .where('company_id')
+        .equals(companyId)
+        .filter(r =>
+          r.active &&
+          !r.deleted_at &&
+          r.category_id === categoryId &&
+          r.variant === variant
+        )
+        .toArray();
+
+      if (recipes.length === 0) {
+        // No recipes exist yet - clear warning
+        setUnitWarnings(prev => {
+          const updated = { ...prev };
+          delete updated[itemId];
+          return updated;
+        });
+        return;
+      }
+
+      // Load saved conversions for this category to check if weight↔volume conversion exists
+      const savedConversions = await db.cpgUnitConversions
+        .where('company_id')
+        .equals(companyId)
+        .filter(c => c.category_id === categoryId && !c.deleted_at)
+        .toArray();
+
+      // Parse the invoice date to check against conversion effective_from dates
+      const parsedInvoiceDate = processDateInput(invoiceDate);
+      const invoiceDateTimestamp = parsedInvoiceDate?.iso ? new Date(parsedInvoiceDate.iso).getTime() : Date.now();
+
+      // Check if we have a weight↔volume conversion that APPLIES to this invoice date
+      const hasWeightVolumeConversion = savedConversions.some(c => {
+        // Must match variant or be a fallback (null variant)
+        if (c.variant !== variant && c.variant !== null) return false;
+
+        // Check if conversion applies to this invoice date
+        const appliesNow = c.effective_from === null ||
+                          c.effective_from === undefined ||
+                          invoiceDateTimestamp >= c.effective_from;
+        if (!appliesNow) return false;
+
+        const fromType = UNIT_CATALOG[c.from_unit as Unit]?.type;
+        const toType = UNIT_CATALOG[c.to_unit as Unit]?.type;
+        return (fromType === 'weight' && toType === 'volume') ||
+               (fromType === 'volume' && toType === 'weight');
+      });
+
+      // Find ALL recipes with incompatible units (not just the first one)
+      const incompatibleItems: Array<{ productName: string; recipeUnit: string; finishedProductId: string; categoryId: string; variant: string | null }> = [];
+
+      for (const recipe of recipes) {
+        const recipeUnit = (recipe.unit_of_measurement as Unit) || 'each';
+        const invoiceUnitType = UNIT_CATALOG[invoiceUnit]?.type;
+        const recipeUnitType = UNIT_CATALOG[recipeUnit]?.type;
+
+        // Check compatibility:
+        // 1. Same type units (oz↔lb, cup↔tbsp) are always compatible
+        // 2. Weight↔Volume is compatible IF we have a saved conversion
+        const sameTypeCompatible = areUnitsCompatible(invoiceUnit, recipeUnit);
+        const canDeriveConversion = hasWeightVolumeConversion &&
+          ((invoiceUnitType === 'weight' && recipeUnitType === 'volume') ||
+           (invoiceUnitType === 'volume' && recipeUnitType === 'weight'));
+
+        if (!sameTypeCompatible && !canDeriveConversion) {
+          // Get the finished product name
+          const finishedProduct = await db.cpgFinishedProducts.get(recipe.finished_product_id);
+
+          // Skip recipes with missing or deleted products (orphaned data)
+          if (!finishedProduct || !finishedProduct.active || finishedProduct.deleted_at) {
+            console.warn(
+              '⚠️ Found orphaned recipe (recipe.id=' + recipe.id + ') pointing to ' +
+              (finishedProduct ? 'deleted' : 'missing') + ' product (product_id=' + recipe.finished_product_id + '). ' +
+              'This recipe will be hidden from warnings. Consider cleaning up orphaned recipes.'
+            );
+            continue;
+          }
+
+          incompatibleItems.push({
+            productName: finishedProduct.name,
+            recipeUnit: UNIT_CATALOG[recipeUnit]?.label || recipeUnit,
+            finishedProductId: recipe.finished_product_id,
+            categoryId,
+            variant
+          });
+        }
+      }
+
+      if (incompatibleItems.length > 0) {
+        setUnitWarnings(prev => ({
+          ...prev,
+          [itemId]: {
+            count: incompatibleItems.length,
+            items: incompatibleItems
+          }
+        }));
+      } else {
+        // All units are compatible - clear warning
+        setUnitWarnings(prev => {
+          const updated = { ...prev };
+          delete updated[itemId];
+          return updated;
+        });
+      }
+    } catch (error) {
+      console.error('Error checking unit mismatch:', error);
+      // Clear warning on error
+      setUnitWarnings(prev => {
+        const updated = { ...prev };
+        delete updated[itemId];
+        return updated;
+      });
+    }
+  };
+
   // Load categories
   useEffect(() => {
     if (!isOpen || !companyId) return;
@@ -287,23 +438,6 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
     );
   }
 
-  const addCostItem = () => {
-    setCostItems(prev => [
-      ...prev,
-      {
-        id: uuidv4(),
-        category_id: categories[0]?.id || '',
-        variant: null,
-        description: '',
-        units_purchased: '',
-        unit_of_measurement: 'each' as Unit, // Default to 'each'
-        unit_price: '',
-        units_received: '',
-        distribution_method: undefined,
-      },
-    ]);
-  };
-
   const removeCostItem = (id: string) => {
     setCostItems(prev => prev.filter(item => item.id !== id));
   };
@@ -437,139 +571,6 @@ export function AddInvoiceModal({ isOpen, onClose, onSuccess, onNeedCategories, 
 
   const getCategory = (categoryId: string) => {
     return categories.find(c => c.id === categoryId);
-  };
-
-  /**
-   * Check for unit mismatches between invoice entry and existing recipes
-   * Queries recipes table and shows warning if units are incompatible
-   */
-  const checkUnitMismatch = async (itemId: string, categoryId: string, variant: string | null, invoiceUnit: Unit) => {
-    if (!companyId || !categoryId) {
-      // Clear warning for this item
-      setUnitWarnings(prev => {
-        const updated = { ...prev };
-        delete updated[itemId];
-        return updated;
-      });
-      return;
-    }
-
-    try {
-      // Query recipes that use this category+variant
-      const recipes = await db.cpgRecipes
-        .where('company_id')
-        .equals(companyId)
-        .filter(r =>
-          r.active &&
-          !r.deleted_at &&
-          r.category_id === categoryId &&
-          r.variant === variant
-        )
-        .toArray();
-
-      if (recipes.length === 0) {
-        // No recipes exist yet - clear warning
-        setUnitWarnings(prev => {
-          const updated = { ...prev };
-          delete updated[itemId];
-          return updated;
-        });
-        return;
-      }
-
-      // Load saved conversions for this category to check if weight↔volume conversion exists
-      const savedConversions = await db.cpgUnitConversions
-        .where('company_id')
-        .equals(companyId)
-        .filter(c => c.category_id === categoryId && !c.deleted_at)
-        .toArray();
-
-      // Parse the invoice date to check against conversion effective_from dates
-      const parsedInvoiceDate = processDateInput(invoiceDate);
-      const invoiceDateTimestamp = parsedInvoiceDate?.iso ? new Date(parsedInvoiceDate.iso).getTime() : Date.now();
-
-      // Check if we have a weight↔volume conversion that APPLIES to this invoice date
-      const hasWeightVolumeConversion = savedConversions.some(c => {
-        // Must match variant or be a fallback (null variant)
-        if (c.variant !== variant && c.variant !== null) return false;
-
-        // Check if conversion applies to this invoice date
-        const appliesNow = c.effective_from === null ||
-                          c.effective_from === undefined ||
-                          invoiceDateTimestamp >= c.effective_from;
-        if (!appliesNow) return false;
-
-        const fromType = UNIT_CATALOG[c.from_unit as Unit]?.type;
-        const toType = UNIT_CATALOG[c.to_unit as Unit]?.type;
-        return (fromType === 'weight' && toType === 'volume') ||
-               (fromType === 'volume' && toType === 'weight');
-      });
-
-      // Find ALL recipes with incompatible units (not just the first one)
-      const incompatibleItems: Array<{ productName: string; recipeUnit: string; finishedProductId: string; categoryId: string; variant: string | null }> = [];
-
-      for (const recipe of recipes) {
-        const recipeUnit = (recipe.unit_of_measurement as Unit) || 'each';
-        const invoiceUnitType = UNIT_CATALOG[invoiceUnit]?.type;
-        const recipeUnitType = UNIT_CATALOG[recipeUnit]?.type;
-
-        // Check compatibility:
-        // 1. Same type units (oz↔lb, cup↔tbsp) are always compatible
-        // 2. Weight↔Volume is compatible IF we have a saved conversion
-        const sameTypeCompatible = areUnitsCompatible(invoiceUnit, recipeUnit);
-        const canDeriveConversion = hasWeightVolumeConversion &&
-          ((invoiceUnitType === 'weight' && recipeUnitType === 'volume') ||
-           (invoiceUnitType === 'volume' && recipeUnitType === 'weight'));
-
-        if (!sameTypeCompatible && !canDeriveConversion) {
-          // Get the finished product name
-          const finishedProduct = await db.cpgFinishedProducts.get(recipe.finished_product_id);
-
-          // Skip recipes with missing or deleted products (orphaned data)
-          if (!finishedProduct || !finishedProduct.active || finishedProduct.deleted_at) {
-            console.warn(
-              '⚠️ Found orphaned recipe (recipe.id=' + recipe.id + ') pointing to ' +
-              (finishedProduct ? 'deleted' : 'missing') + ' product (product_id=' + recipe.finished_product_id + '). ' +
-              'This recipe will be hidden from warnings. Consider cleaning up orphaned recipes.'
-            );
-            continue;
-          }
-
-          incompatibleItems.push({
-            productName: finishedProduct.name,
-            recipeUnit: UNIT_CATALOG[recipeUnit]?.label || recipeUnit,
-            finishedProductId: recipe.finished_product_id,
-            categoryId,
-            variant
-          });
-        }
-      }
-
-      if (incompatibleItems.length > 0) {
-        setUnitWarnings(prev => ({
-          ...prev,
-          [itemId]: {
-            count: incompatibleItems.length,
-            items: incompatibleItems
-          }
-        }));
-      } else {
-        // All units are compatible - clear warning
-        setUnitWarnings(prev => {
-          const updated = { ...prev };
-          delete updated[itemId];
-          return updated;
-        });
-      }
-    } catch (error) {
-      console.error('Error checking unit mismatch:', error);
-      // Clear warning on error
-      setUnitWarnings(prev => {
-        const updated = { ...prev };
-        delete updated[itemId];
-        return updated;
-      });
-    }
   };
 
   // Core save logic that can be called from handleSubmit or navigation flow

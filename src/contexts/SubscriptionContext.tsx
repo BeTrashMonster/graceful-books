@@ -81,6 +81,7 @@ export function SubscriptionProvider({ children }: SubscriptionProviderProps) {
 
   // Load subscription on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
     loadSubscription();
 
     // Listen for subscription updates
@@ -133,6 +134,7 @@ export function SubscriptionProvider({ children }: SubscriptionProviderProps) {
 /**
  * Hook to access subscription context
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSubscription() {
   const context = useContext(SubscriptionContext);
   if (context === undefined) {

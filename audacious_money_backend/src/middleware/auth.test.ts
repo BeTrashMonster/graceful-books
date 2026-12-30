@@ -16,17 +16,19 @@ import { requireAuth, requireAdmin, requirePermission } from './auth.js';
 import { generateUserToken, generateAdminToken } from '../utils/jwt.js';
 import { Permissions } from '../config/permissions.js';
 import { success } from '../utils/responses.js';
+import type { HonoEnv } from '../types/hono.js';
+import type { Pool } from 'pg';
 
-// Mock database pool
+// Mock database pool (cast as Pool for testing - only query method is used in tests)
 const mockDb = {
   query: async (_sql: string, _params?: unknown[]) => {
     // Mock query implementation
     return { rows: [], rowCount: 0 };
   },
-};
+} as unknown as Pool;
 
 describe('Authentication Middleware', () => {
-  let app: Hono;
+  let app: Hono<HonoEnv>;
   let validUserToken: string;
   let validAdminToken: string;
   let expiredToken: string;
@@ -54,7 +56,7 @@ describe('Authentication Middleware', () => {
 
   describe('requireAuth middleware', () => {
     beforeAll(() => {
-      app = new Hono();
+      app = new Hono<HonoEnv>();
 
       // Make mock database available
       app.use('*', async (c, next) => {
@@ -153,7 +155,7 @@ describe('Authentication Middleware', () => {
 
   describe('requireAdmin middleware', () => {
     beforeAll(() => {
-      app = new Hono();
+      app = new Hono<HonoEnv>();
 
       app.use('*', async (c, next) => {
         c.set('db', mockDb);
@@ -213,7 +215,7 @@ describe('Authentication Middleware', () => {
         [Permissions.VIEW_USERS, Permissions.VIEW_PRODUCTS]
       );
 
-      app = new Hono();
+      app = new Hono<HonoEnv>();
 
       app.use('*', async (c, next) => {
         c.set('db', mockDb);
@@ -286,7 +288,7 @@ describe('Authentication Middleware', () => {
 
   describe('Context Variables (IDOR Prevention)', () => {
     test('requireAuth sets userId, userEmail, userRole in context', async () => {
-      const testApp = new Hono();
+      const testApp = new Hono<HonoEnv>();
 
       testApp.use('*', async (c, next) => {
         c.set('db', mockDb);
@@ -314,7 +316,7 @@ describe('Authentication Middleware', () => {
     });
 
     test('requireAdmin sets adminId, adminEmail, adminRole, adminPermissions in context', async () => {
-      const testApp = new Hono();
+      const testApp = new Hono<HonoEnv>();
 
       testApp.use('*', async (c, next) => {
         c.set('db', mockDb);

@@ -136,6 +136,7 @@ export function BarterEntry({
   // Validate on field changes
   useEffect(() => {
     if (goodsReceivedFMV && goodsProvidedFMV) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Validation pattern: validateFMV computes and sets validation state
       validateFMV();
     }
   }, [goodsReceivedFMV, goodsProvidedFMV, validateFMV]);

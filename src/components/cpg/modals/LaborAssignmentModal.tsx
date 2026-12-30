@@ -85,6 +85,7 @@ export function LaborAssignmentModal({
   // Load data
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData is async and sets state in callback
       loadData();
     }
   }, [isOpen, loadData]);

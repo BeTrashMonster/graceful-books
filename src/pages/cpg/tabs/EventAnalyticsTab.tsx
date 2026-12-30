@@ -103,6 +103,7 @@ export function EventAnalyticsTab() {
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadAllEvents is async and sets state in callback
     loadAllEvents();
 
     const handleDataUpdate = () => {
@@ -119,6 +120,7 @@ export function EventAnalyticsTab() {
       if (!startDate && !endDate) {
         const now = new Date();
         const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: set default date range on initial data load
         setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
         setEndDate(now.toISOString().split('T')[0] ?? '');
       }
@@ -131,13 +133,6 @@ export function EventAnalyticsTab() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- startDate/endDate intentionally excluded to only run on initial load
   }, [allCompletedEvents]);
-
-  useEffect(() => {
-    if (allCompletedEvents.length > 0 && startDate && endDate) {
-      calculateAnalytics();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateAnalytics is a complex helper
-  }, [allCompletedEvents, startDate, endDate, selectedLocation, compareYearEnabled]);
 
   const getFilteredEvents = (): CPGEvent[] => {
     let filtered = allCompletedEvents;
@@ -417,6 +412,14 @@ export function EventAnalyticsTab() {
 
     setLocationPerformance(locationPerf);
   };
+
+  useEffect(() => {
+    if (allCompletedEvents.length > 0 && startDate && endDate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+      calculateAnalytics();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateAnalytics is a complex helper
+  }, [allCompletedEvents, startDate, endDate, selectedLocation, compareYearEnabled]);
 
   if (isLoading) {
     return (

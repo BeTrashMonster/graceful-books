@@ -163,7 +163,7 @@ export class SyncClient {
    * Save sync vector to storage
    * Intentionally unused - kept for future implementation
    */
-  // @ts-ignore - Intentionally unused private method
+  // @ts-expect-error - Intentionally unused private method kept for future implementation
   private _saveSyncVector(_vector: VersionVector): void {
     // Currently not used, but kept for future implementation
     // try {

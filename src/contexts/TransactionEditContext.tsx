@@ -115,6 +115,7 @@ export function TransactionEditProvider({ children }: TransactionEditProviderPro
 /**
  * Hook to access transaction edit context
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTransactionEdit(): TransactionEditContextValue {
   const context = useContext(TransactionEditContext)
   if (context === undefined) {
@@ -126,6 +127,7 @@ export function useTransactionEdit(): TransactionEditContextValue {
 /**
  * Get the appropriate form type for a transaction
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function getFormTypeForTransaction(transaction: JournalEntry): 'expense' | 'simple' {
   const expenseTypes: TransactionType[] = [TransactionType.EXPENSE, TransactionType.CHECK, TransactionType.BILL]
   if (transaction.transactionType && expenseTypes.includes(transaction.transactionType)) {

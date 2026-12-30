@@ -36,6 +36,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
  * Dangerous control characters that should not appear in CSV files
  * Excludes normal characters: tab (0x09), newline (0x0A), carriage return (0x0D)
  */
+// eslint-disable-next-line no-control-regex -- Intentional: detecting dangerous control characters for file validation security
 const DANGEROUS_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
 
 /**

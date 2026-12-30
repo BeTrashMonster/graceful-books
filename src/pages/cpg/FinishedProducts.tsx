@@ -28,10 +28,21 @@ export default function FinishedProducts() {
     number: string;
   } | null>(null);
 
+  // Define handleOpenRecipeBuilder before useEffect that uses it
+  const handleOpenRecipeBuilder = async (productId: string) => {
+    // Get product details
+    const product = await db.cpgFinishedProducts.get(productId);
+    if (product) {
+      setSelectedProduct({ id: product.id, name: product.name });
+      setRecipeModalOpen(true);
+    }
+  };
+
   // Check if we navigated here from another page to open a specific recipe
   useEffect(() => {
     const state = location.state as { openRecipe?: { productId: string } } | null;
     if (state?.openRecipe) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
       handleOpenRecipeBuilder(state.openRecipe.productId);
     }
   }, [location.state]);
@@ -49,15 +60,6 @@ export default function FinishedProducts() {
       window.removeEventListener('cpg:edit-product', handleEditProductRequest);
     };
   }, []);
-
-  const handleOpenRecipeBuilder = async (productId: string) => {
-    // Get product details
-    const product = await db.cpgFinishedProducts.get(productId);
-    if (product) {
-      setSelectedProduct({ id: product.id, name: product.name });
-      setRecipeModalOpen(true);
-    }
-  };
 
   const handleCloseRecipeBuilder = () => {
     setRecipeModalOpen(false);

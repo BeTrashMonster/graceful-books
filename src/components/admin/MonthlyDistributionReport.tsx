@@ -60,6 +60,7 @@ export function MonthlyDistributionReport() {
   // Load report when month changes
   useEffect(() => {
     if (selectedMonth) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadReport is async and sets state in callback
       loadReport();
     }
   }, [selectedMonth, loadReport]);

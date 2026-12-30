@@ -320,6 +320,7 @@ export function useFeatureVisibility(
   // Check for phase changes
   useEffect(() => {
     if (currentPhase !== preferences.lastSeenPhase) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Phase change handler: updates preferences and recently unlocked state
       handlePhaseChange(currentPhase);
     }
   }, [currentPhase, preferences.lastSeenPhase, handlePhaseChange]);

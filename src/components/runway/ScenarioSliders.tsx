@@ -49,6 +49,7 @@ export const ScenarioSliders: React.FC<ScenarioSlidersProps> = ({
       expenseSlider,
       'Custom scenario'
     )
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: scenario computed from slider values and props
     setScenario(newScenario)
     onScenarioChange?.(newScenario)
   }, [revenueSlider, expenseSlider, currentRevenue, currentExpenses, currentCash, onScenarioChange])

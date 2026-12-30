@@ -44,6 +44,7 @@ export default function EventsAnalysis() {
     // Priority: URL param > edit mode > pinned default
     if (tabParam) {
       if (tabParam === 'event-tracker') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset state when URL params or defaultTab changes
         setActiveTab('event-tracker');
       } else if (tabParam === 'decision-tool') {
         setActiveTab('decision-tool');

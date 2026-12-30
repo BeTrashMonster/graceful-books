@@ -80,6 +80,7 @@ export function UnlockNotification({
   // Sync with show prop
   useEffect(() => {
     if (show) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping visibility state in sync with show prop
       setIsVisible(true);
       setIsExiting(false);
     }
@@ -215,6 +216,7 @@ export function UnlockNotificationBatch({
   // Sync with show prop
   useEffect(() => {
     if (show) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping visibility state in sync with show prop
       setIsVisible(true);
       setIsExiting(false);
     }

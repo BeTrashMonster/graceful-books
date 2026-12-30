@@ -47,6 +47,7 @@ export const InterestSplitSettings = ({
 
   // Update local state when preferences change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: syncing local state with controlled prop
     setLocalPreferences(preferences);
     setHasChanges(false);
   }, [preferences]);

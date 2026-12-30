@@ -122,6 +122,7 @@ export function useRevenueExpensesData(companyId: string, months = 6): {
     if (companyId) {
       fetchRevenueExpensesData();
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: setting loading state when no companyId
       setIsLoading(false);
     }
 

@@ -29,18 +29,6 @@ export default function WorkshopSignupPage() {
   const [existingUser, setExistingUser] = useState<{ firstName: string } | null>(null);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
 
-  // Load workshop on mount
-  useEffect(() => {
-    if (!slug) {
-      setError('Invalid workshop URL');
-      setIsLoading(false);
-      return;
-    }
-
-    loadWorkshop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadWorkshop is a stable helper defined in component
-  }, [slug]);
-
   const loadWorkshop = async () => {
     setIsLoading(true);
     setError(null);
@@ -65,6 +53,19 @@ export default function WorkshopSignupPage() {
       setIsLoading(false);
     }
   };
+
+  // Load workshop on mount
+  useEffect(() => {
+    if (!slug) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Error handling: set error state when slug is invalid
+      setError('Invalid workshop URL');
+      setIsLoading(false);
+      return;
+    }
+
+    loadWorkshop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
 
   // Check if email exists when user leaves the email field
   const handleEmailBlur = async () => {

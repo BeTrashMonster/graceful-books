@@ -82,22 +82,6 @@ export function LaborScenariosTab() {
   const [loading, setLoading] = useState(true);
   const [scenarioGenerated, setScenarioGenerated] = useState(false);
 
-  // Load data
-  useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData is a stable helper defined in component
-  }, [companyId]);
-
-  // Recalculate CPU summaries when scenario roles change
-  useEffect(() => {
-    if (scenarioRoles.length > 0) {
-      calculateProductCPUSummaries().then(setCpuSummaries);
-    } else {
-      setCpuSummaries([]);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateProductCPUSummaries is a stable helper defined in component
-  }, [scenarioRoles, products]);
-
   const loadData = async () => {
     if (!companyId) return;
     try {
@@ -201,9 +185,10 @@ export function LaborScenariosTab() {
     const product = products.find(p => p.id === productId);
     if (!product) return;
 
+    const uniqueId = crypto.randomUUID();
     const newRole: ScenarioRole = {
-      id: `new-${Date.now()}`,
-      roleId: `new-${Date.now()}`,
+      id: `new-${uniqueId}`,
+      roleId: `new-${uniqueId}`,
       roleName: 'New Role',
       productId: product.id,
       productName: product.name,
@@ -287,6 +272,24 @@ export function LaborScenariosTab() {
 
     return summaries;
   };
+
+  // Load data
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData is a stable helper defined in component
+  }, [companyId]);
+
+  // Recalculate CPU summaries when scenario roles change
+  useEffect(() => {
+    if (scenarioRoles.length > 0) {
+      calculateProductCPUSummaries().then(setCpuSummaries);
+    } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: clearing summaries when no scenario roles
+      setCpuSummaries([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateProductCPUSummaries is a stable helper defined in component
+  }, [scenarioRoles, products]);
 
   // Calculate impact summary (labor costs only)
   const calculateImpact = () => {

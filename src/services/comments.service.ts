@@ -151,11 +151,10 @@ export class CommentsService {
       });
 
       // Process @mentions if present
-      let mentionsResult: CreateMentionsResult | undefined;
       const mentionsService = createMentionsService(this.companyId, this.deviceId);
       const mentionOptions = options.mentionOptions || {};
 
-      mentionsResult = await mentionsService.createMentions(
+      const mentionsResult = await mentionsService.createMentions(
         commentId,
         content,
         this.userId,

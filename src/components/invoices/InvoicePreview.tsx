@@ -10,7 +10,7 @@
  * - "Maria Garcia will receive an invoice that looks exactly like this"
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type {
   BrandColors,
   LogoConfig,
@@ -119,6 +119,9 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({
   scale = 0.75,
   showCustomerMessage = true,
 }) => {
+  // Capture current time once to avoid Date.now() calls during render
+  const [now] = useState(() => Date.now());
+
   const companyData = useMemo(
     () => ({
       ...DEFAULT_COMPANY_INFO,
@@ -173,14 +176,14 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({
         footerMessage: template.footerMessage || null,
         paymentTerms: template.paymentTerms || null,
         paymentInstructions: template.paymentInstructions || null,
-        created_at: Date.now(),
-        updated_at: Date.now(),
+        created_at: now,
+        updated_at: now,
         deleted_at: null,
         version_vector: {},
       },
       template.colors
     );
-  }, [template]);
+  }, [template, now]);
 
   // Format date
   const formatDate = (timestamp: number): string => {
@@ -286,12 +289,12 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({
             <div>
               <div className="invoice-section">
                 <h3>Invoice Date</h3>
-                <div>{formatDate(invoice.invoice_date || Date.now())}</div>
+                <div>{formatDate(invoice.invoice_date || now)}</div>
               </div>
 
               <div className="invoice-section">
                 <h3>Due Date</h3>
-                <div>{formatDate(invoice.due_date || Date.now() + 30 * 24 * 60 * 60 * 1000)}</div>
+                <div>{formatDate(invoice.due_date || now + 30 * 24 * 60 * 60 * 1000)}</div>
               </div>
 
               {paymentTerms && (

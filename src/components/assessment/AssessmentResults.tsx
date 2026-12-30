@@ -68,12 +68,18 @@ const PHASE_INFO = {
 
 /**
  * Confetti particle component
+ * Uses useMemo to calculate random values once per mount to avoid impure render
  */
 function ConfettiParticle({ delay, duration }: { delay: number; duration: number }) {
   const colors = ['#4a90e2', '#ff6b6b', '#51cf66', '#845ef7', '#ffd43b'];
-  const color = colors[Math.floor(Math.random() * colors.length)];
-  const left = Math.random() * 100;
-  const rotation = Math.random() * 360;
+
+  // Calculate random values once per mount using useState lazy initializer
+  const [randomValues] = useState(() => ({
+    color: colors[Math.floor(Math.random() * colors.length)],
+    left: Math.random() * 100,
+    rotation: Math.random() * 360,
+  }));
+  const { color, left, rotation } = randomValues;
 
   return (
     <div
@@ -108,6 +114,11 @@ export function AssessmentResults({
   const [showConfetti, setShowConfetti] = useState(true);
   const phaseInfo = PHASE_INFO[results.phase];
 
+  // Pre-calculate random durations once per mount using useState lazy initializer
+  const [confettiDurations] = useState(
+    () => Array.from({ length: 30 }, () => 2000 + Math.random() * 1000)
+  );
+
   // Hide confetti after animation completes
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -122,11 +133,11 @@ export function AssessmentResults({
       {/* Confetti Animation */}
       {showConfetti && (
         <div className={styles.confettiContainer} aria-hidden="true">
-          {Array.from({ length: 30 }).map((_, i) => (
+          {confettiDurations.map((duration, i) => (
             <ConfettiParticle
               key={i}
               delay={i * 100}
-              duration={2000 + Math.random() * 1000}
+              duration={duration}
             />
           ))}
         </div>

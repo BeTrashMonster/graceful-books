@@ -88,11 +88,6 @@ export default function WorkshopWorksheetPage() {
   const [showWarningsModal, setShowWarningsModal] = useState(false);
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
 
-  // Load enrollment on mount
-  useEffect(() => {
-    loadEnrollment();
-  }, []);
-
   const loadEnrollment = async () => {
     console.log('[Worksheet] Loading enrollment...');
     setIsLoading(true);
@@ -125,6 +120,12 @@ export default function WorkshopWorksheetPage() {
       setIsLoading(false);
     }
   };
+
+  // Load enrollment on mount
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading enrollment on mount
+    loadEnrollment();
+  }, []);
 
   const handleWorksheetComplete = async (worksheetData: WorksheetData): Promise<ImportResultCallback> => {
     console.log('[Worksheet] handleWorksheetComplete called');

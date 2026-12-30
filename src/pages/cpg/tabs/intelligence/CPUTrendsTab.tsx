@@ -380,13 +380,15 @@ export default function CPUTrendsTab({
           // Note: calculatedCPU is computed here but displayCPU below uses cpuData directly when available
           if (productId !== 'all-components' && cpuData) {
             // For individual products, use the subtotals from breakdown (already includes quantities)
-            cpuData.breakdown?.reduce((sum, comp) => {
+            const _calculatedFromBreakdown = cpuData.breakdown?.reduce((sum, comp) => {
               const subtotal = comp.subtotal ? parseFloat(comp.subtotal) : 0;
               return sum + subtotal;
             }, 0) || 0;
+            void _calculatedFromBreakdown; // Value available for debugging if needed
           } else {
             // For "all components", just sum unit prices
-            componentTrends.reduce((sum, comp) => sum + comp.current, 0);
+            const _summedUnitPrices = componentTrends.reduce((sum, comp) => sum + comp.current, 0);
+            void _summedUnitPrices; // Value available for debugging if needed
           }
 
           // Determine which values to use
@@ -456,6 +458,7 @@ export default function CPUTrendsTab({
 
   // Load trend data when dependencies change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadProductTrends is async and sets state in callback
     loadProductTrends();
   }, [loadProductTrends]);
 

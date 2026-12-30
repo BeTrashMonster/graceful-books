@@ -128,11 +128,13 @@ export default function GrossMarginReport() {
   }, [marginData, selectedCategory, selectedVariant, selectedMarginQuality, sortField, sortOrder]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadReport and loadFilterOptions are async and set state in callbacks
     loadReport();
     loadFilterOptions();
   }, [loadReport, loadFilterOptions]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute filteredData from marginData and filters
     applyFiltersAndSort();
   }, [applyFiltersAndSort]);
 

@@ -109,6 +109,7 @@ export function RecurringTransactionForm({
       const rule = buildRecurrenceRule();
       const newPreview = getRecurrencePreview(rule, 5);
       const newDescription = getRecurrenceDescription(rule);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: preview computed from rule configuration
       setPreview(newPreview);
       setDescription(newDescription);
     } catch (error) {

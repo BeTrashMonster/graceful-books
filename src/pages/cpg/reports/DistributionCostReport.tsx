@@ -71,11 +71,13 @@ export default function DistributionCostReport() {
   }, [companyId, selectedDistributorIds]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadDistributors is async and sets state in callback
     loadDistributors();
   }, [loadDistributors]);
 
   useEffect(() => {
     if (selectedDistributorIds.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadComparison is async and sets state in callback
       loadComparison();
     } else {
       setComparison(null);

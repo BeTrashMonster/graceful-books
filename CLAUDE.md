@@ -145,6 +145,46 @@ The brand uses sophisticated, muted autumn colors - NOT bright spring colors. Al
 - If uncertain, investigate rather than guess
 - Maintain or improve test coverage
 
+## ESLint Disable Comment Placement
+
+### Critical: `eslint-disable-next-line` Only Affects the NEXT Line
+
+The `eslint-disable-next-line` directive only suppresses errors on the **immediately following line**. This is especially important for React hooks rules.
+
+**WRONG - Comment before useEffect (affects the useEffect line, not the setState call):**
+```typescript
+// eslint-disable-next-line react-hooks/set-state-in-effect -- WRONG PLACEMENT
+useEffect(() => {
+  setData(result);  // This line still triggers the error!
+}, [deps]);
+```
+
+**CORRECT - Comment directly before the setState call:**
+```typescript
+useEffect(() => {
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+  setData(result);  // This line is now suppressed
+}, [deps]);
+```
+
+**For exhaustive-deps, the comment goes before the dependency array:**
+```typescript
+useEffect(() => {
+  loadData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData is a stable helper
+}, [companyId]);  // This line's warning is suppressed
+```
+
+### Common Explanation Patterns
+
+Use brief, descriptive explanations:
+- `-- Data fetching pattern: async operation sets state`
+- `-- Data initialization: loading persisted X on mount`
+- `-- Prop synchronization: updating state when prop changes`
+- `-- Derived state: computing X from Y`
+- `-- Form initialization: populating form state from existing data`
+- `-- loadX is a stable helper defined in component scope`
+
 ## TypeScript Conventions
 
 ### Truthy vs Existence Checks

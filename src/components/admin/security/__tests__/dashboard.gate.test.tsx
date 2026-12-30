@@ -14,14 +14,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { SecurityDashboard } from '../SecurityDashboard';
 import {
-  SecurityDashboard,
-  useSecurityMetrics as _useSecurityMetrics,
-  useSecurityAlerts as _useSecurityAlerts,
-  useCurrentUser as _useCurrentUser,
   type DashboardMetrics,
   type SecurityAlert,
-} from '../SecurityDashboard';
+} from '../securityDashboard.utils';
 
 // Helper to render with router
 const renderWithRouter = (ui: React.ReactElement) => {

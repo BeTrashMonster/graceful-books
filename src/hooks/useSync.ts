@@ -79,6 +79,7 @@ export function useSync(config?: Partial<SyncConfig>): UseSyncReturn {
     clientRef.current = client;
 
     // Set initial state
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Initialization pattern: setting initial state from sync client
     setState(client.getState());
     setStats(client.getStats());
 

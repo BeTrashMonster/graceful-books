@@ -233,6 +233,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
   // Load distributor trend data
   useEffect(() => {
     if (companyId && selectedDistributor !== 'all') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadDistributorTrend is async and sets state in callback
       loadDistributorTrend();
     }
   }, [companyId, selectedDistributor, loadDistributorTrend]);

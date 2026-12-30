@@ -189,12 +189,14 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
   // Initial load
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadPreferences is async and sets state
     loadPreferences();
     loadChecklists();
   }, [loadPreferences, loadChecklists]);
 
   // Load calendar when date or view mode changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadCalendarData is async and sets state
     loadCalendarData();
   }, [loadCalendarData]);
 

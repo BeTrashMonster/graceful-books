@@ -191,6 +191,22 @@ function getStatusClass(status: string): string {
 }
 
 /**
+ * Sort indicator component for table headers
+ * Defined outside CustomerInvoices to avoid React Compiler warnings about components created during render
+ */
+const SortIndicator: FC<{ column: InvoiceSortColumn; currentColumn: InvoiceSortColumn; direction: SortDirection }> =
+  ({ column, currentColumn, direction }) => {
+    if (column !== currentColumn) {
+      return <span className={styles.sortIndicator}>&#8597;</span>
+    }
+    return (
+      <span className={styles.sortIndicatorActive}>
+        {direction === 'asc' ? '\u25B2' : '\u25BC'}
+      </span>
+    )
+  }
+
+/**
  * CustomerInvoices Component
  */
 export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
@@ -592,19 +608,6 @@ export const CustomerInvoices: FC<CustomerInvoicesProps> = ({
       setPaymentsSortDirection('asc')
     }
   }, [paymentsSortColumn])
-
-  // Sort indicator component
-  const SortIndicator: FC<{ column: InvoiceSortColumn; currentColumn: InvoiceSortColumn; direction: SortDirection }> =
-    ({ column, currentColumn, direction }) => {
-      if (column !== currentColumn) {
-        return <span className={styles.sortIndicator}>&#8597;</span>
-      }
-      return (
-        <span className={styles.sortIndicatorActive}>
-          {direction === 'asc' ? '▲' : '▼'}
-        </span>
-      )
-    }
 
   if (isLoading) {
     return (

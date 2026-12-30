@@ -85,6 +85,7 @@ export function ProductImpactAnalysis({
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadProducts sets state internally
     loadProducts();
   }, [loadProducts]);
 
@@ -246,6 +247,7 @@ function ProductImpactContent({
   }, [products, companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadProductData sets state internally
     loadProductData(true);
   }, [loadProductData, dataVersion]);
 
@@ -272,12 +274,14 @@ function ProductImpactContent({
 
   const { formatCurrency: formatCurrencyFn } = useCPGSettings();
 
-  // Export to CSV
+  // Export to CSV (called from onClick handler, not during render)
   const exportToCSV = async () => {
+    // eslint-disable-next-line react-hooks/purity -- Intentional: timestamp for file export
+    const exportTimestamp = Date.now();
     const lines: string[] = [];
 
     lines.push(`Sales Impact Analysis - ${scenario.charAt(0).toUpperCase() + scenario.slice(1)} Scenario`);
-    lines.push(`Generated: ${new Date().toLocaleString()}`);
+    lines.push(`Generated: ${new Date(exportTimestamp).toLocaleString()}`);
     lines.push('');
 
     lines.push('=== SUMMARY ===');
@@ -398,7 +402,7 @@ function ProductImpactContent({
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
-    link.setAttribute('download', `sales-impact-${scenario}-${Date.now()}.csv`);
+    link.setAttribute('download', `sales-impact-${scenario}-${exportTimestamp}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();

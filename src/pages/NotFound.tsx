@@ -55,6 +55,7 @@ export default function NotFound() {
     // Randomly select a message on mount
     const randomMessage = messages[Math.floor(Math.random() * messages.length)]
     const randomFact = funFacts[Math.floor(Math.random() * funFacts.length)]
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: select random message on mount
     if (randomMessage) setMessage(randomMessage)
     if (randomFact) setFunFact(randomFact)
   }, [])

@@ -139,6 +139,7 @@ export function ProductLinkingManager({ companyId, categories }: ProductLinkingM
   }, [companyId, categories]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData sets state internally
     loadData();
   }, [loadData]);
 
@@ -200,13 +201,15 @@ export function ProductLinkingManager({ companyId, categories }: ProductLinkingM
       return;
     }
 
+    // eslint-disable-next-line react-hooks/purity -- Intentional: timestamp for soft delete
+    const deleteTimestamp = Date.now();
     setIsLoading(true);
     setError(null);
 
     try {
       // Soft delete
       await db.cpgProductLinks.update(linkId, {
-        deleted_at: Date.now(),
+        deleted_at: deleteTimestamp,
         active: false,
       });
 

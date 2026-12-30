@@ -202,11 +202,13 @@ export function useAdminUsers(options: UseAdminUsersOptions = {}): UseAdminUsers
 
   // Fetch filter options on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: fetchFilterOptions is async and sets state
     fetchFilterOptions();
   }, [fetchFilterOptions]);
 
   // Fetch on mount and when filters/page change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: fetchUsers is async and sets state
     fetchUsers();
   }, [fetchUsers]);
 

@@ -199,7 +199,7 @@ export function isAuthenticated(): boolean {
 /**
  * Get authorization header for API requests
  */
-export function getAuthHeader(): { Authorization: string } | {} {
+export function getAuthHeader(): { Authorization: string } | Record<string, never> {
   const token = getAuthToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }

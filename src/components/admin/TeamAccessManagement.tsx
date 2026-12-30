@@ -203,6 +203,7 @@ export function TeamAccessManagement({
 
   // Load users
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadUsers is async and sets state in callback
     loadUsers()
   }, [loadUsers])
 

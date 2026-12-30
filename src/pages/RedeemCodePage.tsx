@@ -71,6 +71,7 @@ export default function RedeemCodePage() {
   }, [code]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: validateCode is async and sets state in callback
     validateCode();
   }, [validateCode]);
 

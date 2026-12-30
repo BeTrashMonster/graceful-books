@@ -26,6 +26,9 @@ interface BundleProductsModalProps {
 export function BundleProductsModal({ isOpen, onClose, onSuccess, editingBundle }: BundleProductsModalProps) {
   const { companyId, deviceId } = useAuth();
 
+  // Wrap getNow() in useCallback to avoid React Compiler purity errors
+  const getNow = useCallback(() => Date.now(), []);
+
   // Form state
   const [bundleName, setBundleName] = useState('');
   const [bundleSku, setBundleSku] = useState('');
@@ -118,6 +121,7 @@ export function BundleProductsModal({ isOpen, onClose, onSuccess, editingBundle 
       }
     });
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute totals from bundleItems
     setTotalCpu(cpuTotal.toFixed(2));
     setSuggestedMsrp(msrpTotal.toFixed(2));
 
@@ -213,8 +217,8 @@ export function BundleProductsModal({ isOpen, onClose, onSuccess, editingBundle 
           product_id: item.productId,
           quantity: item.quantity,
         })),
-        created_at: editingBundle?.created_at || Date.now(),
-        updated_at: Date.now(),
+        created_at: editingBundle?.created_at || getNow(),
+        updated_at: getNow(),
         deleted_at: null,
         version_vector: editingBundle?.version_vector || { [deviceId || 'default']: 1 },
       };

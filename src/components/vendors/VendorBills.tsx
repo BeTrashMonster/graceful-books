@@ -52,6 +52,25 @@ type SortDirection = 'asc' | 'desc'
 type BillsViewMode = 'outstanding' | 'all'
 
 /**
+ * Sort indicator component for table headers
+ * Defined outside VendorBills to prevent recreation on each render
+ */
+const SortIndicator: FC<{
+  column: BillSortColumn
+  currentColumn: BillSortColumn
+  direction: SortDirection
+}> = ({ column, currentColumn, direction }) => {
+  if (column !== currentColumn) {
+    return <span className={styles.sortIndicator}>&#8597;</span>
+  }
+  return (
+    <span className={styles.sortIndicatorActive}>
+      {direction === 'asc' ? '▲' : '▼'}
+    </span>
+  )
+}
+
+/**
  * Format date
  */
 function formatDate(date: Date | string | number): string {
@@ -635,19 +654,6 @@ export const VendorBills: FC<VendorBillsProps> = ({
       setPaymentsSortDirection('asc')
     }
   }, [paymentsSortColumn])
-
-  // Sort indicator component
-  const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
-    ({ column, currentColumn, direction }) => {
-      if (column !== currentColumn) {
-        return <span className={styles.sortIndicator}>&#8597;</span>
-      }
-      return (
-        <span className={styles.sortIndicatorActive}>
-          {direction === 'asc' ? '▲' : '▼'}
-        </span>
-      )
-    }
 
   if (isLoading) {
     return (

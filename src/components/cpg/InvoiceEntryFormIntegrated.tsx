@@ -18,7 +18,7 @@
  * - Must have chart of accounts set up
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import Decimal from 'decimal.js';
 import { Modal } from '../modals/Modal';
 import { Button } from '../core/Button';
@@ -116,23 +116,6 @@ export function InvoiceEntryFormIntegrated({
 
   // Validation
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-
-  // Load product links
-  useEffect(() => {
-    if (createAccountingTransaction) {
-      loadProductLinks();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadProductLinks is stable within companyId scope
-  }, [createAccountingTransaction, companyId]);
-
-  // Update preview whenever form data changes
-  useEffect(() => {
-    calculatePreview();
-    if (createAccountingTransaction) {
-      validateProductLinks();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculatePreview and validateProductLinks use form state only
-  }, [lines, additionalCosts, createAccountingTransaction]);
 
   const loadProductLinks = async () => {
     try {
@@ -310,6 +293,25 @@ export function InvoiceEntryFormIntegrated({
       console.error('Failed to generate journal preview:', err);
     }
   };
+
+  // Load product links
+  useEffect(() => {
+    if (createAccountingTransaction) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+      loadProductLinks();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadProductLinks is stable within companyId scope
+  }, [createAccountingTransaction, companyId]);
+
+  // Update preview whenever form data changes
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    calculatePreview();
+    if (createAccountingTransaction) {
+      validateProductLinks();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculatePreview and validateProductLinks use form state only
+  }, [lines, additionalCosts, createAccountingTransaction]);
 
   const handleAddLine = () => {
     const newLine: InvoiceLine = {

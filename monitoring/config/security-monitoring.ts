@@ -18,6 +18,7 @@ import {
   SecurityEventType,
   getSecurityEventStats,
   querySecurityEvents,
+  type SecurityLogDatabase,
 } from '../../src/utils/securityLogger'
 
 /**
@@ -304,7 +305,7 @@ export class SecurityMetricsCollector {
    */
   async getMetrics(
     companyId: string,
-    db: any,
+    db: SecurityLogDatabase,
     timeRangeMs: number = 24 * 60 * 60 * 1000 // 24 hours
   ): Promise<SecurityMetrics> {
     const stats = await getSecurityEventStats(companyId, db, timeRangeMs)
@@ -329,7 +330,7 @@ export class SecurityMetricsCollector {
    */
   private async calculateTrends(
     companyId: string,
-    db: any,
+    db: SecurityLogDatabase,
     timeRangeMs: number
   ): Promise<SecurityTrends> {
     const now = Date.now()
@@ -472,7 +473,7 @@ export function initializeSecurityMonitoring(
  */
 export async function createSecurityMetricsEndpoint(
   request: Request,
-  db: any
+  db: SecurityLogDatabase
 ): Promise<Response> {
   try {
     // Get companyId from request (e.g., from auth header)

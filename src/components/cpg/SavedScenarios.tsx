@@ -70,6 +70,7 @@ export function SavedScenarios({ companyId, deviceId, onLoadScenario, onConvertT
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData sets state internally
     loadData();
   }, [loadData]);
 

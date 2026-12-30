@@ -110,9 +110,12 @@ export function DeletionMonitoringTab({ onRefresh }: DeletionMonitoringTabProps)
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: fetchDashboard is async and sets state in callback
     fetchDashboard();
     // Auto-refresh every 30 seconds
-    const interval = setInterval(fetchDashboard, 30000);
+    const interval = setInterval(() => {
+      fetchDashboard();
+    }, 30000);
     return () => clearInterval(interval);
   }, [fetchDashboard]);
 

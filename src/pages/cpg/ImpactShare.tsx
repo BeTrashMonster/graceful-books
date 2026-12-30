@@ -38,6 +38,7 @@ export default function ImpactShare() {
   // Switch to builder tab when editing a scenario
   useEffect(() => {
     if (editScenarioId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset state when editScenarioId changes
       setActiveTab('builder');
     }
   }, [editScenarioId]);

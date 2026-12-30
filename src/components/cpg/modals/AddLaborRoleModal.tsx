@@ -71,14 +71,14 @@ export function AddLaborRoleModal({
     return value.replace(/,/g, '');
   };
 
-  // Scroll to error when errors are set
+  // Scroll to error when errors are set (side effect only, no state changes)
   useEffect(() => {
     if (Object.keys(errors).length > 0 && errorAlertRef.current) {
       errorAlertRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [errors]);
 
-  // Apply purple header styling when modal is open
+  // Apply purple header styling when modal is open (side effect only, no state changes)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -111,6 +111,7 @@ export function AddLaborRoleModal({
   // Pre-fill form when editing
   useEffect(() => {
     if (editingRole) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset form state when editingRole changes
       setRoleName(editingRole.role_name);
       setDescription(editingRole.description || '');
       setCompensationType(editingRole.compensation_type);

@@ -82,11 +82,13 @@ export default function TradeSpendReport() {
   }, [summary]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadReport is async and sets state in callback
     loadReport();
   }, [loadReport]);
 
   useEffect(() => {
     if (summary) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute retailers from summary
       extractRetailers();
     }
   }, [summary, extractRetailers]);

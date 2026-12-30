@@ -179,6 +179,7 @@ export const TransactionFloatingCard: FC<TransactionFloatingCardProps> = ({
   useEffect(() => {
     if (isOpen) {
       // Stagger cards horizontally
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Initialization pattern: setting initial position on open
       setPosition({ x: cardIndex * 30, y: cardIndex * 20 })
     }
   }, [isOpen, cardIndex])

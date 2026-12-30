@@ -68,6 +68,7 @@ export function CharityDistribution({
 
   // Load distributions
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadDistributions is async and sets state in callback
     loadDistributions();
   }, [loadDistributions]);
 

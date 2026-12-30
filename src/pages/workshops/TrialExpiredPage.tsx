@@ -33,11 +33,6 @@ export default function TrialExpiredPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadEnrollmentData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadEnrollmentData is a stable helper defined in component
-  }, []);
-
   const loadEnrollmentData = async () => {
     try {
       const token = sessionStorage.getItem('token');
@@ -66,6 +61,12 @@ export default function TrialExpiredPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadEnrollmentData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadEnrollmentData is a stable helper defined in component
+  }, []);
 
   const handleUpgradeClick = () => {
     navigate('/workshops/upgrade');

@@ -248,6 +248,7 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
   useEffect(() => {
     if (!initialized) {
       if (savedFormData) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Form restoration: hydrates form state from persisted data on mount
         setCurrentPart(savedFormData.currentPart || 1)
         if (savedFormData.bankAccounts) setBankAccounts(savedFormData.bankAccounts)
         if (savedFormData.includeCash !== undefined) setIncludeCash(savedFormData.includeCash)

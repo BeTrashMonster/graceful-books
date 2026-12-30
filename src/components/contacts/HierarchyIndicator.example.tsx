@@ -8,6 +8,9 @@ import { HierarchyIndicator } from './HierarchyIndicator'
 import type { Contact } from '../../types/database.types'
 import { ContactAccountType, ContactType } from '../../types/database.types'
 
+// Constant timestamp for example data to avoid Date.now() during render
+const EXAMPLE_TIMESTAMP = 1704067200000 // 2024-01-01T00:00:00.000Z
+
 /**
  * Example: Standalone Contact
  */
@@ -27,8 +30,8 @@ export function StandaloneExample() {
     parent_id: null,
     account_type: ContactAccountType.STANDALONE,
     hierarchy_level: 0,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -66,8 +69,8 @@ export function ParentExample() {
     parent_id: null,
     account_type: ContactAccountType.PARENT,
     hierarchy_level: 0,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -121,8 +124,8 @@ export function ChildExample() {
     parent_id: 'parent-1',
     account_type: ContactAccountType.CHILD,
     hierarchy_level: 1,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -178,8 +181,8 @@ export function MultiLevelExample() {
     parent_id: 'parent-1',
     account_type: ContactAccountType.CHILD,
     hierarchy_level: 1,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -199,8 +202,8 @@ export function MultiLevelExample() {
     parent_id: 'child-1',
     account_type: ContactAccountType.CHILD,
     hierarchy_level: 2,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -220,8 +223,8 @@ export function MultiLevelExample() {
     parent_id: 'child-2',
     account_type: ContactAccountType.CHILD,
     hierarchy_level: 3,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -273,8 +276,8 @@ export function ContactCardIntegrationExample() {
     parent_id: null,
     account_type: ContactAccountType.PARENT,
     hierarchy_level: 0,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -294,8 +297,8 @@ export function ContactCardIntegrationExample() {
     parent_id: 'parent-1',
     account_type: ContactAccountType.CHILD,
     hierarchy_level: 1,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }
@@ -369,8 +372,8 @@ export function AllVariantsExample() {
     parent_id: null,
     account_type: ContactAccountType.STANDALONE,
     hierarchy_level: 0,
-    created_at: Date.now(),
-    updated_at: Date.now(),
+    created_at: EXAMPLE_TIMESTAMP,
+    updated_at: EXAMPLE_TIMESTAMP,
     deleted_at: null,
     version_vector: { 'device-1': 1 },
   }

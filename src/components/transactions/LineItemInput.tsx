@@ -116,10 +116,12 @@ export function LineItemInput({
 
   // Sync local state with prop changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping local state in sync with props
     setLocalDebit(lineItem.debit.toFixed(2))
   }, [lineItem.debit])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping local state in sync with props
     setLocalCredit(lineItem.credit.toFixed(2))
   }, [lineItem.credit])
 

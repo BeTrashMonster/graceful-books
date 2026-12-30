@@ -50,6 +50,7 @@ export const ChecklistProgress = ({
   // Animate progress on mount/update
   useEffect(() => {
     if (!enableAnimations) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State tracking: animate percent value over time for visual effect
       setAnimatedPercent(progress.overall.percentComplete)
       return
     }
@@ -183,6 +184,7 @@ const CategoryProgressBar = ({ category, enableAnimations }: CategoryProgressBar
 
   useEffect(() => {
     if (!enableAnimations) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State tracking: animate percent value over time for visual effect
       setAnimatedPercent(category.percentComplete)
       return
     }

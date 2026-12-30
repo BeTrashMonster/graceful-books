@@ -289,6 +289,7 @@ export default function UserDetailsPage() {
 
   // Initial load
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: fetch functions are async and set state in callbacks
     fetchUser();
     fetchEmails();
     fetchNotes();

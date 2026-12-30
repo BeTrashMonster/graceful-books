@@ -6,11 +6,16 @@
  * @security Phase 6.3 - Continuous Monitoring Dashboard
  */
 
+export { SecurityDashboard } from './SecurityDashboard';
+
 export {
-  SecurityDashboard,
   useSecurityMetrics,
   useSecurityAlerts,
   useCurrentUser,
+  getOverallStatus,
+  calculateTrend,
+  formatMetric,
   type DashboardMetrics,
   type SecurityAlert,
-} from './SecurityDashboard';
+  type UserContext,
+} from './securityDashboard.utils';

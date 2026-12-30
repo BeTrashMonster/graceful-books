@@ -18,17 +18,6 @@ export default function WorkshopUnsubscribePage() {
 
   const enrollmentId = searchParams.get('id');
 
-  useEffect(() => {
-    if (!enrollmentId) {
-      setStatus('error');
-      setMessage('Invalid unsubscribe link. Please check your email and try again.');
-      return;
-    }
-
-    handleUnsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleUnsubscribe is a stable helper defined in component
-  }, [enrollmentId]);
-
   const handleUnsubscribe = async () => {
     try {
       const response = await fetch(`${API_URL}/auth/workshop-unsubscribe`, {
@@ -57,6 +46,18 @@ export default function WorkshopUnsubscribePage() {
       setMessage('An error occurred. Please try again later.');
     }
   };
+
+  useEffect(() => {
+    if (!enrollmentId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Error handling: set error state when enrollmentId is missing
+      setStatus('error');
+      setMessage('Invalid unsubscribe link. Please check your email and try again.');
+      return;
+    }
+
+    handleUnsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enrollmentId]);
 
   return (
     <div className={styles.container}>

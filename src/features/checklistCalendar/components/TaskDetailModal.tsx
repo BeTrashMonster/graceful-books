@@ -326,6 +326,7 @@ export function TaskDetailModal({
 
   // Reset local state when task changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync local edit state when task prop changes
     setEditTitle(task.title);
     setEditDescription(task.description || '');
     setEditFeatureLink(task.feature_link || '');

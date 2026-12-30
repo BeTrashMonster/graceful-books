@@ -462,6 +462,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
         if (parsed.timestamp && parsed.categories && parsed.products && parsed.invoices) {
           const savedDate = new Date(parsed.timestamp);
           const formattedDate = savedDate.toLocaleString();
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- Initialization pattern: reading from localStorage on mount
           setSavedDataTimestamp(formattedDate);
           setShowRestoreModal(true);
         }

@@ -292,6 +292,7 @@ export function PromoDetailsForm({
     });
 
     // Update form data with initialData
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: update form state when initialData prop changes
     setFormData({
       promoName: initialData.promoName || '',
       retailerName: initialData.retailerName || '',

@@ -229,6 +229,7 @@ export function FrozenStateProvider({ children }: FrozenStateProviderProps) {
 
   // Load on mount and listen for updates
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
     loadWorkshopEnrollment();
 
     const handleUpdate = () => loadWorkshopEnrollment();
@@ -583,6 +584,7 @@ export function FrozenStateProvider({ children }: FrozenStateProviderProps) {
  *   return;
  * }
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFrozenState(): FrozenStateContextValue {
   const context = useContext(FrozenStateContext);
   if (context === undefined) {
@@ -612,6 +614,7 @@ export function useFrozenState(): FrozenStateContextValue {
  *   await saveData();
  * });
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFrozenGuard() {
   const { isFrozen, frozenReason, openReactivationFlow } = useFrozenState();
 

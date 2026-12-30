@@ -83,6 +83,7 @@ export function SyncSettingsPanel({
       currentConfig.selfHosted !== initial.selfHosted ||
       currentConfig.relayUrl !== initial.relayUrl
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: hasChanges computed from comparing current vs initial config
     setHasChanges(changed)
   }, [enabled, selfHosted, relayUrl, initialConfig])
 

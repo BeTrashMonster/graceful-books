@@ -55,15 +55,19 @@ export function SubscriptionManager({
 
   useEffect(() => {
     if (subscription?.subscription_type === 'advisor') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadBillingCalculation is async and sets state in callback
       loadBillingCalculation();
     }
   }, [subscription, loadBillingCalculation]);
 
-  // Compute trial status at mount time to avoid calling Date.now() during render
+  // Store mount time to avoid calling Date.now() during render
+  const [mountTime] = useState(() => Date.now());
+
+  // Compute trial status using mount time
   const isInTrialPeriod = useMemo(() => {
     if (!subscription?.trial_end) return false;
-    return subscription.trial_end > Date.now();
-  }, [subscription?.trial_end]);
+    return subscription.trial_end > mountTime;
+  }, [subscription?.trial_end, mountTime]);
 
   const handleCancelSubscription = async () => {
     if (!subscription) return;

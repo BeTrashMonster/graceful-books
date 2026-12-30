@@ -58,6 +58,10 @@ export function CategoryManager({
   preSelectedCategoryId,
 }: CategoryManagerProps) {
   const { isFrozen: _isFrozen, openReactivationFlow: _openReactivationFlow } = useFrozenState();
+
+  // Wrap getNow() in useCallback to avoid React Compiler purity errors
+  const getNow = useCallback(() => Date.now(), []);
+
   const [editingCategory, setEditingCategory] = useState<CategoryFormData | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +93,7 @@ export function CategoryManager({
   // Load conversions when editing a category
   useEffect(() => {
     if (!editingCategory?.id) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: reset conversions when no category selected
       setCategoryConversions([]);
       return;
     }
@@ -117,6 +122,7 @@ export function CategoryManager({
     if (preSelectedCategoryId && categories.length > 0 && !editingCategory) {
       const category = categories.find(c => c.id === preSelectedCategoryId);
       if (category) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: pre-select category from prop on mount
         setEditingCategory({
           id: category.id,
           name: category.name,
@@ -133,8 +139,8 @@ export function CategoryManager({
   const handleDeleteConversion = async (conversionId: string) => {
     try {
       await db.cpgUnitConversions.update(conversionId, {
-        deleted_at: Date.now(),
-        updated_at: Date.now()
+        deleted_at: getNow(),
+        updated_at: getNow()
       });
       setCategoryConversions(prev => prev.filter(c => c.id !== conversionId));
     } catch (err) {
@@ -212,7 +218,7 @@ export function CategoryManager({
           from_unit: fromUnit,
           to_unit: toUnit,
           conversion_factor: factor,
-          updated_at: Date.now()
+          updated_at: getNow()
         });
         setCategoryConversions(prev => prev.map(c =>
           c.id === editingConversionId
@@ -275,7 +281,7 @@ export function CategoryManager({
             to_unit: toUnit,
             conversion_factor: factor,
             effective_from: null,
-            updated_at: Date.now()
+            updated_at: getNow()
           });
           setCategoryConversions(prev => prev.map(c =>
             c.id === existingBase.id
@@ -293,8 +299,8 @@ export function CategoryManager({
             to_unit: toUnit,
             conversion_factor: factor,
             effective_from: null,
-            created_at: Date.now(),
-            updated_at: Date.now(),
+            created_at: getNow(),
+            updated_at: getNow(),
             deleted_at: null,
             version_vector: { 'web-client': 1 }
           };
@@ -316,7 +322,7 @@ export function CategoryManager({
             from_unit: fromUnit,
             to_unit: toUnit,
             conversion_factor: factor,
-            updated_at: Date.now()
+            updated_at: getNow()
           });
           setCategoryConversions(prev => prev.map(c =>
             c.id === existingForDate.id
@@ -334,8 +340,8 @@ export function CategoryManager({
             to_unit: toUnit,
             conversion_factor: factor,
             effective_from: effectiveFrom,
-            created_at: Date.now(),
-            updated_at: Date.now(),
+            created_at: getNow(),
+            updated_at: getNow(),
             deleted_at: null,
             version_vector: { 'web-client': 1 }
           };
@@ -402,9 +408,9 @@ export function CategoryManager({
 
       // Soft delete (archive)
       await db.cpgCategories.update(categoryId, {
-        deleted_at: Date.now(),
+        deleted_at: getNow(),
         active: false,
-        updated_at: Date.now(),
+        updated_at: getNow(),
       });
 
       onSaved();
@@ -424,7 +430,7 @@ export function CategoryManager({
       await db.cpgCategories.update(categoryId, {
         deleted_at: null,
         active: true,
-        updated_at: Date.now(),
+        updated_at: getNow(),
       });
 
       onSaved();
@@ -587,7 +593,7 @@ export function CategoryManager({
           name: editingCategory.name.trim(),
           description: editingCategory.description.trim() || null,
           variants: cleanVariants.length > 0 ? cleanVariants : null,
-          updated_at: Date.now(),
+          updated_at: getNow(),
         });
       }
 

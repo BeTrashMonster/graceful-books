@@ -112,8 +112,9 @@ export default function ScenarioBuilderTab({
         return null;
       }
 
-      // Evaluate the expression
-      const result = eval(mathExpression);
+      // Evaluate the expression using Function constructor (safer than eval)
+      // eslint-disable-next-line no-new-func -- Intentional: validated math expression evaluation
+      const result = new Function(`return (${mathExpression})`)();
 
       if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
         return result;

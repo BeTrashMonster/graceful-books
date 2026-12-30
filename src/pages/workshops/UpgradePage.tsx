@@ -43,11 +43,6 @@ function UpgradeForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  useEffect(() => {
-    loadEnrollmentData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadEnrollmentData is a stable helper defined in component
-  }, []);
-
   const loadEnrollmentData = async () => {
     try {
       const token = sessionStorage.getItem('token');
@@ -76,6 +71,12 @@ function UpgradeForm() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadEnrollmentData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadEnrollmentData is a stable helper defined in component
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();

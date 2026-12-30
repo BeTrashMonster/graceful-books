@@ -125,6 +125,7 @@ export function useDataRecovery(options: UseDataRecoveryOptions = {}) {
     if (options.isAuthenticated) {
       checkIfRecoveryNeeded();
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: setting initial state when not authenticated
       setState({
         needsRecovery: false,
         checking: false,

@@ -123,6 +123,7 @@ export function PLEntryForm({
   // Update period dates when initialData changes (e.g., when user clicks a month in timeline)
   useEffect(() => {
     if (initialData?.periodStart) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset form state when initialData changes from parent
       setPeriodStart(formatDateLocal(new Date(initialData.periodStart)));
     }
     if (initialData?.periodEnd) {
@@ -188,6 +189,7 @@ export function PLEntryForm({
   useEffect(() => {
     const allItems = [...revenueItems, ...cogsItems, ...expenseItems];
     const calculated = calculatePLTotals(allItems);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: totals are computed from line items; useMemo not suitable due to external calculatePLTotals function
     setTotals(calculated);
   }, [revenueItems, cogsItems, expenseItems]);
 
@@ -195,6 +197,7 @@ export function PLEntryForm({
   useEffect(() => {
     if (wasSaving && !isSaving) {
       // Save just completed
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State tracking: detect prop transition from saving to not-saving to show success message
       setJustSaved(true);
     }
     setWasSaving(isSaving);
@@ -213,6 +216,7 @@ export function PLEntryForm({
         JSON.stringify(initialData.lineItems);
 
     if (hasChanges) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State tracking: compare form state against initial to detect unsaved changes
       setJustSaved(false); // Clear saved message when user makes changes
     }
 
@@ -248,6 +252,7 @@ export function PLEntryForm({
 
     const formattedEndDate = formatDateLocal(endDate);
     console.log('⚡ useEffect setting periodEnd:', { endDate: endDate.toString(), formattedEndDate });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: auto-calculate end date based on period type selection
     setPeriodEnd(formattedEndDate);
   }, [periodType, periodStart]);
 

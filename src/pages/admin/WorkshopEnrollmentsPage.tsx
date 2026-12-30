@@ -140,11 +140,13 @@ export default function WorkshopEnrollmentsPage() {
 
   useEffect(() => {
     if (workshopId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData is async and sets state in callback
       loadData();
     }
   }, [workshopId, loadData]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute filtered enrollments from dependencies
     filterAndSortEnrollments();
   }, [filterAndSortEnrollments]);
 
@@ -860,6 +862,7 @@ function EnrollmentDetailModal({ enrollment, onClose, onUpdate: _onUpdate }: Enr
 
   useEffect(() => {
     if (enrollment) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadEmailTracking is async and sets state in callback
       loadEmailTracking();
     }
   }, [enrollment, loadEmailTracking]);

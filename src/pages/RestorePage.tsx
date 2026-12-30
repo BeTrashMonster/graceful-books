@@ -23,7 +23,7 @@
  * /restore?token=<UUID>&id=<token-id>
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import styles from './RestorePage.module.css'
 import { restorationTokenService } from '../services/backup/RestorationTokenService'
@@ -46,6 +46,7 @@ const rateLimitState: RateLimitState = {
 /**
  * Reset rate limiting state (for testing purposes)
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function resetRateLimits(): void {
   rateLimitState.ipAttempts.clear()
   rateLimitState.tokenAttempts.clear()
@@ -54,6 +55,7 @@ export function resetRateLimits(): void {
 /**
  * Rate limiting configuration (exported for testing)
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export const RATE_LIMITS = {
   IP_MAX_ATTEMPTS: 10,
   IP_WINDOW_MS: 60 * 60 * 1000, // 1 hour
@@ -146,6 +148,9 @@ export function RestorePage() {
   // Rate limiting state
   const [rateLimitExceeded, setRateLimitExceeded] = useState(false)
   const [rateLimitResetAt, setRateLimitResetAt] = useState(0)
+
+  // Stable 'now' timestamp for render-time comparisons (React Compiler purity)
+  const [renderNow] = useState(() => Date.now())
 
   /**
    * Validate token on mount
@@ -314,11 +319,10 @@ export function RestorePage() {
   /**
    * Format time until rate limit reset
    */
-  const formatTimeUntilReset = (): string => {
+  const formattedTimeUntilReset = useMemo((): string => {
     if (!rateLimitResetAt) return ''
 
-    const now = Date.now()
-    const diffMs = rateLimitResetAt - now
+    const diffMs = rateLimitResetAt - renderNow
 
     if (diffMs <= 0) return 'now'
 
@@ -327,7 +331,7 @@ export function RestorePage() {
 
     const hours = Math.ceil(diffMs / (60 * 60 * 1000))
     return `${hours} hour${hours !== 1 ? 's' : ''}`
-  }
+  }, [rateLimitResetAt, renderNow])
 
   /**
    * Render loading state
@@ -362,7 +366,7 @@ export function RestorePage() {
 
             {rateLimitExceeded && (
               <p className={styles.rateLimitInfo}>
-                You can try again in {formatTimeUntilReset()}.
+                You can try again in {formattedTimeUntilReset}.
               </p>
             )}
 

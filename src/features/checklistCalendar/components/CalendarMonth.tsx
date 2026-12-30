@@ -295,6 +295,7 @@ export function CalendarMonth({
 
   // Reset focus when month changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Navigation sync: resets focus when month/year changes
     setFocusedIndex(null);
   }, [data?.month, data?.year]);
 

@@ -70,13 +70,6 @@ export function ConflictListModal({
   const [resolvingConflictId, setResolvingConflictId] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string>('')
 
-  // Load unresolved conflicts
-  useEffect(() => {
-    if (!isOpen) return
-
-    loadConflicts()
-  }, [isOpen])
-
   const loadConflicts = async () => {
     setLoading(true)
     try {
@@ -88,6 +81,14 @@ export function ConflictListModal({
       setLoading(false)
     }
   }
+
+  // Load unresolved conflicts
+  useEffect(() => {
+    if (!isOpen) return
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading conflicts when modal opens
+    loadConflicts()
+  }, [isOpen])
 
   const parseConflictFromHistory = (entry: ConflictHistoryEntry): DetectedConflict => {
     return {

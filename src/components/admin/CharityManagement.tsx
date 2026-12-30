@@ -36,11 +36,6 @@ export function CharityManagement() {
   const [selectedStatus, setSelectedStatus] = useState<CharityStatus | 'ALL'>('ALL');
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  // Load statistics
-  useEffect(() => {
-    loadStatistics();
-  }, [refreshTrigger]);
-
   const loadStatistics = async () => {
     try {
       const stats = await getCharityStatistics();
@@ -49,6 +44,12 @@ export function CharityManagement() {
       console.error('Error loading statistics:', error);
     }
   };
+
+  // Load statistics
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading data on mount
+    loadStatistics();
+  }, [refreshTrigger]);
 
   const handleCharityAdded = () => {
     setShowAddForm(false);

@@ -68,6 +68,7 @@ export function LaborRolesTab() {
 
   // Load roles
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadRoles is async and sets state in callback
     loadRoles();
   }, [loadRoles]);
 

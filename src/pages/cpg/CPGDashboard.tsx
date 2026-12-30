@@ -5,7 +5,7 @@
  * "Plant that seed of success and watch yourself bloom baby!"
  */
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { db } from '../../db/database';
@@ -47,9 +47,28 @@ export default function CPGDashboard() {
   const service = createFinancialWebDataService(db);
   const prefsService = new UserFeaturePreferencesService(db);
 
+  const loadUserPreferences = async () => {
+    if (!userId) {
+      console.warn('⚠️ Dashboard: Cannot load preferences, no userId');
+      return;
+    }
+    try {
+      console.log('🔍 Dashboard: Loading preferences for userId:', userId);
+      const prefs = await prefsService.getUserPreferences(userId);
+      console.log('📋 Dashboard: Loaded user preferences from DB:', prefs);
+      setUserFeaturePrefs(prev => {
+        console.log('🔄 Dashboard: Updating userFeaturePrefs from', prev, 'to', prefs);
+        return prefs;
+      });
+    } catch (err) {
+      console.error('❌ Dashboard: Failed to load user preferences:', err);
+    }
+  };
+
   // Load user feature preferences
   useEffect(() => {
     if (userId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading user preferences
       loadUserPreferences();
 
       // Initialize default preferences for new users
@@ -82,21 +101,157 @@ export default function CPGDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loadUserPreferences and prefsService are stable helpers called only as fallback
   }, [userId]);
 
-  const loadUserPreferences = async () => {
-    if (!userId) {
-      console.warn('⚠️ Dashboard: Cannot load preferences, no userId');
+  // Define loadProducts before useEffect that uses it
+  const loadProducts = async () => {
+    if (!companyId) {
+      console.warn('⚠️ Dashboard: loadProducts called without companyId');
       return;
     }
+
     try {
-      console.log('🔍 Dashboard: Loading preferences for userId:', userId);
-      const prefs = await prefsService.getUserPreferences(userId);
-      console.log('📋 Dashboard: Loaded user preferences from DB:', prefs);
-      setUserFeaturePrefs(prev => {
-        console.log('🔄 Dashboard: Updating userFeaturePrefs from', prev, 'to', prefs);
-        return prefs;
-      });
+      console.log('🔍 Dashboard: Querying products for companyId:', companyId);
+      const prods = await db.cpgFinishedProducts
+        .where('company_id')
+        .equals(companyId)
+        .and(p => p.active && !p.deleted_at && !p.is_bundle)
+        .toArray();
+
+      // Sort products alphabetically by name
+      const sortedProds = prods.sort((a, b) => a.name.localeCompare(b.name));
+
+      console.log('📦 Dashboard: Found', sortedProds.length, 'products for companyId:', companyId);
+      setProducts(sortedProds);
     } catch (err) {
-      console.error('❌ Dashboard: Failed to load user preferences:', err);
+      console.error('❌ Dashboard: Failed to load products:', err);
+    }
+  };
+
+  // Define getDateRange before loadWebData uses it
+  const getDateRange = (): { startDate: number; endDate: number } => {
+    const now = Date.now();
+    const endDate = now;
+
+    if (dateRange === 'custom') {
+      // Parse dates in local timezone, not UTC
+      const parseLocalDate = (dateStr: string, isEndDate: boolean): number => {
+        if (!dateStr) return now;
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return now;
+        const [yearStr, monthStr, dayStr] = parts;
+        if (!yearStr || !monthStr || !dayStr) return now;
+        const year = parseInt(yearStr);
+        const month = parseInt(monthStr) - 1; // 0-indexed
+        const day = parseInt(dayStr);
+
+        // For end dates, set to end of day (23:59:59.999) to include all invoices from that day
+        if (isEndDate) {
+          return new Date(year, month, day, 23, 59, 59, 999).getTime();
+        }
+
+        // For start dates, set to start of day (00:00:00.000)
+        return new Date(year, month, day).getTime();
+      };
+
+      return {
+        startDate: customStartDate ? parseLocalDate(customStartDate, false) : now - 365 * 24 * 60 * 60 * 1000,
+        endDate: customEndDate ? parseLocalDate(customEndDate, true) : now,
+      };
+    }
+
+    if (dateRange === 'all') {
+      return {
+        startDate: 0, // Beginning of time
+        endDate,
+      };
+    }
+
+    // Handle calendar year ranges
+    if (dateRange === 'last-calendar-year') {
+      const year = new Date().getFullYear() - 1;
+      return {
+        startDate: new Date(year, 0, 1).getTime(), // Jan 1
+        endDate: new Date(year, 11, 31, 23, 59, 59, 999).getTime(), // Dec 31
+      };
+    }
+
+    if (dateRange === 'this-calendar-year') {
+      const year = new Date().getFullYear();
+      return {
+        startDate: new Date(year, 0, 1).getTime(), // Jan 1
+        endDate: now, // Today
+      };
+    }
+
+    // Handle month-based ranges (3mo, 6mo, 12mo)
+    if (dateRange.endsWith('mo')) {
+      const months = parseInt(dateRange.replace('mo', ''));
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - months);
+      return { startDate: startDate.getTime(), endDate };
+    }
+
+    // Handle day-based ranges (365d)
+    const days = parseInt(dateRange.replace('d', ''));
+    const startDate = now - days * 24 * 60 * 60 * 1000;
+
+    return { startDate, endDate };
+  };
+
+  // Define loadWebData before useEffect that uses it
+  const loadWebData = async () => {
+    if (!companyId) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const { startDate, endDate } = getDateRange();
+
+      console.log('🔍 Loading web data with date range:', {
+        startDate: new Date(startDate).toLocaleDateString(),
+        endDate: new Date(endDate).toLocaleDateString(),
+        startTimestamp: startDate,
+        endTimestamp: endDate,
+        customStartDate,
+        customEndDate,
+        dateRangeMode: dateRange
+      });
+
+      // Set user feature preferences on service
+      console.log('🎯 Setting user feature prefs on service:', userFeaturePrefs);
+      service.setUserFeaturePrefs(userFeaturePrefs);
+
+      const data = await service.getFinancialWebData(
+        companyId,
+        startDate,
+        endDate,
+        selectedProductIds.size > 0 ? Array.from(selectedProductIds) : undefined,
+        maxCategories
+      );
+
+      console.log('📊 Web data loaded:', {
+        nodeCount: data.nodes.length,
+        connectionCount: data.connections.length,
+        nodes: data.nodes.map(n => ({ name: n.name, spent: n.totalSpent, type: n.type }))
+      });
+
+      // Debug: Check operational nodes specifically
+      const operationalNodes = data.nodes.filter(n => ['events', 'distribution', 'promo'].includes(n.type));
+      console.log('🔍 Operational nodes detail:', operationalNodes.map(n => ({
+        type: n.type,
+        name: n.name,
+        isActive: n.isActive,
+        totalSpent: n.totalSpent,
+        willShowDollar: n.isActive && parseFloat(n.totalSpent) > 0
+      })));
+
+      setRawWebData(data);
+    } catch (err: unknown) {
+      console.error('Failed to load web data:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load financial data';
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -212,6 +367,7 @@ export default function CPGDashboard() {
     console.log('🔄 Dashboard: useEffect triggered', { companyId, userFeaturePrefs });
     if (companyId) {
       console.log('🔑 Dashboard: Loading data for companyId:', companyId);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
       loadProducts();
 
       // Only reload if we have valid date range for custom mode
@@ -230,30 +386,6 @@ export default function CPGDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loadProducts and loadWebData are stable helpers defined in component
   }, [companyId, dateRange, selectedProductIds, customStartDate, customEndDate, userFeaturePrefs, maxCategories]);
 
-  const loadProducts = async () => {
-    if (!companyId) {
-      console.warn('⚠️ Dashboard: loadProducts called without companyId');
-      return;
-    }
-
-    try {
-      console.log('🔍 Dashboard: Querying products for companyId:', companyId);
-      const prods = await db.cpgFinishedProducts
-        .where('company_id')
-        .equals(companyId)
-        .and(p => p.active && !p.deleted_at && !p.is_bundle)
-        .toArray();
-
-      // Sort products alphabetically by name
-      const sortedProds = prods.sort((a, b) => a.name.localeCompare(b.name));
-
-      console.log('📦 Dashboard: Found', sortedProds.length, 'products for companyId:', companyId);
-      setProducts(sortedProds);
-    } catch (err) {
-      console.error('❌ Dashboard: Failed to load products:', err);
-    }
-  };
-
   const handleProductToggle = (productId: string) => {
     setSelectedProductIds(prev => {
       const newSet = new Set(prev);
@@ -264,133 +396,6 @@ export default function CPGDashboard() {
       }
       return newSet;
     });
-  };
-
-  const loadWebData = async () => {
-    if (!companyId) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const { startDate, endDate } = getDateRange();
-
-      console.log('🔍 Loading web data with date range:', {
-        startDate: new Date(startDate).toLocaleDateString(),
-        endDate: new Date(endDate).toLocaleDateString(),
-        startTimestamp: startDate,
-        endTimestamp: endDate,
-        customStartDate,
-        customEndDate,
-        dateRangeMode: dateRange
-      });
-
-      // Set user feature preferences on service
-      console.log('🎯 Setting user feature prefs on service:', userFeaturePrefs);
-      service.setUserFeaturePrefs(userFeaturePrefs);
-
-      const data = await service.getFinancialWebData(
-        companyId,
-        startDate,
-        endDate,
-        selectedProductIds.size > 0 ? Array.from(selectedProductIds) : undefined,
-        maxCategories
-      );
-
-      console.log('📊 Web data loaded:', {
-        nodeCount: data.nodes.length,
-        connectionCount: data.connections.length,
-        nodes: data.nodes.map(n => ({ name: n.name, spent: n.totalSpent, type: n.type }))
-      });
-
-      // Debug: Check operational nodes specifically
-      const operationalNodes = data.nodes.filter(n => ['events', 'distribution', 'promo'].includes(n.type));
-      console.log('🔍 Operational nodes detail:', operationalNodes.map(n => ({
-        type: n.type,
-        name: n.name,
-        isActive: n.isActive,
-        totalSpent: n.totalSpent,
-        willShowDollar: n.isActive && parseFloat(n.totalSpent) > 0
-      })));
-
-      setRawWebData(data);
-    } catch (err: unknown) {
-      console.error('Failed to load web data:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load financial data';
-      setError(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const getDateRange = (): { startDate: number; endDate: number } => {
-    const now = Date.now();
-    const endDate = now;
-
-    if (dateRange === 'custom') {
-      // Parse dates in local timezone, not UTC
-      const parseLocalDate = (dateStr: string, isEndDate: boolean): number => {
-        if (!dateStr) return now;
-        const parts = dateStr.split('-');
-        if (parts.length !== 3) return now;
-        const [yearStr, monthStr, dayStr] = parts;
-        if (!yearStr || !monthStr || !dayStr) return now;
-        const year = parseInt(yearStr);
-        const month = parseInt(monthStr) - 1; // 0-indexed
-        const day = parseInt(dayStr);
-
-        // For end dates, set to end of day (23:59:59.999) to include all invoices from that day
-        if (isEndDate) {
-          return new Date(year, month, day, 23, 59, 59, 999).getTime();
-        }
-
-        // For start dates, set to start of day (00:00:00.000)
-        return new Date(year, month, day).getTime();
-      };
-
-      return {
-        startDate: customStartDate ? parseLocalDate(customStartDate, false) : now - 365 * 24 * 60 * 60 * 1000,
-        endDate: customEndDate ? parseLocalDate(customEndDate, true) : now,
-      };
-    }
-
-    if (dateRange === 'all') {
-      return {
-        startDate: 0, // Beginning of time
-        endDate,
-      };
-    }
-
-    // Handle calendar year ranges
-    if (dateRange === 'last-calendar-year') {
-      const year = new Date().getFullYear() - 1;
-      return {
-        startDate: new Date(year, 0, 1).getTime(), // Jan 1
-        endDate: new Date(year, 11, 31, 23, 59, 59, 999).getTime(), // Dec 31
-      };
-    }
-
-    if (dateRange === 'this-calendar-year') {
-      const year = new Date().getFullYear();
-      return {
-        startDate: new Date(year, 0, 1).getTime(), // Jan 1
-        endDate: now, // Today
-      };
-    }
-
-    // Handle month-based ranges (3mo, 6mo, 12mo)
-    if (dateRange.endsWith('mo')) {
-      const months = parseInt(dateRange.replace('mo', ''));
-      const startDate = new Date();
-      startDate.setMonth(startDate.getMonth() - months);
-      return { startDate: startDate.getTime(), endDate };
-    }
-
-    // Handle day-based ranges (365d)
-    const days = parseInt(dateRange.replace('d', ''));
-    const startDate = now - days * 24 * 60 * 60 * 1000;
-
-    return { startDate, endDate };
   };
 
   const handleNodeClick = (nodeId: string, nodeType: string, groupedCategoryIds?: string[]) => {

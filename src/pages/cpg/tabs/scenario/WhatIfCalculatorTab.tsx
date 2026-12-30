@@ -217,6 +217,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
   const [showConvertModal, setShowConvertModal] = useState(false);
 
   // Apply purple header styling to convert modal
+  // Note: This useEffect applies DOM styling, no setState calls
   useEffect(() => {
     if (!showConvertModal) return;
 
@@ -392,6 +393,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
   }, [companyId, distributors, laborRoleService]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadInitialData is async and sets state in callback
     loadInitialData();
   }, [loadInitialData]);
 
@@ -474,6 +476,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
   }, [selectedDistributorId, selectedPromoId, companyId, allProducts]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: autoPopulateProducts is async and sets state in callback
     autoPopulateProducts();
   }, [autoPopulateProducts]);
 
@@ -842,6 +845,7 @@ export function WhatIfCalculatorTab({ distributors, companyId, deviceId }: WhatI
 
   // Auto-calculate when calculator values change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute unit cost from calculator inputs
     calculateUnitCost();
   }, [calculateUnitCost]);
 

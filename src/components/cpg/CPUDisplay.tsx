@@ -15,7 +15,7 @@
  * - WCAG 2.1 AA compliance
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { FinishedProductCPUBreakdown } from '../../services/cpg/cpuCalculator.service';
 import { cpuCalculatorService } from '../../services/cpg/cpuCalculator.service';
 import { useAuth } from '../../contexts/AuthContext';
@@ -124,9 +124,171 @@ export function CPUDisplay({
   const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
   const [showInvoiceForm, setShowInvoiceForm] = useState(false);
 
+  const loadFinishedProductCPUs = async () => {
+    if (!companyId) {
+      console.error('Company ID is required');
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      // Get company info
+      try {
+        const company = await db.companies.get(companyId);
+        if (company) {
+          setCompanyName(company.name);
+        }
+      } catch (err) {
+        console.log('Could not fetch company name:', err);
+      }
+
+      // Get invoice date range
+      try {
+        const invoices = await db.cpgInvoices
+          .where('company_id')
+          .equals(companyId)
+          .filter(inv => !inv.deleted_at)
+          .toArray();
+
+        if (invoices.length > 0) {
+          const dates = invoices.map(inv => inv.invoice_date).sort((a, b) => a - b);
+          const firstDate = dates[0];
+          const lastDate = dates[dates.length - 1];
+          if (firstDate !== undefined && lastDate !== undefined) {
+            const startDate = new Date(firstDate).toISOString().split('T')[0] ?? '';
+            const endDate = new Date(lastDate).toISOString().split('T')[0] ?? '';
+            setDateRange({ start: startDate, end: endDate });
+          }
+        }
+      } catch (err) {
+        console.log('Could not fetch invoice date range:', err);
+      }
+
+      // Get all finished products for this company
+      const finishedProducts = await db.cpgFinishedProducts
+        .where('company_id')
+        .equals(companyId)
+        .filter(product => product.active && product.deleted_at === null)
+        .toArray();
+
+      // Get date range for filtering
+      // eslint-disable-next-line react-hooks/purity -- Intentional: Date.now() used in async data fetching, not render
+      const dateRange = getDateRangeTimestamps(Date.now());
+
+      // Calculate CPU for each product
+      const productCPUs: FinishedProductWithMetrics[] = [];
+      for (const product of finishedProducts) {
+        try {
+          const cpuBreakdown = await cpuCalculatorService.getFinishedProductCPUBreakdown(
+            product.id,
+            companyId,
+            dateRange
+          );
+          // Calculate profitability metrics
+          const cost = cpuBreakdown.cpu !== null && cpuBreakdown.cpu !== undefined ? parseFloat(cpuBreakdown.cpu) : null;
+          const msrp = cpuBreakdown.msrp !== null && cpuBreakdown.msrp !== undefined ? parseFloat(cpuBreakdown.msrp.toString()) : null;
+          let profit: number | null = null;
+          let marginPercent: number | null = null;
+          if (cost !== null && msrp !== null && msrp > 0) {
+            profit = msrp - cost;
+            marginPercent = (profit / msrp) * 100;
+          }
+          productCPUs.push({ ...cpuBreakdown, msrp, cost, profit, marginPercent });
+        } catch (error) {
+          console.error(`Failed to calculate CPU for product ${product.id}:`, error);
+        }
+      }
+
+      setProducts(productCPUs);
+    } catch (error) {
+      console.error('Failed to load finished product CPUs:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Date range filter helpers
+  const handleDateBlur = (value: string, setter: (value: string) => void) => {
+    if (!value) return;
+
+    const parts = value.split('-');
+    if (parts.length === 3) {
+      let year = parts[0] ?? '';
+      const month = parts[1] ?? '';
+      const day = parts[2] ?? '';
+
+      // Parse year as integer
+      const yearNum = parseInt(year, 10);
+
+      // If year is 0-99 (like "0026" from typing "26"), assume 20xx
+      if (yearNum >= 0 && yearNum <= 99) {
+        year = '20' + String(yearNum).padStart(2, '0');
+        setter(`${year}-${month}-${day}`);
+      }
+    }
+
+    // Reload data when user finishes entering date
+    // Check if both dates are set before reloading
+    if (dateRangeFilter === 'custom') {
+      const startDate = setter === setCustomStartDate ? value : customStartDate;
+      const endDate = setter === setCustomEndDate ? value : customEndDate;
+
+      if (startDate && endDate) {
+        loadFinishedProductCPUs();
+      }
+    }
+  };
+
+  const getDateRangeTimestamps = (now: number): { start: number; end: number } | null => {
+    switch (dateRangeFilter) {
+      case '3mo':
+        return { start: now - 90 * 24 * 60 * 60 * 1000, end: now };
+      case '6mo':
+        return { start: now - 180 * 24 * 60 * 60 * 1000, end: now };
+      case '12mo':
+        return { start: now - 365 * 24 * 60 * 60 * 1000, end: now };
+      case 'last-calendar-year': {
+        const lastYear = new Date(now).getFullYear() - 1;
+        return {
+          start: new Date(lastYear, 0, 1, 0, 0, 0, 0).getTime(),
+          end: new Date(lastYear, 11, 31, 23, 59, 59, 999).getTime(),
+        };
+      }
+      case 'this-calendar-year': {
+        const thisYear = new Date(now).getFullYear();
+        return {
+          start: new Date(thisYear, 0, 1, 0, 0, 0, 0).getTime(),
+          end: now,
+        };
+      }
+      case 'custom':
+        if (customStartDate && customEndDate) {
+          const startParts = customStartDate.split('-').map(Number);
+          const endParts = customEndDate.split('-').map(Number);
+          const startYear = startParts[0] ?? 0;
+          const startMonth = (startParts[1] ?? 1) - 1;
+          const startDay = startParts[2] ?? 1;
+          const endYear = endParts[0] ?? 0;
+          const endMonth = (endParts[1] ?? 1) - 1;
+          const endDay = endParts[2] ?? 1;
+
+          return {
+            start: new Date(startYear, startMonth, startDay, 0, 0, 0, 0).getTime(),
+            end: new Date(endYear, endMonth, endDay, 23, 59, 59, 999).getTime(),
+          };
+        }
+        return null;
+      case 'all':
+      default:
+        return null;
+    }
+  };
+
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
     loadFinishedProductCPUs();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadFinishedProductCPUs uses getDateRangeTimestamps which depends on dateRangeFilter
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadFinishedProductCPUs is stable helper, deps include dateRangeFilter
   }, [companyId, dateRangeFilter]);
 
   // Load card colors from localStorage
@@ -135,6 +297,7 @@ export function CPUDisplay({
     const savedColors = localStorage.getItem(`cpg-cpu-card-colors-${companyId}`);
     if (savedColors) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: loading persisted card colors on mount
         setCardColors(JSON.parse(savedColors));
       } catch (err) {
         console.error('Failed to parse saved card colors:', err);
@@ -156,6 +319,7 @@ export function CPUDisplay({
     const savedPositions = localStorage.getItem(`cpg-product-grid-positions-v2-${companyId}`);
     if (savedPositions) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: loading persisted grid positions on mount
         setProductPositions(JSON.parse(savedPositions));
       } catch (err) {
         console.error('Failed to parse saved product positions:', err);
@@ -178,6 +342,7 @@ export function CPUDisplay({
   useEffect(() => {
     if (products.length === 0) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: computing grid positions from products array
     setProductPositions(prev => {
       const updated = { ...prev };
       let hasChanges = false;
@@ -237,93 +402,11 @@ export function CPUDisplay({
     if (selectedProduct && products.length > 0) {
       const updatedProduct = products.find(p => p.productId === selectedProduct.productId);
       if (updatedProduct && updatedProduct !== selectedProduct) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Prop synchronization: updating selected product when products array changes
         setSelectedProduct(updatedProduct);
       }
     }
   }, [products, selectedProduct]);
-
-  const loadFinishedProductCPUs = async () => {
-    if (!companyId) {
-      console.error('Company ID is required');
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      // Get company info
-      try {
-        const company = await db.companies.get(companyId);
-        if (company) {
-          setCompanyName(company.name);
-        }
-      } catch (err) {
-        console.log('Could not fetch company name:', err);
-      }
-
-      // Get invoice date range
-      try {
-        const invoices = await db.cpgInvoices
-          .where('company_id')
-          .equals(companyId)
-          .filter(inv => !inv.deleted_at)
-          .toArray();
-
-        if (invoices.length > 0) {
-          const dates = invoices.map(inv => inv.invoice_date).sort((a, b) => a - b);
-          const firstDate = dates[0];
-          const lastDate = dates[dates.length - 1];
-          if (firstDate !== undefined && lastDate !== undefined) {
-            const startDate = new Date(firstDate).toISOString().split('T')[0] ?? '';
-            const endDate = new Date(lastDate).toISOString().split('T')[0] ?? '';
-            setDateRange({ start: startDate, end: endDate });
-          }
-        }
-      } catch (err) {
-        console.log('Could not fetch invoice date range:', err);
-      }
-
-      // Get all finished products for this company
-      const finishedProducts = await db.cpgFinishedProducts
-        .where('company_id')
-        .equals(companyId)
-        .filter(product => product.active && product.deleted_at === null)
-        .toArray();
-
-      // Get date range for filtering
-      const dateRange = getDateRangeTimestamps();
-
-      // Calculate CPU for each product
-      const productCPUs: FinishedProductWithMetrics[] = [];
-      for (const product of finishedProducts) {
-        try {
-          const cpuBreakdown = await cpuCalculatorService.getFinishedProductCPUBreakdown(
-            product.id,
-            companyId,
-            dateRange
-          );
-          // Calculate profitability metrics
-          const cost = cpuBreakdown.cpu !== null && cpuBreakdown.cpu !== undefined ? parseFloat(cpuBreakdown.cpu) : null;
-          const msrp = cpuBreakdown.msrp !== null && cpuBreakdown.msrp !== undefined ? parseFloat(cpuBreakdown.msrp.toString()) : null;
-          let profit: number | null = null;
-          let marginPercent: number | null = null;
-          if (cost !== null && msrp !== null && msrp > 0) {
-            profit = msrp - cost;
-            marginPercent = (profit / msrp) * 100;
-          }
-          productCPUs.push({ ...cpuBreakdown, msrp, cost, profit, marginPercent });
-        } catch (error) {
-          console.error(`Failed to calculate CPU for product ${product.id}:`, error);
-        }
-      }
-
-      setProducts(productCPUs);
-    } catch (error) {
-      console.error('Failed to load finished product CPUs:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleShowProductBreakdown = (product: FinishedProductWithMetrics) => {
     setSelectedProduct(product);
@@ -352,85 +435,6 @@ export function CPUDisplay({
     setShowInvoiceForm(false);
     setEditingInvoiceId(null);
     loadFinishedProductCPUs();
-  };
-
-  // Date range filter helpers
-  const handleDateBlur = (value: string, setter: (value: string) => void) => {
-    if (!value) return;
-
-    const parts = value.split('-');
-    if (parts.length === 3) {
-      let year = parts[0] ?? '';
-      const month = parts[1] ?? '';
-      const day = parts[2] ?? '';
-
-      // Parse year as integer
-      const yearNum = parseInt(year, 10);
-
-      // If year is 0-99 (like "0026" from typing "26"), assume 20xx
-      if (yearNum >= 0 && yearNum <= 99) {
-        year = '20' + String(yearNum).padStart(2, '0');
-        setter(`${year}-${month}-${day}`);
-      }
-    }
-
-    // Reload data when user finishes entering date
-    // Check if both dates are set before reloading
-    if (dateRangeFilter === 'custom') {
-      const startDate = setter === setCustomStartDate ? value : customStartDate;
-      const endDate = setter === setCustomEndDate ? value : customEndDate;
-
-      if (startDate && endDate) {
-        loadFinishedProductCPUs();
-      }
-    }
-  };
-
-  const getDateRangeTimestamps = (): { start: number; end: number } | null => {
-    const now = Date.now();
-
-    switch (dateRangeFilter) {
-      case '3mo':
-        return { start: now - 90 * 24 * 60 * 60 * 1000, end: now };
-      case '6mo':
-        return { start: now - 180 * 24 * 60 * 60 * 1000, end: now };
-      case '12mo':
-        return { start: now - 365 * 24 * 60 * 60 * 1000, end: now };
-      case 'last-calendar-year': {
-        const lastYear = new Date().getFullYear() - 1;
-        return {
-          start: new Date(lastYear, 0, 1, 0, 0, 0, 0).getTime(),
-          end: new Date(lastYear, 11, 31, 23, 59, 59, 999).getTime(),
-        };
-      }
-      case 'this-calendar-year': {
-        const thisYear = new Date().getFullYear();
-        return {
-          start: new Date(thisYear, 0, 1, 0, 0, 0, 0).getTime(),
-          end: now,
-        };
-      }
-      case 'custom':
-        if (customStartDate && customEndDate) {
-          const startParts = customStartDate.split('-').map(Number);
-          const endParts = customEndDate.split('-').map(Number);
-          const startYear = startParts[0] ?? 0;
-          const startMonth = (startParts[1] ?? 1) - 1;
-          const startDay = startParts[2] ?? 1;
-          const endYear = endParts[0] ?? 0;
-          const endMonth = (endParts[1] ?? 1) - 1;
-          const endDay = endParts[2] ?? 1;
-
-          return {
-            start: new Date(startYear, startMonth, startDay, 0, 0, 0, 0).getTime(),
-            end: new Date(endYear, endMonth, endDay, 23, 59, 59, 999).getTime(),
-          };
-        }
-        return null;
-      case 'all':
-      default:
-        return null;
-    }
   };
 
   // Color picker helpers

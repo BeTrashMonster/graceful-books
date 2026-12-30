@@ -1475,9 +1475,9 @@ workshops.get('/enrollments/:id/trial-status', requireAuth, async (c) => {
 
     // Check authorization: user must own the enrollment or be admin
     const isOwner = enrollment.user_id === userId;
-    const adminUser = c.get('adminUser');
+    const adminId = c.get('adminId');
 
-    if (!isOwner && !adminUser) {
+    if (!isOwner && !adminId) {
       return unauthorized(c, ErrorCodes.UNAUTHORIZED, 'Not authorized to view this enrollment');
     }
 
@@ -2142,7 +2142,7 @@ workshops.get('/:id/scheduled-emails', requireAdmin, async (c) => {
     const emails = await getScheduledEmailsForWorkshop(
       db,
       workshopId,
-      status ? { status: status as any } : undefined
+      status ? { status: status as import('../services/emailScheduler.service.js').EmailStatus } : undefined
     );
 
     return success(c, { scheduledEmails: emails });

@@ -73,6 +73,7 @@ export const RunwayDashboard: React.FC<RunwayDashboardProps> = ({
   }, [companyId, selectedMethod, selectedDateRange, targetMonths])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: async operation sets state
     loadRunwayData()
   }, [loadRunwayData])
 

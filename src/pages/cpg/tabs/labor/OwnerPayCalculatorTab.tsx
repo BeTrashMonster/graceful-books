@@ -91,49 +91,6 @@ export function OwnerPayCalculatorTab() {
   const [successMessage, setSuccessMessage] = useState({ title: '', details: '' });
   const [effectiveDate, setEffectiveDate] = useState<string>(new Date().toISOString().split('T')[0] ?? '');
 
-  useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData is a stable helper defined in component
-  }, [companyId]);
-
-  // Save owners data to localStorage whenever it changes
-  useEffect(() => {
-    if (owners.length > 0) {
-      try {
-        localStorage.setItem(`ownerPayCalculator_owners_${companyId}`, JSON.stringify(owners));
-      } catch (err) {
-        console.error('Error saving owners:', err);
-      }
-    }
-  }, [owners, companyId]);
-
-  const loadData = async () => {
-    if (!companyId) return;
-    try {
-      setLoading(true);
-
-      // Load products
-      const allProducts = await db.cpgFinishedProducts
-        .where('company_id')
-        .equals(companyId)
-        .and((p) => p.active && p.deleted_at === null)
-        .toArray();
-      setProducts(allProducts);
-
-      // Load existing labor roles created from this calculator
-      await loadExistingLaborRoles();
-
-      // Initialize with one owner if none exist
-      if (owners.length === 0) {
-        addOwner();
-      }
-    } catch (err) {
-      console.error('Error loading data:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const loadExistingLaborRoles = async () => {
     if (!companyId) return;
     try {
@@ -185,6 +142,50 @@ export function OwnerPayCalculatorTab() {
       setOwners([...owners, newOwner]);
     }
   };
+
+  const loadData = async () => {
+    if (!companyId) return;
+    try {
+      setLoading(true);
+
+      // Load products
+      const allProducts = await db.cpgFinishedProducts
+        .where('company_id')
+        .equals(companyId)
+        .and((p) => p.active && p.deleted_at === null)
+        .toArray();
+      setProducts(allProducts);
+
+      // Load existing labor roles created from this calculator
+      await loadExistingLaborRoles();
+
+      // Initialize with one owner if none exist
+      if (owners.length === 0) {
+        addOwner();
+      }
+    } catch (err) {
+      console.error('Error loading data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData is a stable helper defined in component
+  }, [companyId]);
+
+  // Save owners data to localStorage whenever it changes
+  useEffect(() => {
+    if (owners.length > 0) {
+      try {
+        localStorage.setItem(`ownerPayCalculator_owners_${companyId}`, JSON.stringify(owners));
+      } catch (err) {
+        console.error('Error saving owners:', err);
+      }
+    }
+  }, [owners, companyId]);
 
   const removeOwner = (ownerId: string) => {
     // Prevent removing the last active owner

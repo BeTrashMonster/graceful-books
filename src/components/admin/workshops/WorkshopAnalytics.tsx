@@ -88,6 +88,7 @@ export default function WorkshopAnalytics({ workshopId }: WorkshopAnalyticsProps
   }, [workshopId, dateRange]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadAnalytics is async and sets state in callback
     loadAnalytics();
   }, [loadAnalytics]);
 

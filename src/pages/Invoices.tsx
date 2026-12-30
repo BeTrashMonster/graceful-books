@@ -41,9 +41,9 @@ export default function Invoices() {
 
   // Form state
   const [customerId, setCustomerId] = useState('');
-  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
+  const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState('');
-  const [lineItems, setLineItems] = useState<InvoiceLineItem[]>([
+  const [lineItems, setLineItems] = useState<InvoiceLineItem[]>(() => [
     {
       id: nanoid(),
       description: '',
@@ -57,6 +57,9 @@ export default function Invoices() {
   const [templateId, setTemplateId] = useState('classic');
   const [taxRate, setTaxRate] = useState(0);
   const [currentStep, setCurrentStep] = useState<'details' | 'items' | 'template' | 'preview'>('details');
+
+  // Capture stable timestamp for preview rendering to avoid Date.now() during render
+  const [previewTimestamp] = useState(() => Date.now());
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -97,6 +100,7 @@ export default function Invoices() {
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData is async and sets state
     loadData();
 
     // Listen for CPG invoice updates from CPU Tracker
@@ -116,6 +120,10 @@ export default function Invoices() {
   }, [loadData]);
 
   const handleCreateInvoice = async () => {
+    // Capture current time once at the start of the handler for consistent fallback dates
+    // eslint-disable-next-line react-hooks/purity -- Event handler: Date.now() is intentional for timestamp generation
+    const now = Date.now();
+
     if (!customerId) {
       alert('Please select a customer');
       return;
@@ -134,8 +142,8 @@ export default function Invoices() {
       companyId,
       customerId,
       invoiceNumber,
-      invoiceDate: new Date(invoiceDate || Date.now()).getTime(),
-      dueDate: new Date(dueDate || Date.now()).getTime(),
+      invoiceDate: new Date(invoiceDate || now).getTime(),
+      dueDate: new Date(dueDate || now).getTime(),
       lineItems,
       notes: notes || undefined,
       templateId,
@@ -386,8 +394,8 @@ export default function Invoices() {
                     company_id: companyId,
                     customer_id: customerId,
                     invoice_number: 'PREVIEW',
-                    invoice_date: new Date(invoiceDate || Date.now()).getTime(),
-                    due_date: new Date(dueDate || Date.now()).getTime(),
+                    invoice_date: new Date(invoiceDate || previewTimestamp).getTime(),
+                    due_date: new Date(dueDate || previewTimestamp).getTime(),
                     status: 'DRAFT',
                     subtotal,
                     tax,
@@ -399,8 +407,8 @@ export default function Invoices() {
                     transaction_id: null,
                     sent_at: null,
                     paid_at: null,
-                    created_at: Date.now(),
-                    updated_at: Date.now(),
+                    created_at: previewTimestamp,
+                    updated_at: previewTimestamp,
                     deleted_at: null,
                     version_vector: {},
                   }}

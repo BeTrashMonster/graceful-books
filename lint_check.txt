@@ -1,0 +1,1249 @@
+
+> graceful-books@0.1.1 lint
+> cross-env ESLINT_USE_FLAT_CONFIG=false eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0
+
+
+C:\Users\Admin\graceful_books\src\components\customers\CustomerInsights.tsx
+  597:3   error  Definition for rule 'react-compiler/react-compiler' was not found                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               react-compiler/react-compiler
+  598:28  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\Admin\graceful_books\src\components\customers\CustomerInsights.tsx:598:28
+  596 |   // Get selected customer summary
+  597 |   // eslint-disable-next-line react-compiler/react-compiler -- Memoization is intentional: simple find operation with correct deps
+> 598 |   const selectedCustomer = useMemo(() => {
+      |                            ^^^^^^^^^^^^^^^
+> 599 |     if (!selectedCustomerId) return null
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 600 |     return customerSummaries.find((c) => c.customerId === selectedCustomerId) || null
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 601 |   }, [customerSummaries, selectedCustomerId])
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing memoization
+  602 |
+  603 |   // Get full customer object for editing
+  604 |   const selectedCustomerFull = useMemo(() => {  react-hooks/preserve-manual-memoization
+
+C:\Users\Admin\graceful_books\src\components\frozen\CharityConfirmation.tsx
+  188:37  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `workshopEnrollment`, but the source dependencies were [workshopEnrollment?.charityId]. Inferred less specific property than source.
+
+C:\Users\Admin\graceful_books\src\components\frozen\CharityConfirmation.tsx:188:37
+  186 |
+  187 |   // Load available charities
+> 188 |   const loadCharities = useCallback(async () => {
+      |                                     ^^^^^^^^^^^^^
+> 189 |     try {
+      | ^^^^^^^^^
+> 190 |       setIsLoadingCharities(true);
+      …
+      | ^^^^^^^^^
+> 219 |     }
+      | ^^^^^^^^^
+> 220 |   }, [workshopEnrollment?.charityId]);
+      | ^^^^ Could not preserve existing manual memoization
+  221 |
+  222 |   // Initial load
+  223 |   useEffect(() => {  react-hooks/preserve-manual-memoization
+
+C:\Users\Admin\graceful_books\src\components\invoices\PortalLinkGenerator.tsx
+  40:40  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Admin\graceful_books\src\components\invoices\PortalLinkGenerator.tsx:40:40
+  38 | }) => {
+  39 |   // Capture current time once to avoid Date.now() calls during render
+> 40 |   const expirationDate = useMemo(() => Date.now() + 90 * 24 * 60 * 60 * 1000, []);
+     |                                        ^^^^^^^^^^ Cannot call impure function
+  41 |
+  42 |   const [loading, setLoading] = useState(false);
+  43 |   const [portalUrl, setPortalUrl] = useState<string | null>(null);  react-hooks/purity
+
+C:\Users\Admin\graceful_books\src\components\transactions\TransactionDetailDrawer.tsx
+  107:30  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `currentTransaction`, but the source dependencies were [currentTransaction?.vendorId, vendors]. Inferred less specific property than source.
+
+C:\Users\Admin\graceful_books\src\components\transactions\TransactionDetailDrawer.tsx:107:30
+  105 |
+  106 |   // Get vendor/customer name
+> 107 |   const vendorName = useMemo(() => {
+      |                              ^^^^^^^
+> 108 |     if (!currentTransaction?.vendorId) return undefined
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 109 |     const vendor = vendors.find(v => v.id === currentTransaction.vendorId)
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 110 |     return vendor?.name
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 111 |   }, [currentTransaction?.vendorId, vendors])
+      | ^^^^ Could not preserve existing manual memoization
+  112 |
+  113 |   const customerName = useMemo(() => {
+  114 |     if (!currentTransaction?.customerId) return undefined                                                       react-hooks/preserve-manual-memoization
+  107:30  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `currentTransaction`, but the source dependencies were [currentTransaction?.vendorId, vendors]. Inferred less specific property than source.
+
+C:\Users\Admin\graceful_books\src\components\transactions\TransactionDetailDrawer.tsx:107:30
+  105 |
+  106 |   // Get vendor/customer name
+> 107 |   const vendorName = useMemo(() => {
+      |                              ^^^^^^^
+> 108 |     if (!currentTransaction?.vendorId) return undefined
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 109 |     const vendor = vendors.find(v => v.id === currentTransaction.vendorId)
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 110 |     return vendor?.name
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 111 |   }, [currentTransaction?.vendorId, vendors])
+      | ^^^^ Could not preserve existing manual memoization
+  112 |
+  113 |   const customerName = useMemo(() => {
+  114 |     if (!currentTransaction?.customerId) return undefined                                                       react-hooks/preserve-manual-memoization
+  113:32  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `currentTransaction`, but the source dependencies were [currentTransaction?.customerId, customers]. Inferred less specific property than source.
+
+C:\Users\Admin\graceful_books\src\components\transactions\TransactionDetailDrawer.tsx:113:32
+  111 |   }, [currentTransaction?.vendorId, vendors])
+  112 |
+> 113 |   const customerName = useMemo(() => {
+      |                                ^^^^^^^
+> 114 |     if (!currentTransaction?.customerId) return undefined
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 115 |     const customer = customers.find(c => c.id === currentTransaction.customerId)
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 116 |     return customer?.name
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 117 |   }, [currentTransaction?.customerId, customers])
+      | ^^^^ Could not preserve existing manual memoization
+  118 |
+  119 |   // Check if has reconciled balance sheet lines
+  120 |   const hasReconciledBalanceSheetLines = useMemo(() => {  react-hooks/preserve-manual-memoization
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx
+   885:25  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:885:25
+  883 |               <div className={styles.compactHeader}>
+  884 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('date')}>
+> 885 |                   Date <SortIndicator column="date" currentColumn={billsSortColumn} direction={billsSortDirection} />
+      |                         ^^^^^^^^^^^^^ This component is created during render
+  886 |                 </button>
+  887 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('vendor')}>
+  888 |                   Vendor <SortIndicator column="vendor" currentColumn={billsSortColumn} direction={billsSortDirection} />
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (               react-hooks/static-components
+   888:27  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:888:27
+  886 |                 </button>
+  887 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('vendor')}>
+> 888 |                   Vendor <SortIndicator column="vendor" currentColumn={billsSortColumn} direction={billsSortDirection} />
+      |                           ^^^^^^^^^^^^^ This component is created during render
+  889 |                 </button>
+  890 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('ref')}>
+  891 |                   Ref <SortIndicator column="ref" currentColumn={billsSortColumn} direction={billsSortDirection} />
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (                                           react-hooks/static-components
+   891:24  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:891:24
+  889 |                 </button>
+  890 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('ref')}>
+> 891 |                   Ref <SortIndicator column="ref" currentColumn={billsSortColumn} direction={billsSortDirection} />
+      |                        ^^^^^^^^^^^^^ This component is created during render
+  892 |                 </button>
+  893 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('amount')}>
+  894 |                   Amount <SortIndicator column="amount" currentColumn={billsSortColumn} direction={billsSortDirection} />
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (                                              react-hooks/static-components
+   894:27  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:894:27
+  892 |                 </button>
+  893 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('amount')}>
+> 894 |                   Amount <SortIndicator column="amount" currentColumn={billsSortColumn} direction={billsSortDirection} />
+      |                           ^^^^^^^^^^^^^ This component is created during render
+  895 |                 </button>
+  896 |                 <span className={styles.headerLabel}>Paid</span>
+  897 |                 <span className={styles.headerLabel}>Due</span>
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (                                                                                                                                react-hooks/static-components
+   899:27  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:899:27
+  897 |                 <span className={styles.headerLabel}>Due</span>
+  898 |                 <button className={styles.sortableHeader} onClick={() => handleBillsSort('status')}>
+> 899 |                   Status <SortIndicator column="status" currentColumn={billsSortColumn} direction={billsSortDirection} />
+      |                           ^^^^^^^^^^^^^ This component is created during render
+  900 |                 </button>
+  901 |               </div>
+  902 |
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (                                                                                                                                                                                                      react-hooks/static-components
+  1000:25  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:1000:25
+   998 |                 <span></span>
+   999 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('date')}>
+> 1000 |                   Date <SortIndicator column="date" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+       |                         ^^^^^^^^^^^^^ This component is created during render
+  1001 |                 </button>
+  1002 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('vendor')}>
+  1003 |                   Vendor <SortIndicator column="vendor" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (            react-hooks/static-components
+  1003:27  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:1003:27
+  1001 |                 </button>
+  1002 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('vendor')}>
+> 1003 |                   Vendor <SortIndicator column="vendor" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+       |                           ^^^^^^^^^^^^^ This component is created during render
+  1004 |                 </button>
+  1005 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('ref')}>
+  1006 |                   Ref <SortIndicator column="ref" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (                 react-hooks/static-components
+  1006:24  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:1006:24
+  1004 |                 </button>
+  1005 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('ref')}>
+> 1006 |                   Ref <SortIndicator column="ref" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+       |                        ^^^^^^^^^^^^^ This component is created during render
+  1007 |                 </button>
+  1008 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('description')}>
+  1009 |                   Memo <SortIndicator column="description" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (            react-hooks/static-components
+  1009:25  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:1009:25
+  1007 |                 </button>
+  1008 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('description')}>
+> 1009 |                   Memo <SortIndicator column="description" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+       |                         ^^^^^^^^^^^^^ This component is created during render
+  1010 |                 </button>
+  1011 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('amount')}>
+  1012 |                   Amount <SortIndicator column="amount" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (  react-hooks/static-components
+  1012:27  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:1012:27
+  1010 |                 </button>
+  1011 |                 <button className={styles.sortableHeader} onClick={() => handlePaymentsSort('amount')}>
+> 1012 |                   Amount <SortIndicator column="amount" currentColumn={paymentsSortColumn} direction={paymentsSortDirection} />
+       |                           ^^^^^^^^^^^^^ This component is created during render
+  1013 |                 </button>
+  1014 |                 <span></span>
+  1015 |               </div>
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorBills.tsx:641:5
+  639 |   // Sort indicator component
+  640 |   const SortIndicator: FC<{ column: BillSortColumn; currentColumn: BillSortColumn; direction: SortDirection }> =
+> 641 |     ({ column, currentColumn, direction }) => {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 642 |       if (column !== currentColumn) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 643 |         return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 644 |       }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 645 |       return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 646 |         <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 647 |           {direction === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 648 |         </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 649 |       )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 650 |     }
+      | ^^^^^^ The component is created during render here
+  651 |
+  652 |   if (isLoading) {
+  653 |     return (                                                                                                                                                                                             react-hooks/static-components
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx
+   953:26  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:953:26
+  951 |
+  952 |   // Get selected vendor summary
+> 953 |   const selectedVendor = useMemo(() => {
+      |                          ^^^^^^^^^^^^^^^
+> 954 |     if (!selectedVendorId) return null
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 955 |     return vendorSummaries.find((v) => v.vendorId === selectedVendorId) || null
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 956 |   }, [vendorSummaries, selectedVendorId])
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing memoization
+  957 |
+  958 |   // Get full vendor object for editing
+  959 |   const selectedVendorFull = useMemo(() => {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               react-hooks/preserve-manual-memoization
+  1653:31  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:1653:31
+  1651 |                         onClick={() => handleColumnSort('date')}
+  1652 |                       >
+> 1653 |                         Date <SortIndicator field="date" />
+       |                               ^^^^^^^^^^^^^ This component is created during render
+  1654 |                       </button>
+  1655 |                       <button
+  1656 |                         className={styles.sortableHeader}
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:853:62
+  851 |
+  852 |   // Sort indicator component
+> 853 |   const SortIndicator: FC<{ field: TransactionSortField }> = ({ field }) => {
+      |                                                              ^^^^^^^^^^^^^^^^
+> 854 |     if (field !== txnSortField) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 855 |       return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 856 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 857 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 858 |       <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 859 |         {txnSortDirection === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 860 |       </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 861 |     )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 862 |   }
+      | ^^^^ The component is created during render here
+  863 |
+  864 |   // Toggle payment details expansion for a transaction
+  865 |   const toggleTxnExpanded = (txnId: string) => {                              react-hooks/static-components
+  1659:31  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:1659:31
+  1657 |                         onClick={() => handleColumnSort('type')}
+  1658 |                       >
+> 1659 |                         Type <SortIndicator field="type" />
+       |                               ^^^^^^^^^^^^^ This component is created during render
+  1660 |                       </button>
+  1661 |                       <button
+  1662 |                         className={styles.sortableHeader}
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:853:62
+  851 |
+  852 |   // Sort indicator component
+> 853 |   const SortIndicator: FC<{ field: TransactionSortField }> = ({ field }) => {
+      |                                                              ^^^^^^^^^^^^^^^^
+> 854 |     if (field !== txnSortField) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 855 |       return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 856 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 857 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 858 |       <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 859 |         {txnSortDirection === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 860 |       </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 861 |     )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 862 |   }
+      | ^^^^ The component is created during render here
+  863 |
+  864 |   // Toggle payment details expansion for a transaction
+  865 |   const toggleTxnExpanded = (txnId: string) => {                              react-hooks/static-components
+  1665:36  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:1665:36
+  1663 |                         onClick={() => handleColumnSort('reference')}
+  1664 |                       >
+> 1665 |                         Reference <SortIndicator field="reference" />
+       |                                    ^^^^^^^^^^^^^ This component is created during render
+  1666 |                       </button>
+  1667 |                       <button
+  1668 |                         className={styles.sortableHeader}
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:853:62
+  851 |
+  852 |   // Sort indicator component
+> 853 |   const SortIndicator: FC<{ field: TransactionSortField }> = ({ field }) => {
+      |                                                              ^^^^^^^^^^^^^^^^
+> 854 |     if (field !== txnSortField) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 855 |       return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 856 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 857 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 858 |       <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 859 |         {txnSortDirection === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 860 |       </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 861 |     )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 862 |   }
+      | ^^^^ The component is created during render here
+  863 |
+  864 |   // Toggle payment details expansion for a transaction
+  865 |   const toggleTxnExpanded = (txnId: string) => {          react-hooks/static-components
+  1671:38  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:1671:38
+  1669 |                         onClick={() => handleColumnSort('description')}
+  1670 |                       >
+> 1671 |                         Description <SortIndicator field="description" />
+       |                                      ^^^^^^^^^^^^^ This component is created during render
+  1672 |                       </button>
+  1673 |                       <button
+  1674 |                         className={styles.sortableHeader}
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:853:62
+  851 |
+  852 |   // Sort indicator component
+> 853 |   const SortIndicator: FC<{ field: TransactionSortField }> = ({ field }) => {
+      |                                                              ^^^^^^^^^^^^^^^^
+> 854 |     if (field !== txnSortField) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 855 |       return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 856 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 857 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 858 |       <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 859 |         {txnSortDirection === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 860 |       </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 861 |     )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 862 |   }
+      | ^^^^ The component is created during render here
+  863 |
+  864 |   // Toggle payment details expansion for a transaction
+  865 |   const toggleTxnExpanded = (txnId: string) => {  react-hooks/static-components
+  1677:35  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:1677:35
+  1675 |                         onClick={() => handleColumnSort('classification')}
+  1676 |                       >
+> 1677 |                         Category <SortIndicator field="classification" />
+       |                                   ^^^^^^^^^^^^^ This component is created during render
+  1678 |                       </button>
+  1679 |                       <button
+  1680 |                         className={styles.sortableHeader}
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:853:62
+  851 |
+  852 |   // Sort indicator component
+> 853 |   const SortIndicator: FC<{ field: TransactionSortField }> = ({ field }) => {
+      |                                                              ^^^^^^^^^^^^^^^^
+> 854 |     if (field !== txnSortField) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 855 |       return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 856 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 857 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 858 |       <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 859 |         {txnSortDirection === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 860 |       </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 861 |     )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 862 |   }
+      | ^^^^ The component is created during render here
+  863 |
+  864 |   // Toggle payment details expansion for a transaction
+  865 |   const toggleTxnExpanded = (txnId: string) => {  react-hooks/static-components
+  1683:33  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:1683:33
+  1681 |                         onClick={() => handleColumnSort('amount')}
+  1682 |                       >
+> 1683 |                         Amount <SortIndicator field="amount" />
+       |                                 ^^^^^^^^^^^^^ This component is created during render
+  1684 |                       </button>
+  1685 |                       <span aria-hidden="true"></span>
+  1686 |                     </div>
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorInsights.tsx:853:62
+  851 |
+  852 |   // Sort indicator component
+> 853 |   const SortIndicator: FC<{ field: TransactionSortField }> = ({ field }) => {
+      |                                                              ^^^^^^^^^^^^^^^^
+> 854 |     if (field !== txnSortField) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 855 |       return <span className={styles.sortIndicator}>&#8597;</span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 856 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 857 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 858 |       <span className={styles.sortIndicatorActive}>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 859 |         {txnSortDirection === 'asc' ? '▲' : '▼'}
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 860 |       </span>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 861 |     )
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 862 |   }
+      | ^^^^ The component is created during render here
+  863 |
+  864 |   // Toggle payment details expansion for a transaction
+  865 |   const toggleTxnExpanded = (txnId: string) => {                            react-hooks/static-components
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorReceipts.tsx
+  70:5  error  Error: Cannot access variable before it is declared
+
+`loadTransactions` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorReceipts.tsx:70:5
+  68 |     // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading receipts on mount
+  69 |     loadReceipts()
+> 70 |     loadTransactions()
+     |     ^^^^^^^^^^^^^^^^ `loadTransactions` accessed before it is declared
+  71 |   }, [loadReceipts])
+  72 |
+  73 |   const loadTransactions = async () => {
+
+C:\Users\Admin\graceful_books\src\components\vendors\VendorReceipts.tsx:73:3
+   71 |   }, [loadReceipts])
+   72 |
+>  73 |   const loadTransactions = async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  74 |     // Mock transactions - in real app this would call queryTransactions
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  75 |     setTransactions([
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  96 |     ])
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  97 |   }
+      | ^^^^ `loadTransactions` is declared here
+   98 |
+   99 |   const handleFileSelect = async (file: File) => {
+  100 |     setIsUploading(true)  react-hooks/immutability
+
+C:\Users\Admin\graceful_books\src\contexts\CPGSettingsContext.tsx
+  78:6  warning  React Hook useEffect has a missing dependency: 'loadSettings'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\Admin\graceful_books\src\features\checklistCalendar\components\CreateChecklistModal\CreateChecklistModal.tsx
+  235:107  error  Error: Cannot access variable before it is declared
+
+`resetForm` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\features\checklistCalendar\components\CreateChecklistModal\CreateChecklistModal.tsx:235:107
+  233 |       setIsCreating(false);
+  234 |     }
+> 235 |   }, [name, color, recurrence, excludeWeekends, scheduleConfig, tasks, onCreated, onClose, checklistType, resetForm]);
+      |                                                                                                           ^^^^^^^^^ `resetForm` accessed before it is declared
+  236 |
+  237 |   const resetForm = useCallback(() => {
+  238 |     setStep(1);
+
+C:\Users\Admin\graceful_books\src\features\checklistCalendar\components\CreateChecklistModal\CreateChecklistModal.tsx:237:3
+  235 |   }, [name, color, recurrence, excludeWeekends, scheduleConfig, tasks, onCreated, onClose, checklistType, resetForm]);
+  236 |
+> 237 |   const resetForm = useCallback(() => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 238 |     setStep(1);
+      | ^^^^^^^^^^^^^^^
+> 239 |     setChecklistType(defaultType);
+      …
+      | ^^^^^^^^^^^^^^^
+> 261 |     setError(null);
+      | ^^^^^^^^^^^^^^^
+> 262 |   }, [defaultType]);
+      | ^^^^^^^^^^^^^^^^^^^^^ `resetForm` is declared here
+  263 |
+  264 |   const handleClose = useCallback(() => {
+  265 |     resetForm();  react-hooks/immutability
+  237:33   error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\Admin\graceful_books\src\features\checklistCalendar\components\CreateChecklistModal\CreateChecklistModal.tsx:237:33
+  235 |   }, [name, color, recurrence, excludeWeekends, scheduleConfig, tasks, onCreated, onClose, checklistType, resetForm]);
+  236 |
+> 237 |   const resetForm = useCallback(() => {
+      |                                 ^^^^^^^
+> 238 |     setStep(1);
+      | ^^^^^^^^^^^^^^^
+> 239 |     setChecklistType(defaultType);
+      …
+      | ^^^^^^^^^^^^^^^
+> 261 |     setError(null);
+      | ^^^^^^^^^^^^^^^
+> 262 |   }, [defaultType]);
+      | ^^^^ Could not preserve existing memoization
+  263 |
+  264 |   const handleClose = useCallback(() => {
+  265 |     resetForm();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/preserve-manual-memoization
+
+C:\Users\Admin\graceful_books\src\hooks\useHelp.ts
+  115:7  error  Error: Calling setState from useMemo may trigger an infinite loop
+
+Each time the memo callback is evaluated it will change state. This can cause a memoization dependency to change, running the memo function again and causing an infinite loop. Instead of setting state in useMemo(), prefer deriving the value during render. (https://react.dev/reference/react/useState).
+
+C:\Users\Admin\graceful_books\src\hooks\useHelp.ts:115:7
+  113 |   useMemo(() => {
+  114 |     if (context && autoLoad) {
+> 115 |       loadContextualHelp(context);
+      |       ^^^^^^^^^^^^^^^^^^ Found setState() within useMemo()
+  116 |     }
+  117 |   }, [context, autoLoad, loadContextualHelp]);
+  118 |  react-hooks/set-state-in-render
+
+C:\Users\Admin\graceful_books\src\pages\Invoices.tsx
+   62:42  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Admin\graceful_books\src\pages\Invoices.tsx:62:42
+  60 |
+  61 |   // Capture stable timestamp for preview rendering to avoid Date.now() during render
+> 62 |   const previewTimestamp = useMemo(() => Date.now(), []);
+     |                                          ^^^^^^^^^^ Cannot call impure function
+  63 |
+  64 |   const loadData = useCallback(async () => {
+  65 |     setLoading(true);              react-hooks/purity
+  141:44  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Admin\graceful_books\src\pages\Invoices.tsx:141:44
+  139 |       customerId,
+  140 |       invoiceNumber,
+> 141 |       invoiceDate: new Date(invoiceDate || Date.now()).getTime(),
+      |                                            ^^^^^^^^^^ Cannot call impure function
+  142 |       dueDate: new Date(dueDate || Date.now()).getTime(),
+  143 |       lineItems,
+  144 |       notes: notes || undefined,  react-hooks/purity
+  142:36  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Admin\graceful_books\src\pages\Invoices.tsx:142:36
+  140 |       invoiceNumber,
+  141 |       invoiceDate: new Date(invoiceDate || Date.now()).getTime(),
+> 142 |       dueDate: new Date(dueDate || Date.now()).getTime(),
+      |                                    ^^^^^^^^^^ Cannot call impure function
+  143 |       lineItems,
+  144 |       notes: notes || undefined,
+  145 |       templateId,          react-hooks/purity
+
+C:\Users\Admin\graceful_books\src\pages\cpg\CPGDashboard.tsx
+  53:7  error  Error: Cannot access variable before it is declared
+
+`loadUserPreferences` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\CPGDashboard.tsx:53:7
+  51 |   useEffect(() => {
+  52 |     if (userId) {
+> 53 |       loadUserPreferences();
+     |       ^^^^^^^^^^^^^^^^^^^ `loadUserPreferences` accessed before it is declared
+  54 |
+  55 |       // Initialize default preferences for new users
+  56 |       prefsService.initializeUserPreferences(userId).catch(err => {
+
+C:\Users\Admin\graceful_books\src\pages\cpg\CPGDashboard.tsx:85:3
+   83 |   }, [userId]);
+   84 |
+>  85 |   const loadUserPreferences = async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  86 |     if (!userId) {
+      | ^^^^^^^^^^^^^^^^^^
+>  87 |       console.warn('⚠️ Dashboard: Cannot load preferences, no userId');
+      …
+      | ^^^^^^^^^^^^^^^^^^
+> 100 |     }
+      | ^^^^^^^^^^^^^^^^^^
+> 101 |   };
+      | ^^^^^ `loadUserPreferences` is declared here
+  102 |
+  103 |   // Define loadProducts before useEffect that uses it
+  104 |   const loadProducts = async () => {  react-hooks/immutability
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\CostIntelligenceTab.tsx
+  222:5  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\CostIntelligenceTab.tsx:222:5
+  220 |
+  221 |     // Update the ref with the new valid value
+> 222 |     lastValidDateRangeRef.current = newValue;
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+  223 |     return newValue;
+  224 |   }, [comparisonDateRange, comparisonCustomStartDate, comparisonCustomEndDate]);
+  225 |  react-hooks/refs
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\EventTrackerTab.tsx
+  170:25  error  Error: Cannot access variable before it is declared
+
+`getMarginQuality` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\EventTrackerTab.tsx:170:25
+  168 |     if (marginQualityFilter !== 'all') {
+  169 |       filtered = filtered.filter((event) => {
+> 170 |         const quality = getMarginQuality(event.recommendation || 'neutral');
+      |                         ^^^^^^^^^^^^^^^^ `getMarginQuality` accessed before it is declared
+  171 |         return quality === marginQualityFilter;
+  172 |       });
+  173 |     }
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\EventTrackerTab.tsx:195:3
+  193 |   }, [events, urlStartDate, urlEndDate, statusFilter, locationFilter, nameSearch, marginQualityFilter, dateRangeFilter, renderNow]);
+  194 |
+> 195 |   const getMarginQuality = (recommendation: string): MarginQuality => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 196 |     switch (recommendation) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 197 |       case 'participate':
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 205 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 206 |   };
+      | ^^^^^ `getMarginQuality` is declared here
+  207 |
+  208 |   const getMarginQualityBadge = (event: CPGEvent): JSX.Element | null => {
+  209 |     if (!event.recommendation) return null;  react-hooks/immutability
+  394:26  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\EventTrackerTab.tsx:394:26
+  392 |   };
+  393 |
+> 394 |   const filteredEvents = useMemo(() => getFilteredEvents(), [getFilteredEvents]);
+      |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing memoization
+  395 |
+  396 |   if (isLoading) {
+  397 |     return (                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      react-hooks/preserve-manual-memoization
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoAnalyticsTab.tsx
+  195:66  error  Error: Cannot access variable before it is declared
+
+`calculateSellThrough` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoAnalyticsTab.tsx:195:66
+  193 |     Object.values(monthData).forEach(data => {
+  194 |       const count = data.promos.length;
+> 195 |       data.avgSellThrough = data.promos.reduce((sum, p) => sum + calculateSellThrough(p), 0) / count;
+      |                                                                  ^^^^^^^^^^^^^^^^^^^^ `calculateSellThrough` accessed before it is declared
+  196 |       data.avgMargin = data.promos.reduce((sum, p) => sum + calculateMargin(p), 0) / count;
+  197 |     });
+  198 |
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoAnalyticsTab.tsx:352:3
+  350 |   }, [allCompletedPromos, startDate, endDate, selectedRetailer, compareYearEnabled]);
+  351 |
+> 352 |   const calculateSellThrough = (promo: CPGSalesPromo): number => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 353 |     if (!promo.actual_units_sold || !promo.variant_promo_data) return 0;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 354 |
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 355 |     const totalUnits = Object.values(promo.variant_promo_data).reduce((total, variant) => {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 356 |       return total + parseFloat(variant.units_available || '0');
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 357 |     }, 0);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 358 |
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 359 |     if (totalUnits === 0) return 0;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 360 |     return (parseFloat(promo.actual_units_sold) / totalUnits) * 100;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 361 |   };
+      | ^^^^^ `calculateSellThrough` is declared here
+  362 |
+  363 |   const calculateMargin = (promo: CPGSalesPromo): number => {
+  364 |     if (!promo.variant_promo_results) return 0;  react-hooks/immutability
+  196:61  error  Error: Cannot access variable before it is declared
+
+`calculateMargin` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoAnalyticsTab.tsx:196:61
+  194 |       const count = data.promos.length;
+  195 |       data.avgSellThrough = data.promos.reduce((sum, p) => sum + calculateSellThrough(p), 0) / count;
+> 196 |       data.avgMargin = data.promos.reduce((sum, p) => sum + calculateMargin(p), 0) / count;
+      |                                                             ^^^^^^^^^^^^^^^ `calculateMargin` accessed before it is declared
+  197 |     });
+  198 |
+  199 |     // Sort by month
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoAnalyticsTab.tsx:363:3
+  361 |   };
+  362 |
+> 363 |   const calculateMargin = (promo: CPGSalesPromo): number => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 364 |     if (!promo.variant_promo_results) return 0;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 365 |
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 366 |     const margins = Object.values(promo.variant_promo_results).map(
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 367 |       (variant) => parseFloat(variant.net_profit_margin_with_demo || '0')
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 368 |     );
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 369 |
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 370 |     if (margins.length === 0) return 0;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 371 |     return margins.reduce((sum, m) => sum + m, 0) / margins.length;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 372 |   };
+      | ^^^^^ `calculateMargin` is declared here
+  373 |
+  374 |   const getMaxRevenue = (): number => {
+  375 |     const allData = compareYearEnabled ? [...currentYearData, ...previousYearData] : currentYearData;                                                                                                                                                                                                                                                                                                                                                                 react-hooks/immutability
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoTrackerTab.tsx
+  144:25  error  Error: Cannot access variable before it is declared
+
+`getMarginQuality` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoTrackerTab.tsx:144:25
+  142 |     if (marginQualityFilter !== 'all') {
+  143 |       filtered = filtered.filter((promo) => {
+> 144 |         const quality = getMarginQuality(promo.recommendation || 'neutral');
+      |                         ^^^^^^^^^^^^^^^^ `getMarginQuality` accessed before it is declared
+  145 |         return quality === marginQualityFilter;
+  146 |       });
+  147 |     }
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoTrackerTab.tsx:169:3
+  167 |   }, [promos, statusFilter, retailerFilter, nameSearch, marginQualityFilter, promoDateRangeFilter, renderNow]);
+  168 |
+> 169 |   const getMarginQuality = (recommendation: string): MarginQuality => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 170 |     switch (recommendation) {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 171 |       case 'approve':
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 182 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 183 |   };
+      | ^^^^^ `getMarginQuality` is declared here
+  184 |
+  185 |   const getMarginQualityBadge = (promo: CPGSalesPromo): JSX.Element | null => {
+  186 |     if (!promo.recommendation) return null;  react-hooks/immutability
+  341:26  error  Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This value was memoized in source but not in compilation output.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\PromoTrackerTab.tsx:341:26
+  339 |   };
+  340 |
+> 341 |   const filteredPromos = useMemo(() => getFilteredPromos(), [getFilteredPromos]);
+      |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing memoization
+  342 |
+  343 |   if (isLoading) {
+  344 |     return (                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  react-hooks/preserve-manual-memoization
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\intelligence\CPUTrendsTab.tsx
+  383:13  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\intelligence\ScenarioBuilderTab.tsx
+  116:22  warning  Compilation Skipped: The 'eval' function is not supported
+
+Eval is an anti-pattern in JavaScript, and the code executed cannot be evaluated by React Compiler.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\intelligence\ScenarioBuilderTab.tsx:116:22
+  114 |
+  115 |       // Evaluate the expression
+> 116 |       const result = eval(mathExpression);
+      |                      ^^^^ The 'eval' function is not supported
+  117 |
+  118 |       if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
+  119 |         return result;
+
+  react-hooks/unsupported-syntax
+  116:22  error    eval can be harmful                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    no-eval
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\intelligence\VendorIntelTab.tsx
+  157:42  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\intelligence\VendorIntelTab.tsx:157:42
+  155 |
+  156 |   // Stable timestamp for date range calculations to avoid Date.now() during render
+> 157 |   const currentTimestamp = useMemo(() => Date.now(), []);
+      |                                          ^^^^^^^^^^ Cannot call impure function
+  158 |
+  159 |   // Aggregate stats across ALL vendors
+  160 |   const aggregateStats = useMemo(() => {  react-hooks/purity
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\LaborScenariosTab.tsx
+  189:18  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\LaborScenariosTab.tsx:189:18
+  187 |
+  188 |     const newRole: ScenarioRole = {
+> 189 |       id: `new-${Date.now()}`,
+      |                  ^^^^^^^^^^ Cannot call impure function
+  190 |       roleId: `new-${Date.now()}`,
+  191 |       roleName: 'New Role',
+  192 |       productId: product.id,                                       react-hooks/purity
+  190:22  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\LaborScenariosTab.tsx:190:22
+  188 |     const newRole: ScenarioRole = {
+  189 |       id: `new-${Date.now()}`,
+> 190 |       roleId: `new-${Date.now()}`,
+      |                      ^^^^^^^^^^ Cannot call impure function
+  191 |       roleName: 'New Role',
+  192 |       productId: product.id,
+  193 |       productName: product.name,  react-hooks/purity
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\OwnerPayCalculatorTab.tsx
+  108:13  error  Error: Cannot access variable before it is declared
+
+`loadExistingLaborRoles` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\OwnerPayCalculatorTab.tsx:108:13
+  106 |
+  107 |       // Load existing labor roles created from this calculator
+> 108 |       await loadExistingLaborRoles();
+      |             ^^^^^^^^^^^^^^^^^^^^^^ `loadExistingLaborRoles` accessed before it is declared
+  109 |
+  110 |       // Initialize with one owner if none exist
+  111 |       if (owners.length === 0) {
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\OwnerPayCalculatorTab.tsx:138:3
+  136 |   }, [owners, companyId]);
+  137 |
+> 138 |   const loadExistingLaborRoles = async () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 139 |     if (!companyId) return;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 140 |     try {
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 155 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 156 |   };
+      | ^^^^^ `loadExistingLaborRoles` is declared here
+  157 |
+  158 |   const addOwner = () => {
+  159 |     // First check if there are any inactive owners to reactivate                                                                       react-hooks/immutability
+  112:9   error  Error: Cannot access variable before it is declared
+
+`addOwner` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\OwnerPayCalculatorTab.tsx:112:9
+  110 |       // Initialize with one owner if none exist
+  111 |       if (owners.length === 0) {
+> 112 |         addOwner();
+      |         ^^^^^^^^ `addOwner` accessed before it is declared
+  113 |       }
+  114 |     } catch (err) {
+  115 |       console.error('Error loading data:', err);
+
+C:\Users\Admin\graceful_books\src\pages\cpg\tabs\labor\OwnerPayCalculatorTab.tsx:158:3
+  156 |   };
+  157 |
+> 158 |   const addOwner = () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^
+> 159 |     // First check if there are any inactive owners to reactivate
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 160 |     const inactiveOwner = owners.find((o) => !o.active);
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 187 |     }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 188 |   };
+      | ^^^^^ `addOwner` is declared here
+  189 |
+  190 |   const removeOwner = (ownerId: string) => {
+  191 |     // Prevent removing the last active owner  react-hooks/immutability
+
+✖ 48 problems (46 errors, 2 warnings)
+

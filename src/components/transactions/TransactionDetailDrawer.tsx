@@ -90,6 +90,7 @@ export const TransactionDetailDrawer: FC<TransactionDetailDrawerProps> = ({
   // Load transaction when drawer opens
   useEffect(() => {
     if (isOpen && transactionId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading transaction when drawer opens
       setIsLoading(true)
       setError(null)
       setMode('view')
@@ -103,12 +104,14 @@ export const TransactionDetailDrawer: FC<TransactionDetailDrawerProps> = ({
   }, [isOpen, transactionId, companyId, loadTransaction])
 
   // Get vendor/customer name
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- Intentional: only recompute when vendorId changes
   const vendorName = useMemo(() => {
     if (!currentTransaction?.vendorId) return undefined
     const vendor = vendors.find(v => v.id === currentTransaction.vendorId)
     return vendor?.name
   }, [currentTransaction?.vendorId, vendors])
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- Intentional: only recompute when customerId changes
   const customerName = useMemo(() => {
     if (!currentTransaction?.customerId) return undefined
     const customer = customers.find(c => c.id === currentTransaction.customerId)

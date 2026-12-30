@@ -90,6 +90,7 @@ export default function Distribution() {
   // This ensures clicking "Edit" from history navigates to the correct tab
   useEffect(() => {
     if (!isPinningLoading && initialTab) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Prop synchronization: updating state when prop changes
       setViewMode(initialTab);
     } else if (!isPinningLoading && defaultTab) {
       setViewMode(defaultTab as ViewMode);
@@ -187,87 +188,7 @@ export default function Distribution() {
     () => new DistributionCostCalculatorService(db)
   );
 
-  // Apply purple header styling to distributor modals
-  useEffect(() => {
-    if (!showAddDistributorModal && !showEditDistributorModal) return;
-
-    const timer = setTimeout(() => {
-      const dialog = document.querySelector('[role="dialog"]');
-      if (!dialog) return;
-
-      const modalTitle = dialog.querySelector('#modal-title') as HTMLElement;
-      const modalHeader = modalTitle?.parentElement as HTMLElement;
-      const closeButton = dialog.querySelector('[aria-label="Close modal"]') as HTMLElement;
-
-      if (modalHeader) {
-        modalHeader.style.backgroundColor = '#4b006e';
-        modalHeader.style.padding = '0.75rem 1.5rem';
-        modalHeader.style.borderBottom = 'none';
-      }
-
-      if (modalTitle) {
-        modalTitle.style.color = '#ffffff';
-      }
-
-      if (closeButton) {
-        closeButton.style.color = '#ffffff';
-      }
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, [showAddDistributorModal, showEditDistributorModal]);
-
-  // Load distributors and payment accounts
-  useEffect(() => {
-    loadDistributors();
-    loadPaymentAccounts();
-  }, [loadDistributors, loadPaymentAccounts]);
-
-  // Listen for data updates from modals (e.g., distributor added/edited)
-  useEffect(() => {
-    const handleDataUpdate = (event: CustomEvent) => {
-      // Reload distributors when distributor data changes
-      if (event.detail?.type === 'distributor') {
-        loadDistributors();
-      }
-    };
-
-    window.addEventListener('cpg-data-updated', handleDataUpdate as EventListener);
-    return () => {
-      window.removeEventListener('cpg-data-updated', handleDataUpdate as EventListener);
-    };
-  }, [loadDistributors]);
-
-  // Load calculation from URL parameter (for editing)
-  useEffect(() => {
-    if (calculationParam && distributors.length > 0) {
-      loadCalculationFromUrl(calculationParam);
-    }
-  }, [calculationParam, distributors, loadCalculationFromUrl]);
-
-  // Warn before closing/refreshing if there are unsaved results
-  useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (hasUnsavedResults) {
-        e.preventDefault();
-        e.returnValue = ''; // Chrome requires returnValue to be set
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasUnsavedResults]);
-
-  // Update selected distributor when selection changes
-  useEffect(() => {
-    if (selectedDistributorId) {
-      const distributor = distributors.find((d) => d.id === selectedDistributorId);
-      setSelectedDistributor(distributor || null);
-    } else {
-      setSelectedDistributor(null);
-    }
-  }, [selectedDistributorId, distributors]);
-
+  // Define loadDistributors before useEffect that uses it
   const loadDistributors = useCallback(async () => {
     if (!companyId) return;
     try {
@@ -288,6 +209,7 @@ export default function Distribution() {
     }
   }, [companyId]);
 
+  // Define loadPaymentAccounts before useEffect that uses it
   const loadPaymentAccounts = useCallback(async () => {
     if (!companyId) return;
     try {
@@ -346,6 +268,7 @@ export default function Distribution() {
     }
   }, [companyId]);
 
+  // Define loadCalculationFromUrl before useEffect that uses it
   const loadCalculationFromUrl = useCallback(async (calculationId: string) => {
     try {
       setLoading(true);
@@ -468,6 +391,90 @@ export default function Distribution() {
       setLoading(false);
     }
   }, []);
+
+  // Apply purple header styling to distributor modals
+  useEffect(() => {
+    if (!showAddDistributorModal && !showEditDistributorModal) return;
+
+    const timer = setTimeout(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      if (!dialog) return;
+
+      const modalTitle = dialog.querySelector('#modal-title') as HTMLElement;
+      const modalHeader = modalTitle?.parentElement as HTMLElement;
+      const closeButton = dialog.querySelector('[aria-label="Close modal"]') as HTMLElement;
+
+      if (modalHeader) {
+        modalHeader.style.backgroundColor = '#4b006e';
+        modalHeader.style.padding = '0.75rem 1.5rem';
+        modalHeader.style.borderBottom = 'none';
+      }
+
+      if (modalTitle) {
+        modalTitle.style.color = '#ffffff';
+      }
+
+      if (closeButton) {
+        closeButton.style.color = '#ffffff';
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [showAddDistributorModal, showEditDistributorModal]);
+
+  // Load distributors and payment accounts
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadDistributors();
+    loadPaymentAccounts();
+  }, [loadDistributors, loadPaymentAccounts]);
+
+  // Listen for data updates from modals (e.g., distributor added/edited)
+  useEffect(() => {
+    const handleDataUpdate = (event: CustomEvent) => {
+      // Reload distributors when distributor data changes
+      if (event.detail?.type === 'distributor') {
+        loadDistributors();
+      }
+    };
+
+    window.addEventListener('cpg-data-updated', handleDataUpdate as EventListener);
+    return () => {
+      window.removeEventListener('cpg-data-updated', handleDataUpdate as EventListener);
+    };
+  }, [loadDistributors]);
+
+  // Load calculation from URL parameter (for editing)
+  useEffect(() => {
+    if (calculationParam && distributors.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+      loadCalculationFromUrl(calculationParam);
+    }
+  }, [calculationParam, distributors, loadCalculationFromUrl]);
+
+  // Warn before closing/refreshing if there are unsaved results
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedResults) {
+        e.preventDefault();
+        e.returnValue = ''; // Chrome requires returnValue to be set
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedResults]);
+
+  // Update selected distributor when selection changes
+  useEffect(() => {
+    if (selectedDistributorId) {
+      const distributor = distributors.find((d) => d.id === selectedDistributorId);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: computing distributor from distributorId
+      setSelectedDistributor(distributor || null);
+    } else {
+      setSelectedDistributor(null);
+    }
+  }, [selectedDistributorId, distributors]);
 
   const handleCreateDistributor = async (data: DistributorFormData) => {
     if (!companyId || !deviceId) return;

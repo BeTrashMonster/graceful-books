@@ -26,7 +26,7 @@ interface UploadStatementStepProps {
 }
 
 export function UploadStatementStep({
-  accountId,
+  accountId: _accountId,
   companyId,
   onStatementParsed,
   onBack,

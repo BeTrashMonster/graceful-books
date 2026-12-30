@@ -73,6 +73,7 @@ export function CreateChecklistModal({
 
   // Sync checklistType when defaultType prop changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Prop sync: updates local state when prop changes
     setChecklistType(defaultType);
   }, [defaultType]);
 
@@ -140,6 +141,33 @@ export function CreateChecklistModal({
       handleAddTask();
     }
   }, [handleAddTask]);
+
+  const resetForm = useCallback(() => {
+    setStep(1);
+    setChecklistType(defaultType);
+    setName('');
+    setColor(CHECKLIST_COLORS[0]?.value ?? '#1e3a5f');
+    setRecurrence('weekly');
+    setExcludeWeekends(false);
+    setScheduleConfig({
+      dailyDays: [0, 1, 2, 3, 4, 5, 6],
+      weeklyDays: [5],
+      isEveryOtherWeek: false,
+      biweeklyStartDate: new Date().toISOString().split('T')[0] ?? '',
+      monthlyScheduleType: 'day',
+      monthlyDay: 15,
+      monthlyWeek: 1,
+      monthlyDayOfWeek: 1,
+      quarterlyMonths: [3, 6, 9, 12],
+      quarterlyDay: -1,
+      annualMonth: 12,
+      annualDay: 31,
+    });
+    setTasks([]);
+    setNewTaskTitle('');
+    setNewTaskDescription('');
+    setError(null);
+  }, [defaultType]);
 
   const handleCreate = useCallback(async () => {
     if (!name.trim()) {
@@ -232,33 +260,6 @@ export function CreateChecklistModal({
       setIsCreating(false);
     }
   }, [name, color, recurrence, excludeWeekends, scheduleConfig, tasks, onCreated, onClose, checklistType, resetForm]);
-
-  const resetForm = useCallback(() => {
-    setStep(1);
-    setChecklistType(defaultType);
-    setName('');
-    setColor(CHECKLIST_COLORS[0]?.value ?? '#1e3a5f');
-    setRecurrence('weekly');
-    setExcludeWeekends(false);
-    setScheduleConfig({
-      dailyDays: [0, 1, 2, 3, 4, 5, 6],
-      weeklyDays: [5],
-      isEveryOtherWeek: false,
-      biweeklyStartDate: new Date().toISOString().split('T')[0] ?? '',
-      monthlyScheduleType: 'day',
-      monthlyDay: 15,
-      monthlyWeek: 1,
-      monthlyDayOfWeek: 1,
-      quarterlyMonths: [3, 6, 9, 12],
-      quarterlyDay: -1,
-      annualMonth: 12,
-      annualDay: 31,
-    });
-    setTasks([]);
-    setNewTaskTitle('');
-    setNewTaskDescription('');
-    setError(null);
-  }, [defaultType]);
 
   const handleClose = useCallback(() => {
     resetForm();

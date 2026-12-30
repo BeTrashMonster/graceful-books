@@ -89,6 +89,7 @@ export default function Receipts() {
 
   // Load receipts on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadReceipts is async and sets state
     loadReceipts()
     loadTransactions()
   }, [loadReceipts, loadTransactions])

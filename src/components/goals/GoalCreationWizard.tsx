@@ -87,6 +87,9 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
   onComplete,
   onCancel,
 }) => {
+  // Capture current time at component mount for consistent calculations during render
+  const [now] = useState(() => Date.now());
+
   const [step, setStep] = useState<'template' | 'details' | 'preview'>('template');
   const [selectedType, setSelectedType] = useState<GoalType | null>(null);
   const [goalName, setGoalName] = useState('');
@@ -106,7 +109,6 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
     try {
       const target = new Decimal(targetAmount);
       const deadlineDate = new Date(deadline).getTime();
-      const now = Date.now();
       const daysRemaining = Math.ceil((deadlineDate - now) / (1000 * 60 * 60 * 24));
       const monthsRemaining = daysRemaining / 30;
 

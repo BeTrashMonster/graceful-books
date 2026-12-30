@@ -55,6 +55,7 @@ export function MarkEventCompleteModal({
       variants.forEach(v => {
         initial[v.name] = '';
       });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: reset form state when modal opens with new variants
       setVariantSold(initial);
       setVariantDamaged(initial);
       setVariantDemo(initial);

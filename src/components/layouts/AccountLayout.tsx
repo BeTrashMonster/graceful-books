@@ -22,17 +22,6 @@ export function AccountLayout() {
   const [_companyName, setCompanyName] = useState('My Company');
   const [originPath, setOriginPath] = useState<string>('/dashboard');
 
-  // Read origin from sessionStorage (set by navigation handlers in Header/Sidebar/CPGLayout)
-  useEffect(() => {
-    const storedOrigin = sessionStorage.getItem(ACCOUNT_ORIGIN_KEY);
-    if (storedOrigin) {
-      setOriginPath(storedOrigin);
-    } else {
-      // Fallback if directly navigated to account page
-      setOriginPath(getDefaultBackPath());
-    }
-  }, []);
-
   // Determine default back path based on user's products
   const getDefaultBackPath = () => {
     try {
@@ -63,6 +52,18 @@ export function AccountLayout() {
     // Default fallback - CPG is more common for users without bookkeeping
     return '/cpg';
   };
+
+  // Read origin from sessionStorage (set by navigation handlers in Header/Sidebar/CPGLayout)
+  useEffect(() => {
+    const storedOrigin = sessionStorage.getItem(ACCOUNT_ORIGIN_KEY);
+    if (storedOrigin) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: loading persisted origin path
+      setOriginPath(storedOrigin);
+    } else {
+      // Fallback if directly navigated to account page
+      setOriginPath(getDefaultBackPath());
+    }
+  }, []);
 
   // Load company name from session
   useEffect(() => {

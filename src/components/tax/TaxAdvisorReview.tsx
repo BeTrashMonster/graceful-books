@@ -30,6 +30,7 @@ export function TaxAdvisorReview({ advisorUserId, clientUserId, taxYear }: TaxAd
   }, [advisorUserId, clientUserId, taxYear])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadAccess is async and sets state
     loadAccess()
   }, [loadAccess])
 

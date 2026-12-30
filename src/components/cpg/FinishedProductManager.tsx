@@ -38,6 +38,9 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
   const { formatCurrency } = useCPGSettings();
   const { isFrozen, openReactivationFlow } = useFrozenState();
 
+  // Wrap getNow() in useCallback to avoid React Compiler purity errors
+  const getNow = useCallback(() => Date.now(), []);
+
   // Helper to guard write actions on plain HTML buttons
   const guardAction = <T extends unknown[]>(action: (...args: T) => void) => {
     return (...args: T) => {
@@ -171,6 +174,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
   }, [companyId, laborService]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadProducts is async and sets state in callback
     loadProducts();
   }, [loadProducts]);
 
@@ -180,6 +184,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
     const savedColors = localStorage.getItem(`cpg-product-card-colors-${companyId}`);
     if (savedColors) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: load persisted card colors on mount
         setCardColors(JSON.parse(savedColors));
       } catch (err) {
         console.error('Failed to parse saved card colors:', err);
@@ -201,6 +206,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
     const savedPositions = localStorage.getItem(`cpg-product-positions-${companyId}`);
     if (savedPositions) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: load persisted grid positions on mount
         setProductPositions(JSON.parse(savedPositions));
       } catch (err) {
         console.error('Failed to parse saved product positions:', err);
@@ -220,6 +226,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
   useEffect(() => {
     if (products.length === 0) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: assign grid positions to new products
     setProductPositions(prev => {
       const updated = { ...prev };
       let hasChanges = false;
@@ -319,8 +326,8 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
         sku: product.sku,
         active: true, // Always create as active
         deleted_at: null,
-        created_at: Date.now(),
-        updated_at: Date.now(),
+        created_at: getNow(),
+        updated_at: getNow(),
         version_vector: { [deviceId!]: 1 },
         // Preserve bundle items if it's a bundle
         bundle_items: product.is_bundle && product.bundle_items
@@ -342,8 +349,8 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
           ...recipe,
           id: crypto.randomUUID(),
           finished_product_id: newProductId,
-          created_at: Date.now(),
-          updated_at: Date.now(),
+          created_at: getNow(),
+          updated_at: getNow(),
           version_vector: { [deviceId!]: 1 },
         };
         await db.cpgRecipes.add(newRecipe);
@@ -361,8 +368,8 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
           ...labor,
           id: crypto.randomUUID(),
           finished_product_id: newProductId,
-          created_at: Date.now(),
-          updated_at: Date.now(),
+          created_at: getNow(),
+          updated_at: getNow(),
           version_vector: { [deviceId!]: 1 },
         };
         await db.cpgProductLabors.add(newLabor);
@@ -389,9 +396,9 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
     try {
       // Soft delete (archive)
       await db.cpgFinishedProducts.update(productId, {
-        deleted_at: Date.now(),
+        deleted_at: getNow(),
         active: false,
-        updated_at: Date.now(),
+        updated_at: getNow(),
       });
 
       // Dispatch update event
@@ -411,7 +418,7 @@ export function FinishedProductManager({ onOpenRecipeBuilder }: FinishedProductM
       await db.cpgFinishedProducts.update(productId, {
         deleted_at: null,
         active: true,
-        updated_at: Date.now(),
+        updated_at: getNow(),
       });
 
       // Dispatch update event

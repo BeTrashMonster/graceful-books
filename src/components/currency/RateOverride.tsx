@@ -74,6 +74,7 @@ export function RateOverride({
         rateStr = rateStr.replace('encrypted_', '');
       }
       const rateDecimal = new Decimal(rateStr);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Initialization pattern: setting initial rate value from props
       setRate(rateDecimal.toFixed(6)); // Display with 6 decimal places
     }
   }, [currentRate]);
@@ -81,6 +82,7 @@ export function RateOverride({
   // Validate rate on change
   useEffect(() => {
     if (!rate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Validation pattern: resetting validation state
       setValidation({ isValid: true, errors: [], warnings: [] });
       return;
     }

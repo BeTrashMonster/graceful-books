@@ -187,6 +187,7 @@ export default function Settings() {
 
   // Get user products on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial load: get user products from localStorage on mount
     setUserProducts(getUserProducts());
   }, []);
 
@@ -239,6 +240,7 @@ export default function Settings() {
   // Load CPG settings (only if user has CPG)
   useEffect(() => {
     if (!userProducts.hasCPG || !companyId || !deviceId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Early return: set loading false when conditions not met
       setIsLoading(false);
       return;
     }

@@ -61,9 +61,12 @@ export default function RawMaterialsTab({
 
   // Tab-specific state
   const [rawMaterialsDatePreset, setRawMaterialsDatePreset] = useState<DateRangePreset>('12mo');
-  const [rawMaterialsDateRange, setRawMaterialsDateRange] = useState<{ start: string; end: string }>({
-    start: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '',
-    end: new Date().toISOString().split('T')[0] || '',
+  const [rawMaterialsDateRange, setRawMaterialsDateRange] = useState<{ start: string; end: string }>(() => {
+    const now = Date.now();
+    return {
+      start: new Date(now - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '',
+      end: new Date(now).toISOString().split('T')[0] || '',
+    };
   });
   const [rawMaterialsCategoryFilter, setRawMaterialsCategoryFilter] = useState<string | undefined>(undefined);
   const [rawMaterialsVariantFilter, setRawMaterialsVariantFilter] = useState<string>('');

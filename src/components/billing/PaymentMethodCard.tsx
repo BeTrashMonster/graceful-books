@@ -108,6 +108,7 @@ export function PaymentMethodCard({ paymentMethod, onPaymentMethodUpdated }: Pay
       const storageKey = `payment_nickname_${paymentMethod.id}`;
       const saved = localStorage.getItem(storageKey);
       if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: load persisted nickname on mount
         setNickname(saved);
       }
     }

@@ -95,6 +95,7 @@ export default function WorkshopsPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadWorkshops is async and sets state in callback
     loadWorkshops();
   }, [statusFilter, loadWorkshops]);
 

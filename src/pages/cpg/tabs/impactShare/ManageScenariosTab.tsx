@@ -83,6 +83,7 @@ export function ManageScenariosTab() {
 
   useEffect(() => {
     if (companyId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadScenarios is async and sets state in callback
       loadScenarios();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loadScenarios is a stable helper defined in component

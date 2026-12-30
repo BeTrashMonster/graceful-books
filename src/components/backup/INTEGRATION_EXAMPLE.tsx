@@ -149,17 +149,18 @@ export function BackupSettingsExample() {
 function BackupStatsDisplay() {
   const [stats, setStats] = React.useState<BackupStats | null>(null);
 
+  async function loadStats() {
+    const backupStats = await smartAutoBackup.getStats();
+    setStats(backupStats);
+  }
+
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading stats on mount
     loadStats();
     // Refresh stats every 10 seconds
     const interval = setInterval(loadStats, 10000);
     return () => clearInterval(interval);
   }, []);
-
-  async function loadStats() {
-    const backupStats = await smartAutoBackup.getStats();
-    setStats(backupStats);
-  }
 
   if (!stats) return <div>Loading stats...</div>;
 

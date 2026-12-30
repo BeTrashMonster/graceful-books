@@ -90,6 +90,7 @@ export function CompareDistributorsTab({ distributors, companyId, service }: Com
 
   // Load finished products and build product options
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadProducts is async and sets state in callback
     loadProducts();
   }, [loadProducts]);
 
@@ -113,6 +114,7 @@ export function CompareDistributorsTab({ distributors, companyId, service }: Com
     });
 
     if (Object.keys(newCustomFees).length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: initialize fees when distributor selection changes
       setCustomFees({ ...customFees, ...newCustomFees });
     }
   }, [selectedDistributorIds, distributors, customFees]);

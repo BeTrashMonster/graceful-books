@@ -141,12 +141,12 @@ function filterHeaders(headers: Record<string, string | string[] | undefined> | 
 /**
  * Recursively scrub sensitive data from objects
  */
-function scrubSensitiveData(data: any): any {
+function scrubSensitiveData(data: unknown): unknown {
   if (typeof data !== 'object' || data === null) {
     return data;
   }
 
-  const scrubbed: any = Array.isArray(data) ? [] : {};
+  const scrubbed: Record<string, unknown> | unknown[] = Array.isArray(data) ? [] : {};
   const sensitiveKeys = [
     'password',
     'token',
@@ -161,13 +161,14 @@ function scrubSensitiveData(data: any): any {
     'taxId',
   ];
 
-  for (const key in data) {
+  const dataRecord = data as Record<string, unknown>;
+  for (const key in dataRecord) {
     if (sensitiveKeys.some(k => key.toLowerCase().includes(k.toLowerCase()))) {
-      scrubbed[key] = '[REDACTED]';
-    } else if (typeof data[key] === 'object') {
-      scrubbed[key] = scrubSensitiveData(data[key]);
+      (scrubbed as Record<string, unknown>)[key] = '[REDACTED]';
+    } else if (typeof dataRecord[key] === 'object') {
+      (scrubbed as Record<string, unknown>)[key] = scrubSensitiveData(dataRecord[key]);
     } else {
-      scrubbed[key] = data[key];
+      (scrubbed as Record<string, unknown>)[key] = dataRecord[key];
     }
   }
 
@@ -182,7 +183,7 @@ export function captureError(
   context?: {
     tags?: Record<string, string>;
     level?: Sentry.SeverityLevel;
-    extra?: Record<string, any>;
+    extra?: Record<string, unknown>;
     user?: {
       id?: string;
       email?: string;
@@ -224,7 +225,7 @@ export function captureMessage(
   level: Sentry.SeverityLevel = 'info',
   context?: {
     tags?: Record<string, string>;
-    extra?: Record<string, any>;
+    extra?: Record<string, unknown>;
   }
 ): void {
   Sentry.withScope(scope => {
@@ -261,7 +262,7 @@ export function addBreadcrumb(
   message: string,
   category: string,
   level: Sentry.SeverityLevel = 'info',
-  data?: Record<string, any>
+  data?: Record<string, unknown>
 ): void {
   Sentry.addBreadcrumb({
     message,

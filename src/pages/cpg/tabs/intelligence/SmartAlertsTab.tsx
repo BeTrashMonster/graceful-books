@@ -114,6 +114,7 @@ export default function SmartAlertsTab({
       const stored = localStorage.getItem('cpu-dismissed-alerts');
       if (stored) {
         const parsed = JSON.parse(stored);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: load persisted dismissed alerts on mount
         setDismissedAlerts(new Set(parsed));
       }
     } catch (err) {

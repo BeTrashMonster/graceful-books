@@ -199,6 +199,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
   }, [companyId, deviceId, laborRoleService]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData is async and sets state in callback
     loadData();
   }, [loadData]);
 
@@ -320,6 +321,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
 
   useEffect(() => {
     if (editEventId && companyId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadEventForEditing is async and sets state in callback
       loadEventForEditing(editEventId);
     }
   }, [editEventId, companyId, loadEventForEditing]);

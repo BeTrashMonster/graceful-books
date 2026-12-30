@@ -148,6 +148,7 @@ export function Autocomplete({
   });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping input value in sync with controlled prop
     setInputValue(value);
   }, [value]);
 
@@ -271,7 +272,7 @@ export function Autocomplete({
         highlightedElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     }
-  }, [highlightedIndex]);
+  }, [highlightedIndex]); // No setState in this effect
 
   return (
     <div ref={containerRef} className={styles.container}>

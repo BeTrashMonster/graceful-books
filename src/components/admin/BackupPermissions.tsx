@@ -185,6 +185,7 @@ export function BackupPermissions({
   // Load permissions on mount
   useEffect(() => {
     if (!isAdmin) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadPermissions is async and sets state in callback
     loadPermissions()
   }, [loadPermissions, isAdmin])
 

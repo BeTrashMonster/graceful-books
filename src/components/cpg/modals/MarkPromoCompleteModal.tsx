@@ -47,6 +47,7 @@ export function MarkPromoCompleteModal({
       variants.forEach(v => {
         initial[v.name] = '';
       });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: initialize form state when modal opens
       setVariantActuals(initial);
     }
   }, [isOpen, variants]);

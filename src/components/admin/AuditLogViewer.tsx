@@ -179,12 +179,14 @@ export function AuditLogViewer() {
     if (!isAdmin) return
     const startIndex = (pagination.currentPage - 1) * pagination.pageSize
     const endIndex = startIndex + pagination.pageSize
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute paginated logs from allLogs
     setLogs(allLogs.slice(startIndex, endIndex))
   }, [allLogs, pagination.currentPage, pagination.pageSize, isAdmin])
 
   // Load logs on mount and when filters change
   useEffect(() => {
     if (!isAdmin) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadLogs is async and sets state in callback
     loadLogs()
   }, [loadLogs, isAdmin])
 

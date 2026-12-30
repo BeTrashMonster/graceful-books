@@ -76,6 +76,7 @@ export default function ProfitLoss() {
 
   // Generate report when settings change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: generateReport is async and sets state
     generateReport()
   }, [generateReport])
 

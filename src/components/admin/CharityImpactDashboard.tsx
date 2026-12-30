@@ -23,10 +23,6 @@ export function CharityImpactDashboard() {
   const [selectedCharity, setSelectedCharity] = useState<CharityImpactStats | null>(null);
   const [sortBy, setSortBy] = useState<'lifetime' | 'contributors' | 'name'>('lifetime');
 
-  useEffect(() => {
-    loadStats();
-  }, []);
-
   const loadStats = async () => {
     setLoading(true);
     setError(null);
@@ -41,6 +37,11 @@ export function CharityImpactDashboard() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading data on mount
+    loadStats();
+  }, []);
 
   const formatCurrency = (cents: number): string => {
     return `$${(cents / 100).toLocaleString()}`;

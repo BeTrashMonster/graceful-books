@@ -82,6 +82,7 @@ export default function CPUTracker() {
 
     if (!isPinningLoading && defaultTab && !hasUrlNavigation) {
       console.log('📌 Applying pinned default tab:', defaultTab);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: apply pinned default tab preference
       setActiveTab(defaultTab as CPUTrackerTab);
     }
   }, [defaultTab, isPinningLoading, urlNavigationParams]);
@@ -190,6 +191,7 @@ export default function CPUTracker() {
 
   // Load data
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData is async and sets state in callback
     loadData();
   }, [loadData]);
 
@@ -241,6 +243,7 @@ export default function CPUTracker() {
     // If tab param is present, apply navigation
     if (tab === 'comparison' && intelligenceTab) {
       console.log('✅ URL navigation conditions met - setting activeTab to "comparison"');
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: apply navigation state from URL parameters
       setActiveTab('comparison');
 
       const navParams = {

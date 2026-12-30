@@ -254,8 +254,8 @@ export async function getAriaLiveRegions(page: Page): Promise<
     const liveRegions = document.querySelectorAll('[aria-live]')
     return Array.from(liveRegions).map((region) => ({
       selector:
-        `#${region.id}` ||
-        `.${region.className}` ||
+        region.id ? `#${region.id}` :
+        region.className ? `.${region.className}` :
         region.tagName.toLowerCase(),
       content: region.textContent || '',
       politeness: region.getAttribute('aria-live') || 'off',

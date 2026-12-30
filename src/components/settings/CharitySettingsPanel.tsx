@@ -19,10 +19,6 @@ export function CharitySettingsPanel() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    loadCurrentSelection();
-  }, []);
-
   const loadCurrentSelection = async () => {
     setLoading(true);
     setError(null);
@@ -37,6 +33,11 @@ export function CharitySettingsPanel() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadCurrentSelection();
+  }, []);
 
   const handleChangeClick = () => {
     setIsChanging(true);

@@ -182,6 +182,7 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
   // If vendorId is present, always go to vendor-center
   useEffect(() => {
     if (vendorIdFromUrl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional sync: set tab when vendorId is in URL
       setCurrentTab('vendor-center')
     } else if (tabFromUrl && ['vendor-center', 'bills', 'receipts'].includes(tabFromUrl)) {
       setCurrentTab(tabFromUrl)
@@ -258,6 +259,7 @@ const Vendors: FC<VendorsProps> = ({ companyId: propCompanyId }) => {
     if (vendors.length > previousCount) {
       const milestones = [1, 10, 25, 50, 100]
       if (milestones.includes(vendors.length)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Milestone tracking: show celebration when milestone reached
         setShowCelebration(true)
         // Hide celebration after 5 seconds
         const timer = setTimeout(() => setShowCelebration(false), 5000)

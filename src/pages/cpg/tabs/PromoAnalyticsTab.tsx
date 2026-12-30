@@ -94,6 +94,7 @@ export function PromoAnalyticsTab() {
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadAllPromos is async and sets state in callback
     loadAllPromos();
 
     const handleDataUpdate = () => {
@@ -110,6 +111,7 @@ export function PromoAnalyticsTab() {
       if (!startDate && !endDate) {
         const now = new Date();
         const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: set default date range on data load
         setStartDate(oneYearAgo.toISOString().split('T')[0] ?? '');
         setEndDate(now.toISOString().split('T')[0] ?? '');
       }
@@ -122,13 +124,6 @@ export function PromoAnalyticsTab() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- startDate/endDate intentionally excluded to only run on initial load
   }, [allCompletedPromos]);
-
-  useEffect(() => {
-    if (allCompletedPromos.length > 0 && startDate && endDate) {
-      calculateAnalytics();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateAnalytics is a complex helper
-  }, [allCompletedPromos, startDate, endDate, selectedRetailer, compareYearEnabled]);
 
   const getFilteredPromos = (): CPGSalesPromo[] => {
     let filtered = allCompletedPromos;
@@ -149,6 +144,28 @@ export function PromoAnalyticsTab() {
     }
 
     return filtered;
+  };
+
+  const calculateSellThrough = (promo: CPGSalesPromo): number => {
+    if (!promo.actual_units_sold || !promo.variant_promo_data) return 0;
+
+    const totalUnits = Object.values(promo.variant_promo_data).reduce((total, variant) => {
+      return total + parseFloat(variant.units_available || '0');
+    }, 0);
+
+    if (totalUnits === 0) return 0;
+    return (parseFloat(promo.actual_units_sold) / totalUnits) * 100;
+  };
+
+  const calculateMargin = (promo: CPGSalesPromo): number => {
+    if (!promo.variant_promo_results) return 0;
+
+    const margins = Object.values(promo.variant_promo_results).map(
+      (variant) => parseFloat(variant.net_profit_margin_with_demo || '0')
+    );
+
+    if (margins.length === 0) return 0;
+    return margins.reduce((sum, m) => sum + m, 0) / margins.length;
   };
 
   const calculateAnalytics = () => {
@@ -346,27 +363,13 @@ export function PromoAnalyticsTab() {
     setPersonPerformance(result);
   };
 
-  const calculateSellThrough = (promo: CPGSalesPromo): number => {
-    if (!promo.actual_units_sold || !promo.variant_promo_data) return 0;
-
-    const totalUnits = Object.values(promo.variant_promo_data).reduce((total, variant) => {
-      return total + parseFloat(variant.units_available || '0');
-    }, 0);
-
-    if (totalUnits === 0) return 0;
-    return (parseFloat(promo.actual_units_sold) / totalUnits) * 100;
-  };
-
-  const calculateMargin = (promo: CPGSalesPromo): number => {
-    if (!promo.variant_promo_results) return 0;
-
-    const margins = Object.values(promo.variant_promo_results).map(
-      (variant) => parseFloat(variant.net_profit_margin_with_demo || '0')
-    );
-
-    if (margins.length === 0) return 0;
-    return margins.reduce((sum, m) => sum + m, 0) / margins.length;
-  };
+  useEffect(() => {
+    if (allCompletedPromos.length > 0 && startDate && endDate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+      calculateAnalytics();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateAnalytics is a complex helper
+  }, [allCompletedPromos, startDate, endDate, selectedRetailer, compareYearEnabled]);
 
   const getMaxRevenue = (): number => {
     const allData = compareYearEnabled ? [...currentYearData, ...previousYearData] : currentYearData;

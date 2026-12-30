@@ -76,6 +76,7 @@ export function useOverdueInvoices(companyId: string, limit = 5): {
     if (companyId) {
       fetchOverdueInvoices();
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: setting loading state when no companyId
       setIsLoading(false);
     }
 

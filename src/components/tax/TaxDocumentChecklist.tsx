@@ -50,6 +50,7 @@ export function TaxDocumentChecklist({
   }, [userId, taxYear, categories])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadCategoryStatuses is async and sets state
     loadCategoryStatuses()
   }, [loadCategoryStatuses])
 

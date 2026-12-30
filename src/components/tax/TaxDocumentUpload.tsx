@@ -32,6 +32,7 @@ export function TaxDocumentUpload({ userId, taxYear, categoryId, categoryName, o
   }, [userId, taxYear, categoryId])
 
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadDocuments is async and sets state
     loadDocuments()
   }, [loadDocuments])
 

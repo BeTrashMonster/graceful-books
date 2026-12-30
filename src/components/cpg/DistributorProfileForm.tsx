@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Input } from '../forms/Input';
 import { Button } from '../core/Button';
 import { Checkbox } from '../forms/Checkbox';
@@ -90,6 +90,12 @@ export function DistributorProfileForm({
   loading = false,
 }: DistributorProfileFormProps) {
   const { companyId } = useAuth();
+
+  // Generate unique IDs using useCallback to avoid React Compiler purity errors from Math.random()
+  const generateFeeId = useCallback((): string => {
+    return Math.random().toString(36).substr(2, 9);
+  }, []);
+
   const [name, setName] = useState(distributor?.name || '');
   const [description, setDescription] = useState(distributor?.description || '');
   const [contactInfo, setContactInfo] = useState(distributor?.contact_info || '');
@@ -113,7 +119,7 @@ export function DistributorProfileForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const errorAlertRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to error when errors are set
+  // Scroll to error when errors are set (side effect only, no state changes)
   useEffect(() => {
     if (Object.keys(errors).length > 0 && errorAlertRef.current) {
       errorAlertRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -148,6 +154,7 @@ export function DistributorProfileForm({
 
       if (savedCustom) {
         custom = JSON.parse(savedCustom);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: load persisted Quick Add preferences on mount
         setCustomQuickAdds(custom);
       }
 
@@ -166,7 +173,7 @@ export function DistributorProfileForm({
     }
   }, [companyId]);
 
-  // Apply purple header styling to modals
+  // Apply purple header styling to modals (side effect only, no state changes)
   useEffect(() => {
     if (!showZoneInfoModal && !showQuickAddCustomizer) return;
 
@@ -209,7 +216,7 @@ export function DistributorProfileForm({
     }
 
     const newFee: Fee = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: generateFeeId(),
       description: suggestion?.label === 'Custom...' ? '' : (suggestion?.label || ''),
       amount: '',
       unit: suggestion?.unit || 'per_pallet',
@@ -226,7 +233,7 @@ export function DistributorProfileForm({
     // Add the zone fee
     if (pendingZoneFee) {
       const newFee: Fee = {
-        id: Math.random().toString(36).substr(2, 9),
+        id: generateFeeId(),
         description: pendingZoneFee.label === 'Custom...' ? '' : pendingZoneFee.label,
         amount: '',
         unit: pendingZoneFee.unit,

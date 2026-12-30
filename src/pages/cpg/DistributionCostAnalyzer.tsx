@@ -128,6 +128,7 @@ export default function DistributionCostAnalyzer() {
   }, [companyId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadDistributors is async and sets state in callback
     loadDistributors();
   }, [loadDistributors]);
 
@@ -135,6 +136,7 @@ export default function DistributionCostAnalyzer() {
   useEffect(() => {
     if (selectedDistributorId) {
       const distributor = distributors.find((d) => d.id === selectedDistributorId);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Derived state: compute selectedDistributor from selectedDistributorId
       setSelectedDistributor(distributor || null);
     } else {
       setSelectedDistributor(null);

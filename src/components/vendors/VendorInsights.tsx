@@ -123,6 +123,25 @@ type TransactionSortField = 'date' | 'reference' | 'description' | 'type' | 'cla
 type SortDirection = 'asc' | 'desc'
 
 /**
+ * Sort indicator component for table headers
+ * Defined outside VendorInsights to prevent recreation on each render
+ */
+const SortIndicator: FC<{
+  field: TransactionSortField
+  currentField: TransactionSortField
+  direction: SortDirection
+}> = ({ field, currentField, direction }) => {
+  if (field !== currentField) {
+    return <span className={styles.sortIndicator}>&#8597;</span>
+  }
+  return (
+    <span className={styles.sortIndicatorActive}>
+      {direction === 'asc' ? '▲' : '▼'}
+    </span>
+  )
+}
+
+/**
  * Format transaction type for display
  */
 function formatTransactionType(type: TransactionType): string {
@@ -849,18 +868,6 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
     }
   }
 
-  // Sort indicator component
-  const SortIndicator: FC<{ field: TransactionSortField }> = ({ field }) => {
-    if (field !== txnSortField) {
-      return <span className={styles.sortIndicator}>&#8597;</span>
-    }
-    return (
-      <span className={styles.sortIndicatorActive}>
-        {txnSortDirection === 'asc' ? '▲' : '▼'}
-      </span>
-    )
-  }
-
   // Toggle payment details expansion for a transaction
   const toggleTxnExpanded = (txnId: string) => {
     setExpandedTxnIds((prev) => {
@@ -950,6 +957,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
   }, [selectedVendorTransactions])
 
   // Get selected vendor summary
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- Intentional: simple find operation with explicit dependencies
   const selectedVendor = useMemo(() => {
     if (!selectedVendorId) return null
     return vendorSummaries.find((v) => v.vendorId === selectedVendorId) || null
@@ -1027,6 +1035,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
   // Handle initialVendorId changes (e.g., navigation from transaction card)
   useEffect(() => {
     if (initialVendorId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: setting vendor from URL/navigation parameter
       setSelectedVendorId(initialVendorId)
       hasAutoSelected.current = true
     }
@@ -1037,6 +1046,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
     if (!hasAutoSelected.current && sortedVendors.length > 0 && !selectedVendorId && !initialVendorId) {
       const topVendor = sortedVendors[0]
       if (topVendor && topVendor.totalBills > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Initialization pattern: auto-selecting top vendor on first load
         setSelectedVendorId(topVendor.vendorId)
         hasAutoSelected.current = true
       }
@@ -1045,6 +1055,7 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
 
   // Reset breakdown selection when vendor changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: resetting breakdown filter when vendor changes
     setSelectedBreakdownItem(null)
   }, [selectedVendorId])
 
@@ -1647,37 +1658,37 @@ export const VendorInsights: FC<VendorInsightsProps> = ({
                         className={styles.sortableHeader}
                         onClick={() => handleColumnSort('date')}
                       >
-                        Date <SortIndicator field="date" />
+                        Date <SortIndicator field="date" currentField={txnSortField} direction={txnSortDirection} />
                       </button>
                       <button
                         className={styles.sortableHeader}
                         onClick={() => handleColumnSort('type')}
                       >
-                        Type <SortIndicator field="type" />
+                        Type <SortIndicator field="type" currentField={txnSortField} direction={txnSortDirection} />
                       </button>
                       <button
                         className={styles.sortableHeader}
                         onClick={() => handleColumnSort('reference')}
                       >
-                        Reference <SortIndicator field="reference" />
+                        Reference <SortIndicator field="reference" currentField={txnSortField} direction={txnSortDirection} />
                       </button>
                       <button
                         className={styles.sortableHeader}
                         onClick={() => handleColumnSort('description')}
                       >
-                        Description <SortIndicator field="description" />
+                        Description <SortIndicator field="description" currentField={txnSortField} direction={txnSortDirection} />
                       </button>
                       <button
                         className={styles.sortableHeader}
                         onClick={() => handleColumnSort('classification')}
                       >
-                        Category <SortIndicator field="classification" />
+                        Category <SortIndicator field="classification" currentField={txnSortField} direction={txnSortDirection} />
                       </button>
                       <button
                         className={styles.sortableHeader}
                         onClick={() => handleColumnSort('amount')}
                       >
-                        Amount <SortIndicator field="amount" />
+                        Amount <SortIndicator field="amount" currentField={txnSortField} direction={txnSortDirection} />
                       </button>
                       <span aria-hidden="true"></span>
                     </div>

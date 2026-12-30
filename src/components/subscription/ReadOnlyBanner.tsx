@@ -5,12 +5,15 @@
  * or in grace period, explaining their access level.
  */
 
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import styles from './ReadOnlyBanner.module.css';
 
 export function ReadOnlyBanner() {
   const { subscription, isReadOnly, isInGracePeriod } = useSubscription();
+  // Capture current time once to avoid Date.now() calls during render
+  const [now] = useState(() => Date.now());
 
   // Don't show banner if subscription is active
   if (!subscription || (!isReadOnly && !isInGracePeriod)) {
@@ -21,7 +24,7 @@ export function ReadOnlyBanner() {
   if (isInGracePeriod && subscription.gracePeriodEndsAt) {
     const gracePeriodEnd = new Date(subscription.gracePeriodEndsAt);
     const daysRemaining = Math.ceil(
-      (gracePeriodEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+      (gracePeriodEnd.getTime() - now) / (1000 * 60 * 60 * 24)
     );
 
     return (

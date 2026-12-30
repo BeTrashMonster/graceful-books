@@ -119,6 +119,7 @@ export function FeatureGate({
  * }
  * ```
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFeatureGate(
   feature: FeatureId,
   options: UseFeatureVisibilityOptions

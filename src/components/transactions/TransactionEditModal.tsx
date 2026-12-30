@@ -140,6 +140,7 @@ export const TransactionEditModal: FC = () => {
   // Sync local state when editing transaction changes
   useEffect(() => {
     if (editingTransaction) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: keeping local state in sync with context
       setLocalTransaction(editingTransaction)
     }
   }, [editingTransaction])

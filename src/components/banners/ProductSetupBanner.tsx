@@ -22,6 +22,7 @@ export function ProductSetupBanner({ onStartSetup }: ProductSetupBannerProps) {
 
     // Show banner if setup was skipped and banner hasn't been permanently dismissed
     if (status === 'skipped' && dismissed !== 'true') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: load persisted visibility state on mount
       setIsVisible(true);
     }
   }, []);

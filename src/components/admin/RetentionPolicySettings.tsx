@@ -87,6 +87,7 @@ export const RetentionPolicySettings: React.FC<RetentionPolicySettingsProps> = (
   // Load policies and statistics
   useEffect(() => {
     if (!isAdmin) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loadData is async and sets state in callback
     loadData();
   }, [companyId, isAdmin, loadData]);
 

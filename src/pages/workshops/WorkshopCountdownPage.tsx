@@ -36,8 +36,32 @@ export default function WorkshopCountdownPage() {
   });
   const [importResults, setImportResults] = useState<ImportResults | null>(null);
 
+  const loadEnrollment = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const enrollmentData = await getMyWorkshopEnrollment();
+      if (!enrollmentData) {
+        setError('No workshop enrollment found.');
+        setIsLoading(false);
+        return;
+      }
+
+      // Don't redirect here - let the countdown timer handle it
+      // User should always see the countdown page
+      setEnrollment(enrollmentData);
+    } catch (err: unknown) {
+      console.error('Failed to load enrollment:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load workshop enrollment';
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Load enrollment and import results on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading enrollment on mount
     loadEnrollment();
 
     // Load import results from sessionStorage
@@ -94,29 +118,6 @@ export default function WorkshopCountdownPage() {
 
     return () => clearInterval(interval);
   }, [enrollment, navigate]);
-
-  const loadEnrollment = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const enrollmentData = await getMyWorkshopEnrollment();
-      if (!enrollmentData) {
-        setError('No workshop enrollment found.');
-        setIsLoading(false);
-        return;
-      }
-
-      // Don't redirect here - let the countdown timer handle it
-      // User should always see the countdown page
-      setEnrollment(enrollmentData);
-    } catch (err: unknown) {
-      console.error('Failed to load enrollment:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load workshop enrollment';
-      setError(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const formatDate = (dateString: string, timezone: string = 'America/Los_Angeles') => {
     const date = new Date(dateString);

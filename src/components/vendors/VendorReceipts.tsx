@@ -63,12 +63,6 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
     }
   }, [companyId])
 
-  // Load receipts on mount
-  useEffect(() => {
-    loadReceipts()
-    loadTransactions()
-  }, [loadReceipts])
-
   const loadTransactions = async () => {
     // Mock transactions - in real app this would call queryTransactions
     setTransactions([
@@ -94,6 +88,13 @@ export const VendorReceipts: FC<VendorReceiptsProps> = ({ companyId }) => {
       },
     ])
   }
+
+  // Load receipts on mount
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern: loading receipts on mount
+    loadReceipts()
+    loadTransactions()
+  }, [loadReceipts])
 
   const handleFileSelect = async (file: File) => {
     setIsUploading(true)

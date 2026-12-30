@@ -79,6 +79,7 @@ export default function WorksheetFlowTest() {
   // Set up test company on mount
   useEffect(() => {
     const companyId = generateTestCompanyId();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data initialization: create test company on mount
     setTestCompanyId(companyId);
 
     // Store in session storage so auth context can pick it up

@@ -209,6 +209,7 @@ export function RecipeBuilder({
     );
 
     if (matchingComponent) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync pattern: highlight component when navigation props change
       setHighlightedComponentId(matchingComponent.id);
       // Auto-expand the warning for this component if it exists
       if (unitWarnings[matchingComponent.id]) {
@@ -288,24 +289,6 @@ export function RecipeBuilder({
 
     calculateCosts();
   }, [components, categories, savedConversions, companyId]); // Re-calculate when conversions are saved
-
-  // Check unit mismatches for all components when loaded or when conversions change
-  useEffect(() => {
-    if (components.length === 0 || !companyId) return;
-
-    // Check each component for unit mismatches
-    components.forEach(component => {
-      if (component.category_id) {
-        checkUnitMismatch(
-          component.id,
-          component.category_id,
-          component.variant,
-          component.unit_of_measurement
-        );
-      }
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [components.length, savedConversions, companyId]); // Re-check when components loaded or conversions change
 
   /**
    * Check for unit mismatches between recipe entry and existing invoices
@@ -491,6 +474,24 @@ export function RecipeBuilder({
       });
     }
   };
+
+  // Check unit mismatches for all components when loaded or when conversions change
+  useEffect(() => {
+    if (components.length === 0 || !companyId) return;
+
+    // Check each component for unit mismatches
+    components.forEach(component => {
+      if (component.category_id) {
+        checkUnitMismatch(
+          component.id,
+          component.category_id,
+          component.variant,
+          component.unit_of_measurement
+        );
+      }
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [components.length, savedConversions, companyId]); // Re-check when components loaded or conversions change
 
   // Save a unit conversion for a category+variant
   const saveConversion = async (

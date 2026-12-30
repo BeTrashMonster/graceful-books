@@ -68,6 +68,7 @@ export function ReactivationFlow({
   // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- State reset pattern: resetting flow state when modal opens
       setStep('charity');
       setIsProcessing(false);
       setError(null);

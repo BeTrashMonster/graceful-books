@@ -67,12 +67,6 @@ export function LaborReportsTab() {
   const [roleSortField, setRoleSortField] = useState<RoleSortField>('totalCostPerMonth');
   const [roleSortDirection, setRoleSortDirection] = useState<SortDirection>('desc');
 
-  // Load data
-  useEffect(() => {
-    loadReportData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadReportData is a stable helper defined in component
-  }, [companyId]);
-
   const loadReportData = async () => {
     if (!companyId) return;
     try {
@@ -156,6 +150,13 @@ export function LaborReportsTab() {
       setLoading(false);
     }
   };
+
+  // Load data
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Data fetching pattern
+    loadReportData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadReportData is a stable helper defined in component
+  }, [companyId]);
 
   // Sort product data
   const sortedProductData = useMemo(() => {

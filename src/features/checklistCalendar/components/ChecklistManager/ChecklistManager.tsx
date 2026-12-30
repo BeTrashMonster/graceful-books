@@ -428,6 +428,7 @@ export function ChecklistManager({
   // Initial load
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Modal open: triggers async data fetch when modal opens
       loadChecklists();
     }
   }, [isOpen, loadChecklists]);

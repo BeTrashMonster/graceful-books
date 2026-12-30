@@ -15,6 +15,7 @@ import { rateLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { getDatabase, checkDatabaseHealth } from './db/connection.js';
 import { success } from './utils/responses.js';
+import type { HonoEnv } from './types/hono.js';
 import authRoutes from './routes/auth.js';
 import webhookRoutes from './routes/webhooks.js';
 import testEmailRoutes from './routes/test-email.js';
@@ -28,8 +29,8 @@ import subscriptionRoutes from './routes/subscriptions.js';
 import cronRoutes from './routes/cron.js';
 import redemptionRoutes from './routes/redemption.js';
 
-// Create Hono app
-const app = new Hono();
+// Create Hono app with typed environment
+const app = new Hono<HonoEnv>();
 
 // ==========================================
 // Global Middleware (Order matters!)
@@ -125,7 +126,8 @@ app.post('/setup/stripe-product-id', async (c) => {
     });
   } catch (error) {
     console.error('[SETUP] Error:', error);
-    return c.json({ error: 'Database error', details: error.message }, 500);
+    const message = error instanceof Error ? error.message : String(error);
+    return c.json({ error: 'Database error', details: message }, 500);
   }
 });
 
@@ -155,7 +157,7 @@ app.post('/setup/fix-user-subscription', async (c) => {
 
   try {
     console.log('[FIX-SUBSCRIPTION] Starting fix for user:', userId);
-    const results: { userId: string; updates: Array<{ table: string; rowsUpdated: number; data: unknown[] }> } = { userId, updates: [] };
+    const results: { userId: string; updates: Array<{ table: string; rowsUpdated: number; data: unknown[] }>; finalState?: unknown } = { userId, updates: [] };
 
     // 1. Update user_products table
     const upResult = await db.query(
@@ -170,10 +172,10 @@ app.post('/setup/fix-user-subscription', async (c) => {
       [userId, stripeSubscriptionId]
     );
 
-    if (upResult.rowCount > 0) {
+    if ((upResult.rowCount ?? 0) > 0) {
       results.updates.push({
         table: 'user_products',
-        rowsUpdated: upResult.rowCount,
+        rowsUpdated: upResult.rowCount ?? 0,
         data: upResult.rows
       });
       console.log('[FIX-SUBSCRIPTION] Updated user_products:', upResult.rows);
@@ -190,10 +192,10 @@ app.post('/setup/fix-user-subscription', async (c) => {
         [userId, stripeCustomerId]
       );
 
-      if (userResult.rowCount > 0) {
+      if ((userResult.rowCount ?? 0) > 0) {
         results.updates.push({
           table: 'users',
-          rowsUpdated: userResult.rowCount,
+          rowsUpdated: userResult.rowCount ?? 0,
           data: userResult.rows
         });
         console.log('[FIX-SUBSCRIPTION] Updated users:', userResult.rows);
@@ -212,10 +214,10 @@ app.post('/setup/fix-user-subscription', async (c) => {
         [workshopEnrollmentId, userId]
       );
 
-      if (weResult.rowCount > 0) {
+      if ((weResult.rowCount ?? 0) > 0) {
         results.updates.push({
           table: 'workshop_enrollments',
-          rowsUpdated: weResult.rowCount,
+          rowsUpdated: weResult.rowCount ?? 0,
           data: weResult.rows
         });
         console.log('[FIX-SUBSCRIPTION] Updated workshop_enrollments:', weResult.rows);
