@@ -337,6 +337,7 @@ export class JournalEntriesService {
     }
 
     const now = Date.now();
+    // Cast to include JournalEntry fields - transactions table stores both types
     await this.db.transactions.update(entryId, {
       approval_status: 'PENDING',
       submitted_at: now,
@@ -346,7 +347,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    });
+    } as Partial<JournalEntry>);
   }
 
   /**
@@ -367,6 +368,7 @@ export class JournalEntriesService {
     }
 
     const now = Date.now();
+    // Cast to include JournalEntry fields - transactions table stores both types
     await this.db.transactions.update(request.entry_id, {
       approval_status: 'APPROVED',
       status: TransactionStatus.POSTED, // Also update transaction status
@@ -377,7 +379,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    });
+    } as Partial<JournalEntry>);
   }
 
   /**
@@ -395,6 +397,7 @@ export class JournalEntriesService {
     }
 
     const now = Date.now();
+    // Cast to include JournalEntry fields - transactions table stores both types
     await this.db.transactions.update(request.entry_id, {
       approval_status: 'REJECTED',
       status: TransactionStatus.DRAFT, // Back to draft for editing
@@ -406,7 +409,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    });
+    } as Partial<JournalEntry>);
   }
 
   /**
@@ -426,6 +429,7 @@ export class JournalEntriesService {
     const now = Date.now();
 
     // Update entry to VOID status
+    // Cast to include JournalEntry fields - transactions table stores both types
     await this.db.transactions.update(request.entry_id, {
       status: TransactionStatus.VOID,
       approval_status: 'VOID',
@@ -434,7 +438,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    });
+    } as Partial<JournalEntry>);
 
     // Create reversing entry if requested
     if (request.create_reversing_entry) {
@@ -450,9 +454,10 @@ export class JournalEntriesService {
       );
 
       // Update original entry with reversing entry ID
+      // Cast to include JournalEntry fields - transactions table stores both types
       await this.db.transactions.update(request.entry_id, {
         reversed_by_entry_id: reversingEntryId,
-      });
+      } as Partial<JournalEntry>);
 
       return reversingEntryId;
     }
@@ -721,6 +726,7 @@ export class JournalEntriesService {
     const entry = await this.db.transactions.get(entryId);
     if (!entry) return;
 
+    // Cast to include JournalEntry fields - transactions table stores both types
     await this.db.transactions.update(entryId, {
       reversed_by_entry_id: reversingEntryId,
       updated_at: Date.now(),
@@ -728,7 +734,7 @@ export class JournalEntriesService {
         ...entry.version_vector,
         [deviceId]: (entry.version_vector[deviceId] || 0) + 1,
       },
-    });
+    } as unknown as Partial<Transaction>);
   }
 }
 

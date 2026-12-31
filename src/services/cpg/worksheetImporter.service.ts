@@ -729,11 +729,11 @@ export async function importWorksheetData(
         cost_attribution[key] = {
           category_id: realCategoryId,
           variant: item.variant || null,
-          units_purchased: parseFloat(item.quantity) || 0, // Convert string → number
+          units_purchased: item.quantity || '0', // Keep as string for schema compatibility
           unit_of_measurement: item.unit,
-          unit_price: parseFloat(item.unit_cost) || 0, // Convert string → number
-          units_received: parseFloat(item.quantity) || 0, // Convert string → number
-          manual_line_total: parseFloat(item.line_total) || 0, // Convert string → number
+          unit_price: item.unit_cost || '0', // Keep as string for schema compatibility
+          units_received: item.quantity || null, // Keep as string for schema compatibility
+          manual_line_total: item.line_total || undefined, // Keep as string for schema compatibility
           ...(isPersonal && { is_personal: true }),
           ...(item.distribution_method && { distribution_method: item.distribution_method }),
         };

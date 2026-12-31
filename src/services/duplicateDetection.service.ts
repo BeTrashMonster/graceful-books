@@ -269,11 +269,11 @@ export class DuplicateDetectionService {
   /**
    * Filter records by amount with tolerance
    */
-  private filterByAmount(
-    records: Array<{ amount: string }>,
+  private filterByAmount<T extends { amount: string }>(
+    records: T[],
     targetAmount: string,
     tolerance: number
-  ): Array<{ amount: string }> {
+  ): T[] {
     const target = parseFloat(targetAmount);
     const minAmount = target * (1 - tolerance);
     const maxAmount = target * (1 + tolerance);
