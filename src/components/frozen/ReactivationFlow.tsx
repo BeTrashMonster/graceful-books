@@ -118,7 +118,8 @@ export function ReactivationFlow({
         setStep('pricing');
         setIsProcessing(false);
       } else {
-        setError(err.message || 'Unable to process your request. Please try again.');
+        const errorMessage = err instanceof Error ? err.message : 'Unable to process your request. Please try again.';
+        setError(errorMessage);
         setStep('error');
         setIsProcessing(false);
       }

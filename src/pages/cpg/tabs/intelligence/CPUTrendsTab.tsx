@@ -848,9 +848,9 @@ export default function CPUTrendsTab({
                         borderRadius: '6px',
                         fontSize: '0.875rem',
                       }}
-                      formatter={(value: number | string | null) => value ? `$${Number(value).toFixed(2)}` : 'N/A'}
+                      formatter={(value) => value ? `$${Number(value).toFixed(2)}` : 'N/A'}
                       labelStyle={{ fontWeight: 600, marginBottom: '0.5rem' }}
-                      itemSorter={(item: { value?: number }) => -(item.value ?? 0)}
+                      itemSorter={(item) => -(Number(item.value) || 0)}
                     />
                     <Legend
                       wrapperStyle={{ fontSize: '0.75rem', paddingTop: '10px' }}

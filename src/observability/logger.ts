@@ -412,7 +412,7 @@ export function createAggregatedLogger(
     destination: 'custom',
     customHandler: (entry) => {
       // Filter sensitive data
-      const filtered = filter.filter(entry);
+      const filtered = filter.filter(entry) as LogEntry;
 
       // Add to buffer
       buffer.add(filtered);
