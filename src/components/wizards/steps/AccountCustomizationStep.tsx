@@ -57,6 +57,32 @@ interface ExpenseEntry {
 }
 
 /**
+ * Form data shape for saving/restoring wizard state.
+ * This matches the structure saved by the continuous save effect.
+ */
+interface AccountCustomizationFormData {
+  currentPart?: number
+  bankAccounts?: BankAccountEntry[]
+  includeCash?: boolean
+  cashAccounts?: BankAccountEntry[]
+  includeEquipment?: boolean
+  equipmentItems?: EquipmentEntry[]
+  includeVehicles?: boolean
+  vehicleItems?: EquipmentEntry[]
+  includeProperty?: boolean
+  propertyItems?: EquipmentEntry[]
+  includeInventory?: boolean
+  inventoryName?: string
+  creditCards?: CreditCardEntry[]
+  loans?: BalanceAccountEntry[]
+  incomeSources?: IncomeEntry[]
+  commonExpenses?: Record<string, boolean>
+  customExpenses?: ExpenseEntry[]
+  commonCogs?: Record<string, boolean>
+  customCogs?: IncomeEntry[]
+}
+
+/**
  * Validate that a date string is a valid date in YYYY-MM-DD format
  */
 const isValidDate = (dateStr: string): boolean => {
@@ -248,26 +274,28 @@ export const AccountCustomizationStep: FC<AccountCustomizationStepProps> = ({
   useEffect(() => {
     if (!initialized) {
       if (savedFormData) {
+        // Cast to typed form data for type-safe property access
+        const formData = savedFormData as AccountCustomizationFormData
         // eslint-disable-next-line react-hooks/set-state-in-effect -- Form restoration: hydrates form state from persisted data on mount
-        setCurrentPart(savedFormData.currentPart || 1)
-        if (savedFormData.bankAccounts) setBankAccounts(savedFormData.bankAccounts)
-        if (savedFormData.includeCash !== undefined) setIncludeCash(savedFormData.includeCash)
-        if (savedFormData.cashAccounts) setCashAccounts(savedFormData.cashAccounts)
-        if (savedFormData.includeEquipment !== undefined) setIncludeEquipment(savedFormData.includeEquipment)
-        if (savedFormData.equipmentItems) setEquipmentItems(savedFormData.equipmentItems)
-        if (savedFormData.includeVehicles !== undefined) setIncludeVehicles(savedFormData.includeVehicles)
-        if (savedFormData.vehicleItems) setVehicleItems(savedFormData.vehicleItems)
-        if (savedFormData.includeProperty !== undefined) setIncludeProperty(savedFormData.includeProperty)
-        if (savedFormData.propertyItems) setPropertyItems(savedFormData.propertyItems)
-        if (savedFormData.includeInventory !== undefined) setIncludeInventory(savedFormData.includeInventory)
-        if (savedFormData.inventoryName) setInventoryName(savedFormData.inventoryName)
-        if (savedFormData.creditCards) setCreditCards(savedFormData.creditCards)
-        if (savedFormData.loans) setLoans(savedFormData.loans)
-        if (savedFormData.incomeSources) setIncomeSources(savedFormData.incomeSources)
-        if (savedFormData.commonExpenses) setCommonExpenses(prev => ({...prev, ...savedFormData.commonExpenses}))
-        if (savedFormData.customExpenses) setCustomExpenses(savedFormData.customExpenses)
-        if (savedFormData.commonCogs) setCommonCogs(prev => ({...prev, ...savedFormData.commonCogs}))
-        if (savedFormData.customCogs) setCustomCogs(savedFormData.customCogs)
+        setCurrentPart(formData.currentPart ?? 1)
+        if (formData.bankAccounts) setBankAccounts(formData.bankAccounts)
+        if (formData.includeCash !== undefined) setIncludeCash(formData.includeCash)
+        if (formData.cashAccounts) setCashAccounts(formData.cashAccounts)
+        if (formData.includeEquipment !== undefined) setIncludeEquipment(formData.includeEquipment)
+        if (formData.equipmentItems) setEquipmentItems(formData.equipmentItems)
+        if (formData.includeVehicles !== undefined) setIncludeVehicles(formData.includeVehicles)
+        if (formData.vehicleItems) setVehicleItems(formData.vehicleItems)
+        if (formData.includeProperty !== undefined) setIncludeProperty(formData.includeProperty)
+        if (formData.propertyItems) setPropertyItems(formData.propertyItems)
+        if (formData.includeInventory !== undefined) setIncludeInventory(formData.includeInventory)
+        if (formData.inventoryName) setInventoryName(formData.inventoryName)
+        if (formData.creditCards) setCreditCards(formData.creditCards)
+        if (formData.loans) setLoans(formData.loans)
+        if (formData.incomeSources) setIncomeSources(formData.incomeSources)
+        if (formData.commonExpenses) setCommonExpenses(prev => ({...prev, ...formData.commonExpenses}))
+        if (formData.customExpenses) setCustomExpenses(formData.customExpenses)
+        if (formData.commonCogs) setCommonCogs(prev => ({...prev, ...formData.commonCogs}))
+        if (formData.customCogs) setCustomCogs(formData.customCogs)
       }
       setInitialized(true)
     }

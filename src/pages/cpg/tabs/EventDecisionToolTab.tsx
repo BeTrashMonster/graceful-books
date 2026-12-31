@@ -268,11 +268,11 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
           variantResults[variantName] = {
             eventCostPerUnit: result.event_cost_per_unit,
             cpuWithEvent: result.cpu_with_event,
-            laborCostPerUnit: result.labor_cost_per_unit,
-            totalCostWithLabor: result.total_cost_with_labor,
+            laborCostPerUnit: result.labor_cost_per_unit ?? undefined,
+            totalCostWithLabor: result.total_cost_with_labor ?? undefined,
             netProfitMarginWithEvent: result.net_profit_margin_with_event,
-            netProfitMarginWithoutEvent: result.net_profit_margin_without_event,
-            netProfitMarginWithLabor: result.net_profit_margin_with_labor,
+            netProfitMarginWithoutEvent: result.net_profit_margin_without_event ?? undefined,
+            netProfitMarginWithLabor: result.net_profit_margin_with_labor ?? undefined,
             marginQualityWithEvent: result.margin_quality_with_event,
             marginDifference: '0', // Not stored, calculate if needed
           };
@@ -287,23 +287,29 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
         // Calculate break-even units (approximate)
         const breakEvenUnits = totalUnits; // Simplified - actual calculation would be more complex
 
-        const analysisResult = {
+        const analysisResult: AnalysisResult = {
           eventId: event.id,
           eventName: event.event_name,
-          location: event.location,
+          location: event.location ?? undefined,
           eventStartDate: event.event_start_date,
           eventEndDate: event.event_end_date,
           eventCost: event.event_cost,
-          travelingFees: event.traveling_fees,
+          travelingFees: event.traveling_fees ?? undefined,
           laborEntries: laborEntries,
           variantResults,
           totalEventCost: event.total_event_cost,
-          totalActualLaborCost: event.total_actual_labor_cost,
-          totalOpportunityCost: event.total_opportunity_cost,
+          totalActualLaborCost: event.total_actual_labor_cost ?? undefined,
+          totalOpportunityCost: event.total_opportunity_cost ?? undefined,
           totalUnits: totalUnits.toString(),
           breakEvenUnits: breakEvenUnits.toString(),
-          recommendation: event.recommendation || 'neutral',
-          recommendationReason: '', // Not stored
+          recommendation: (() => {
+            // Map database recommendation values to local interface values
+            const rec = event.recommendation;
+            if (rec === 'participate') return 'go';
+            if (rec === 'decline') return 'caution';
+            return 'neutral';
+          })(),
+          recommendationReason: undefined, // Not stored
         };
 
         setAnalysisResult(analysisResult);
@@ -599,7 +605,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
       });
 
       // Prepare variant data - ensure all values are valid strings with numbers
-      const variantEventData: Record<string, VariantEventDataItem> = {};
+      const variantEventData: Record<string, { retailPrice: string; unitsBringing: string; baseCPU: string; productionCPU?: string }> = {};
       formData.selectedProducts.forEach(productName => {
         const data = formData.productData[productName];
         if (data) {
@@ -646,7 +652,8 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
         totalEventCost: result.totalEventCost,
       });
 
-      setAnalysisResult(result);
+      // Cast result to match our local interface
+      setAnalysisResult(result as unknown as AnalysisResult);
 
       // Scroll to results
       setTimeout(() => {
@@ -1142,6 +1149,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
               if (products.length === 0) return undefined;
               const totalEventCost = products.reduce((sum, name) => {
                 const results = analysisResult.variantResults[name];
+                if (!results) return sum;
                 return sum + parseFloat(results.eventCostPerUnit);
               }, 0);
               return (totalEventCost / products.length).toString();
@@ -1151,6 +1159,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
               if (products.length === 0) return undefined;
               const totalGrossProfit = products.reduce((sum, name) => {
                 const results = analysisResult.variantResults[name];
+                if (!results) return sum;
                 const retailPrice = parseFloat(formData.productData[name]?.retailPrice || '0');
                 // Include labor cost in total cost (based on expected units)
                 const laborCost = results.laborCostPerUnit ? parseFloat(results.laborCostPerUnit) : 0;
@@ -1164,6 +1173,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
               if (products.length === 0) return undefined;
               const totalMargin = products.reduce((sum, name) => {
                 const results = analysisResult.variantResults[name];
+                if (!results) return sum;
                 const retailPrice = parseFloat(formData.productData[name]?.retailPrice || '0');
                 // Calculate margin WITHOUT labor cost - component will recalculate with labor
                 const totalCostWithoutLabor = parseFloat(results.cpuWithEvent);
@@ -1182,7 +1192,7 @@ export function EventDecisionToolTab({ editEventId }: EventDecisionToolTabProps)
                 name,
                 unitsAvailable: parseFloat(formData.productData[name]?.unitsBringing || '0'),
                 retailPrice: parseFloat(formData.productData[name]?.retailPrice || '0'),
-                eventCostPerUnit: parseFloat(results.eventCostPerUnit),
+                eventCostPerUnit: results ? parseFloat(results.eventCostPerUnit) : 0,
                 baseCPU,
               };
             })}

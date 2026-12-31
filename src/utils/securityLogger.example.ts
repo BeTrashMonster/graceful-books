@@ -14,13 +14,23 @@ import {
   querySecurityEvents,
   getSecurityEventStats,
   SecurityEventType,
+  type SecurityLogDatabase,
 } from './securityLogger'
-import type { TreasureChestDB } from '../db/database'
+
+/**
+ * Extended database interface that includes both security logging
+ * and accounts table for resource access examples.
+ */
+interface ExampleDatabase extends SecurityLogDatabase {
+  accounts: {
+    get: (id: string) => Promise<{ company_id: string } | undefined>
+  }
+}
 
 /**
  * Example 1: Log a failed login attempt
  */
-export async function exampleFailedLogin(db: TreasureChestDB) {
+export async function exampleFailedLogin(db: SecurityLogDatabase) {
   await logFailedLogin(
     {
       email: 'user@example.com',
@@ -39,7 +49,7 @@ export async function exampleAuthorizationFailure(
   userId: string,
   companyId: string,
   resourceId: string,
-  db: TreasureChestDB
+  db: SecurityLogDatabase
 ) {
   await logAuthorizationFailure(
     userId,
@@ -61,7 +71,7 @@ export async function exampleAuthorizationFailure(
 /**
  * Example 3: Log rate limit exceeded
  */
-export async function exampleRateLimitExceeded(db: TreasureChestDB) {
+export async function exampleRateLimitExceeded(db: SecurityLogDatabase) {
   await logRateLimitExceeded(
     {
       endpoint: '/api/accounts',
@@ -79,7 +89,7 @@ export async function exampleRateLimitExceeded(db: TreasureChestDB) {
 export async function exampleSuspiciousActivity(
   userId: string,
   companyId: string,
-  db: TreasureChestDB
+  db: SecurityLogDatabase
 ) {
   await logSuspiciousActivity(
     userId,
@@ -102,7 +112,7 @@ export async function exampleSuspiciousActivity(
 /**
  * Example 5: Log account lockout
  */
-export async function exampleAccountLockout(userId: string, db: TreasureChestDB) {
+export async function exampleAccountLockout(userId: string, db: SecurityLogDatabase) {
   const lockoutDuration = 3600 // 1 hour in seconds
   const unlockAt = Date.now() + lockoutDuration * 1000
 
@@ -122,7 +132,7 @@ export async function exampleAccountLockout(userId: string, db: TreasureChestDB)
  */
 export async function exampleQuerySecurityEvents(
   companyId: string,
-  db: TreasureChestDB
+  db: SecurityLogDatabase
 ) {
   // Get all failed login attempts in the last 24 hours
   const failedLogins = await querySecurityEvents(companyId, db, {
@@ -146,7 +156,7 @@ export async function exampleQuerySecurityEvents(
  */
 export async function exampleGetSecurityStats(
   companyId: string,
-  db: TreasureChestDB
+  db: SecurityLogDatabase
 ) {
   // Get stats for the last 24 hours
   const dailyStats = await getSecurityEventStats(
@@ -180,7 +190,7 @@ export async function exampleGetSecurityStats(
 export async function exampleLoginWithSecurityLogging(
   email: string,
   _password: string,
-  db: TreasureChestDB
+  db: SecurityLogDatabase
 ) {
   // Simulated authentication logic
   const user = { id: 'user-123', email, passwordHash: 'hash' }
@@ -224,7 +234,7 @@ export async function exampleResourceAccessWithLogging(
   userId: string,
   companyId: string,
   accountId: string,
-  db: TreasureChestDB
+  db: ExampleDatabase
 ) {
   // Get the account
   const account = await db.accounts.get(accountId)
@@ -277,7 +287,7 @@ export async function exampleResourceAccessWithLogging(
  */
 export async function exampleSecurityDashboard(
   companyId: string,
-  db: TreasureChestDB
+  db: SecurityLogDatabase
 ) {
   // Get statistics for different time periods
   const last24Hours = await getSecurityEventStats(

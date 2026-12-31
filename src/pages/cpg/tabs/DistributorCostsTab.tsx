@@ -205,7 +205,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         const fullCalcs = await Promise.all(
           calcIds.map(id => db.cpgDistributionCalculations.get(id))
         );
-        setFullCalculations(fullCalcs.filter(Boolean));
+        setFullCalculations(fullCalcs.filter((c): c is NonNullable<typeof c> => Boolean(c)) as FullCalculation[]);
       } else {
         setFullCalculations([]);
       }
@@ -453,7 +453,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
         products.forEach((variant) => {
           const varData = calc.variant_data[variant];
           const result = calc.variant_results?.[variant];
-          if (!result) return;
+          if (!result || !varData) return;
 
           const msrp = result.msrp || 'N/A';
           const palletInfo = palletLookup[variant];
@@ -931,7 +931,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
       products.forEach((variant) => {
         const varData = calc.variant_data[variant];
         const result = calc.variant_results?.[variant];
-        if (!result) return;
+        if (!result || !varData) return;
 
         // Get product-specific data
         const productInfo = productLookup[variant];
@@ -1513,7 +1513,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                   <>
                   <ResponsiveContainer width="100%" height={400}>
                     <ComposedChart
-                      data={(() => {
+                      data={((() => {
                         // Calculate average cost per unit for color coding
                         const avgCostPerUnit = distributorTrend.data_points.reduce((sum, point) =>
                           sum + parseFloat(point.distribution_cost_per_unit), 0
@@ -1521,7 +1521,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
 
                         // Combine data points from both distributors if comparing
                         if (showComparison && compareDistributorTrend) {
-                          const allDataPoints: Array<Record<string, unknown>> = [];
+                          const allDataPoints: Array<{ timestamp: number; uniqueKey: string; [key: string]: unknown }> = [];
 
                           const compareAvgCostPerUnit = compareDistributorTrend.data_points.reduce((sum, point) =>
                             sum + parseFloat(point.distribution_cost_per_unit), 0
@@ -1598,7 +1598,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                             calculationId: point.calculation_id || `calc-${index}`,
                           };
                         });
-                      })()}
+                      })()) as Array<Record<string, unknown>>}
                       margin={{ top: 20, right: 60, left: 20, bottom: 20 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" />
@@ -1713,7 +1713,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                           name="Volume (Units)"
                           shape={(props: { x?: number; y?: number; width?: number; height?: number; payload?: { isAboveAverage?: boolean } }) => {
                             const { x, y, width, height, payload } = props;
-                            const fill = payload.isAboveAverage ? '#ef4444' : '#10b981';
+                            const fill = payload?.isAboveAverage ? '#ef4444' : '#10b981';
                             return <rect x={x} y={y} width={width} height={height} fill={fill} opacity={0.6} />;
                           }}
                         />
@@ -1794,7 +1794,7 @@ export function DistributorCostsTab({ companyId }: DistributorCostsTabProps) {
                           <XAxis dataKey="metric" />
                           <YAxis label={{ value: 'Cost ($)', angle: -90, position: 'insideLeft' }} />
                           <Tooltip
-                            formatter={(value: number) => `$${value.toFixed(2)}`}
+                            formatter={(value) => `$${Number(value).toFixed(2)}`}
                             contentStyle={{
                               backgroundColor: '#fff',
                               border: '1px solid #e5e7eb',

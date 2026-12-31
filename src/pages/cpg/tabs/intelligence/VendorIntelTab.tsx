@@ -572,11 +572,12 @@ export default function VendorIntelTab({
           return 0;
       }
 
-      if (typeof aVal === 'string') {
+      if (typeof aVal === 'string' && typeof bVal === 'string') {
         return componentSortDirection === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-      } else {
+      } else if (typeof aVal === 'number' && typeof bVal === 'number') {
         return componentSortDirection === 'asc' ? aVal - bVal : bVal - aVal;
       }
+      return 0;
     });
     return sorted;
   }, [vendorComponents, componentSortColumn, componentSortDirection]);
@@ -620,11 +621,12 @@ export default function VendorIntelTab({
           return 0;
       }
 
-      if (typeof aVal === 'string') {
+      if (typeof aVal === 'string' && typeof bVal === 'string') {
         return invoiceSortDirection === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-      } else {
+      } else if (typeof aVal === 'number' && typeof bVal === 'number') {
         return invoiceSortDirection === 'asc' ? aVal - bVal : bVal - aVal;
       }
+      return 0;
     });
     return sorted;
   }, [vendorInvoices, invoiceSortColumn, invoiceSortDirection, shouldIncludeLineItem]);
