@@ -21,6 +21,7 @@ import type {
   ExchangeRateValidationResult,
 } from '../types/currency.types';
 import { ExchangeRateSource } from '../types/currency.types';
+import type { TreasureChestDB } from '../db/database';
 
 // Configure Decimal.js for 28 decimal places precision
 Decimal.set({ precision: 28, rounding: Decimal.ROUND_HALF_UP });
@@ -135,7 +136,7 @@ export class ExchangeRateService implements IExchangeRateService {
 
   constructor(
     private encryptionService: IEncryptionService,
-    private db: unknown, // Dexie database instance - typed as unknown since not all methods are used
+    private db: TreasureChestDB,
     apiConfig?: ExchangeRateApiConfig
   ) {
     this.apiConfig = apiConfig || {
@@ -208,7 +209,7 @@ export class ExchangeRateService implements IExchangeRateService {
     if (!rate || rate.deleted_at) {
       return null;
     }
-    return rate;
+    return rate as ExchangeRate;
   }
 
   /**
@@ -230,7 +231,7 @@ export class ExchangeRateService implements IExchangeRateService {
     const rates = await this.db.exchangeRates
       .where('[company_id+from_currency+to_currency]')
       .equals([companyId, fromCurrency, toCurrency])
-      .and((r: ExchangeRate) => !r.deleted_at && r.effective_date <= date)
+      .and((r) => !r.deleted_at && r.effective_date <= date)
       .sortBy('effective_date');
 
     if (!rates || rates.length === 0) {
@@ -238,7 +239,7 @@ export class ExchangeRateService implements IExchangeRateService {
     }
 
     // Return the most recent rate
-    return rates[rates.length - 1];
+    return (rates[rates.length - 1] ?? null) as ExchangeRate | null;
   }
 
   /**
@@ -265,11 +266,11 @@ export class ExchangeRateService implements IExchangeRateService {
     let query = this.db.exchangeRates
       .where('[company_id+from_currency+to_currency]')
       .equals([companyId, fromCurrency, toCurrency])
-      .and((r: ExchangeRate) => !r.deleted_at);
+      .and((r) => !r.deleted_at);
 
     // Apply date filters
     if (startDate || endDate) {
-      query = query.and((r: ExchangeRate) => {
+      query = query.and((r) => {
         if (startDate && r.effective_date < startDate) return false;
         if (endDate && r.effective_date > endDate) return false;
         return true;
@@ -277,7 +278,7 @@ export class ExchangeRateService implements IExchangeRateService {
     }
 
     const rates = await query.sortBy('effective_date');
-    return rates;
+    return rates as ExchangeRate[];
   }
 
   /**
