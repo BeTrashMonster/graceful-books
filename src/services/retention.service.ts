@@ -321,7 +321,7 @@ export async function getRetentionStatistics(
         }
 
         // Calculate days until this record becomes eligible
-        if (!canPurge) {
+        if (!canPurge && record.deleted_at !== null) {
           const effectiveRetention = calculateEffectiveRetention(
             table.type,
             retentionDays,
@@ -380,7 +380,7 @@ export async function getRetentionStatistics(
  * Replaces sensitive fields with random data to prevent recovery
  */
 function secureOverwrite<T extends Record<string, unknown>>(record: T): T {
-  const overwritten = { ...record };
+  const overwritten: Record<string, unknown> = { ...record };
 
   // List of sensitive fields to overwrite
   const sensitiveFields = [
@@ -402,22 +402,23 @@ function secureOverwrite<T extends Record<string, unknown>>(record: T): T {
 
   for (const field of sensitiveFields) {
     if (field in overwritten) {
+      const value = overwritten[field];
       // Overwrite with random data of similar length
-      if (typeof overwritten[field] === 'string') {
-        const length = overwritten[field].length;
+      if (typeof value === 'string') {
+        const length = value.length;
         overwritten[field] = Array(length)
           .fill(0)
           .map(() => Math.random().toString(36).charAt(2))
           .join('');
-      } else if (typeof overwritten[field] === 'number') {
+      } else if (typeof value === 'number') {
         overwritten[field] = Math.floor(Math.random() * 1000000);
-      } else if (Array.isArray(overwritten[field])) {
+      } else if (Array.isArray(value)) {
         overwritten[field] = [];
       }
     }
   }
 
-  return overwritten;
+  return overwritten as T;
 }
 
 /**

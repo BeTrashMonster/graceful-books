@@ -16,7 +16,6 @@
  * - IRS tax compliance
  */
 
-// @ts-expect-error - uuid module has type issues
 import { v4 as uuidv4 } from 'uuid';
 import Decimal from 'decimal.js';
 import type { TreasureChestDB } from '../db/database';

@@ -141,7 +141,7 @@ export async function pushScenarioToClient(
     html: emailContent.html,
     plainText: emailContent.plainText,
     template: 'scenario-pushed',
-    variables: emailVariables,
+    variables: emailVariables as unknown as Record<string, unknown>,
   });
 
   return share;

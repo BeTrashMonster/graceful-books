@@ -356,6 +356,7 @@ export class CSVImporterService {
 
       for (let i = 0; i < dataRows.length; i++) {
         const row = dataRows[i];
+        if (!row) continue; // Skip undefined rows
 
         // Skip invalid rows
         const hasError = validation.errors.some((err) => err.rowNumber === i + 2);

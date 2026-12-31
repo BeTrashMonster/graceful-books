@@ -51,7 +51,7 @@ export async function sendEmailNotification(params: {
       recipientEmail: params.recipientEmail,
       recipientName: params.recipientName,
       templateType: emailTemplate,
-      variables: params.variables as Record<string, unknown>,
+      variables: params.variables as unknown as import('../../types/ic4-email.types').EmailTemplateVariables,
       priority: EmailPriority.NORMAL,
     });
 

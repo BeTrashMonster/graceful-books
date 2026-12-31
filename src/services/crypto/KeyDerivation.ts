@@ -102,7 +102,7 @@ async function getArgon2(): Promise<Argon2Module | null> {
 
   if (!argon2Promise) {
     argon2Promise = import('argon2-browser')
-      .then((module) => module.default || module)
+      .then((module) => (module.default || module) as Argon2Module)
       .catch(() => null);
   }
 

@@ -332,7 +332,7 @@ export class SyncClient {
         entity_id: item.entity_id,
         operation: item.operation,
         encrypted_payload: JSON.stringify(item.payload),
-        version_vector: item.payload.version_vector || {},
+        version_vector: (item.payload as { version_vector?: VersionVector })?.version_vector || {},
         timestamp: item.created_at,
       }));
 

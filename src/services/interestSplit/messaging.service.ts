@@ -46,12 +46,20 @@ export class InterestSplitMessagingService {
       ? this.getPromptMessageTexts(detection)
       : this.getPromptMessageTexts({} as LiabilityPaymentDetection);
 
-    const messageSet =
-      messageType === 'prompt_message'
-        ? messages
-        : (this as unknown as Record<string, () => Record<DISCType, string>>)[`get${this.capitalize(messageType.replace(/_/g, ' '))}`]();
+    // For prompt_message, use the messages directly
+    if (messageType === 'prompt_message') {
+      return messages[discType];
+    }
 
-    return messageSet[discType];
+    // For other message types, look up the getter method dynamically
+    const methodName = `get${this.capitalize(messageType.replace(/_/g, ' '))}`;
+    const method = (this as unknown as Record<string, (() => Record<DISCType, string>) | undefined>)[methodName];
+
+    if (!method || typeof method !== 'function') {
+      return messages[discType];
+    }
+
+    return method.call(this)[discType];
   }
 
   // ============================================================================

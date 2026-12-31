@@ -181,8 +181,8 @@ export async function logUserActivity(
     }
 
     // Sanitize values to ensure no sensitive data is logged
-    const sanitizedBefore = beforeValue ? sanitizeObject(beforeValue) : null
-    const sanitizedAfter = afterValue ? sanitizeObject(afterValue) : null
+    const sanitizedBefore = (beforeValue ? sanitizeObject(beforeValue) : null) as Record<string, unknown> | null
+    const sanitizedAfter = (afterValue ? sanitizeObject(afterValue) : null) as Record<string, unknown> | null
 
     // Calculate changed fields
     const changedFields = calculateChangedFields(sanitizedBefore, sanitizedAfter)
@@ -206,7 +206,8 @@ export async function logUserActivity(
     entry.user_agent = typeof navigator !== 'undefined' ? navigator.userAgent : null
 
     // Store the audit log
-    const id = await db.auditLogs.add(entry)
+    // Cast to AuditLog since all required fields have been populated
+    const id = await db.auditLogs.add(entry as AuditLog)
 
     activityLogger.info('User activity logged', {
       id,
@@ -266,8 +267,8 @@ export async function logSettingsChange(
     }
 
     // Sanitize values
-    const sanitizedOld = sanitizeObject({ [settingKey]: oldValue })
-    const sanitizedNew = sanitizeObject({ [settingKey]: newValue })
+    const sanitizedOld = sanitizeObject({ [settingKey]: oldValue }) as Record<string, unknown>
+    const sanitizedNew = sanitizeObject({ [settingKey]: newValue }) as Record<string, unknown>
 
     const entry = createAuditLog(
       context.companyId,
@@ -285,7 +286,8 @@ export async function logSettingsChange(
     entry.ip_address = null
     entry.user_agent = typeof navigator !== 'undefined' ? navigator.userAgent : null
 
-    const id = await db.auditLogs.add(entry)
+    // Cast to AuditLog since all required fields have been populated
+    const id = await db.auditLogs.add(entry as AuditLog)
 
     activityLogger.info('Settings change logged', {
       id,
@@ -333,9 +335,9 @@ export async function logDataExport(
     }
 
     // Sanitize any filters that might contain sensitive data
-    const sanitizedDetails = {
+    const sanitizedDetails: Record<string, unknown> = {
       ...details,
-      filters: details.filters ? sanitizeObject(details.filters) : undefined,
+      filters: details.filters ? sanitizeObject(details.filters) as Record<string, unknown> : undefined,
     }
 
     const entry = createAuditLog(
@@ -354,7 +356,8 @@ export async function logDataExport(
     entry.ip_address = null
     entry.user_agent = typeof navigator !== 'undefined' ? navigator.userAgent : null
 
-    const id = await db.auditLogs.add(entry)
+    // Cast to AuditLog since all required fields have been populated
+    const id = await db.auditLogs.add(entry as AuditLog)
 
     activityLogger.info('Data export logged', {
       id,

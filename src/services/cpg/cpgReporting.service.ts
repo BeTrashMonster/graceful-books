@@ -708,7 +708,11 @@ export async function exportToCSV(reportData: Record<string, unknown>[], reportT
     }
 
     // Get headers from first row
-    const headers = Object.keys(reportData[0]);
+    const firstRow = reportData[0];
+    if (!firstRow) {
+      return '';
+    }
+    const headers = Object.keys(firstRow);
 
     // Build CSV
     const csvRows: string[] = [];
