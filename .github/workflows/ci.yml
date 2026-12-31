@@ -55,7 +55,7 @@ jobs:
         run: npm ci
 
       - name: Run unit and integration tests
-        run: npx vitest run --coverage --reporter=dot --coverage.reporter=json --coverage.reporter=lcov
+        run: npx vitest run --silent --coverage --reporter=dot --coverage.reporter=json --coverage.reporter=lcov
 
       - name: Upload coverage reports
         uses: codecov/codecov-action@v4
