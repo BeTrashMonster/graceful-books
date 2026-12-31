@@ -134,7 +134,7 @@ export class CurrencyService implements ICurrencyService {
     if (!currency || currency.deleted_at) {
       return null;
     }
-    return currency;
+    return currency as Currency;
   }
 
   /**
@@ -149,18 +149,19 @@ export class CurrencyService implements ICurrencyService {
     if (!currency || currency.deleted_at) {
       return null;
     }
-    return currency;
+    return currency as Currency;
   }
 
   /**
    * Get all active currencies for a company
    */
   async getActiveCurrencies(companyId: string): Promise<Currency[]> {
-    return await this.db.currencies
+    const currencies = await this.db.currencies
       .where('company_id')
       .equals(companyId)
-      .and((c: Currency) => c.is_active && !c.deleted_at)
+      .and((c) => c.is_active && !c.deleted_at)
       .toArray();
+    return currencies as Currency[];
   }
 
   /**
@@ -168,14 +169,15 @@ export class CurrencyService implements ICurrencyService {
    */
   async getBaseCurrency(companyId: string): Promise<Currency | null> {
     const currency = await this.db.currencies
-      .where('company_id+is_base_currency')
-      .equals([companyId, true])
+      .where('company_id')
+      .equals(companyId)
+      .and((c) => c.is_base_currency === true)
       .first();
 
     if (!currency || currency.deleted_at) {
       return null;
     }
-    return currency;
+    return currency as Currency;
   }
 
   /**

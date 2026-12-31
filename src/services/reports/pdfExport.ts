@@ -7,7 +7,7 @@
 
 import pdfMake from 'pdfmake/build/pdfmake'
 import pdfFonts from 'pdfmake/build/vfs_fonts'
-import type { TDocumentDefinitions, Content } from 'pdfmake/interfaces'
+import type { TDocumentDefinitions, Content, TableCell } from 'pdfmake/interfaces'
 import type {
   BalanceSheetData,
   ProfitLossReport,
@@ -373,10 +373,10 @@ function generatePLSectionRows(
       text: section.title,
       style: 'sectionHeader',
       colSpan: includeComparison ? 4 : 2,
-    },
-    {},
-    ...(includeComparison ? [{}, {}] : []),
-  ])
+    } as TableCell,
+    {} as TableCell,
+    ...(includeComparison ? [{} as TableCell, {} as TableCell] : []),
+  ] as Content[])
 
   // Educational content
   if (includeEducational && section.educationalContent) {
@@ -386,10 +386,10 @@ function generatePLSectionRows(
         style: 'educational',
         colSpan: includeComparison ? 4 : 2,
         margin: [0, 0, 0, 10],
-      },
-      {},
-      ...(includeComparison ? [{}, {}] : []),
-    ])
+      } as TableCell,
+      {} as TableCell,
+      ...(includeComparison ? [{} as TableCell, {} as TableCell] : []),
+    ] as Content[])
   }
 
   // Line items
@@ -512,7 +512,7 @@ export async function exportProfitLossToPDF(
         },
 
         // Main table
-        {
+        ({
           table: {
             headerRows: 1,
             widths: hasComparison ? ['*', 'auto', 'auto', 'auto'] : ['*', 'auto'],
@@ -683,7 +683,7 @@ export async function exportProfitLossToPDF(
               return 6
             },
           },
-        },
+        } as Content),
 
         // Footer note
         {
