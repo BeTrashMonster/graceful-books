@@ -13,7 +13,7 @@
  */
 
 import { nanoid } from 'nanoid'
-import type { AuditAction, AuditEntityType } from '../types/database.types'
+import { AuditAction, type AuditEntityType } from '../types/database.types'
 import { createAuditLog } from '../db/schema/audit.schema'
 import { getDeviceId } from './device'
 import { logger } from './logger'
@@ -32,6 +32,25 @@ export enum SecurityEventType {
   SUSPICIOUS_ACTIVITY = 'SUSPICIOUS_ACTIVITY',
   ACCOUNT_LOCKOUT = 'ACCOUNT_LOCKOUT',
   DATA_EXPORT = 'DATA_EXPORT',
+}
+
+/**
+ * Maps SecurityEventType to AuditAction for audit log storage.
+ * This ensures type-safe conversion between the security event enum
+ * and the audit action enum.
+ *
+ * SECURITY: This mapping must be maintained when adding new security event types.
+ */
+function securityEventTypeToAuditAction(eventType: SecurityEventType): AuditAction {
+  const mapping: Record<SecurityEventType, AuditAction> = {
+    [SecurityEventType.FAILED_LOGIN]: AuditAction.FAILED_LOGIN,
+    [SecurityEventType.AUTHORIZATION_FAILURE]: AuditAction.AUTHORIZATION_FAILURE,
+    [SecurityEventType.RATE_LIMIT_EXCEEDED]: AuditAction.RATE_LIMIT_EXCEEDED,
+    [SecurityEventType.SUSPICIOUS_ACTIVITY]: AuditAction.SUSPICIOUS_ACTIVITY,
+    [SecurityEventType.ACCOUNT_LOCKOUT]: AuditAction.ACCOUNT_LOCKOUT,
+    [SecurityEventType.DATA_EXPORT]: AuditAction.EXPORT, // DATA_EXPORT maps to EXPORT
+  }
+  return mapping[eventType]
 }
 
 /**
@@ -213,7 +232,7 @@ export async function logSecurityEvent(
       userId,
       'SECURITY' as AuditEntityType,
       nanoid(), // Generate a unique entity ID for this security event
-      event.type as unknown as AuditAction,
+      securityEventTypeToAuditAction(event.type),
       null, // Security events don't have before values
       detailsRecord, // Store event details in after_value
       [] // No changed fields for security events
@@ -235,8 +254,8 @@ export async function logSecurityEvent(
       })
     }
 
-    // Store the audit log
-    const id = await db.auditLogs.add(entry)
+    // Store the audit log - entry is complete after adding required fields above
+    const id = await db.auditLogs.add(entry as AuditLogEntry)
 
     securityLogger.info('Security event logged', {
       type: event.type,
@@ -491,7 +510,8 @@ export async function querySecurityEvents(
     }
 
     if (filters?.eventType) {
-      query = query.and((log: AuditLogEntry) => log.action === filters.eventType)
+      const auditAction = securityEventTypeToAuditAction(filters.eventType)
+      query = query.and((log: AuditLogEntry) => log.action === auditAction)
     }
 
     if (filters?.userId) {
@@ -538,10 +558,10 @@ export async function getSecurityEventStats(
 
   return {
     totalEvents: events.length,
-    failedLogins: events.filter(e => e.action === SecurityEventType.FAILED_LOGIN).length,
-    authorizationFailures: events.filter(e => e.action === SecurityEventType.AUTHORIZATION_FAILURE).length,
-    rateLimitExceeded: events.filter(e => e.action === SecurityEventType.RATE_LIMIT_EXCEEDED).length,
-    suspiciousActivity: events.filter(e => e.action === SecurityEventType.SUSPICIOUS_ACTIVITY).length,
-    accountLockouts: events.filter(e => e.action === SecurityEventType.ACCOUNT_LOCKOUT).length,
+    failedLogins: events.filter(e => e.action === securityEventTypeToAuditAction(SecurityEventType.FAILED_LOGIN)).length,
+    authorizationFailures: events.filter(e => e.action === securityEventTypeToAuditAction(SecurityEventType.AUTHORIZATION_FAILURE)).length,
+    rateLimitExceeded: events.filter(e => e.action === securityEventTypeToAuditAction(SecurityEventType.RATE_LIMIT_EXCEEDED)).length,
+    suspiciousActivity: events.filter(e => e.action === securityEventTypeToAuditAction(SecurityEventType.SUSPICIOUS_ACTIVITY)).length,
+    accountLockouts: events.filter(e => e.action === securityEventTypeToAuditAction(SecurityEventType.ACCOUNT_LOCKOUT)).length,
   }
 }

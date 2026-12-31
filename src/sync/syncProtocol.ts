@@ -181,9 +181,10 @@ export function createErrorMessage(
 /**
  * Validate sync protocol version
  */
-export function isCompatibleVersion(version: string): boolean {
+export function isCompatibleVersion(version: unknown): boolean {
   // For now, only support exact version match
   // In future, could support version ranges
+  if (typeof version !== 'string') return false;
   return version === SYNC_PROTOCOL_VERSION;
 }
 
@@ -192,13 +193,14 @@ export function isCompatibleVersion(version: string): boolean {
  */
 export function validatePushRequest(request: unknown): request is SyncPushRequest {
   if (!request || typeof request !== 'object') return false;
-  if (!isCompatibleVersion(request.protocol_version)) return false;
-  if (typeof request.device_id !== 'string') return false;
-  if (typeof request.timestamp !== 'number') return false;
-  if (!Array.isArray(request.changes)) return false;
+  const req = request as Record<string, unknown>;
+  if (!isCompatibleVersion(req.protocol_version)) return false;
+  if (typeof req.device_id !== 'string') return false;
+  if (typeof req.timestamp !== 'number') return false;
+  if (!Array.isArray(req.changes)) return false;
 
   // Validate each change
-  for (const change of request.changes) {
+  for (const change of req.changes) {
     if (!validateSyncChange(change)) return false;
   }
 
@@ -210,13 +212,14 @@ export function validatePushRequest(request: unknown): request is SyncPushReques
  */
 export function validateSyncChange(change: unknown): change is SyncChange {
   if (!change || typeof change !== 'object') return false;
-  if (typeof change.id !== 'string') return false;
-  if (typeof change.entity_type !== 'string') return false;
-  if (typeof change.entity_id !== 'string') return false;
-  if (typeof change.operation !== 'string') return false;
-  if (typeof change.encrypted_payload !== 'string') return false;
-  if (typeof change.version_vector !== 'object') return false;
-  if (typeof change.timestamp !== 'number') return false;
+  const c = change as Record<string, unknown>;
+  if (typeof c.id !== 'string') return false;
+  if (typeof c.entity_type !== 'string') return false;
+  if (typeof c.entity_id !== 'string') return false;
+  if (typeof c.operation !== 'string') return false;
+  if (typeof c.encrypted_payload !== 'string') return false;
+  if (!c.version_vector || typeof c.version_vector !== 'object') return false;
+  if (typeof c.timestamp !== 'number') return false;
   return true;
 }
 
@@ -225,10 +228,11 @@ export function validateSyncChange(change: unknown): change is SyncChange {
  */
 export function validatePullRequest(request: unknown): request is SyncPullRequest {
   if (!request || typeof request !== 'object') return false;
-  if (!isCompatibleVersion(request.protocol_version)) return false;
-  if (typeof request.device_id !== 'string') return false;
-  if (typeof request.since_timestamp !== 'number') return false;
-  if (typeof request.sync_vector !== 'object') return false;
+  const req = request as Record<string, unknown>;
+  if (!isCompatibleVersion(req.protocol_version)) return false;
+  if (typeof req.device_id !== 'string') return false;
+  if (typeof req.since_timestamp !== 'number') return false;
+  if (!req.sync_vector || typeof req.sync_vector !== 'object') return false;
   return true;
 }
 
@@ -237,11 +241,12 @@ export function validatePullRequest(request: unknown): request is SyncPullReques
  */
 export function validatePushResponse(response: unknown): response is SyncPushResponse {
   if (!response || typeof response !== 'object') return false;
-  if (!isCompatibleVersion(response.protocol_version)) return false;
-  if (typeof response.success !== 'boolean') return false;
-  if (!Array.isArray(response.accepted)) return false;
-  if (!Array.isArray(response.rejected)) return false;
-  if (typeof response.timestamp !== 'number') return false;
+  const res = response as Record<string, unknown>;
+  if (!isCompatibleVersion(res.protocol_version)) return false;
+  if (typeof res.success !== 'boolean') return false;
+  if (!Array.isArray(res.accepted)) return false;
+  if (!Array.isArray(res.rejected)) return false;
+  if (typeof res.timestamp !== 'number') return false;
   return true;
 }
 
@@ -250,13 +255,14 @@ export function validatePushResponse(response: unknown): response is SyncPushRes
  */
 export function validatePullResponse(response: unknown): response is SyncPullResponse {
   if (!response || typeof response !== 'object') return false;
-  if (!isCompatibleVersion(response.protocol_version)) return false;
-  if (!Array.isArray(response.changes)) return false;
-  if (typeof response.has_more !== 'boolean') return false;
-  if (typeof response.timestamp !== 'number') return false;
+  const res = response as Record<string, unknown>;
+  if (!isCompatibleVersion(res.protocol_version)) return false;
+  if (!Array.isArray(res.changes)) return false;
+  if (typeof res.has_more !== 'boolean') return false;
+  if (typeof res.timestamp !== 'number') return false;
 
   // Validate each change
-  for (const change of response.changes) {
+  for (const change of res.changes) {
     if (!validateSyncChange(change)) return false;
   }
 

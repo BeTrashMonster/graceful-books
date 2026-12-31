@@ -46,6 +46,61 @@ import {
 
 const serviceLogger = logger.child('ReconciliationHistory');
 
+/**
+ * Safely decrypt a string field.
+ * Returns the decrypted value, or throws if the field is not a valid encrypted string.
+ *
+ * SECURITY: This validates that encrypted fields are strings before decryption
+ * to prevent NaN propagation in financial calculations.
+ */
+async function safeDecryptString(
+  encryptionService: { decrypt: (value: string) => Promise<string> },
+  value: unknown,
+  fieldName: string
+): Promise<string> {
+  if (typeof value !== 'string') {
+    throw new Error(`Field ${fieldName} is not a valid encrypted string`);
+  }
+  return encryptionService.decrypt(value);
+}
+
+/**
+ * Safely decrypt a numeric field.
+ * Returns the decrypted number, or throws if decryption fails or result is NaN.
+ *
+ * SECURITY: This validates decrypted numbers to prevent NaN propagation
+ * in financial calculations which could cause silent data corruption.
+ */
+async function safeDecryptNumber(
+  encryptionService: { decrypt: (value: string) => Promise<string> },
+  value: unknown,
+  fieldName: string
+): Promise<number> {
+  const decrypted = await safeDecryptString(encryptionService, value, fieldName);
+  const parsed = parseFloat(decrypted);
+  if (Number.isNaN(parsed)) {
+    throw new Error(`Field ${fieldName} decrypted to invalid number: ${decrypted}`);
+  }
+  return parsed;
+}
+
+/**
+ * Safely decrypt a JSON field.
+ * Returns the parsed JSON, or throws if decryption or parsing fails.
+ */
+async function safeDecryptJSON<T>(
+  encryptionService: { decrypt: (value: string) => Promise<string> },
+  value: unknown,
+  fieldName: string
+): Promise<T> {
+  const decrypted = await safeDecryptString(encryptionService, value, fieldName);
+  try {
+    return JSON.parse(decrypted) as T;
+  } catch {
+    throw new Error(`Field ${fieldName} decrypted to invalid JSON`);
+  }
+}
+
 // =============================================================================
 // Pattern Learning Operations
 // =============================================================================
@@ -498,24 +553,18 @@ export async function getReconciliationRecord(
     if (context?.encryptionService) {
       const { encryptionService } = context;
       // Note: In database, encrypted fields are stored as strings but typed as their decrypted types
-      const encrypted = record as unknown as Record<string, string>;
+      const encrypted = record as unknown as Record<string, unknown>;
       decryptedRecord = {
         ...record,
-        beginning_balance: parseFloat(await encryptionService.decrypt(encrypted.beginning_balance)),
-        ending_balance: parseFloat(await encryptionService.decrypt(encrypted.ending_balance)),
-        calculated_balance: parseFloat(await encryptionService.decrypt(encrypted.calculated_balance)),
-        discrepancy: parseFloat(await encryptionService.decrypt(encrypted.discrepancy)),
-        matched_transactions: JSON.parse(
-          await encryptionService.decrypt(encrypted.matched_transactions)
-        ),
-        unmatched_statement_lines: JSON.parse(
-          await encryptionService.decrypt(encrypted.unmatched_statement_lines)
-        ),
-        unmatched_book_transactions: JSON.parse(
-          await encryptionService.decrypt(encrypted.unmatched_book_transactions)
-        ),
-        notes: encrypted.notes ? await encryptionService.decrypt(encrypted.notes) : null,
-        reopened_reason: encrypted.reopened_reason
+        beginning_balance: await safeDecryptNumber(encryptionService, encrypted.beginning_balance, 'beginning_balance'),
+        ending_balance: await safeDecryptNumber(encryptionService, encrypted.ending_balance, 'ending_balance'),
+        calculated_balance: await safeDecryptNumber(encryptionService, encrypted.calculated_balance, 'calculated_balance'),
+        discrepancy: await safeDecryptNumber(encryptionService, encrypted.discrepancy, 'discrepancy'),
+        matched_transactions: await safeDecryptJSON(encryptionService, encrypted.matched_transactions, 'matched_transactions'),
+        unmatched_statement_lines: await safeDecryptJSON(encryptionService, encrypted.unmatched_statement_lines, 'unmatched_statement_lines'),
+        unmatched_book_transactions: await safeDecryptJSON(encryptionService, encrypted.unmatched_book_transactions, 'unmatched_book_transactions'),
+        notes: typeof encrypted.notes === 'string' ? await encryptionService.decrypt(encrypted.notes) : null,
+        reopened_reason: typeof encrypted.reopened_reason === 'string'
           ? await encryptionService.decrypt(encrypted.reopened_reason)
           : null,
       } as ReconciliationRecord;
@@ -564,14 +613,14 @@ export async function getAccountReconciliationHistory(
 
       if (context?.encryptionService) {
         const { encryptionService } = context;
-        const encrypted = record as unknown as Record<string, string>;
-        discrepancy = parseFloat(await encryptionService.decrypt(encrypted.discrepancy));
-        const matched = JSON.parse(await encryptionService.decrypt(encrypted.matched_transactions));
-        const unmatchedStmt = JSON.parse(
-          await encryptionService.decrypt(encrypted.unmatched_statement_lines)
+        const encrypted = record as unknown as Record<string, unknown>;
+        discrepancy = await safeDecryptNumber(encryptionService, encrypted.discrepancy, 'discrepancy');
+        const matched = await safeDecryptJSON<unknown[]>(encryptionService, encrypted.matched_transactions, 'matched_transactions');
+        const unmatchedStmt = await safeDecryptJSON<unknown[]>(
+          encryptionService, encrypted.unmatched_statement_lines, 'unmatched_statement_lines'
         );
-        const unmatchedBook = JSON.parse(
-          await encryptionService.decrypt(encrypted.unmatched_book_transactions)
+        const unmatchedBook = await safeDecryptJSON<unknown[]>(
+          encryptionService, encrypted.unmatched_book_transactions, 'unmatched_book_transactions'
         );
         matchedCount = matched.length;
         unmatchedCount = unmatchedStmt.length + unmatchedBook.length;
@@ -636,14 +685,14 @@ export async function getRecentReconciliations(
 
       if (context?.encryptionService) {
         const { encryptionService } = context;
-        const encrypted = record as unknown as Record<string, string>;
-        discrepancy = parseFloat(await encryptionService.decrypt(encrypted.discrepancy));
-        const matched = JSON.parse(await encryptionService.decrypt(encrypted.matched_transactions));
-        const unmatchedStmt = JSON.parse(
-          await encryptionService.decrypt(encrypted.unmatched_statement_lines)
+        const encrypted = record as unknown as Record<string, unknown>;
+        discrepancy = await safeDecryptNumber(encryptionService, encrypted.discrepancy, 'discrepancy');
+        const matched = await safeDecryptJSON<unknown[]>(encryptionService, encrypted.matched_transactions, 'matched_transactions');
+        const unmatchedStmt = await safeDecryptJSON<unknown[]>(
+          encryptionService, encrypted.unmatched_statement_lines, 'unmatched_statement_lines'
         );
-        const unmatchedBook = JSON.parse(
-          await encryptionService.decrypt(encrypted.unmatched_book_transactions)
+        const unmatchedBook = await safeDecryptJSON<unknown[]>(
+          encryptionService, encrypted.unmatched_book_transactions, 'unmatched_book_transactions'
         );
         matchedCount = matched.length;
         unmatchedCount = unmatchedStmt.length + unmatchedBook.length;
