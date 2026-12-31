@@ -27,7 +27,8 @@ export type JournalEntryApprovalStatus =
   | 'DRAFT' // Not yet submitted for approval
   | 'PENDING' // Submitted, awaiting approval
   | 'APPROVED' // Approved and posted
-  | 'REJECTED'; // Rejected, needs revision
+  | 'REJECTED' // Rejected, needs revision
+  | 'VOID'; // Voided entry
 
 // =============================================================================
 // Journal Entry Core Types
