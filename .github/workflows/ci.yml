@@ -55,7 +55,7 @@ jobs:
         run: npm ci
 
       - name: Run unit and integration tests
-        run: npm run test:coverage
+        run: npx vitest run --coverage --reporter=dot --coverage.reporter=json --coverage.reporter=lcov
 
       - name: Upload coverage reports
         uses: codecov/codecov-action@v4
@@ -66,12 +66,6 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
-
-      - name: Check coverage thresholds
-        run: |
-          echo "Checking coverage thresholds..."
-          # This will fail if coverage is below configured thresholds
-          npm run test:coverage -- --reporter=json --reporter=text
 
   build:
     name: Build Application
