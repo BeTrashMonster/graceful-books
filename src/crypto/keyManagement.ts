@@ -26,6 +26,7 @@ import type {
   KeyRotationResult,
   KeyStorageMetadata,
   CryptoResult,
+  EncryptedData,
 } from './types';
 import { encrypt, reencrypt } from './encryption';
 import { clearMasterKey, clearSensitiveData } from './keyDerivation';
@@ -475,7 +476,7 @@ export async function rotateKeys(
  * );
  * ```
  */
-export async function reencryptData<T>(
+export async function reencryptData<T extends EncryptedData>(
   oldContext: EncryptionContext,
   newContext: EncryptionContext,
   encryptedData: T[],
@@ -517,9 +518,11 @@ export async function reencryptData<T>(
       };
     }
 
+    // Filter successful results and extract data, casting back to T
+    // since reencrypt returns EncryptedData but T extends EncryptedData
     const reencryptedData = reencrypted
-      .filter(r => r.success && r.data)
-      .map(r => r.data);
+      .filter((r): r is { success: true; data: EncryptedData } => r.success && !!r.data)
+      .map(r => r.data as T);
 
     return {
       success: true,

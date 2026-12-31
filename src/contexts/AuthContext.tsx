@@ -110,7 +110,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 deviceId: userId,
                 role: 'user',
                 isLoading: false,
-                products: response.user.products || null,
+                // Map product slugs to AuthProduct objects
+                products: response.user.products?.map(slug => ({ slug })) || null,
               })
               return
             } else {

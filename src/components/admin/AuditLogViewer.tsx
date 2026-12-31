@@ -121,7 +121,12 @@ export function AuditLogViewer() {
       }
 
       // Query security events
-      const securityLogs = await querySecurityEvents(filters.companyId, db, queryFilters)
+      // Cast db to expected interface - TreasureChestDB has compatible auditLogs table
+      const securityLogs = await querySecurityEvents(
+        filters.companyId,
+        db as unknown as Parameters<typeof querySecurityEvents>[1],
+        queryFilters
+      )
 
       // Also get all audit logs for the company (non-security events)
       let allAuditLogs = await db.auditLogs
@@ -142,7 +147,8 @@ export function AuditLogViewer() {
       }
 
       // Combine security and non-security logs
-      const combinedLogs: AuditLog[] = [...securityLogs, ...allAuditLogs]
+      // Security logs from Dexie include id field, cast to AuditLog[]
+      const combinedLogs: AuditLog[] = [...(securityLogs as unknown as AuditLog[]), ...allAuditLogs]
 
       // Remove duplicates (security logs are also in auditLogs)
       const uniqueLogs = combinedLogs.reduce((acc: AuditLog[], log: AuditLog) => {
@@ -163,7 +169,11 @@ export function AuditLogViewer() {
       }))
 
       // Get security stats
-      const securityStats = await getSecurityEventStats(filters.companyId, db)
+      // Cast db to expected interface - TreasureChestDB has compatible auditLogs table
+      const securityStats = await getSecurityEventStats(
+        filters.companyId,
+        db as unknown as Parameters<typeof getSecurityEventStats>[1]
+      )
       setStats(securityStats)
 
     } catch (err) {

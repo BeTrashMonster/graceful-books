@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { importWorksheetData, type WorksheetData } from '../services/cpg/worksheetImporter.service';
+import { importWorksheetData, type WorksheetData, type ImportResult } from '../services/cpg/worksheetImporter.service';
 import { getDeviceId } from '../utils/device';
 import styles from './auth/Signup.module.css';
 
@@ -151,7 +151,7 @@ const createMockWorksheetData = (): WorksheetData => {
 export default function WorksheetImportTest() {
   const { companyId } = useAuth();
   const [status, setStatus] = useState<'idle' | 'running' | 'success' | 'error'>('idle');
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [result, setResult] = useState<ImportResult | { error: string } | null>(null);
   const [mockData, setMockData] = useState<WorksheetData | null>(null);
 
   const handleGenerateMockData = () => {

@@ -1102,9 +1102,13 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
               if (i !== itemIndex) return item;
 
               const updatedItem = { ...item, [field]: value };
-              const qty = parseFloat(field === 'quantity' ? value : updatedItem.quantity);
-              const cost = parseFloat(field === 'unit_cost' ? value : updatedItem.unit_cost);
-              const total = parseFloat(field === 'line_total' ? value : updatedItem.line_total || '0');
+              // Value is string when field matches a string field, cast appropriately
+              const qtyStr = field === 'quantity' ? String(value) : updatedItem.quantity;
+              const costStr = field === 'unit_cost' ? String(value) : updatedItem.unit_cost;
+              const totalStr = field === 'line_total' ? String(value) : updatedItem.line_total || '0';
+              const qty = parseFloat(qtyStr);
+              const cost = parseFloat(costStr);
+              const total = parseFloat(totalStr);
 
               // Three-way calculation: enter any 2, calculate the third
               if (field === 'quantity' && updatedItem.unit_cost) {
@@ -1126,9 +1130,10 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
 
               // Check for unit mismatches when category, variant, or unit changes
               if (field === 'category_id' || field === 'variant' || field === 'unit_of_measurement') {
-                const categoryId = field === 'category_id' ? value : updatedItem.category_id;
-                const variant = field === 'variant' ? value : updatedItem.variant;
-                const invoiceUnit = field === 'unit_of_measurement' ? value : updatedItem.unit_of_measurement;
+                // These fields are always strings when the field matches
+                const categoryId = field === 'category_id' ? String(value) : updatedItem.category_id;
+                const variant = field === 'variant' ? String(value || '') : updatedItem.variant;
+                const invoiceUnit = field === 'unit_of_measurement' ? String(value || '') : updatedItem.unit_of_measurement;
 
                 // Check if this category/variant exists in any recipes with incompatible units
                 // Normalize variants: treat undefined, null, and '' as equivalent (no variant)
@@ -1140,7 +1145,7 @@ export function ComprehensiveWorksheet({ onComplete, onSkip }: ComprehensiveWork
                       normalizeVariant(recipeItem.variant) === normalizeVariant(variant) &&
                       recipeItem.unit_of_measurement &&
                       invoiceUnit &&
-                      !areUnitsCompatible(invoiceUnit, recipeItem.unit_of_measurement as Unit)
+                      !areUnitsCompatible(invoiceUnit as Unit, recipeItem.unit_of_measurement as Unit)
                     )
                     .map(recipeItem => ({
                       productName: product.name,

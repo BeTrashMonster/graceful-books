@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ComprehensiveWorksheet, type ImportResultCallback, type WorksheetData } from '../components/onboarding/ComprehensiveWorksheet';
-import { importWorksheetData } from '../services/cpg/worksheetImporter.service';
+import { importWorksheetData, type ImportResult } from '../services/cpg/worksheetImporter.service';
 import { getDeviceId } from '../utils/device';
 import styles from './auth/Signup.module.css';
 
@@ -74,7 +74,7 @@ export default function WorksheetFlowTest() {
   const [testCompanyId, setTestCompanyId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [importResult, setImportResult] = useState<Record<string, unknown> | null>(null);
+  const [importResult, setImportResult] = useState<ImportResult | null>(null);
 
   // Set up test company on mount
   useEffect(() => {

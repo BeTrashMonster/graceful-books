@@ -30,6 +30,24 @@ import type { BackupData } from './BackupEncryption'
 import { notifyBackupTestResult } from '../admin/BackupTestNotificationService'
 
 /**
+ * Minimal interface for backup transaction data used in validation
+ */
+interface BackupTransaction {
+  id: string
+  memo?: string
+  reference?: string
+}
+
+/**
+ * Minimal interface for backup account data used in validation
+ */
+interface BackupAccount {
+  id: string
+  name?: string
+  type?: string
+}
+
+/**
  * Backup test configuration
  */
 export interface BackupTestConfig {
@@ -442,7 +460,7 @@ async function validateRestoredData(
       )
 
       for (const index of sampleIndices) {
-        const originalTxn = backupData.transactions[index]
+        const originalTxn = backupData.transactions[index] as BackupTransaction
         const restoredTxn = await db.transactions.get(originalTxn.id)
 
         samplesChecked++
@@ -476,7 +494,7 @@ async function validateRestoredData(
       )
 
       for (const index of accountIndices) {
-        const originalAccount = backupData.accounts[index]
+        const originalAccount = backupData.accounts[index] as BackupAccount
         const restoredAccount = await db.accounts.get(originalAccount.id)
 
         samplesChecked++

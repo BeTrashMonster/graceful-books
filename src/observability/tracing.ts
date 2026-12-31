@@ -7,7 +7,7 @@
  * @module observability/tracing
  */
 
-import { trace, context, Span, SpanStatusCode, Tracer } from '@opentelemetry/api';
+import { trace, context, Span, SpanStatusCode, Tracer, type Attributes } from '@opentelemetry/api';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
 import {
@@ -177,7 +177,8 @@ export class TracingService {
     if (!span) return;
 
     try {
-      span.addEvent(name, attributes);
+      // Cast to Attributes - OpenTelemetry's addEvent expects Attributes type
+      span.addEvent(name, attributes as Attributes);
     } catch (error) {
       console.error('Failed to add span event:', error);
     }

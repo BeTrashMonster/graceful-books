@@ -214,7 +214,8 @@ export const ChartOfAccountsWizard: FC<ChartOfAccountsWizardProps> = ({
 
     handleUpdateData({
       customizations,
-      customizationFormData: formData
+      // Cast formData to expected type - actual data matches the shape from AccountCustomizationStep
+      customizationFormData: formData as CoaWizardData['customizationFormData']
     })
 
     console.log('After update, wizard state data:', wizardState.data)

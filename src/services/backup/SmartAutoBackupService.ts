@@ -52,7 +52,7 @@ import {
 } from './FileSystemBackup';
 import { generateBackupBundle } from './BackupEncryption';
 import type { BackupData } from './BackupEncryption';
-import { db } from '../../db';
+import { db, type DatabaseExport } from '../../db';
 import { logger } from '../../utils/logger';
 import { UserRole } from '../../types/database.types';
 
@@ -279,7 +279,7 @@ class SmartAutoBackupService {
   /**
    * Perform the actual backup
    */
-  private async performBackup(allData?: Record<string, unknown>, dataHash?: string): Promise<void> {
+  private async performBackup(allData?: DatabaseExport, dataHash?: string): Promise<void> {
     try {
       backupLogger.info('Starting backup', {
         changesSinceBackup: this.changesSinceBackup
@@ -319,12 +319,13 @@ class SmartAutoBackupService {
       const password = await this.getEncryptionPassword();
 
       // Format data for backup
-      const exportedData = allData as { transactions?: unknown[]; accounts?: unknown[]; reports?: unknown[]; preferences?: Record<string, unknown> };
+      // DatabaseExport has data property containing the actual records
+      const exportedData = allData.data || {} as Record<string, unknown>;
       const backupData: BackupData = {
-        transactions: (exportedData.transactions || []) as BackupData['transactions'],
-        accounts: (exportedData.accounts || []) as BackupData['accounts'],
-        reports: (exportedData.reports || []) as BackupData['reports'],
-        preferences: (exportedData.preferences || {}) as BackupData['preferences'],
+        transactions: ((exportedData as { transactions?: unknown[] }).transactions || []) as BackupData['transactions'],
+        accounts: ((exportedData as { accounts?: unknown[] }).accounts || []) as BackupData['accounts'],
+        reports: ((exportedData as { reports?: unknown[] }).reports || []) as BackupData['reports'],
+        preferences: ((exportedData as { preferences?: unknown }).preferences || {}) as BackupData['preferences'],
       };
 
       // Create encrypted bundle
